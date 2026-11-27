@@ -25,17 +25,21 @@ $('applicationForm').addEventListener('submit', async e => {
     message: $('message').value.trim()
   };
 
-  const { data: result, error } = await db
-    .from('applications').insert(data).select('id').single();
+  
+const { error } = await db
+  .from('applications')
+  .insert(data);
 
-  if (error) {
-    alert('आवेदन जमा नहीं हुआ: ' + error.message);
-    return;
-  }
-  $('applicationForm').reset();
-  $('result').textContent =
-    'आवेदन सफल! आपका आवेदन नंबर: ' + result.id;
+if (error) {
+  alert('आवेदन जमा नहीं हुआ: ' + error.message);
+  return;
+}
+
+$('applicationForm').reset();
+$('result').textContent =
+  'आपका आवेदन सफलतापूर्वक जमा हो गया है!';
 });
+
 
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
