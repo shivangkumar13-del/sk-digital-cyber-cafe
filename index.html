@@ -26,9 +26,17 @@ $('applicationForm').addEventListener('submit', async e => {
   };
 
   
-const { error } = await db
-  .from('applications')
-  .insert(data);
+
+const { data: applicationId, error } = await db.rpc(
+  'submit_application',
+  {
+    p_applicant_name: data.applicant_name,
+    p_mobile: data.mobile,
+    p_service: data.service,
+    p_address: data.address || null,
+    p_message: data.message || null
+  }
+);
 
 if (error) {
   alert('आवेदन जमा नहीं हुआ: ' + error.message);
@@ -37,8 +45,8 @@ if (error) {
 
 $('applicationForm').reset();
 $('result').textContent =
-  'आपका आवेदन सफलतापूर्वक जमा हो गया है!';
-});
+  'आवेदन सफल! आपकी आवेदन संख्या: ' + applicationId;
+
 
 
 $('loginForm').addEventListener('submit', async e => {
