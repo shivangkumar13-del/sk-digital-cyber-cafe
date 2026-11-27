@@ -4,425 +4,463 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SK Digital Cyber Cafe</title>
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-
-const SUPABASE_URL = 'https://vbanawzfmubiezizuntg.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
-const db = createClient(SUPABASE_URL, SUPABASE_KEY);
-const $ = id => document.getElementById(id);
-
-function page(id) {
-  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
-  $(id).classList.remove('hidden');
-  window.scrollTo(0,0);
-}
-document.querySelectorAll('[data-page]').forEach(b => {
-  b.addEventListener('click', () => page(b.dataset.page));
-});
-
-const services = [
-  ['आय प्रमाण पत्र','Income Certificate'],
-  ['जाति प्रमाण पत्र','Caste Certificate'],
-  ['निवास प्रमाण पत्र','Residence Certificate'],
-  ['राशन कार्ड','Ration Card'],
-  ['खतौनी संशोधन','Khatauni Correction'],
-  ['Farmer ID','Farmer Registration'],
-  ['आधार Address Correction','Aadhaar Update'],
-  ['अन्य ऑनलाइन सेवाएँ','Other Services']
-];
-
-const serviceBox = $('serviceCards');
-services.forEach((s,i) => {
-  const card = document.createElement('div');
-  card.className = 'service-card';
-  card.innerHTML = `<div class="service-icon">${['📄','🪪','🏠','🍚','📋','🌾','🆔','💻'][i]}</div>
-    <h3>${s[0]}</h3><p>${s[1]}</p>`;
-  card.addEventListener('click', () => {
-    $('service').value = s[0];
-    page('applyPage');
-  });
-  serviceBox.append(card);
-});
-
-$('applicationForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const btn = $('submitBtn');
-  btn.disabled = true;
-  btn.textContent = 'कृपया प्रतीक्षा करें...';
-
-  try {
-    const {data,error} = await db.rpc('submit_application', {
-      p_applicant_name: $('name').value.trim(),
-      p_mobile: $('mobile').value.trim(),
-      p_service: $('service').value,
-      p_address: $('address').value.trim(),
-      p_message: $('message').value.trim()
-    });
-    if(error) throw error;
-
-    $('applicationForm').reset();
-    $('result').classList.remove('hidden');
-    $('result').textContent = 'आवेदन सफल! आपकी आवेदन संख्या: ' + data;
-  } catch(err) {
-    alert('आवेदन जमा नहीं हुआ: ' + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'आवेदन जमा करें';
-  }
-});
-
-$('loginForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  $('loginMessage').textContent = 'Login हो रहा है...';
-
-  const {error} = await db.auth.signInWithPassword({
-    email: $('email').value.trim(),
-    password: $('password').value
-  });
-
-  if(error) {
-    $('loginMessage').textContent = 'Login नहीं हुआ: ' + error.message;
-    return;
-  }
-
-  $('adminLogin').classList.add('hidden');
-  $('dashboard').classList.remove('hidden');
-  await loadApplications();
-  page('adminPage');
-});
-
-function appNumber(app) {
-  return 'SK' + new Date(app.created_at).getFullYear() +
-    String(app.application_number).padStart(4,'0');
-}
-
-let allApplications = [];
-
-async function loadApplications() {
-  $('applications').textContent = 'आवेदन लोड हो रहे हैं...';
-
-  const {data,error} = await db.from('applications')
-    .select('*').order('created_at',{ascending:false});
-
-  if(error) {
-    $('applications').textContent = error.message;
-    return;
-  }
-
-  allApplications = data || [];
-  $('totalCount').textContent = allApplications.length;
-  $('pendingCount').textContent = allApplications.filter(a=>a.status==='Pending').length;
-  $('doneCount').textContent = allApplications.filter(a=>a.status==='Done').length;
-  $('rejectedCount').textContent = allApplications.filter(a=>a.status==='Rejected').length;
-  renderApplications();
-}
-
-function renderApplications() {
-  const q = $('searchApps').value.toLowerCase();
-  const list = $('applications');
-  list.replaceChildren();
-
-  const filtered = allApplications.filter(a =>
-    [appNumber(a),a.applicant_name,a.mobile,a.service,a.status]
-      .some(v=>String(v||'').toLowerCase().includes(q))
-  );
-
-  if(!filtered.length) {
-    list.textContent = 'कोई आवेदन नहीं मिला।';
-    return;
-  }
-
-  filtered.forEach(app => {
-    const card = document.createElement('div');
-    card.className = 'application-card';
-
-    const title = document.createElement('h3');
-    title.textContent = appNumber(app);
-    const details = document.createElement('p');
-    details.textContent = app.applicant_name + ' | ' + app.mobile;
-    const service = document.createElement('p');
-    service.textContent = 'सेवा: ' + app.service;
-    const address = document.createElement('p');
-    address.textContent = 'पता: ' + (app.address || '-');
-
-    const status = document.createElement('select');
-    ['Pending','Done','Rejected'].forEach(v => {
-      const o = document.createElement('option');
-      o.value = v; o.textContent = v; status.append(o);
-    });
-    status.value = app.status;
-
-    const save = document.createElement('button');
-    save.textContent = 'Status Save';
-    save.addEventListener('click', async () => {
-      save.disabled = true;
-      const {error} = await db.from('applications')
-        .update({status:status.value}).eq('id',app.id);
-      if(error) alert(error.message);
-      else await loadApplications();
-      save.disabled = false;
-    });
-
-    card.append(title,details,service,address,status,save);
-    list.append(card);
-  });
-}
-
-$('searchApps').addEventListener('input',renderApplications);
-$('refreshApps').addEventListener('click',loadApplications);
-
-$('passwordForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const newPassword = $('newPassword').value;
-  if(newPassword.length < 8) {
-    $('passwordMessage').textContent = 'कम से कम 8 अक्षर का पासवर्ड रखें।';
-    return;
-  }
-  const {error} = await db.auth.updateUser({password:newPassword});
-  $('passwordMessage').textContent = error
-    ? 'पासवर्ड नहीं बदला: '+error.message
-    : 'पासवर्ड सफलतापूर्वक बदल गया।';
-  if(!error) $('passwordForm').reset();
-});
-
-$('exportApps').addEventListener('click', () => {
-  const rows = [
-    ['Application Number','Name','Mobile','Service','Address','Status','Date'],
-    ...allApplications.map(a=>[
-      appNumber(a),a.applicant_name,a.mobile,a.service,
-      a.address||'',a.status,a.created_at
-    ])
-  ];
-  const csv = '\uFEFF' + rows.map(r =>
-    r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')
-  ).join('\r\n');
-  const blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'SK_Cyber_Cafe_Applications.csv';
-  a.click(); URL.revokeObjectURL(url);
-});
-
-$('logout').addEventListener('click',async()=>{
-  await db.auth.signOut();
-  $('dashboard').classList.add('hidden');
-  $('adminLogin').classList.remove('hidden');
-  $('loginMessage').textContent = 'आप Logout हो गए हैं।';
-  page('homePage');
-});
-</script>
+<title>SK Digital Cyber Cafe Online</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  --gold:#d6ad55;
-  --gold2:#f5d98c;
-  --black:#090909;
-  --panel:#151515;
-  --line:#34302a;
-  --white:#f5f5f5;
-  --muted:#aaa;
+:root{
+ --blue:#0756a5;
+ --dark:#06264d;
+ --light:#eaf5ff;
+ --white:#fff;
 }
 *{box-sizing:border-box}
-body {
-  margin:0;background:var(--black);color:var(--white);
-  font-family:Arial,sans-serif;
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:#172b45;
+ background:linear-gradient(135deg,#e4f3ff,#fff,#d8eaff);
 }
-header {
-  background:#080808;border-bottom:1px solid var(--line);
-  padding:17px 5%;display:flex;align-items:center;
-  justify-content:space-between;gap:12px;flex-wrap:wrap;
+header{
+ position:relative;
+ overflow:hidden;
+ text-align:center;
+ color:white;
+ padding:25px 90px 25px 12px;
+ background:linear-gradient(130deg,#041c40,#0879d2,#062b60);
+ min-height:190px;
 }
-.brand {font-size:20px;font-weight:bold;color:var(--gold)}
-.brand span {color:white}
-nav {display:flex;gap:8px;flex-wrap:wrap}
-button {
-  background:var(--gold);color:#111;border:0;
-  border-radius:8px;padding:12px 17px;
-  font-weight:bold;cursor:pointer;
+.brand{
+ font-size:clamp(28px,7vw,48px);
+ font-weight:1000;
+ letter-spacing:2px;
+ text-shadow:1px 1px #b9e4ff,3px 3px #15518b,5px 6px 8px #00132c;
 }
-button:hover {background:var(--gold2)}
-button:disabled {opacity:.5}
-.nav-btn {
-  background:transparent;color:var(--white);
-  border:1px solid var(--line);
+.brand2{
+ font-size:clamp(19px,5vw,32px);
+ font-weight:900;
+ letter-spacing:3px;
+ color:#d8efff;
+ text-shadow:3px 4px 5px #00132c;
 }
-.nav-btn:hover {color:var(--gold);border-color:var(--gold)}
-.hero {
-  padding:75px 20px;text-align:center;
-  background:radial-gradient(ellipse at top,#352816,#090909 70%);
+.online{
+ display:inline-block;
+ margin-top:10px;
+ border:1px solid #8ee5ff;
+ border-radius:30px;
+ padding:7px 22px;
+ letter-spacing:6px;
+ font-weight:bold;
+ box-shadow:0 0 12px #00caff;
 }
-.hero h1 {font-size:clamp(30px,6vw,54px);margin:0 0 15px}
-.gold {color:var(--gold)}
-.hero p {color:#ccc;font-size:17px;line-height:1.7}
-.hero-actions {display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:25px}
-main {max-width:1100px;margin:auto;padding:25px 15px}
-.section-title {text-align:center;margin:35px 0 22px}
-.section-title h2 {color:var(--gold);font-size:27px}
-.section-title p {color:var(--muted)}
-.services {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-  gap:15px;
+.ambedkar-box{
+ position:absolute;
+ top:12px;
+ right:10px;
+ width:76px;
+ text-align:center;
 }
-.service-card {
-  background:var(--panel);border:1px solid var(--line);
-  padding:23px 15px;border-radius:13px;text-align:center;
-  cursor:pointer;transition:.2s;
+.ambedkar-photo{
+ width:76px;
+ height:92px;
+ object-fit:cover;
+ object-position:top;
+ border:3px solid #b9e4ff;
+ border-radius:12px;
+ box-shadow:0 4px 14px #001b44;
+ background:white;
 }
-.service-card:hover {border-color:var(--gold);transform:translateY(-3px)}
-.service-icon {font-size:30px}
-.service-card h3 {color:var(--gold);font-size:17px}
-.service-card p {color:var(--muted);font-size:13px}
-.box {
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:14px;padding:24px;margin:20px 0;
+.ambedkar-caption{
+ font-size:9px;
+ line-height:1.2;
+ margin-top:4px;
+ color:white;
+ font-weight:bold;
 }
-.box h2 {color:var(--gold);margin-top:0}
-input,select,textarea {
-  width:100%;padding:13px;margin:8px 0 14px;
-  border:1px solid #49443a;border-radius:8px;
-  background:#0b0b0b;color:white;font-size:15px;
+nav{
+ background:white;
+ padding:12px;
+ display:flex;
+ justify-content:center;
+ gap:9px;
+ flex-wrap:wrap;
+ box-shadow:0 2px 10px #0001;
 }
-label {color:var(--gold);font-size:14px}
-.application-card {
-  background:#101010;border:1px solid var(--line);
-  border-radius:10px;padding:15px;margin:12px 0;
+nav a{
+ color:#0756a5;
+ text-decoration:none;
+ font-weight:bold;
+ font-size:13px;
+ padding:7px;
 }
-.application-card h3 {color:var(--gold)}
-.application-card p {color:#ddd;overflow-wrap:anywhere}
-.stats {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
-  gap:12px;margin:18px 0;
+.hero{
+ background:linear-gradient(120deg,#d9efff,#fff);
+ text-align:center;
+ padding:42px 15px;
 }
-.stat {
-  background:#1b1915;border:1px solid var(--line);
-  padding:18px;border-radius:10px;text-align:center;
+.hero h1{color:#0756a5;font-size:30px}
+.hero p{line-height:1.7}
+.btn{
+ display:inline-block;
+ background:#0756a5;
+ color:white;
+ padding:12px 20px;
+ border:0;
+ border-radius:9px;
+ text-decoration:none;
+ font-weight:bold;
+ cursor:pointer;
+ margin:5px;
 }
-.stat b {font-size:25px;color:var(--gold)}
-.stat p {color:var(--muted);margin:6px 0 0}
-.hidden {display:none!important}
-#result {color:var(--gold2);font-weight:bold;overflow-wrap:anywhere}
-#loginMessage,#passwordMessage {color:var(--gold)}
-footer {
-  text-align:center;padding:25px;color:#999;
-  border-top:1px solid var(--line);margin-top:35px;
+.btn2{background:#08a65a}
+section{padding:30px 15px;max-width:1100px;margin:auto}
+h2{text-align:center;color:#0756a5;margin-bottom:22px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:15px;
 }
-@media(max-width:600px) {
-  header {justify-content:center;text-align:center}
-  nav {justify-content:center}
-  nav button {padding:10px}
-  .hero {padding:55px 15px}
-  .box {padding:17px}
+.card{
+ background:rgba(255,255,255,.94);
+ padding:19px;
+ border-radius:14px;
+ box-shadow:0 4px 15px #164b7712;
+ border:1px solid #dcecff;
+}
+.card h3{color:#0756a5;margin-top:5px}
+form{
+ background:white;
+ padding:20px;
+ border-radius:14px;
+ box-shadow:0 4px 15px #164b7712;
+ max-width:650px;
+ margin:auto;
+}
+input,select,textarea{
+ width:100%;
+ padding:12px;
+ margin:7px 0 14px;
+ border:1px solid #c8d9e9;
+ border-radius:8px;
+ font-size:15px;
+}
+label{font-weight:bold;color:#173b62}
+.notice{
+ background:#e5f3ff;
+ padding:15px;
+ border-left:4px solid #0879d2;
+ border-radius:8px;
+}
+footer{
+ background:#06264d;
+ color:white;
+ text-align:center;
+ padding:25px;
+ line-height:1.8;
+}
+.hidden{display:none}
+.small{font-size:13px;color:#64758a}
+#result,#loginMessage{font-weight:bold;margin-top:12px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:white;min-width:650px}
+th,td{border:1px solid #d8e5f1;padding:10px;text-align:left;font-size:13px}
+th{background:#0756a5;color:white}
+.profile{text-align:center}
+.profile strong{color:#0756a5}
+@media(max-width:500px){
+ header{padding-right:76px}
+ .ambedkar-box{width:60px;right:7px}
+ .ambedkar-photo{width:58px;height:72px}
+ .ambedkar-caption{font-size:8px}
+ nav{gap:4px}
+ .hero h1{font-size:25px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-  <div class="brand">SK <span>DIGITAL CYBER CAFE</span></div>
-  <nav>
-    <button class="nav-btn" data-page="homePage">Home</button>
-    <button class="nav-btn" data-page="applyPage">Apply Online</button>
-    <button class="nav-btn" data-page="adminPage">Admin</button>
-  </nav>
+ <div class="ambedkar-box">
+  <img class="ambedkar-photo"
+   src="https://commons.wikimedia.org/wiki/Special:FilePath/Dr.%20Bhimrao%20Ambedkar.jpg"
+   alt="डॉ. बाबासाहेब भीमराव अंबेडकर"
+   onerror="this.style.display='none'">
+  <div class="ambedkar-caption">डॉ. बाबासाहेब अंबेडकर</div>
+ </div>
+
+ <div class="brand">SK DIGITAL</div>
+ <div class="brand2">CYBER CAFE</div>
+ <div class="online">ONLINE</div>
+ <p>आपकी डिजिटल सेवाओं का भरोसेमंद केंद्र</p>
 </header>
 
-<section id="homePage" class="page">
-  <div class="hero">
-    <h1>आपकी डिजिटल सेवाओं का<br><span class="gold">भरोसेमंद केंद्र</span></h1>
-    <p>सभी ऑनलाइन आवेदन और डिजिटल सेवाएँ<br>अब एक ही जगह पर</p>
-    <div class="hero-actions">
-      <button data-page="applyPage">Apply Now</button>
-      <button class="nav-btn" data-page="adminPage">Admin Login</button>
-    </div>
-  </div>
-  <main>
-    <div class="section-title">
-      <h2>हमारी सेवाएँ</h2>
-      <p>अपनी जरूरत की सेवा चुनें और ऑनलाइन आवेदन करें</p>
-    </div>
-    <div class="services" id="serviceCards"></div>
-  </main>
+<nav>
+ <a href="#home">HOME</a>
+ <a href="#services">SERVICES</a>
+ <a href="#apply">APPLY ONLINE</a>
+ <a href="#track">TRACK</a>
+ <a href="#contact">CONTACT</a>
+ <a href="#admin">ADMIN</a>
+</nav>
+
+<div class="hero" id="home">
+ <h1>SK Digital Cyber Cafe में आपका स्वागत है</h1>
+ <p>सरकारी ऑनलाइन आवेदन, प्रमाण पत्र एवं डिजिटल सेवाओं के लिए संपर्क करें।</p>
+ <a class="btn" href="#apply">अभी आवेदन करें</a>
+ <a class="btn btn2" href="https://wa.me/919305907819">WhatsApp करें</a>
+</div>
+
+<section id="services">
+<h2>हमारी ऑनलाइन सेवाएँ</h2>
+<div class="grid">
+ <div class="card"><h3>आय प्रमाण पत्र</h3><p>Income Certificate आवेदन सहायता।</p></div>
+ <div class="card"><h3>जाति प्रमाण पत्र</h3><p>Caste Certificate आवेदन सहायता।</p></div>
+ <div class="card"><h3>निवास प्रमाण पत्र</h3><p>Residence Certificate आवेदन सहायता।</p></div>
+ <div class="card"><h3>राशन कार्ड</h3><p>राशन कार्ड संबंधित ऑनलाइन सेवाएँ।</p></div>
+ <div class="card"><h3>खतौनी संशोधन</h3><p>खतौनी सुधार संबंधित सहायता।</p></div>
+ <div class="card"><h3>Farmer ID</h3><p>किसान पहचान पत्र संबंधी सहायता।</p></div>
+ <div class="card"><h3>आधार पता सुधार</h3><p>आधार पता अपडेट संबंधी सहायता।</p></div>
+ <div class="card"><h3>अन्य ऑनलाइन सेवाएँ</h3><p>अन्य डिजिटल सेवाओं के लिए संपर्क करें।</p></div>
+</div>
 </section>
 
-<section id="applyPage" class="page hidden">
-  <main>
-    <div class="box">
-      <h2>ऑनलाइन आवेदन करें</h2>
-      <p style="color:#aaa">सही जानकारी भरें। आवेदन जमा होने पर आवेदन संख्या मिलेगी।</p>
-      <form id="applicationForm">
-        <label>पूरा नाम *</label>
-        <input id="name" placeholder="आवेदक का पूरा नाम" required maxlength="100">
-        <label>मोबाइल नंबर *</label>
-        <input id="mobile" placeholder="10 अंकों का मोबाइल नंबर" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
-        <label>सेवा चुनें *</label>
-        <select id="service" required>
-          <option value="">सेवा चुनें</option>
-          <option>आय प्रमाण पत्र</option>
-          <option>जाति प्रमाण पत्र</option>
-          <option>निवास प्रमाण पत्र</option>
-          <option>राशन कार्ड</option>
-          <option>खतौनी संशोधन</option>
-          <option>Farmer ID</option>
-          <option>आधार Address Correction</option>
-          <option>अन्य सेवा</option>
-        </select>
-        <label>पूरा पता</label>
-        <textarea id="address" placeholder="पूरा पता"></textarea>
-        <label>अन्य जानकारी</label>
-        <textarea id="message" placeholder="अन्य जानकारी"></textarea>
-        <button id="submitBtn" type="submit">आवेदन जमा करें</button>
-      </form>
-      <p id="result" class="hidden"></p>
-    </div>
-  </main>
+<section id="apply">
+<h2>ऑनलाइन आवेदन करें</h2>
+<form id="applyForm">
+ <label>आवेदक का पूरा नाम *</label>
+ <input id="name" required maxlength="100" placeholder="अपना नाम लिखें">
+
+ <label>मोबाइल नंबर *</label>
+ <input id="mobile" required inputmode="numeric" maxlength="10"
+  pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर">
+
+ <label>सेवा चुनें *</label>
+ <select id="service" required>
+  <option value="">सेवा चुनें</option>
+  <option>आय प्रमाण पत्र</option>
+  <option>जाति प्रमाण पत्र</option>
+  <option>निवास प्रमाण पत्र</option>
+  <option>राशन कार्ड</option>
+  <option>खतौनी संशोधन</option>
+  <option>Farmer ID</option>
+  <option>आधार पता सुधार</option>
+  <option>अन्य सेवा</option>
+ </select>
+
+ <label>पूरा पता</label>
+ <textarea id="address" rows="2" placeholder="अपना पता लिखें"></textarea>
+
+ <label>अतिरिक्त जानकारी</label>
+ <textarea id="message" rows="3" placeholder="यदि कोई जानकारी देनी हो"></textarea>
+
+ <button class="btn" type="submit" id="submitBtn">आवेदन जमा करें</button>
+ <div id="result"></div>
+</form>
+<p class="small" style="text-align:center">
+ अभी इस फॉर्म में दस्तावेज अपलोड की सुविधा चालू नहीं है।
+</p>
 </section>
 
-<section id="adminPage" class="page hidden">
-  <main>
-    <div class="box" id="adminLogin">
-      <h2>Admin Login</h2>
-      <form id="loginForm">
-        <label>Admin Email</label>
-        <input id="email" type="email" placeholder="Admin Email" required>
-        <label>Password</label>
-        <input id="password" type="password" placeholder="Password" required>
-        <button type="submit">Secure Login</button>
-      </form>
-      <p id="loginMessage"></p>
-    </div>
-
-    <div class="hidden" id="dashboard">
-      <div class="box">
-        <h2>Admin Dashboard</h2>
-        <button id="logout">Logout</button>
-        <div class="stats">
-          <div class="stat"><b id="totalCount">0</b><p>कुल आवेदन</p></div>
-          <div class="stat"><b id="pendingCount">0</b><p>Pending</p></div>
-          <div class="stat"><b id="doneCount">0</b><p>Done</p></div>
-          <div class="stat"><b id="rejectedCount">0</b><p>Rejected</p></div>
-        </div>
-        <h2>आवेदन प्रबंधन</h2>
-        <input id="searchApps" placeholder="आवेदन नंबर, नाम या मोबाइल खोजें">
-        <button id="refreshApps">Refresh</button>
-        <button id="exportApps">CSV Report डाउनलोड</button>
-        <div id="applications"></div>
-      </div>
-
-      <div class="box">
-        <h2>Admin Password बदलें</h2>
-        <form id="passwordForm">
-          <label>नया पासवर्ड (कम से कम 8 अक्षर)</label>
-          <input id="newPassword" type="password" minlength="8" required>
-          <button type="submit">Change Password</button>
-        </form>
-        <p id="passwordMessage"></p>
-      </div>
-    </div>
-  </main>
+<section id="track">
+<h2>आवेदन की स्थिति</h2>
+<div class="card" style="max-width:600px;margin:auto;text-align:center">
+ <p>आवेदन नंबर संभालकर रखें।</p>
+ <p class="notice">ऑनलाइन Tracking सुविधा का सुरक्षित Backend सेटअप होना बाकी है।</p>
+</div>
 </section>
 
-<footer>© SK Digital Cyber Cafe | All Rights Reserved</footer>
+<section id="contact">
+<h2>हमसे संपर्क करें</h2>
+<div class="grid">
+ <div class="card profile">
+  <h3>Director & Founder</h3>
+  <p><strong>Shivang Kumar</strong></p>
+  <p>Mobile: 9305907819</p>
+  <p>Email: officelinepro.3@gmail.com</p>
+  <a class="btn" href="tel:9305907819">Call Now</a>
+ </div>
+ <div class="card profile">
+  <h3>Office Operator</h3>
+  <p><strong>Ravi Kumar</strong></p>
+  <p>Mobile: 7084950340</p>
+  <a class="btn" href="tel:7084950340">Call Now</a>
+ </div>
+</div>
+
+<div class="card" style="margin-top:15px;text-align:center">
+ <h3>Office Address</h3>
+ <p>Sahson, Near Jio Office, Phulpur Road, Prayagraj, Uttar Pradesh, India</p>
+ <p><strong>Office Timing:</strong> 8:00 AM से 5:00 PM</p>
+ <a class="btn" target="_blank"
+ href="https://www.google.com/maps/search/?api=1&query=Sahson+Phulpur+Road+Prayagraj">Google Maps</a>
+ <a class="btn btn2" target="_blank"
+ href="https://wa.me/919305907819">WhatsApp</a>
+</div>
+</section>
+
+<section id="admin">
+<h2>Admin Login</h2>
+<form id="loginForm">
+ <label>Admin Email</label>
+ <input id="adminEmail" type="email" required placeholder="अपना Admin Email">
+ <label>Password</label>
+ <input id="adminPassword" type="password" required placeholder="Password">
+ <button class="btn" type="submit">Login</button>
+ <div id="loginMessage"></div>
+</form>
+</section>
+
+<section id="dashboard" class="hidden">
+<h2>Admin Dashboard</h2>
+<div class="grid">
+ <div class="card"><h3>Total Applications</h3><h2 id="totalCount">0</h2></div>
+ <div class="card"><h3>Pending</h3><h2 id="pendingCount">0</h2></div>
+ <div class="card"><h3>Done</h3><h2 id="doneCount">0</h2></div>
+</div>
+
+<p style="text-align:center">
+ <button class="btn" onclick="loadApplications()">Refresh</button>
+ <button class="btn" onclick="exportCSV()">Export CSV</button>
+ <button class="btn btn2" onclick="logout()">Logout</button>
+</p>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+ <th>Application No.</th><th>Name</th><th>Mobile</th>
+ <th>Service</th><th>Date</th><th>Status</th><th>Update</th>
+</tr>
+</thead>
+<tbody id="applicationRows"></tbody>
+</table>
+</div>
+</section>
+
+<footer>
+<strong>SK DIGITAL CYBER CAFE ONLINE</strong><br>
+Your Digital Service Office<br>
+Sahson, Prayagraj, Uttar Pradesh<br>
+Mobile: 9305907819<br>
+© 2026 SK Digital Cyber Cafe. All Rights Reserved.
+</footer>
+
+<script>
+const SUPABASE_URL="https://vbanawzfmubiezizuntg.supabase.co";
+const SUPABASE_KEY="sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let applicationData=[];
+
+function showResult(message,color="#0756a5"){
+ const el=document.getElementById("result");
+ el.style.color=color;
+ el.textContent=message;
+}
+
+document.getElementById("applyForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const button=document.getElementById("submitBtn");
+ button.disabled=true;
+ showResult("आवेदन जमा हो रहा है...");
+ try{
+  const {data,error}=await db.rpc("submit_application",{
+   p_applicant_name:document.getElementById("name").value.trim(),
+   p_mobile:document.getElementById("mobile").value.trim(),
+   p_service:document.getElementById("service").value,
+   p_address:document.getElementById("address").value.trim(),
+   p_message:document.getElementById("message").value.trim()
+  });
+  if(error)throw error;
+  showResult("आवेदन जमा हुआ! आपका आवेदन नंबर: "+data,"green");
+  this.reset();
+ }catch(err){
+  showResult("आवेदन जमा नहीं हुआ: "+err.message,"red");
+ }finally{
+  button.disabled=false;
+ }
+});
+
+document.getElementById("loginForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const msg=document.getElementById("loginMessage");
+ msg.textContent="Login हो रहा है...";
+ const {error}=await db.auth.signInWithPassword({
+  email:document.getElementById("adminEmail").value.trim(),
+  password:document.getElementById("adminPassword").value
+ });
+ if(error){msg.textContent="Login असफल: "+error.message;return;}
+ msg.textContent="Login सफल";
+ document.getElementById("dashboard").classList.remove("hidden");
+ await loadApplications();
+});
+
+async function loadApplications(){
+ const {data,error}=await db.from("applications")
+ .select("*").order("created_at",{ascending:false});
+ if(error){alert("डेटा लोड नहीं हुआ: "+error.message);return;}
+ applicationData=data||[];
+ document.getElementById("totalCount").textContent=applicationData.length;
+ document.getElementById("pendingCount").textContent=applicationData.filter(x=>x.status==="Pending").length;
+ document.getElementById("doneCount").textContent=applicationData.filter(x=>x.status==="Done").length;
+ const rows=document.getElementById("applicationRows");
+ rows.innerHTML="";
+ applicationData.forEach(a=>{
+  const appNo="SK"+new Date(a.created_at).getFullYear()+String(a.application_number).padStart(4,"0");
+  const tr=document.createElement("tr");
+  [appNo,a.applicant_name,a.mobile,a.service,
+   new Date(a.created_at).toLocaleDateString("hi-IN")].forEach(v=>{
+    const td=document.createElement("td");
+    td.textContent=v;
+    tr.appendChild(td);
+  });
+  const statusTd=document.createElement("td");
+  const select=document.createElement("select");
+  ["Pending","Done","Rejected"].forEach(s=>{
+   const o=document.createElement("option");
+   o.value=s;o.textContent=s;
+   if(a.status===s)o.selected=true;
+   select.appendChild(o);
+  });
+  statusTd.appendChild(select);tr.appendChild(statusTd);
+  const actionTd=document.createElement("td");
+  const b=document.createElement("button");
+  b.textContent="Save";b.className="btn";
+  b.onclick=()=>updateStatus(a.id,select.value);
+  actionTd.appendChild(b);tr.appendChild(actionTd);
+  rows.appendChild(tr);
+ });
+}
+
+async function updateStatus(id,status){
+ const {error}=await db.from("applications").update({status}).eq("id",id);
+ if(error){alert("Status update नहीं हुआ: "+error.message);return;}
+ alert("Status अपडेट हो गया");
+ await loadApplications();
+}
+
+function exportCSV(){
+ const header=["Name","Mobile","Service","Status","Created"];
+ const lines=[header,...applicationData.map(a=>[
+  a.applicant_name,a.mobile,a.service,a.status,a.created_at
+ ])];
+ const csv=lines.map(row=>row.map(v=>
+  '"'+String(v??"").replace(/"/g,'""')+'"'
+ ).join(",")).join("\n");
+ const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;link.download="SK-Cyber-Cafe-Applications.csv";
+ link.click();
+ URL.revokeObjectURL(url);
+}
+
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("loginMessage").textContent="Logout हो गया";
+}
+</script>
 </body>
 </html>
