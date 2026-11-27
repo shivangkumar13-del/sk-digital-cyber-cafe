@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Apply - SK Digital Cyber Cafe</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#e4f3ff,#fff,#d8eaff);
+ color:#173b62;
+}
+header{
+ background:linear-gradient(130deg,#041c40,#0879d2,#062b60);
+ color:white;text-align:center;padding:25px 12px;
+}
+header h1{margin:5px;font-size:27px}
+nav{
+ background:white;padding:13px;text-align:center;
+ box-shadow:0 2px 10px #0001;
+}
+nav a{color:#0756a5;text-decoration:none;font-weight:bold;margin:8px}
+main{max-width:650px;margin:25px auto;padding:15px}
+.card{
+ background:white;padding:22px;border-radius:14px;
+ box-shadow:0 4px 15px #164b7712;
+}
+h2{text-align:center;color:#0756a5}
+label{display:block;font-weight:bold;margin-top:13px}
+input,select,textarea{
+ width:100%;padding:13px;margin-top:7px;
+ border:1px solid #c8d9e9;border-radius:8px;font-size:15px;
+}
+button{
+ width:100%;padding:14px;margin-top:18px;
+ background:#0756a5;color:white;border:0;
+ border-radius:9px;font-size:16px;font-weight:bold;
+}
+button:disabled{opacity:.6}
+#result{margin-top:15px;text-align:center;font-weight:bold}
+footer{text-align:center;background:#06264d;color:white;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SK DIGITAL CYBER CAFE</h1>
+<h3>ONLINE APPLICATION FORM</h3>
+<p>आपकी डिजिटल सेवाओं का भरोसेमंद केंद्र</p>
+</header>
+
+<nav>
+<a href="index.html">HOME</a>
+<a href="services.html">SERVICES</a>
+<a href="documents.html">DOCUMENTS</a>
+<a href="payment.html">PAYMENT</a>
+</nav>
+
+<main>
+<div class="card">
+<h2>ऑनलाइन आवेदन करें</h2>
+
+<form id="applyForm">
+
+<label>आवेदक का पूरा नाम *</label>
+<input id="name" required maxlength="100"
+placeholder="अपना पूरा नाम लिखें">
+
+<label>मोबाइल नंबर *</label>
+<input id="mobile" type="tel" required
+inputmode="numeric" maxlength="10"
+pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर">
+
+<label>सेवा चुनें *</label>
+<select id="service" required>
+<option value="">सेवा चुनें</option>
+<option>आय प्रमाण पत्र</option>
+<option>जाति प्रमाण पत्र</option>
+<option>निवास प्रमाण पत्र</option>
+<option>राशन कार्ड</option>
+<option>खतौनी संशोधन</option>
+<option>Farmer ID</option>
+<option>आधार पता सुधार</option>
+<option>अन्य सेवा</option>
+</select>
+
+<label>पूरा पता</label>
+<textarea id="address" rows="3"
+placeholder="अपना पूरा पता लिखें"></textarea>
+
+<label>अतिरिक्त जानकारी</label>
+<textarea id="message" rows="3"
+placeholder="कोई अन्य जानकारी"></textarea>
+
+<button type="submit" id="submitBtn">
+आवेदन जमा करें
+</button>
+
+<div id="result"></div>
+</form>
+
+<p style="font-size:13px;text-align:center;color:#64758a">
+आवेदन जमा करने के बाद प्राप्त आवेदन नंबर सुरक्षित रखें।
+</p>
+</div>
+</main>
+
+<footer>
+<strong>SK DIGITAL CYBER CAFE ONLINE</strong><br>
+Sahson, Prayagraj, Uttar Pradesh<br>
+Mobile: 9305907819
+</footer>
+
+<script>
+const SUPABASE_URL="https://vbanawzfmubiezizuntg.supabase.co";
+const SUPABASE_KEY="sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZj0B9";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,SUPABASE_KEY
+);
+
+document.getElementById("applyForm")
+.addEventListener("submit",async function(e){
+
+ e.preventDefault();
+
+ const button=document.getElementById("submitBtn");
+ const result=document.getElementById("result");
+
+ button.disabled=true;
+ result.style.color="#0756a5";
+ result.textContent="आवेदन जमा हो रहा है...";
+
+ try{
+  const {data,error}=await db.rpc("submit_application",{
+   p_applicant_name:document.getElementById("name").value.trim(),
+   p_mobile:document.getElementById("mobile").value.trim(),
+   p_service:document.getElementById("service").value,
+   p_address:document.getElementById("address").value.trim(),
+   p_message:document.getElementById("message").value.trim()
+  });
+
+  if(error) throw error;
+
+  result.style.color="green";
+  result.textContent="आवेदन सफलतापूर्वक जमा हुआ! आवेदन नंबर: "+data;
+  this.reset();
+
+ }catch(error){
+  result.style.color="red";
+  result.textContent="आवेदन जमा नहीं हुआ: "+error.message;
+ }finally{
+  button.disabled=false;
+ }
+});
+</script>
+</body>
+</html>
