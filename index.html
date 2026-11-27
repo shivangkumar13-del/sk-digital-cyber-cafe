@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SK Digital Cyber Cafe | Customer Portal</title>
+<style>
+:root{--blue:#123b78;--light:#eef4ff;--green:#13834b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f3f6fb;color:#172033}
+header{background:linear-gradient(120deg,#123b78,#1769aa);color:white;padding:22px 16px;text-align:center}
+header h1{font-size:23px;margin:0 0 5px}header p{margin:0;opacity:.9}
+main{max-width:850px;margin:20px auto;padding:0 12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button,.tab{border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+.tab{background:#dce8fb;color:#123b78}.tab.active{background:var(--blue);color:white}
+.card{background:white;border-radius:14px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #142b5010}
+h2{font-size:19px;margin:0 0 14px;color:var(--blue)}label{display:block;font-weight:650;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}
+textarea{min-height:80px}.hint{font-size:13px;color:#5b6472}.hidden{display:none!important}
+button.secondary{background:#64748b}button.green{background:var(--green)}button.red{background:var(--red)}
+.notice{padding:12px;border-radius:9px;background:#fff7db;color:#684d00;margin:12px 0;font-size:14px}
+.success{background:#e7f7ed;color:#14532d}.error{background:#feeceb;color:#8a1c13}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.app{border:1px solid #dbe3ef;padding:12px;border-radius:10px;margin:10px 0}
+small{color:#64748b}.status{font-weight:700}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+a{color:#135ca8}@media(max-width:600px){.row{grid-template-columns:1fr}header h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><h1>SK DIGITAL CYBER CAFE</h1><p>ऑनलाइन आवेदन एवं सेवा केंद्र</p></header>
+<main>
+<div class="notice">यह पोर्टल सेटअप के बाद उपयोग करें। वास्तविक ग्राहक दस्तावेज़ तभी अपलोड करें जब Supabase सेटअप और परीक्षण पूरा हो जाए।</div>
+<div class="tabs">
+<button class="tab active" data-tab="customer">नया आवेदन</button>
+<button class="tab" data-tab="track">आवेदन स्थिति</button>
+<button class="tab" data-tab="admin">Admin Login</button>
+</div>
+<section id="customer" class="card">
+<h2>नया आवेदन जमा करें</h2>
+<form id="applyForm">
+<label>पूरा नाम *</label><input name="name" required maxlength="100">
+<div class="row"><div><label>मोबाइल नंबर *</label><input name="mobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div>
+<div><label>सेवा चुनें *</label><select name="service" required><option value="">सेवा चुनें</option>
+<option>आय, जाति, निवास प्रमाण पत्र</option><option>राशन कार्ड</option><option>Farmer ID</option><option>खतौनी संशोधन</option><option>आधार पता संशोधन</option><option>अन्य सेवा</option></select></div></div>
+<label>पता</label><textarea name="address" maxlength="500"></textarea>
+<label>दस्तावेज़ (PDF/JPG/PNG, प्रत्येक अधिकतम 5 MB)</label><input id="docs" type="file" multiple accept=".pdf,.jpg,.jpeg,.png">
+<p class="hint">केवल आवश्यक दस्तावेज़ चुनें। आवेदन जमा होने पर आवेदन संख्या मिलेगी।</p>
+<button id="submitBtn" class="green" type="submit">आवेदन जमा करें</button>
+</form><div id="applyMsg" aria-live="polite"></div>
+</section>
+<section id="track" class="card hidden">
+<h2>आवेदन की स्थिति देखें</h2>
+<label>आवेदन संख्या</label><input id="trackNo" placeholder="जैसे SK-2026-123456">
+<label>रजिस्टर्ड मोबाइल नंबर</label><input id="trackMobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+<button id="trackBtn">स्थिति देखें</button><div id="trackMsg"></div>
+<p class="hint">यह सुविधा तभी परिणाम दिखाएगी जब backend में सुरक्षित customer tracking व्यवस्था सक्षम की जाए।</p>
+</section>
+<section id="admin" class="card hidden">
+<h2>Admin Login</h2>
+<div id="loginBox">
+<label>Admin Email</label><input id="email" type="email" autocomplete="username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn">Login</button><div id="loginMsg"></div>
+<p class="hint">Admin account Supabase Dashboard → Authentication → Users में पहले बनाएं।</p>
+</div>
+<div id="adminBox" class="hidden">
+<div class="topline"><p id="adminWho"></p><button id="logoutBtn" class="secondary">Logout</button></div>
+<h2>आवेदन सूची</h2><button id="refreshBtn">Refresh</button><div id="adminApps"></div>
+</div>
+</section>
+<footer class="hint" style="text-align:center;padding:20px">SK Digital Cyber Cafe</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>
