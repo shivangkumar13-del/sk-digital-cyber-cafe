@@ -80,8 +80,7 @@ async function loadApplications() {
 
     const details = document.createElement('p');
     details.textContent =
-      `${app.applicant_name} | ${app.mobile} | ${app.service}`;
-
+  `आवेदन संख्या: SK2026${String(app.application_number).padStart(4,'0')} | ${app.applicant_name} | ${app.mobile} | ${app.service}`;
     const address = document.createElement('p');
     address.textContent = app.address || '';
 
