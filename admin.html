@@ -4,32 +4,459 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin Dashboard - SK Digital Cyber Cafe</title>
+<title>SK Digital Cyber Cafe - Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;font-family:Arial;background:#edf4fb;color:#123}
-header{background:#0756a5;color:white;padding:20px;text-align:center}
-main{max-width:650px;margin:25px auto;padding:15px}
-.card{background:white;padding:20px;border-radius:12px;margin:15px 0;box-shadow:0 3px 12px #0001}
-a{display:block;background:#0756a5;color:white;text-decoration:none;padding:14px;margin:10px 0;border-radius:8px;text-align:center}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#edf3fa;color:#172b46}
+header{background:linear-gradient(120deg,#06366d,#0877c9);color:white;padding:20px;text-align:center}
+header h2{margin:0}
+.container{max-width:1100px;margin:20px auto;padding:12px}
+.card{background:white;padding:18px;border-radius:13px;margin-bottom:16px;box-shadow:0 3px 12px #0001}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd6e2;border-radius:7px;font-size:15px}
+button{background:#0756a5;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer;margin:4px}
+button.red{background:#c62828}
+button.green{background:#16834a}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:15px}
+.tabs button{flex:1;min-width:105px}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#e8f1fb}
+.tablebox{overflow-x:auto}
+.hidden{display:none}
+.msg{padding:10px;background:#e8f5e9;border-radius:7px;margin:10px 0}
+.small{color:#667;font-size:13px}
+h3{color:#0756a5}
 </style>
 </head>
 <body>
+
 <header>
 <h2>SK DIGITAL CYBER CAFE</h2>
-<h3>Admin Dashboard</h3>
+<p>MASTER ADMIN DASHBOARD</p>
 </header>
-<main>
-<div class="card">
-<h3>Admin Panel</h3>
-<p>यहाँ से वेबसाइट के अलग-अलग पेज खोलें।</p>
-<a href="index.html">मुख्य वेबसाइट</a>
-<a href="applications.html">Online Applications</a>
-<a href="services.html">Services</a>
-<a href="documents.html">Documents</a>
-<a href="payment.html">Payment Details</a>
-<a href="customer.html">Customer Login</a>
-<a href="staff.html">Staff Login</a>
+
+<div class="container">
+
+<div class="card" id="loginBox">
+<h3>Admin Login</h3>
+<label>Email</label>
+<input type="email" id="email" value="officelinepro.3@gmail.com">
+<label>Password</label>
+<input type="password" id="password" placeholder="Admin Password">
+<button onclick="login()">Login करें</button>
+<p id="loginMsg"></p>
 </div>
-</main>
+
+<div id="dashboard" class="hidden">
+
+<div class="card">
+<b id="welcome">Welcome Admin</b>
+<button class="red" style="float:right" onclick="logout()">Logout</button>
+<p class="small">SK Digital Cyber Cafe Online - Management System</p>
+</div>
+
+<div class="tabs">
+<button onclick="showTab('home')">Dashboard</button>
+<button onclick="showTab('apps')">Applications</button>
+<button onclick="showTab('services')">Services</button>
+<button onclick="showTab('staff')">Staff</button>
+<button onclick="showTab('settings')">Website Settings</button>
+<button onclick="showTab('payments')">Payment Settings</button>
+</div>
+
+<div id="home" class="tab card">
+<h3>Admin Dashboard</h3>
+<p>आपका Master Admin Panel तैयार है।</p>
+<div id="stats">डेटा लोड हो रहा है...</div>
+</div>
+
+<div id="apps" class="tab card hidden">
+<h3>Online Applications</h3>
+<button onclick="loadApps()">Refresh</button>
+<div class="tablebox">
+<table>
+<thead><tr>
+<th>Application No.</th><th>नाम</th><th>मोबाइल</th>
+<th>Service</th><th>Status</th><th>Action</th>
+</tr></thead>
+<tbody id="appRows"></tbody>
+</table>
+</div>
+</div>
+
+<div id="services" class="tab card hidden">
+<h3>Services और Charges</h3>
+<input id="serviceId" type="hidden">
+<label>Service का नाम</label>
+<input id="serviceName" placeholder="जैसे आय प्रमाण पत्र">
+<label>Description</label>
+<input id="serviceDesc" placeholder="Service की जानकारी">
+<label>Charge (₹)</label>
+<input id="serviceCharge" type="number" min="0" placeholder="200">
+<label>स्थिति</label>
+<select id="serviceActive">
+<option value="true">Active</option>
+<option value="false">Inactive</option>
+</select>
+<button onclick="saveService()">Save Service</button>
+<button class="red" onclick="clearService()">Clear</button>
+<div class="tablebox">
+<table>
+<thead><tr><th>Service</th><th>Charge</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="serviceRows"></tbody>
+</table>
+</div>
+</div>
+
+<div id="staff" class="tab card hidden">
+<h3>Staff Management</h3>
+<p class="small">यहाँ केवल पहले से बने Supabase Auth User की Staff Profile जोड़ी जा सकती है। नया Login ID/Password बनाना अभी इस पेज से संभव नहीं है।</p>
+<label>Staff का Auth User UID</label>
+<input id="staffUid" placeholder="Supabase Authentication UID">
+<label>Staff Name</label>
+<input id="staffName" placeholder="Staff का नाम">
+<label>Staff Code</label>
+<input id="staffCode" placeholder="जैसे STAFF001">
+<label>स्थिति</label>
+<select id="staffActive">
+<option value="true">Active</option>
+<option value="false">Blocked</option>
+</select>
+<button onclick="saveStaff()">Staff Profile Save करें</button>
+<div class="tablebox">
+<table>
+<thead><tr><th>नाम</th><th>Code</th><th>स्थिति</th><th>Action</th></tr></thead>
+<tbody id="staffRows"></tbody>
+</table>
+</div>
+</div>
+
+<div id="settings" class="tab card hidden">
+<h3>Website Settings</h3>
+<label>Website Name</label>
+<input id="siteName">
+<label>Mobile Number</label>
+<input id="siteMobile">
+<label>Address</label>
+<textarea id="siteAddress"></textarea>
+<label>Logo URL</label>
+<input id="siteLogo">
+<label>Banner URL</label>
+<input id="siteBanner">
+<label>Primary Colour</label>
+<input id="siteColor" type="color" value="#0756a5">
+<button onclick="saveSettings()">Website Settings Save करें</button>
+</div>
+
+<div id="payments" class="tab card hidden">
+<h3>Payment Settings</h3>
+<label>Payment Method</label>
+<select id="payMethod">
+<option value="UPI">UPI</option>
+<option value="Bank">Bank Transfer</option>
+<option value="Other">Other</option>
+</select>
+<label>Display Name</label>
+<input id="payDisplay" placeholder="जैसे SK Digital Cyber Cafe">
+<label>UPI ID</label>
+<input id="upiId" placeholder="example@upi">
+<label>QR Image Path / URL</label>
+<input id="qrPath" placeholder="QR image URL">
+<label>Bank Name</label>
+<input id="bankName">
+<label>Account Holder Name</label>
+<input id="accountName">
+<label>Account Number</label>
+<input id="accountNumber">
+<label>IFSC Code</label>
+<input id="ifsc">
+<button onclick="savePayment()">Payment Details Save करें</button>
+<p class="small">QR Upload की सुविधा अलग से Storage सेटअप के बाद जोड़ी जाएगी।</p>
+<div class="tablebox">
+<table>
+<thead><tr><th>Method</th><th>Name</th><th>UPI ID</th><th>Status</th></tr></thead>
+<tbody id="paymentRows"></tbody>
+</table>
+</div>
+</div>
+
+<p id="message"></p>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://vbanawzfmubiezizuntg.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZj0B9';
+
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentAdmin = null;
+
+function msg(text){
+ document.getElementById('message').textContent=text;
+}
+
+function safe(value){
+ return String(value ?? '').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+async function login(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ document.getElementById('loginMsg').textContent='Login हो रहा है...';
+
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){
+  document.getElementById('loginMsg').textContent=error.message;
+  return;
+ }
+ await checkAdmin(data.user);
+}
+
+async function checkAdmin(user){
+ if(!user){
+  document.getElementById('loginBox').classList.remove('hidden');
+  document.getElementById('dashboard').classList.add('hidden');
+  return;
+ }
+
+ const {data,error}=await db
+ .from('admin_users')
+ .select('user_id,display_name,active')
+ .eq('user_id',user.id)
+ .eq('active',true)
+ .maybeSingle();
+
+ if(error || !data){
+  await db.auth.signOut();
+  document.getElementById('loginMsg').textContent=
+   'यह अकाउंट Master Admin नहीं है।';
+  return;
+ }
+
+ currentAdmin=user;
+ document.getElementById('loginBox').classList.add('hidden');
+ document.getElementById('dashboard').classList.remove('hidden');
+ document.getElementById('welcome').textContent=
+  'Welcome: '+(data.display_name || user.email);
+
+ await loadAll();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentAdmin=null;
+ location.reload();
+}
+
+function showTab(id){
+ document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ if(id==='apps')loadApps();
+ if(id==='services')loadServices();
+ if(id==='staff')loadStaff();
+ if(id==='settings')loadSettings();
+ if(id==='payments')loadPayments();
+}
+
+async function loadAll(){
+ await loadApps();
+ await loadServices();
+ await loadStaff();
+ await loadSettings();
+ await loadPayments();
+}
+
+async function loadApps(){
+ const {data,error}=await db.from('applications')
+  .select('*').order('created_at',{ascending:false});
+ if(error){msg(error.message);return;}
+
+ document.getElementById('stats').innerHTML=
+  'कुल Applications: <b>'+data.length+'</b>';
+
+ document.getElementById('appRows').innerHTML=data.map(a=>`
+ <tr>
+ <td>${safe(a.application_number)}</td>
+ <td>${safe(a.applicant_name)}</td>
+ <td>${safe(a.mobile)}</td>
+ <td>${safe(a.service)}</td>
+ <td>${safe(a.status)}</td>
+ <td>
+ <select id="status-${safe(a.id)}">
+ <option ${a.status==='Pending'?'selected':''}>Pending</option>
+ <option ${a.status==='Done'?'selected':''}>Done</option>
+ <option ${a.status==='Rejected'?'selected':''}>Rejected</option>
+ </select>
+ <button onclick="updateApp('${safe(a.id)}')">Update</button>
+ </td>
+ </tr>`).join('');
+}
+
+async function updateApp(id){
+ const status=document.getElementById('status-'+id).value;
+ const {error}=await db.from('applications')
+  .update({status}).eq('id',id);
+ msg(error?error.message:'Application Status Updated');
+ if(!error)loadApps();
+}
+
+async function loadServices(){
+ const {data,error}=await db.from('services')
+  .select('*').order('sort_order');
+ if(error){msg(error.message);return;}
+
+ document.getElementById('serviceRows').innerHTML=data.map(s=>`
+ <tr>
+ <td>${safe(s.name)}</td>
+ <td>₹${safe(s.charge)}</td>
+ <td>${s.active?'Active':'Inactive'}</td>
+ <td>
+ <button onclick="editService('${s.id}')">Edit</button>
+ <button class="red" onclick="deleteService('${s.id}')">Delete</button>
+ </td>
+ </tr>`).join('');
+}
+
+async function saveService(){
+ const id=document.getElementById('serviceId').value;
+ const item={
+  name:document.getElementById('serviceName').value.trim(),
+  description:document.getElementById('serviceDesc').value.trim(),
+  charge:Number(document.getElementById('serviceCharge').value),
+  active:document.getElementById('serviceActive').value==='true'
+ };
+ if(!item.name){msg('Service का नाम भरें');return;}
+ if(!Number.isFinite(item.charge)||item.charge<0){msg('सही Charge भरें');return;}
+
+ let result;
+ if(id)result=await db.from('services').update(item).eq('id',id);
+ else result=await db.from('services').insert(item);
+
+ msg(result.error?result.error.message:'Service Save हो गई');
+ if(!result.error){clearService();loadServices();}
+}
+
+async function editService(id){
+ const {data,error}=await db.from('services').select('*').eq('id',id).single();
+ if(error){msg(error.message);return;}
+ document.getElementById('serviceId').value=data.id;
+ document.getElementById('serviceName').value=data.name;
+ document.getElementById('serviceDesc').value=data.description||'';
+ document.getElementById('serviceCharge').value=data.charge;
+ document.getElementById('serviceActive').value=String(data.active);
+ showTab('services');
+}
+
+function clearService(){
+ ['serviceId','serviceName','serviceDesc','serviceCharge'].forEach(id=>{
+  document.getElementById(id).value='';
+ });
+ document.getElementById('serviceActive').value='true';
+}
+
+async function deleteService(id){
+ if(!confirm('क्या यह Service हटानी है?'))return;
+ const {error}=await db.from('services').delete().eq('id',id);
+ msg(error?error.message:'Service हट गई');
+ if(!error)loadServices();
+}
+
+async function loadStaff(){
+ const {data,error}=await db.from('staff_profiles').select('*');
+ if(error){msg(error.message);return;}
+ document.getElementById('staffRows').innerHTML=data.map(s=>`
+ <tr>
+ <td>${safe(s.staff_name)}</td>
+ <td>${safe(s.staff_code)}</td>
+ <td>${s.active?'Active':'Blocked'}</td>
+ <td><button onclick="toggleStaff('${s.user_id}',${!s.active})">
+ ${s.active?'Block':'Unblock'}</button></td>
+ </tr>`).join('');
+}
+
+async function saveStaff(){
+ const user_id=document.getElementById('staffUid').value.trim();
+ const staff_name=document.getElementById('staffName').value.trim();
+ const staff_code=document.getElementById('staffCode').value.trim();
+ const active=document.getElementById('staffActive').value==='true';
+ if(!user_id||!staff_name||!staff_code){msg('सभी Staff Details भरें');return;}
+
+ const {error}=await db.from('staff_profiles').upsert({
+  user_id,staff_name,staff_code,active
+ });
+ msg(error?error.message:'Staff Profile Save हो गई');
+ if(!error)loadStaff();
+}
+
+async function toggleStaff(id,active){
+ const {error}=await db.from('staff_profiles')
+  .update({active}).eq('user_id',id);
+ msg(error?error.message:'Staff Status Updated');
+ if(!error)loadStaff();
+}
+
+async function loadSettings(){
+ const {data,error}=await db.from('site_settings')
+  .select('*').eq('setting_key','website').maybeSingle();
+ if(error){msg(error.message);return;}
+ const v=data?.setting_value||{};
+ document.getElementById('siteName').value=v.site_name||'';
+ document.getElementById('siteMobile').value=v.mobile||'';
+ document.getElementById('siteAddress').value=v.address||'';
+ document.getElementById('siteLogo').value=v.logo_url||'';
+ document.getElementById('siteBanner').value=v.banner_url||'';
+ document.getElementById('siteColor').value=v.primary_color||'#0756a5';
+}
+
+async function saveSettings(){
+ const setting_value={
+  site_name:document.getElementById('siteName').value.trim(),
+  mobile:document.getElementById('siteMobile').value.trim(),
+  address:document.getElementById('siteAddress').value.trim(),
+  logo_url:document.getElementById('siteLogo').value.trim(),
+  banner_url:document.getElementById('siteBanner').value.trim(),
+  primary_color:document.getElementById('siteColor').value
+ };
+ const {error}=await db.from('site_settings').upsert({
+  setting_key:'website',setting_value,updated_at:new Date().toISOString()
+ });
+ msg(error?error.message:'Website Settings Save हो गईं');
+}
+
+async function loadPayments(){
+ const {data,error}=await db.from('payment_settings')
+  .select('*').order('updated_at',{ascending:false});
+ if(error){msg(error.message);return;}
+ document.getElementById('paymentRows').innerHTML=data.map(p=>`
+ <tr><td>${safe(p.method)}</td><td>${safe(p.display_name)}</td>
+ <td>${safe(p.upi_id)}</td><td>${p.active?'Active':'Inactive'}</td></tr>
+ `).join('');
+}
+
+async function savePayment(){
+ const item={
+  method:document.getElementById('payMethod').value,
+  display_name:document.getElementById('payDisplay').value.trim(),
+  upi_id:document.getElementById('upiId').value.trim()||null,
+  qr_image_path:document.getElementById('qrPath').value.trim()||null,
+  bank_name:document.getElementById('bankName').value.trim()||null,
+  account_name:document.getElementById('accountName').value.trim()||null,
+  account_number:document.getElementById('accountNumber').value.trim()||null,
+  ifsc:document.getElementById('ifsc').value.trim()||null,
+  active:true
+ };
+ const {error}=await db.from('payment_settings').insert(item);
+ msg(error?error.message:'Payment Settings Save हो गईं');
+ if(!error)loadPayments();
+}
+
+(async()=>{
+ const {data}=await db.auth.getSession();
+ await checkAdmin(data.session?.user||null);
+})();
+</script>
 </body>
 </html>
