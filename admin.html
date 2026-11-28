@@ -216,6 +216,7 @@ async function login(){
 }
 
 async function checkAdmin(user){
+async function checkAdmin(user){
  if(!user){
   document.getElementById('loginBox').classList.remove('hidden');
   document.getElementById('dashboard').classList.add('hidden');
@@ -223,16 +224,20 @@ async function checkAdmin(user){
  }
 
  const {data,error}=await db
- .from('admin_users')
- .select('user_id,display_name,active')
- .eq('user_id',user.id)
- .eq('active',true)
- .maybeSingle();
+  .from('admin_users')
+  .select('user_id,display_name,active')
+  .eq('user_id',user.id)
+  .maybeSingle();
 
- if(error || !data){
-  await db.auth.signOut();
+ if(error){
   document.getElementById('loginMsg').textContent=
-   'यह अकाउंट Master Admin नहीं है।';
+   'Admin Check Error: '+error.message;
+  return;
+ }
+
+ if(!data || data.active !== true){
+  document.getElementById('loginMsg').textContent=
+   'Admin record नहीं मिला या inactive है।';
   return;
  }
 
