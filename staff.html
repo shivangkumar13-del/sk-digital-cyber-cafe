@@ -148,7 +148,21 @@ if(hashParams.get('error')){
 }
 
 db.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY'){
+  const type=new URLSearchParams(
+    window.location.hash.substring(1)
+  ).get('type');
+
+  if(session && (event==='PASSWORD_RECOVERY' || type==='recovery')){
+    showResetPage();
+  }
+});
+
+db.auth.getSession().then(({data,error})=>{
+  const type=new URLSearchParams(
+    window.location.hash.substring(1)
+  ).get('type');
+
+  if(!error && data.session && type==='recovery'){
     showResetPage();
   }
 });
