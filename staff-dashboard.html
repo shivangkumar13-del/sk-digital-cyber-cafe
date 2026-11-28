@@ -55,6 +55,25 @@ h3{color:#0756a5;margin-top:0}
  <button onclick="logout()">Logout</button>
 </header>
 
+<div class="card">
+  <h3>नया ग्राहक आवेदन</h3>
+
+  <input id="appName" placeholder="ग्राहक का नाम">
+  <input id="appMobile" placeholder="मोबाइल नंबर" type="tel">
+  <input id="appService" placeholder="कौन-सी सेवा चाहिए?">
+  <input id="appAddress" placeholder="पूरा पता">
+  <textarea id="appMessage" placeholder="अन्य जानकारी"></textarea>
+
+  <button onclick="addApplication()">आवेदन जमा करें</button>
+  <p id="appMsg"></p>
+</div>
+
+<div class="card">
+  <h3>मेरे द्वारा भरे गए आवेदन</h3>
+  <button onclick="loadApplications()">आवेदन Refresh करें</button>
+  <div id="applicationList">आवेदन लोड हो रहे हैं...</div>
+</div>
+ 
 <main>
 
 <div class="card">
