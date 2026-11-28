@@ -4,289 +4,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SK Digital Cyber Cafe - 3D Admin Panel</title>
-
+<meta name="theme-color" content="#fff5e8">
+<title>SK Digital Cyber Cafe - Master Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
 onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 
 <style>
 *{box-sizing:border-box}
-
 :root{
- --blue:#087bd1;
- --dark:#06264a;
- --gold:#f4bd48;
- --light:#edf3fa;
+ --orange:#f07825;
+ --orange2:#ff9b42;
+ --green:#168653;
+ --dark:#29352d;
+ --cream:#fff8ef;
+ --light:#fffdf9;
+ --border:#f0dfcc;
+ --muted:#788078;
 }
-
 body{
- margin:0;
- font-family:Arial,sans-serif;
- background:
- radial-gradient(circle at 10% 5%,#d5eaff,transparent 35%),
- linear-gradient(135deg,#eaf2fc,#dceafa,#f4f8ff);
- color:#172b46;
- min-height:100vh;
+ margin:0;font-family:Arial,sans-serif;
+ background:radial-gradient(circle at 10% 0%,#ffe2c3,transparent 35%),
+ linear-gradient(135deg,#fff8ef,#f8f2e8,#fffdf9);
+ color:var(--dark);min-height:100vh;
 }
-
 header{
- background:linear-gradient(120deg,#031a36,#0756a5,#0789df);
- color:white;
- padding:24px 15px;
- text-align:center;
- box-shadow:0 8px 25px #00152e55,inset 0 -3px 0 var(--gold);
- border-bottom:2px solid var(--gold);
+ background:linear-gradient(120deg,#bd501b,#f07825,#ffad58);
+ color:white;padding:23px 14px;text-align:center;
+ box-shadow:0 7px 22px #71350d33;
+ border-bottom:4px solid #f5c36d;
 }
-
-header h2{
- margin:0;
- font-size:25px;
- letter-spacing:1.5px;
- text-shadow:0 3px 8px #0008;
-}
-
-header p{
- margin:9px 0 0;
- color:#ffdf91;
- letter-spacing:2px;
- font-size:13px;
-}
-
-.container{
- max-width:1200px;
- margin:22px auto;
- padding:12px;
-}
-
+header h2{margin:0;font-size:24px;letter-spacing:1px;text-shadow:0 2px 5px #71350d66}
+header p{margin:8px 0 0;color:#fff0d7;letter-spacing:2px;font-size:12px}
+.container{max-width:1250px;margin:22px auto;padding:12px}
 .card{
- background:linear-gradient(145deg,#ffffff,#f0f6ff);
- padding:20px;
- border-radius:17px;
- margin-bottom:18px;
- border:1px solid #ffffff;
- box-shadow:
- 8px 8px 18px #9aafc755,
- -5px -5px 14px #ffffff;
+ background:linear-gradient(145deg,#fff,#fff8ef);
+ padding:20px;border-radius:18px;margin-bottom:18px;
+ border:1px solid #fff;box-shadow:7px 8px 20px #9b704022;
 }
-
 input,textarea,select{
- width:100%;
- padding:12px;
- margin:7px 0 13px;
- border:1px solid #c8d7e9;
- border-radius:9px;
- font-size:15px;
- background:#f9fcff;
- color:#172b46;
- outline:none;
+ width:100%;padding:12px;margin:7px 0 13px;
+ border:1px solid var(--border);border-radius:10px;
+ font-size:15px;background:#fffdf9;color:var(--dark);outline:none;
 }
-
 input:focus,textarea:focus,select:focus{
- border-color:#087bd1;
- box-shadow:0 0 0 3px #087bd122;
+ border-color:var(--orange);box-shadow:0 0 0 3px #f0782520;
 }
-
 button{
- background:linear-gradient(145deg,#1597ed,#0753a1);
- color:white;
- border:1px solid #ffffff44;
- padding:12px 17px;
- border-radius:10px;
- cursor:pointer;
- margin:4px;
- font-weight:bold;
- box-shadow:4px 5px 9px #001d3d35,inset 1px 1px 2px #ffffff66;
- transition:.25s;
+ background:linear-gradient(145deg,#ff9845,#e86b1e);
+ color:white;border:0;padding:12px 17px;border-radius:10px;
+ cursor:pointer;margin:4px;font-weight:bold;
+ box-shadow:3px 5px 10px #8d481f2c;transition:.2s;
 }
-
-button:hover{
- transform:translateY(-3px);
- box-shadow:0 8px 17px #001d3d44;
-}
-
-button:active{
- transform:translateY(1px);
-}
-
-button.red{
- background:linear-gradient(145deg,#f04444,#a31313);
-}
-
-button.green{
- background:linear-gradient(145deg,#24b96b,#08713d);
-}
-
-button:disabled{
- opacity:.6;
- cursor:not-allowed;
- transform:none;
-}
-
+button:hover{transform:translateY(-2px);filter:brightness(1.04)}
+button:active{transform:translateY(1px)}
+button.green{background:linear-gradient(145deg,#27a66b,#117346)}
+button.red{background:linear-gradient(145deg,#ed6260,#b92e2b)}
+button.dark{background:linear-gradient(145deg,#59665c,#303c33)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .tabs{
- display:flex;
- flex-wrap:wrap;
- gap:8px;
- margin-bottom:18px;
- padding:12px;
- border-radius:15px;
- background:linear-gradient(145deg,#09294d,#061b34);
- box-shadow:5px 6px 14px #00152e44,inset 1px 1px 3px #ffffff22;
+ display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;
+ padding:12px;border-radius:15px;
+ background:linear-gradient(135deg,#35443a,#202d25);
+ box-shadow:0 6px 16px #26372c33;
 }
-
-.tabs button{
- flex:1;
- min-width:105px;
-}
-
-table{
- width:100%;
- border-collapse:collapse;
- min-width:600px;
-}
-
-th,td{
- padding:12px;
- border-bottom:1px solid #dce5ef;
- text-align:left;
-}
-
-th{
- background:linear-gradient(120deg,#0756a5,#0b83d4);
- color:white;
-}
-
-tr:hover td{
- background:#eaf4ff;
-}
-
-.tablebox{
- overflow-x:auto;
- border-radius:10px;
-}
-
-.hidden{
- display:none!important;
-}
-
-.msg{
- padding:10px;
- background:#e8f5e9;
- border-radius:7px;
- margin:10px 0;
-}
-
-.small{
- color:#667;
- font-size:13px;
-}
-
-h3{
- color:#0756a5;
-}
-
-.stats-grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
- gap:15px;
- margin:18px 0;
-}
-
+.tabs button{flex:1;min-width:115px}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:12px;border-bottom:1px solid #eee2d4;text-align:left}
+th{background:#f07825;color:white}
+tr:hover td{background:#fff4e7}
+.tablebox{overflow-x:auto;border-radius:11px}
+.hidden{display:none!important}
+.msg{padding:11px;background:#e7f7ed;border-radius:8px;margin:10px 0;color:#17613b}
+.small{color:var(--muted);font-size:13px}
+h3{color:#b9571d}
+.section-heading{border-bottom:2px solid #f2dfca;padding-bottom:10px}
+hr{border:0;border-top:1px solid #eadbca;margin:22px 0}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;margin:18px 0}
 .stat-card{
- position:relative;
- overflow:hidden;
- padding:22px 13px;
- text-align:center;
- border-radius:16px;
- color:white;
- background:linear-gradient(145deg,#164f85,#06294e);
- border:1px solid #8ac9ff66;
- box-shadow:
- 7px 8px 16px #001b3c44,
- inset 2px 2px 5px #ffffff22,
- inset -3px -3px 7px #00152e55;
- transition:.25s;
+ padding:22px 13px;text-align:center;border-radius:16px;color:white;
+ background:linear-gradient(145deg,#f28a37,#d95e1c);
+ box-shadow:5px 7px 15px #9d541f33;
 }
-
-.stat-card:hover{
- transform:translateY(-6px);
- box-shadow:0 13px 23px #001b3c44;
-}
-
-.stat-card span{
- display:block;
- font-size:13px;
- color:#d5eaff;
-}
-
-.stat-card strong{
- display:block;
- font-size:30px;
- margin-top:12px;
- color:#ffda83;
- text-shadow:0 3px 8px #0008;
-}
-
+.stat-card:nth-child(even){background:linear-gradient(145deg,#269b68,#11623e)}
+.stat-card span{display:block;font-size:13px;color:#fff4e7}
+.stat-card strong{display:block;font-size:30px;margin-top:10px;color:#fff}
 .welcome-card{
- background:linear-gradient(125deg,#061d3b,#0756a5,#087ed0);
- color:white;
- border:1px solid #8bcaff88;
- box-shadow:0 10px 24px #001b3c44,inset 0 2px 5px #ffffff22;
+ background:linear-gradient(120deg,#34443a,#536b4d,#e17a2b);
+ color:white;border:0;box-shadow:0 9px 23px #394d3633;
 }
-
-.welcome-card b{
- font-size:19px;
- color:#ffdc88;
-}
-
-.welcome-card p{
- color:#d8ebff;
-}
-
+.welcome-card b{font-size:19px;color:#ffe2a8}
+.welcome-card p{color:#fff3df}
 .staff-report-btn{
- display:block;
- margin:18px auto 5px;
- max-width:360px;
- padding:17px;
- text-align:center;
- text-decoration:none;
- color:#172b45;
- font-size:18px;
- font-weight:bold;
- border-radius:14px;
- background:linear-gradient(120deg,#ffe49a,#f4bd48,#d99a22);
- border:1px solid #fff0b8;
- box-shadow:0 7px 16px #00152e55,inset 0 2px 4px #ffffff99;
- transition:.25s;
+ display:block;margin:18px auto 5px;max-width:360px;padding:15px;
+ text-align:center;text-decoration:none;color:#59351b;font-size:17px;
+ font-weight:bold;border-radius:13px;
+ background:linear-gradient(120deg,#ffe7a5,#f5bd59);
+ box-shadow:0 6px 14px #54391e33;
 }
-
-.staff-report-btn:hover{
- transform:translateY(-4px);
- box-shadow:0 12px 22px #00152e66;
-}
-
-.section-heading{
- border-bottom:2px solid #dce9f8;
- padding-bottom:10px;
-}
-
-hr{
- border:0;
- border-top:1px solid #dce5ef;
- margin:22px 0;
-}
-
-@media(max-width:600px){
- header h2{font-size:20px}
- .container{padding:8px}
- .card{padding:14px}
+.chat-layout{display:grid;grid-template-columns:310px 1fr;gap:14px;min-height:470px}
+.chat-list{border:1px solid var(--border);border-radius:12px;overflow:auto;max-height:560px;background:#fff}
+.chat-person{padding:13px;border-bottom:1px solid #f0e4d8;cursor:pointer}
+.chat-person:hover,.chat-person.active{background:#fff0df}
+.chat-person b{display:block;color:#a94f1c;margin-bottom:5px}
+.chat-person small{color:var(--muted)}
+.chat-window{border:1px solid var(--border);border-radius:12px;background:#fffdf9;display:flex;flex-direction:column;min-height:470px}
+.chat-head{padding:13px;background:#fff0df;border-radius:12px 12px 0 0;font-weight:bold}
+.chat-messages{padding:14px;flex:1;overflow:auto;max-height:430px}
+.bubble{max-width:82%;padding:11px 13px;margin:9px 0;border-radius:13px;overflow-wrap:anywhere}
+.bubble.customer{background:#f0eee8;margin-right:auto}
+.bubble.operator{background:#e0f4e7;margin-left:auto}
+.bubble small{display:block;margin-top:6px;color:#788078;font-size:11px}
+.chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border)}
+.chat-compose textarea{margin:0;min-height:48px;resize:vertical}
+.chat-compose button{min-width:90px}
+@media(max-width:700px){
+ header h2{font-size:20px}.container{padding:8px}.card{padding:14px}
  .tabs button{min-width:42%;font-size:12px;padding:11px 5px}
- .stat-card{padding:17px 8px}
- .stat-card strong{font-size:25px}
- .staff-report-btn{font-size:16px}
+ .stat-card{padding:17px 8px}.stat-card strong{font-size:25px}
+ .chat-layout{grid-template-columns:1fr}
+ .chat-list{max-height:220px}
+ .chat-window{min-height:400px}
+ .chat-compose{flex-direction:column}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -295,250 +136,173 @@ hr{
 </header>
 
 <div class="container">
-
 <div class="card" id="loginBox">
-<h3>🔐 Admin Login</h3>
-
+<h3>🔐 Master Admin Login</h3>
 <label>Email</label>
 <input type="email" id="email" value="officelinepro.3@gmail.com">
-
 <label>Password</label>
 <input type="password" id="password" placeholder="Admin Password">
-
 <button onclick="login()">Login करें ➜</button>
-
 <p id="loginMsg"></p>
 </div>
 
 <div id="dashboard" class="hidden">
-
 <div class="card welcome-card">
 <b id="welcome">Welcome Admin</b>
-
 <button class="red" style="float:right" onclick="logout()">Logout</button>
-
 <p>SK Digital Cyber Cafe Online - Management System</p>
-
-<a href="staff-reports.html" class="staff-report-btn">
-📊 STAFF REPORTS
-</a>
+<a href="staff-reports.html" class="staff-report-btn">📊 STAFF REPORTS</a>
 </div>
 
 <div class="tabs">
 <button onclick="showTab('home')">🏠 Dashboard</button>
 <button onclick="showTab('apps')">📋 Applications</button>
+<button onclick="showTab('chat')">💬 Live Chat <span id="chatCount"></span></button>
 <button onclick="showTab('services')">🛠 Services</button>
 <button onclick="showTab('staff')">👥 Staff</button>
-<button onclick="showTab('settings')">⚙ Website Settings</button>
+<button onclick="showTab('settings')">⚙ Settings</button>
 <button onclick="showTab('payments')">💳 Payments</button>
 </div>
 
 <div id="home" class="tab card">
 <h3>📊 Admin Dashboard</h3>
-
 <p>आपका Master Admin Panel तैयार है।</p>
-
 <div id="stats">डेटा लोड हो रहा है...</div>
-
 <button onclick="loadAll()">🔄 Refresh Dashboard</button>
 </div>
 
 <div id="apps" class="tab card hidden">
 <h3>📋 Online Applications</h3>
-
 <button onclick="loadApps()">Refresh</button>
-
 <div class="tablebox">
 <table>
-<thead>
-<tr>
-<th>Application No.</th>
-<th>नाम</th>
-<th>मोबाइल</th>
-<th>Service</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
+<thead><tr>
+<th>Application No.</th><th>नाम</th><th>मोबाइल</th>
+<th>Service</th><th>Status</th><th>Action</th>
+</tr></thead>
 <tbody id="appRows"></tbody>
 </table>
 </div>
 </div>
 
+<div id="chat" class="tab card hidden">
+<h3>💬 Customer Live Chat</h3>
+<p class="small">Customer के मैसेज यहाँ देखें और जवाब दें।</p>
+<div class="chat-layout">
+<div>
+<button onclick="loadChats()">🔄 Refresh Chats</button>
+<div class="chat-list" id="chatList">
+<div class="chat-person">Chats लोड हो रहे हैं...</div>
+</div>
+</div>
+<div class="chat-window">
+<div class="chat-head" id="chatTitle">पहले Customer चुनें</div>
+<div class="chat-messages" id="chatMessages">
+<p class="small">Customer की बातचीत यहाँ दिखाई देगी।</p>
+</div>
+<div class="chat-compose">
+<textarea id="adminReply" placeholder="अपना जवाब लिखें..."></textarea>
+<button onclick="sendAdminReply()">भेजें ➤</button>
+</div>
+</div>
+</div>
+</div>
+
 <div id="services" class="tab card hidden">
 <h3>🛠 Services और Charges</h3>
-
 <input id="serviceId" type="hidden">
-
 <label>Service का नाम</label>
 <input id="serviceName" placeholder="जैसे आय प्रमाण पत्र">
-
 <label>Description</label>
 <input id="serviceDesc" placeholder="Service की जानकारी">
-
 <label>Charge (₹)</label>
 <input id="serviceCharge" type="number" min="0" placeholder="200">
-
 <label>स्थिति</label>
 <select id="serviceActive">
 <option value="true">Active</option>
 <option value="false">Inactive</option>
 </select>
-
 <button onclick="saveService()">Save Service</button>
-<button class="red" onclick="clearService()">Clear</button>
-
+<button class="dark" onclick="clearService()">Clear</button>
 <div class="tablebox">
-<table>
-<thead>
-<tr><th>Service</th><th>Charge</th><th>Status</th><th>Action</th></tr>
-</thead>
-<tbody id="serviceRows"></tbody>
-</table>
+<table><thead><tr><th>Service</th><th>Charge</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="serviceRows"></tbody></table>
 </div>
 </div>
 
 <div id="staff" class="tab card hidden">
 <h3>👥 Staff Management</h3>
-
 <h3 class="section-heading">नए Staff Registration Requests</h3>
-
 <button onclick="loadStaffRequests()">Refresh Requests</button>
-
 <div class="tablebox">
-<table>
-<thead>
-<tr>
-<th>नाम</th>
-<th>मोबाइल</th>
-<th>Email</th>
-<th>पता</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="staffRequestRows"></tbody>
-</table>
+<table><thead><tr>
+<th>नाम</th><th>मोबाइल</th><th>Email</th><th>पता</th><th>Status</th><th>Action</th>
+</tr></thead><tbody id="staffRequestRows"></tbody></table>
 </div>
-
 <hr>
-
 <h3 class="section-heading">Approved Staff List</h3>
-
 <label>Staff का Auth User UID</label>
 <input id="staffUid" placeholder="Supabase Authentication UID">
-
 <label>Staff Name</label>
 <input id="staffName" placeholder="Staff का नाम">
-
 <label>Staff Code</label>
 <input id="staffCode" placeholder="जैसे STAFF001">
-
 <label>स्थिति</label>
-<select id="staffActive">
-<option value="true">Active</option>
-<option value="false">Blocked</option>
-</select>
-
+<select id="staffActive"><option value="true">Active</option><option value="false">Blocked</option></select>
 <button onclick="saveStaff()">Staff Profile Save करें</button>
-
 <div class="tablebox">
-<table>
-<thead>
-<tr><th>नाम</th><th>Code</th><th>स्थिति</th><th>Action</th></tr>
-</thead>
-<tbody id="staffRows"></tbody>
-</table>
+<table><thead><tr><th>नाम</th><th>Code</th><th>स्थिति</th><th>Action</th></tr></thead>
+<tbody id="staffRows"></tbody></table>
 </div>
 </div>
 
 <div id="settings" class="tab card hidden">
 <h3>⚙ Website Settings</h3>
-
-<label>Website Name</label>
-<input id="siteName">
-
-<label>Mobile Number</label>
-<input id="siteMobile">
-
-<label>Address</label>
-<textarea id="siteAddress"></textarea>
-
-<label>Logo URL</label>
-<input id="siteLogo">
-
-<label>Banner URL</label>
-<input id="siteBanner">
-
-<label>Primary Colour</label>
-<input id="siteColor" type="color" value="#0756a5">
-
+<label>Website Name</label><input id="siteName">
+<label>Mobile Number</label><input id="siteMobile">
+<label>Address</label><textarea id="siteAddress"></textarea>
+<label>Logo URL</label><input id="siteLogo">
+<label>Banner URL</label><input id="siteBanner">
+<label>Primary Colour</label><input id="siteColor" type="color" value="#f07825">
 <button onclick="saveSettings()">Website Settings Save करें</button>
 </div>
 
 <div id="payments" class="tab card hidden">
 <h3>💳 Payment Settings</h3>
-
 <label>Payment Method</label>
-<select id="payMethod">
-<option value="UPI">UPI</option>
-<option value="Bank">Bank Transfer</option>
-<option value="Other">Other</option>
-</select>
-
-<label>Display Name</label>
-<input id="payDisplay" placeholder="जैसे SK Digital Cyber Cafe">
-
-<label>UPI ID</label>
-<input id="upiId" placeholder="example@upi">
-
-<label>QR Image Path / URL</label>
-<input id="qrPath" placeholder="QR image URL">
-
-<label>Bank Name</label>
-<input id="bankName">
-
-<label>Account Holder Name</label>
-<input id="accountName">
-
-<label>Account Number</label>
-<input id="accountNumber">
-
-<label>IFSC Code</label>
-<input id="ifsc">
-
+<select id="payMethod"><option value="UPI">UPI</option><option value="Bank">Bank Transfer</option><option value="Other">Other</option></select>
+<label>Display Name</label><input id="payDisplay" placeholder="जैसे SK Digital Cyber Cafe">
+<label>UPI ID</label><input id="upiId" placeholder="example@upi">
+<label>QR Image Path / URL</label><input id="qrPath" placeholder="QR image URL">
+<label>Bank Name</label><input id="bankName">
+<label>Account Holder Name</label><input id="accountName">
+<label>Account Number</label><input id="accountNumber">
+<label>IFSC Code</label><input id="ifsc">
 <button onclick="savePayment()">Payment Details Save करें</button>
-
-<p class="small">QR Upload की सुविधा अलग से Storage सेटअप के बाद जोड़ी जाएगी।</p>
-
+<p class="small">QR Upload की सुविधा Storage सेटअप के बाद जोड़ी जा सकती है।</p>
 <div class="tablebox">
-<table>
-<thead>
-<tr><th>Method</th><th>Name</th><th>UPI ID</th><th>Status</th></tr>
-</thead>
-<tbody id="paymentRows"></tbody>
-</table>
+<table><thead><tr><th>Method</th><th>Name</th><th>UPI ID</th><th>Status</th></tr></thead>
+<tbody id="paymentRows"></tbody></table>
 </div>
 </div>
 
 <p id="message"></p>
-
 </div>
 </div>
 
 <script>
-const SUPABASE_URL = 'https://vbanawzfmubiezizuntg.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
-
-const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentAdmin = null;
-
+const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co';
+const SUPABASE_KEY='sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentAdmin=null;
+let selectedCustomer=null;
+let chatChannel=null;
+ 
 function msg(text){
  document.getElementById('message').textContent=text;
 }
-
 function safe(value){
- return String(value ?? '').replace(/[&<>"']/g,c=>({
+ return String(value??'').replace(/[&<>"']/g,c=>({
  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
  })[c]);
 }
@@ -547,14 +311,11 @@ async function login(){
  const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
  document.getElementById('loginMsg').textContent='Login हो रहा है...';
-
  const {data,error}=await db.auth.signInWithPassword({email,password});
-
  if(error){
   document.getElementById('loginMsg').textContent=error.message;
   return;
  }
-
  await checkAdmin(data.user);
 }
 
@@ -564,37 +325,28 @@ async function checkAdmin(user){
   document.getElementById('dashboard').classList.add('hidden');
   return;
  }
-
- const {data,error}=await db
-  .from('admin_users')
+ const {data,error}=await db.from('admin_users')
   .select('user_id,display_name,active')
-  .eq('user_id',user.id)
-  .maybeSingle();
-
+  .eq('user_id',user.id).maybeSingle();
  if(error){
-  document.getElementById('loginMsg').textContent=
-   'Admin Check Error: '+error.message;
+  document.getElementById('loginMsg').textContent='Admin Check Error: '+error.message;
   return;
  }
-
- if(!data || data.active !== true){
-  document.getElementById('loginMsg').textContent=
-   'Admin record नहीं मिला या inactive है।';
+ if(!data||data.active!==true){
+  document.getElementById('loginMsg').textContent='Admin record नहीं मिला या inactive है।';
   return;
  }
-
  currentAdmin=user;
-
  document.getElementById('loginBox').classList.add('hidden');
  document.getElementById('dashboard').classList.remove('hidden');
-
- document.getElementById('welcome').textContent=
-  'Welcome: '+(data.display_name || user.email);
-
+ document.getElementById('welcome').textContent='Welcome: '+(data.display_name||user.email);
  await loadAll();
+ await loadChats();
+ startChatRealtime();
 }
 
 async function logout(){
+ if(chatChannel)await db.removeChannel(chatChannel);
  await db.auth.signOut();
  currentAdmin=null;
  location.reload();
@@ -603,11 +355,10 @@ async function logout(){
 function showTab(id){
  document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
  document.getElementById(id).classList.remove('hidden');
-
  if(id==='apps')loadApps();
+ if(id==='chat')loadChats();
  if(id==='services')loadServices();
- if(id==='staff')loadStaff();
- if(id==='staff')loadStaffRequests();
+ if(id==='staff'){loadStaff();loadStaffRequests();}
  if(id==='settings')loadSettings();
  if(id==='payments')loadPayments();
 }
@@ -623,36 +374,19 @@ async function loadAll(){
 async function loadApps(){
  const {data,error}=await db.from('applications')
   .select('*').order('created_at',{ascending:false});
-
  if(error){msg(error.message);return;}
-
  const apps=data||[];
-
  const total=apps.length;
  const pending=apps.filter(a=>a.status==='Pending').length;
  const done=apps.filter(a=>a.status==='Done').length;
  const rejected=apps.filter(a=>a.status==='Rejected').length;
-
  document.getElementById('stats').innerHTML=`
  <div class="stats-grid">
-  <div class="stat-card">
-   <span>📋 कुल Applications</span>
-   <strong>${total}</strong>
-  </div>
-  <div class="stat-card">
-   <span>⏳ Pending Applications</span>
-   <strong>${pending}</strong>
-  </div>
-  <div class="stat-card">
-   <span>✅ Completed Applications</span>
-   <strong>${done}</strong>
-  </div>
-  <div class="stat-card">
-   <span>❌ Rejected Applications</span>
-   <strong>${rejected}</strong>
-  </div>
+  <div class="stat-card"><span>📋 कुल Applications</span><strong>${total}</strong></div>
+  <div class="stat-card"><span>⏳ Pending</span><strong>${pending}</strong></div>
+  <div class="stat-card"><span>✅ Completed</span><strong>${done}</strong></div>
+  <div class="stat-card"><span>❌ Rejected</span><strong>${rejected}</strong></div>
  </div>`;
-
  document.getElementById('appRows').innerHTML=apps.map(a=>`
  <tr>
  <td>${safe(a.application_number)}</td>
@@ -673,67 +407,47 @@ async function loadApps(){
 
 async function updateApp(id){
  const status=document.getElementById('status-'+id).value;
-
- const {error}=await db.from('applications')
-  .update({status}).eq('id',id);
-
+ const {error}=await db.from('applications').update({status}).eq('id',id);
  msg(error?error.message:'Application Status Updated');
-
  if(!error)loadApps();
 }
 
 async function loadServices(){
- const {data,error}=await db.from('services')
-  .select('*').order('sort_order');
-
+ const {data,error}=await db.from('services').select('*').order('sort_order');
  if(error){msg(error.message);return;}
-
  document.getElementById('serviceRows').innerHTML=(data||[]).map(s=>`
- <tr>
- <td>${safe(s.name)}</td>
- <td>₹${safe(s.charge)}</td>
- <td>${s.active?'Active':'Inactive'}</td>
- <td>
+ <tr><td>${safe(s.name)}</td><td>₹${safe(s.charge)}</td>
+ <td>${s.active?'Active':'Inactive'}</td><td>
  <button onclick="editService('${s.id}')">Edit</button>
  <button class="red" onclick="deleteService('${s.id}')">Delete</button>
- </td>
- </tr>`).join('')||'<tr><td colspan="4">कोई Service नहीं है।</td></tr>';
+ </td></tr>`).join('')||'<tr><td colspan="4">कोई Service नहीं है।</td></tr>';
 }
 
 async function saveService(){
  const id=document.getElementById('serviceId').value;
-
  const item={
   name:document.getElementById('serviceName').value.trim(),
   description:document.getElementById('serviceDesc').value.trim(),
   charge:Number(document.getElementById('serviceCharge').value),
   active:document.getElementById('serviceActive').value==='true'
  };
-
  if(!item.name){msg('Service का नाम भरें');return;}
  if(!Number.isFinite(item.charge)||item.charge<0){msg('सही Charge भरें');return;}
-
- let result;
-
- if(id)result=await db.from('services').update(item).eq('id',id);
- else result=await db.from('services').insert(item);
-
+ const result=id
+  ?await db.from('services').update(item).eq('id',id)
+  :await db.from('services').insert(item);
  msg(result.error?result.error.message:'Service Save हो गई');
-
  if(!result.error){clearService();loadServices();}
 }
 
 async function editService(id){
  const {data,error}=await db.from('services').select('*').eq('id',id).single();
-
  if(error){msg(error.message);return;}
-
  document.getElementById('serviceId').value=data.id;
  document.getElementById('serviceName').value=data.name;
  document.getElementById('serviceDesc').value=data.description||'';
  document.getElementById('serviceCharge').value=data.charge;
  document.getElementById('serviceActive').value=String(data.active);
-
  showTab('services');
 }
 
@@ -741,125 +455,75 @@ function clearService(){
  ['serviceId','serviceName','serviceDesc','serviceCharge'].forEach(id=>{
   document.getElementById(id).value='';
  });
-
  document.getElementById('serviceActive').value='true';
 }
 
 async function deleteService(id){
  if(!confirm('क्या यह Service हटानी है?'))return;
-
  const {error}=await db.from('services').delete().eq('id',id);
-
  msg(error?error.message:'Service हट गई');
-
  if(!error)loadServices();
 }
 
 async function loadStaffRequests(){
  const tbody=document.getElementById('staffRequestRows');
-
  tbody.innerHTML='<tr><td colspan="6">लोड हो रहा है...</td></tr>';
-
  const {data,error}=await db.from('staff_requests')
-  .select('*')
-  .order('created_at',{ascending:false});
-
+  .select('*').order('created_at',{ascending:false});
  if(error){
   tbody.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';
   return;
  }
-
- if(!data.length){
+ if(!data||!data.length){
   tbody.innerHTML='<tr><td colspan="6">कोई Registration Request नहीं है।</td></tr>';
   return;
  }
-
  tbody.innerHTML=data.map(r=>`
- <tr>
- <td>${safe(r.full_name)}</td>
- <td>${safe(r.mobile)}</td>
- <td>${safe(r.email)}</td>
- <td>${safe(r.address)}</td>
- <td>${safe(r.status)}</td>
- <td>
+ <tr><td>${safe(r.full_name)}</td><td>${safe(r.mobile)}</td>
+ <td>${safe(r.email)}</td><td>${safe(r.address)}</td><td>${safe(r.status)}</td><td>
  ${r.status==='Pending'?`
  <button class="green" onclick="approveStaff('${r.id}')">Approve</button>
- <button class="red" onclick="rejectStaff('${r.id}')">Reject</button>
- `:'-'}
- </td>
- </tr>`).join('');
+ <button class="red" onclick="rejectStaff('${r.id}')">Reject</button>`:'-'}
+ </td></tr>`).join('');
 }
 
 async function approveStaff(id){
  if(!confirm('इस Staff को मंजूरी देनी है?'))return;
-
  msg('Staff Approval हो रहा है...');
-
  const {data:{session}}=await db.auth.getSession();
-
- const {data,error}=await db.functions.invoke(
-  'approve-staff-request',
-  {
-   body:{request_id:id},
-   headers:{Authorization:'Bearer '+session.access_token}
-  }
- );
-
+ const {data,error}=await db.functions.invoke('approve-staff-request',{
+  body:{request_id:id},
+  headers:{Authorization:'Bearer '+session.access_token}
+ });
  if(error){
   let detail=error.message;
-
-  try{
-   const body=await error.context.json();
-   detail=JSON.stringify(body);
-  }catch(e){}
-
+  try{detail=JSON.stringify(await error.context.json());}catch(e){}
   msg('Approval Error: '+detail);
   return;
  }
-
- if(data?.error){
-  msg('Approval Error: '+data.error);
-  return;
- }
-
+ if(data?.error){msg('Approval Error: '+data.error);return;}
  msg('Staff Approved! Staff Code: '+data.staff_code);
-
  await loadStaffRequests();
  await loadStaff();
 }
 
 async function rejectStaff(id){
  if(!confirm('इस Registration को Reject करना है?'))return;
-
- const {error}=await db.from('staff_requests')
-  .update({
-   status:'Rejected',
-   reviewed_at:new Date().toISOString()
-  })
-  .eq('id',id)
-  .eq('status','Pending');
-
+ const {error}=await db.from('staff_requests').update({
+  status:'Rejected',reviewed_at:new Date().toISOString()
+ }).eq('id',id).eq('status','Pending');
  msg(error?'Reject Error: '+error.message:'Registration Rejected');
-
  if(!error)loadStaffRequests();
 }
 
 async function loadStaff(){
  const {data,error}=await db.from('staff_profiles').select('*');
-
  if(error){msg(error.message);return;}
-
  document.getElementById('staffRows').innerHTML=(data||[]).map(s=>`
- <tr>
- <td>${safe(s.staff_name)}</td>
- <td>${safe(s.staff_code)}</td>
- <td>${s.active?'Active':'Blocked'}</td>
- <td>
- <button onclick="toggleStaff('${s.user_id}',${!s.active})">
- ${s.active?'Block':'Unblock'}
- </button>
- </td>
- </tr>`).join('')||'<tr><td colspan="4">कोई Staff नहीं है।</td></tr>';
+ <tr><td>${safe(s.staff_name)}</td><td>${safe(s.staff_code)}</td>
+ <td>${s.active?'Active':'Blocked'}</td><td>
+ <button onclick="toggleStaff('${s.user_id}',${!s.active})">${s.active?'Block':'Unblock'}</button>
+ </td></tr>`).join('')||'<tr><td colspan="4">कोई Staff नहीं है।</td></tr>';
 }
 
 async function saveStaff(){
@@ -867,42 +531,29 @@ async function saveStaff(){
  const staff_name=document.getElementById('staffName').value.trim();
  const staff_code=document.getElementById('staffCode').value.trim();
  const active=document.getElementById('staffActive').value==='true';
-
- if(!user_id||!staff_name||!staff_code){
-  msg('सभी Staff Details भरें');
-  return;
- }
-
- const {error}=await db.from('staff_profiles').upsert({
-  user_id,staff_name,staff_code,active
- });
-
+ if(!user_id||!staff_name||!staff_code){msg('सभी Staff Details भरें');return;}
+ const {error}=await db.from('staff_profiles').upsert({user_id,staff_name,staff_code,active});
  msg(error?error.message:'Staff Profile Save हो गई');
-
  if(!error)loadStaff();
 }
 
 async function toggleStaff(id,active){
- const {error}=await db.from('staff_profiles')
-  .update({active}).eq('user_id',id);
-
+ const {error}=await db.from('staff_profiles').update({active}).eq('user_id',id);
  msg(error?error.message:'Staff Status Updated');
-
  if(!error)loadStaff();
-}
-
+  }
+ 
 async function loadSettings(){
  const {data,error}=await db.from('site_settings')
   .select('*').eq('setting_key','website').maybeSingle();
-
  if(error){msg(error.message);return;}
-
  const v=data?.setting_value||{};
-
- 
-document.getElementById('siteLogo').value=v.logo_url||'';
+ document.getElementById('siteName').value=v.site_name||'';
+ document.getElementById('siteMobile').value=v.mobile||'';
+ document.getElementById('siteAddress').value=v.address||'';
+ document.getElementById('siteLogo').value=v.logo_url||'';
  document.getElementById('siteBanner').value=v.banner_url||'';
- document.getElementById('siteColor').value=v.primary_color||'#0756a5';
+ document.getElementById('siteColor').value=v.primary_color||'#f07825';
 }
 
 async function saveSettings(){
@@ -914,29 +565,21 @@ async function saveSettings(){
   banner_url:document.getElementById('siteBanner').value.trim(),
   primary_color:document.getElementById('siteColor').value
  };
-
  const {error}=await db.from('site_settings').upsert({
-  setting_key:'website',
-  setting_value,
+  setting_key:'website',setting_value,
   updated_at:new Date().toISOString()
  });
-
  msg(error?error.message:'Website Settings Save हो गईं');
 }
 
 async function loadPayments(){
  const {data,error}=await db.from('payment_settings')
   .select('*').order('updated_at',{ascending:false});
-
  if(error){msg(error.message);return;}
-
  document.getElementById('paymentRows').innerHTML=(data||[]).map(p=>`
- <tr>
- <td>${safe(p.method)}</td>
- <td>${safe(p.display_name)}</td>
- <td>${safe(p.upi_id)}</td>
- <td>${p.active?'Active':'Inactive'}</td>
- </tr>`).join('')||'<tr><td colspan="4">कोई Payment Setting नहीं है।</td></tr>';
+ <tr><td>${safe(p.method)}</td><td>${safe(p.display_name)}</td>
+ <td>${safe(p.upi_id)}</td><td>${p.active?'Active':'Inactive'}</td></tr>
+ `).join('')||'<tr><td colspan="4">कोई Payment Setting नहीं है।</td></tr>';
 }
 
 async function savePayment(){
@@ -951,12 +594,148 @@ async function savePayment(){
   ifsc:document.getElementById('ifsc').value.trim()||null,
   active:true
  };
-
  const {error}=await db.from('payment_settings').insert(item);
-
  msg(error?error.message:'Payment Settings Save हो गईं');
-
  if(!error)loadPayments();
+}
+
+/* ADMIN LIVE CHAT */
+
+async function loadChats(){
+ const list=document.getElementById('chatList');
+ list.innerHTML='<div class="chat-person">Chats लोड हो रहे हैं...</div>';
+
+ const {data,error}=await db.from('chat_messages')
+  .select('*').order('created_at',{ascending:false});
+
+ if(error){
+  list.innerHTML='<div class="chat-person">Error: '+safe(error.message)+'</div>';
+  msg('Chat Error: '+error.message);
+  return;
+ }
+
+ const messages=data||[];
+ const customers={};
+
+ messages.forEach(m=>{
+  if(!customers[m.customer_id]){
+   customers[m.customer_id]={
+    id:m.customer_id,
+    name:m.customer_name,
+    mobile:m.customer_mobile,
+    last:m
+   };
+  }
+ });
+
+ const people=Object.values(customers);
+ document.getElementById('chatCount').textContent=people.length?'('+people.length+')':'';
+
+ if(!people.length){
+  list.innerHTML='<div class="chat-person">अभी कोई Customer Message नहीं है।</div>';
+  document.getElementById('chatTitle').textContent='पहले Customer चुनें';
+  document.getElementById('chatMessages').innerHTML='<p class="small">अभी कोई बातचीत नहीं है।</p>';
+  selectedCustomer=null;
+  return;
+ }
+
+ list.innerHTML=people.map(p=>`
+ <div class="chat-person ${selectedCustomer===p.id?'active':''}"
+ onclick="selectChat('${p.id}')">
+ <b>${safe(p.name||'Customer')}</b>
+ <small>${safe(p.mobile||'मोबाइल उपलब्ध नहीं')}</small>
+ <div class="small">${safe(p.last.message).slice(0,55)}</div>
+ </div>`).join('');
+
+ if(selectedCustomer){
+  const exists=people.some(p=>p.id===selectedCustomer);
+  if(!exists)selectedCustomer=null;
+ }
+ if(!selectedCustomer)selectedCustomer=people[0].id;
+
+ renderSelectedChat(messages);
+}
+
+async function selectChat(customerId){
+ selectedCustomer=customerId;
+ await loadChats();
+}
+
+async function renderSelectedChat(messages){
+ const {data,error}=await db.from('chat_messages')
+  .select('*').eq('customer_id',selectedCustomer)
+  .order('created_at',{ascending:true});
+
+ if(error){
+  msg('Messages Error: '+error.message);
+  return;
+ }
+
+ const person=(data||[])[0];
+ if(!person)return;
+
+ document.getElementById('chatTitle').textContent=
+  (person.customer_name||'Customer')+' • '+(person.customer_mobile||'');
+
+ document.getElementById('chatMessages').innerHTML=(data||[]).map(m=>{
+  const operator=m.sender_role==='admin'||m.sender_role==='staff';
+  const time=new Date(m.created_at).toLocaleString('hi-IN');
+  return `<div class="bubble ${operator?'operator':'customer'}">
+   <b>${operator?safe(m.sender_name||'Admin'):safe(m.customer_name||'Customer')}</b>
+   <div>${safe(m.message)}</div>
+   <small>${safe(time)}</small>
+  </div>`;
+ }).join('');
+
+ const box=document.getElementById('chatMessages');
+ box.scrollTop=box.scrollHeight;
+}
+
+async function sendAdminReply(){
+ if(!selectedCustomer){
+  msg('पहले कोई Customer चुनें।');
+  return;
+ }
+ const input=document.getElementById('adminReply');
+ const message=input.value.trim();
+ if(!message)return;
+
+ const button=document.querySelector('.chat-compose button');
+ button.disabled=true;
+
+ const {error}=await db.from('chat_messages').insert({
+  customer_id:selectedCustomer,
+  customer_name:document.getElementById('chatTitle').textContent.split(' • ')[0],
+  customer_mobile:'',
+  sender_role:'admin',
+  sender_name:currentAdmin?.email||'Admin',
+  message
+ });
+
+ button.disabled=false;
+
+ if(error){
+  msg('Reply Error: '+error.message);
+  return;
+ }
+
+ input.value='';
+ await loadChats();
+ msg('आपका जवाब Customer को भेज दिया गया।');
+}
+
+function startChatRealtime(){
+ if(chatChannel)db.removeChannel(chatChannel);
+
+ chatChannel=db.channel('admin-chat-live')
+  .on('postgres_changes',{
+   event:'INSERT',
+   schema:'public',
+   table:'chat_messages'
+  },()=>{
+   loadChats();
+  })
+  .subscribe();
 }
 
 (async()=>{
