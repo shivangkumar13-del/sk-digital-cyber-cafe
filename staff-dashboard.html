@@ -23,6 +23,7 @@ button{
  background:#0756a5;color:white;font-size:15px;
  cursor:pointer
 }
+button:disabled{opacity:.6}
 header button{background:white;color:#0756a5}
 main{max-width:950px;margin:25px auto;padding:0 15px}
 .card{
@@ -31,17 +32,25 @@ main{max-width:950px;margin:25px auto;padding:0 15px}
  box-shadow:0 3px 14px rgba(0,0,0,.07)
 }
 h3{color:#0756a5;margin-top:0}
+input,textarea,select{
+ width:100%;padding:13px;margin:8px 0;
+ border:1px solid #bbb;border-radius:8px;
+ font-size:15px;font-family:Arial
+}
+textarea{min-height:85px;resize:vertical}
 .grid{
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
  gap:15px
 }
 .tile{
- background:#f3f8ff;padding:18px;
- border:1px solid #dce8f5;border-radius:12px
+ background:#f3f8ff;padding:16px;
+ border:1px solid #dce8f5;border-radius:12px;
+ margin-top:12px;white-space:pre-line
 }
 .tile strong{display:block;color:#0756a5;margin-bottom:10px}
-#msg{font-weight:bold;overflow-wrap:anywhere}
+#msg,#appMsg,#listMsg{font-weight:bold;overflow-wrap:anywhere}
+.small{font-size:13px;color:#60758a}
 </style>
 </head>
 
@@ -52,65 +61,64 @@ h3{color:#0756a5;margin-top:0}
   <h2>SK DIGITAL CYBER CAFE</h2>
   <p>Staff Dashboard</p>
  </div>
- <button onclick="logout()">Logout</button>
+ <button type="button" onclick="logout()">Logout</button>
 </header>
 
-<div class="card">
-  <h3>नया ग्राहक आवेदन</h3>
-
-  <input id="appName" placeholder="ग्राहक का नाम">
-  <input id="appMobile" placeholder="मोबाइल नंबर" type="tel">
-  <input id="appService" placeholder="कौन-सी सेवा चाहिए?">
-  <input id="appAddress" placeholder="पूरा पता">
-  <textarea id="appMessage" placeholder="अन्य जानकारी"></textarea>
-
-  <button onclick="addApplication()">आवेदन जमा करें</button>
-  <p id="appMsg"></p>
-</div>
-
-<div class="card">
-  <h3>मेरे द्वारा भरे गए आवेदन</h3>
-  <button onclick="loadApplications()">आवेदन Refresh करें</button>
-  <div id="applicationList">आवेदन लोड हो रहे हैं...</div>
-</div>
- 
 <main>
 
 <div class="card">
  <h3>स्वागत है, <span id="staffName">Staff</span>!</h3>
-
  <p><b>Email:</b> <span id="staffEmail">लोड हो रहा है...</span></p>
-
  <p><b>Staff Code:</b> <span id="staffCode">लोड हो रहा है...</span></p>
+ <p id="msg">Dashboard लोड हो रहा है...</p>
+</div>
 
- <p id="msg"></p>
+<div class="card">
+ <h3>नया ग्राहक आवेदन</h3>
+
+ <input id="appName" placeholder="ग्राहक का पूरा नाम">
+ <input id="appMobile" type="tel" placeholder="मोबाइल नंबर">
+ <input id="appService" placeholder="सेवा का नाम">
+ <textarea id="appAddress" placeholder="पूरा पता"></textarea>
+ <textarea id="appMessage" placeholder="अन्य जानकारी"></textarea>
+
+ <button type="button" id="submitBtn" onclick="addApplication()">
+  आवेदन जमा करें
+ </button>
+
+ <p id="appMsg"></p>
+</div>
+
+<div class="card">
+ <h3>आवेदन विवरण</h3>
+ <button type="button" onclick="loadApplications()">आवेदन Refresh करें</button>
+ <p class="small">आवेदन की स्थिति और जानकारी यहाँ दिखाई देगी।</p>
+ <p id="listMsg"></p>
+ <div id="applicationList">आवेदन लोड हो रहे हैं...</div>
 </div>
 
 <div class="card">
  <h3>मेरा Staff Panel</h3>
-
  <div class="grid">
-
   <div class="tile">
    <strong>आवेदन विवरण</strong>
-   <p>अपने आवेदन और उनकी स्थिति देखने की सुविधा।</p>
+   नए आवेदन भरें और आवेदन की स्थिति देखें।
   </div>
-
   <div class="tile">
    <strong>काम का हिसाब</strong>
-   <p>अपने काम और फीस का हिसाब।</p>
+   काम और फीस का हिसाब।
+   <p class="small">अगले चरण में चालू करेंगे।</p>
   </div>
-
   <div class="tile">
    <strong>ग्राहक विवरण</strong>
-   <p>ग्राहकों की जानकारी देखने की सुविधा।</p>
+   ग्राहकों की जानकारी।
+   <p class="small">अगले चरण में चालू करेंगे।</p>
   </div>
-
   <div class="tile">
    <strong>भुगतान विवरण</strong>
-   <p>फीस और भुगतान का विवरण।</p>
+   फीस और भुगतान का विवरण।
+   <p class="small">अगले चरण में चालू करेंगे।</p>
   </div>
-
  </div>
 </div>
 
@@ -128,134 +136,163 @@ const db = supabase.createClient(
  SUPABASE_KEY
 );
 
+function showMessage(id,text,color='red'){
+ const el=document.getElementById(id);
+ el.textContent=text;
+ el.style.color=color;
+}
+
+async function loadDashboard(){
+ try{
+  const {data,error}=await db.auth.getSession();
+
+  if(error || !data.session){
+   window.location.replace('staff.html');
+   return;
+  }
+
+  const user=data.session.user;
+
+  document.getElementById('staffEmail').textContent=user.email || '-';
+
+  const {data:profile,error:profileError}=await db
+   .from('staff_profiles')
+   .select('*')
+   .eq('user_id',user.id)
+   .maybeSingle();
+
+  if(profileError){
+   showMessage('msg','Profile Error: '+profileError.message);
+   return;
+  }
+
+  document.getElementById('staffName').textContent=
+   profile?.full_name || profile?.staff_name || profile?.name || 'Staff';
+
+  document.getElementById('staffCode').textContent=
+   profile?.staff_code || 'कोड उपलब्ध नहीं है';
+
+  showMessage('msg','Login सफल है। Dashboard तैयार है।','green');
+
+  await loadApplications();
+
+ }catch(error){
+  showMessage('msg','Error: '+error.message);
+ }
+}
+
 async function addApplication(){
+ const btn=document.getElementById('submitBtn');
 
- const applicant_name = document.getElementById('appName').value.trim();
- const mobile = document.getElementById('appMobile').value.trim();
- const service = document.getElementById('appService').value.trim();
- const address = document.getElementById('appAddress').value.trim();
- const message = document.getElementById('appMessage').value.trim();
+ try{
+  const applicant_name=document.getElementById('appName').value.trim();
+  const mobile=document.getElementById('appMobile').value.trim();
+  const service=document.getElementById('appService').value.trim();
+  const address=document.getElementById('appAddress').value.trim();
+  const message=document.getElementById('appMessage').value.trim();
 
- const result = document.getElementById('appMsg');
+  if(!applicant_name || !mobile || !service){
+   showMessage('appMsg','नाम, मोबाइल और सेवा भरना जरूरी है।');
+   return;
+  }
 
- if(!applicant_name || !mobile || !service){
-  result.textContent='नाम, मोबाइल और सेवा भरना जरूरी है।';
-  result.style.color='red';
-  return;
+  btn.disabled=true;
+  btn.textContent='आवेदन जमा हो रहा है...';
+  showMessage('appMsg','कृपया प्रतीक्षा करें...','blue');
+
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+
+  if(sessionError || !sessionData.session){
+   showMessage('appMsg','Login समाप्त हो गया है। दोबारा Login करें।');
+   return;
+  }
+
+  const {error}=await db.from('applications').insert([{
+   applicant_name:applicant_name,
+   mobile:mobile,
+   service:service,
+   address:address,
+   message:message,
+   status:'Pending'
+  }]);
+
+  if(error){
+   showMessage('appMsg','आवेदन जमा नहीं हुआ: '+error.message);
+   return;
+  }
+
+  showMessage('appMsg','आवेदन सफलतापूर्वक जमा हो गया!','green');
+
+  document.getElementById('appName').value='';
+  document.getElementById('appMobile').value='';
+  document.getElementById('appService').value='';
+  document.getElementById('appAddress').value='';
+  document.getElementById('appMessage').value='';
+
+  await loadApplications();
+
+ }catch(error){
+  showMessage('appMsg','Error: '+error.message);
+ }finally{
+  btn.disabled=false;
+  btn.textContent='आवेदन जमा करें';
  }
-
- result.textContent='आवेदन जमा हो रहा है...';
-
- const {error} = await db.from('applications').insert([{
-  applicant_name,
-  mobile,
-  service,
-  address,
-  message,
-  status:'Pending'
- }]);
-
- if(error){
-  result.textContent='Error: '+error.message;
-  result.style.color='red';
-  return;
- }
-
- result.textContent='आवेदन सफलतापूर्वक जमा हो गया!';
- result.style.color='green';
-
- document.getElementById('appName').value='';
- document.getElementById('appMobile').value='';
- document.getElementById('appService').value='';
- document.getElementById('appAddress').value='';
- document.getElementById('appMessage').value='';
-
- loadApplications();
 }
 
 async function loadApplications(){
-
  const list=document.getElementById('applicationList');
- list.textContent='लोड हो रहा है...';
 
- const {data,error}=await db
-  .from('applications')
-  .select('applicant_name,mobile,service,address,message,status,created_at')
-  .order('created_at',{ascending:false});
+ list.textContent='आवेदन लोड हो रहे हैं...';
+ showMessage('listMsg','');
 
- if(error){
-  list.textContent='Error: '+error.message;
-  return;
+ try{
+  const {data,error}=await db
+   .from('applications')
+   .select('applicant_name,mobile,service,address,message,status,created_at')
+   .order('created_at',{ascending:false});
+
+  if(error){
+   list.textContent='';
+   showMessage('listMsg','आवेदन लोड नहीं हुए: '+error.message);
+   return;
+  }
+
+  list.innerHTML='';
+
+  if(!data || data.length===0){
+   list.textContent='अभी कोई आवेदन नहीं है।';
+   return;
+  }
+
+  data.forEach(app=>{
+   const card=document.createElement('div');
+   card.className='tile';
+
+   const name=document.createElement('strong');
+   name.textContent=app.applicant_name || '-';
+
+   const details=document.createElement('p');
+   details.textContent=
+    'मोबाइल: '+(app.mobile || '-')+
+    '\nसेवा: '+(app.service || '-')+
+    '\nपता: '+(app.address || '-')+
+    '\nस्थिति: '+(app.status || 'Pending')+
+    '\nतारीख: '+(app.created_at ?
+     new Date(app.created_at).toLocaleString('hi-IN') : '-');
+
+   card.appendChild(name);
+   card.appendChild(details);
+   list.appendChild(card);
+  });
+
+ }catch(error){
+  list.textContent='';
+  showMessage('listMsg','Error: '+error.message);
  }
-
- list.innerHTML='';
-
- if(!data || data.length===0){
-  list.textContent='अभी कोई आवेदन नहीं है।';
-  return;
- }
-
- data.forEach(app=>{
-  const card=document.createElement('div');
-  card.className='tile';
-
-  const name=document.createElement('strong');
-  name.textContent=app.applicant_name || '-';
-
-  const details=document.createElement('p');
-  details.textContent=
-   'मोबाइल: '+(app.mobile || '-')+
-   '\nसेवा: '+(app.service || '-')+
-   '\nपता: '+(app.address || '-')+
-   '\nस्थिति: '+(app.status || 'Pending');
-
-  card.appendChild(name);
-  card.appendChild(details);
-  list.appendChild(card);
- });
-}
- 
-async function loadDashboard(){
-
- const {data,error} = await db.auth.getSession();
-
- if(error || !data.session){
-  window.location.replace('staff.html');
-  return;
- }
-
- const user = data.session.user;
-
- document.getElementById('staffEmail').textContent =
- user.email || '-';
-
- const {data:profile,error:profileError} = await db
-  .from('staff_profiles')
-  .select('*')
-  .eq('user_id',user.id)
-  .maybeSingle();
-
- if(profileError){
-  document.getElementById('msg').textContent =
-   'Profile Error: '+profileError.message;
-  return;
- }
-
- document.getElementById('staffName').textContent =
-  profile?.full_name || profile?.staff_name || profile?.name || 'Staff';
-
- document.getElementById('staffCode').textContent =
-  profile?.staff_code || 'कोड उपलब्ध नहीं है';
-
- document.getElementById('msg').textContent =
-  'Login सफल है। आपका Dashboard तैयार है।';
-
- document.getElementById('msg').style.color='green';
 }
 
 async function logout(){
-
- const {error} = await db.auth.signOut();
+ const {error}=await db.auth.signOut();
 
  if(error){
   alert('Logout Error: '+error.message);
