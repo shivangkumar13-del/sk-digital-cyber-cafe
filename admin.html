@@ -578,5 +578,30 @@ async function savePayment(){
  await checkAdmin(data.session?.user||null);
 })();
 </script>
+ <a href="staff-reports.html" class="staff-report-btn">
+  📊 Staff Reports
+</a>
+
+<style>
+.staff-report-btn{
+ display:block;
+ margin:20px auto;
+ max-width:320px;
+ padding:16px;
+ text-align:center;
+ text-decoration:none;
+ color:#172b45;
+ font-size:17px;
+ font-weight:bold;
+ border-radius:14px;
+ background:linear-gradient(120deg,#ffd166,#e5a928);
+ box-shadow:0 6px 18px #123d7030;
+ transition:.25s;
+}
+.staff-report-btn:hover{
+ transform:translateY(-3px);
+ box-shadow:0 10px 22px #123d7040;
+}
+</style>
 </body>
 </html>
