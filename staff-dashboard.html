@@ -128,6 +128,93 @@ const db = supabase.createClient(
  SUPABASE_KEY
 );
 
+async function addApplication(){
+
+ const applicant_name = document.getElementById('appName').value.trim();
+ const mobile = document.getElementById('appMobile').value.trim();
+ const service = document.getElementById('appService').value.trim();
+ const address = document.getElementById('appAddress').value.trim();
+ const message = document.getElementById('appMessage').value.trim();
+
+ const result = document.getElementById('appMsg');
+
+ if(!applicant_name || !mobile || !service){
+  result.textContent='नाम, मोबाइल और सेवा भरना जरूरी है।';
+  result.style.color='red';
+  return;
+ }
+
+ result.textContent='आवेदन जमा हो रहा है...';
+
+ const {error} = await db.from('applications').insert([{
+  applicant_name,
+  mobile,
+  service,
+  address,
+  message,
+  status:'Pending'
+ }]);
+
+ if(error){
+  result.textContent='Error: '+error.message;
+  result.style.color='red';
+  return;
+ }
+
+ result.textContent='आवेदन सफलतापूर्वक जमा हो गया!';
+ result.style.color='green';
+
+ document.getElementById('appName').value='';
+ document.getElementById('appMobile').value='';
+ document.getElementById('appService').value='';
+ document.getElementById('appAddress').value='';
+ document.getElementById('appMessage').value='';
+
+ loadApplications();
+}
+
+async function loadApplications(){
+
+ const list=document.getElementById('applicationList');
+ list.textContent='लोड हो रहा है...';
+
+ const {data,error}=await db
+  .from('applications')
+  .select('applicant_name,mobile,service,address,message,status,created_at')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  list.textContent='Error: '+error.message;
+  return;
+ }
+
+ list.innerHTML='';
+
+ if(!data || data.length===0){
+  list.textContent='अभी कोई आवेदन नहीं है।';
+  return;
+ }
+
+ data.forEach(app=>{
+  const card=document.createElement('div');
+  card.className='tile';
+
+  const name=document.createElement('strong');
+  name.textContent=app.applicant_name || '-';
+
+  const details=document.createElement('p');
+  details.textContent=
+   'मोबाइल: '+(app.mobile || '-')+
+   '\nसेवा: '+(app.service || '-')+
+   '\nपता: '+(app.address || '-')+
+   '\nस्थिति: '+(app.status || 'Pending');
+
+  card.appendChild(name);
+  card.appendChild(details);
+  list.appendChild(card);
+ });
+}
+ 
 async function loadDashboard(){
 
  const {data,error} = await db.auth.getSession();
