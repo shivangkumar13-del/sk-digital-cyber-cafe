@@ -4,372 +4,971 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SK Digital Cyber Cafe Online</title>
+<meta name="theme-color" content="#071326">
+<title>SK Digital Cyber Cafe | Online Digital Services</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
- --blue:#0756a5;
- --dark:#06264d;
- --light:#eaf5ff;
+ --blue:#087bd1;
+ --deep:#06172d;
+ --navy:#0b1e38;
+ --gold:#f4c76b;
+ --gold2:#b98227;
  --white:#fff;
+ --muted:#aab8ca;
+ --panel:#12243d;
+ --border:rgba(244,199,107,.28);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:85px}
 body{
  margin:0;
  font-family:Arial,sans-serif;
- color:#172b45;
- background:linear-gradient(135deg,#e4f3ff,#fff,#d8eaff);
+ color:#edf4ff;
+ background:
+ radial-gradient(ellipse at 70% 0%,#173d66 0%,transparent 35%),
+ linear-gradient(135deg,#071326,#0b1d35 55%,#071326);
+ min-height:100vh;
+ overflow-x:hidden;
 }
+a{color:inherit}
+button{font-family:inherit}
+
+/* ANIMATED BACKGROUND */
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:-1;
+ background:
+ radial-gradient(circle at 10% 20%,#087bd11a 0 2px,transparent 3px),
+ radial-gradient(circle at 80% 70%,#f4c76b12 0 2px,transparent 3px);
+ background-size:80px 80px,110px 110px;
+ animation:backgroundMove 18s linear infinite;
+}
+@keyframes backgroundMove{
+ from{background-position:0 0,0 0}
+ to{background-position:160px 160px,-110px 110px}
+}
+
+/* SIDEBAR */
+.sidebar{
+ position:fixed;
+ top:0;
+ left:0;
+ bottom:0;
+ width:265px;
+ padding:20px 14px;
+ background:linear-gradient(180deg,#08182d,#102945,#071326);
+ border-right:1px solid var(--border);
+ box-shadow:8px 0 35px #0007;
+ z-index:1000;
+ overflow-y:auto;
+ transition:transform .35s ease;
+}
+.side-brand{
+ text-align:center;
+ padding:12px 5px 20px;
+ border-bottom:1px solid var(--border);
+ margin-bottom:15px;
+}
+.side-logo{
+ width:62px;
+ height:62px;
+ margin:auto auto 10px;
+ display:grid;
+ place-items:center;
+ border-radius:20px;
+ color:#101a29;
+ font-size:26px;
+ font-weight:1000;
+ background:linear-gradient(145deg,#fff0bd,#e3a936,#8c5a12);
+ box-shadow:0 5px 0 #69420d,0 12px 22px #0008,0 0 25px #f4c76b55;
+ transform:perspective(500px) rotateY(-8deg);
+}
+.side-brand h2{
+ color:var(--gold);
+ font-size:19px;
+ margin:5px 0;
+ letter-spacing:1px;
+}
+.side-brand p{
+ color:#b6c6d9;
+ font-size:11px;
+ margin:4px 0;
+}
+.menu-label{
+ color:#8ea6c2;
+ font-size:10px;
+ letter-spacing:2px;
+ font-weight:bold;
+ padding:12px 12px 7px;
+}
+.menu-link,.menu-summary{
+ width:100%;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:13px 14px;
+ margin:6px 0;
+ border:1px solid transparent;
+ border-radius:12px;
+ color:#e6efff;
+ text-decoration:none;
+ background:linear-gradient(145deg,#172f4c,#0b1c32);
+ box-shadow:0 5px 0 #030b16,0 8px 14px #0005;
+ font-size:13px;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.25s;
+ position:relative;
+}
+.menu-link:hover,.menu-summary:hover{
+ color:var(--gold);
+ border-color:var(--gold);
+ transform:translateY(-3px);
+ box-shadow:0 8px 0 #030b16,0 12px 20px #0008,0 0 16px #f4c76b30;
+}
+.menu-link:active,.menu-summary:active{
+ transform:translateY(3px);
+ box-shadow:0 2px 0 #030b16;
+}
+.menu-icon{
+ font-size:19px;
+ width:24px;
+ text-align:center;
+}
+.menu-group{margin:5px 0}
+.menu-summary{
+ list-style:none;
+}
+.menu-summary::-webkit-details-marker{display:none}
+.menu-summary:after{
+ content:"＋";
+ margin-left:auto;
+ color:var(--gold);
+ font-size:18px;
+}
+.menu-group[open]>.menu-summary:after{content:"−"}
+.submenu{
+ display:none;
+ padding:7px 0 5px 16px;
+ gap:6px;
+}
+.menu-group[open] .submenu{display:grid}
+@media(hover:hover){
+ .menu-group:hover .submenu{display:grid}
+}
+.submenu a{
+ padding:10px 12px;
+ border-left:2px solid var(--gold2);
+ border-radius:0 9px 9px 0;
+ text-decoration:none;
+ color:#d5e1ef;
+ font-size:12px;
+ background:#ffffff09;
+ transition:.2s;
+}
+.submenu a:hover{
+ color:var(--gold);
+ background:#f4c76b16;
+ padding-left:18px;
+}
+.side-bottom{
+ margin-top:20px;
+ padding:15px 10px;
+ text-align:center;
+ border-top:1px solid var(--border);
+ color:#8fa4bd;
+ font-size:11px;
+ line-height:1.8;
+}
+.side-bottom strong{color:var(--gold)}
+
+/* MAIN AREA */
+.main{
+ margin-left:265px;
+ min-height:100vh;
+}
+.topbar{
+ height:66px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:10px 25px;
+ position:sticky;
+ top:0;
+ z-index:500;
+ background:#07172beF;
+ border-bottom:1px solid var(--border);
+ backdrop-filter:blur(14px);
+}
+.top-left{display:flex;align-items:center;gap:12px}
+.menu-toggle{
+ display:none;
+ border:1px solid var(--gold);
+ background:linear-gradient(145deg,#173b5f,#07172b);
+ color:var(--gold);
+ padding:10px 13px;
+ border-radius:10px;
+ font-size:20px;
+ cursor:pointer;
+ box-shadow:0 4px 0 #020914;
+}
+.top-title{
+ color:var(--gold);
+ font-size:15px;
+ font-weight:900;
+ letter-spacing:1px;
+}
+.top-status{
+ color:#8ff0b2;
+ font-size:11px;
+ border:1px solid #35c97966;
+ border-radius:30px;
+ padding:7px 12px;
+ background:#35c97912;
+}
+
+/* HEADER */
 header{
  position:relative;
- overflow:hidden;
  text-align:center;
- color:white;
- padding:25px 90px 25px 12px;
- background:linear-gradient(130deg,#041c40,#0879d2,#062b60);
- min-height:190px;
+ padding:34px 20px 30px;
+ overflow:hidden;
+ background:
+ radial-gradient(ellipse at center,#15558a 0%,transparent 65%),
+ linear-gradient(130deg,#06152a,#0b3157,#071326);
+ border-bottom:1px solid var(--border);
 }
+header:before,header:after{
+ content:"";
+ position:absolute;
+ width:250px;
+ height:250px;
+ border:1px solid #f4c76b25;
+ border-radius:50%;
+ animation:ring 12s linear infinite;
+}
+header:before{left:-120px;top:-130px}
+header:after{right:-120px;bottom:-170px;animation-direction:reverse}
+@keyframes ring{to{transform:rotate(360deg)}}
 .brand{
- font-size:clamp(28px,7vw,48px);
+ font-size:clamp(32px,6vw,55px);
  font-weight:1000;
- letter-spacing:2px;
- text-shadow:1px 1px #b9e4ff,3px 3px #15518b,5px 6px 8px #00132c;
+ letter-spacing:3px;
+ color:#fff1c8;
+ text-shadow:0 2px #bd8a35,0 5px #795019,0 9px 15px #000;
 }
 .brand2{
- font-size:clamp(19px,5vw,32px);
+ font-size:clamp(20px,4vw,32px);
+ color:#e7f2ff;
  font-weight:900;
- letter-spacing:3px;
- color:#d8efff;
- text-shadow:3px 4px 5px #00132c;
+ letter-spacing:5px;
+ text-shadow:0 5px 8px #000;
 }
 .online{
  display:inline-block;
- margin-top:10px;
- border:1px solid #8ee5ff;
+ margin-top:12px;
+ padding:8px 24px;
+ color:#fff1c8;
+ border:1px solid var(--gold);
  border-radius:30px;
- padding:7px 22px;
- letter-spacing:6px;
+ letter-spacing:5px;
  font-weight:bold;
- box-shadow:0 0 12px #00caff;
+ background:#f4c76b12;
+ box-shadow:0 0 18px #f4c76b66,inset 0 0 12px #f4c76b22;
+ animation:glow 2.5s ease-in-out infinite alternate;
 }
-.ambedkar-box{
- position:absolute;
- top:12px;
- right:10px;
- width:76px;
- text-align:center;
+@keyframes glow{
+ from{box-shadow:0 0 8px #f4c76b44}
+ to{box-shadow:0 0 24px #f4c76bbb}
 }
-.ambedkar-photo{
- width:76px;
- height:92px;
- object-fit:cover;
- object-position:top;
- border:3px solid #b9e4ff;
- border-radius:12px;
- box-shadow:0 4px 14px #001b44;
- background:white;
-}
-.ambedkar-caption{
- font-size:9px;
- line-height:1.2;
- margin-top:4px;
- color:white;
- font-weight:bold;
-}
-nav{
- background:white;
- padding:12px;
- display:flex;
- justify-content:center;
- gap:9px;
- flex-wrap:wrap;
- box-shadow:0 2px 10px #0001;
-}
-nav a{
- color:#0756a5;
- text-decoration:none;
- font-weight:bold;
- font-size:13px;
- padding:7px;
-}
+header p{color:#c4d6eb;font-size:14px}
+
+/* HERO */
 .hero{
- background:linear-gradient(120deg,#d9efff,#fff);
+ margin:25px;
+ padding:55px 22px;
  text-align:center;
- padding:42px 15px;
+ border:1px solid var(--border);
+ border-radius:25px;
+ position:relative;
+ overflow:hidden;
+ background:
+ radial-gradient(ellipse at 50% 0%,#17629a88,transparent 65%),
+ linear-gradient(135deg,#132f4e,#08182d 65%,#172b42);
+ box-shadow:0 15px 35px #0005,inset 0 1px #ffffff16;
 }
-.hero h1{color:#0756a5;font-size:30px}
-.hero p{line-height:1.7}
-.btn{
+.hero:after{
+ content:"";
+ position:absolute;
+ width:180%;
+ height:100%;
+ top:0;
+ left:-200%;
+ transform:skewX(-25deg);
+ background:linear-gradient(90deg,transparent,#ffffff0c,transparent);
+ animation:shine 7s infinite;
+ pointer-events:none;
+}
+@keyframes shine{
+ 0%,65%{left:-200%}
+ 100%{left:150%}
+}
+.hero h1{
+ color:#ffe0a0;
+ font-size:clamp(25px,4vw,42px);
+ text-shadow:0 5px 15px #000;
+ margin:5px 0 15px;
+}
+.hero p{
+ color:#d3e2f2;
+ line-height:1.8;
+ max-width:700px;
+ margin:0 auto 22px;
+}
+.hero-tag{
  display:inline-block;
- background:#0756a5;
- color:white;
- padding:12px 20px;
- border:0;
- border-radius:9px;
- text-decoration:none;
- font-weight:bold;
- cursor:pointer;
- margin:5px;
+ color:var(--gold);
+ border:1px solid var(--border);
+ padding:7px 14px;
+ border-radius:30px;
+ font-size:11px;
+ letter-spacing:1px;
+ margin-bottom:15px;
 }
-.btn2{background:#08a65a}
-section{padding:30px 15px;max-width:1100px;margin:auto}
-h2{text-align:center;color:#0756a5;margin-bottom:22px}
+
+/* 4D BUTTONS */
+.btn{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ padding:13px 20px;
+ margin:6px;
+ border:1px solid #f8d88e;
+ border-radius:12px;
+ color:#171b22;
+ background:linear-gradient(145deg,#fff0bd,#f0c363 45%,#b77c21);
+ text-decoration:none;
+ font-weight:900;
+ font-size:13px;
+ cursor:pointer;
+ box-shadow:0 5px 0 #805216,0 9px 18px #0007,inset 0 1px #fff8;
+ transition:transform .2s,box-shadow .2s,filter .2s;
+ position:relative;
+}
+.btn:hover{
+ transform:translateY(-5px) perspective(500px) rotateX(5deg);
+ box-shadow:0 9px 0 #805216,0 16px 25px #0008,0 0 18px #f4c76b66;
+ filter:brightness(1.08);
+}
+.btn:active{
+ transform:translateY(3px);
+ box-shadow:0 2px 0 #805216,0 4px 8px #0008;
+}
+.btn-blue{
+ color:#fff;
+ border-color:#51baff;
+ background:linear-gradient(145deg,#1598ed,#0861a9,#063d72);
+ box-shadow:0 5px 0 #03345e,0 9px 18px #0007,inset 0 1px #ffffff55;
+}
+.btn-blue:hover{box-shadow:0 9px 0 #03345e,0 16px 25px #0008,0 0 18px #149bff66}
+.btn-green{
+ color:white;
+ border-color:#54e6a0;
+ background:linear-gradient(145deg,#22c879,#07864b,#05633b);
+ box-shadow:0 5px 0 #034b2c,0 9px 18px #0007;
+}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+/* SECTIONS */
+section{
+ padding:35px 25px;
+ max-width:1250px;
+ margin:auto;
+}
+.section-title{
+ text-align:center;
+ color:var(--gold);
+ font-size:clamp(22px,3vw,30px);
+ margin:0 0 8px;
+ text-shadow:0 3px 10px #0008;
+}
+.section-subtitle{
+ text-align:center;
+ color:#9fb3ca;
+ font-size:13px;
+ margin:0 0 25px;
+}
 .grid{
  display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:15px;
+ grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:18px;
 }
 .card{
- background:rgba(255,255,255,.94);
- padding:19px;
- border-radius:14px;
- box-shadow:0 4px 15px #164b7712;
- border:1px solid #dcecff;
+ position:relative;
+ overflow:hidden;
+ background:linear-gradient(145deg,#193653,#0c1d33 75%);
+ padding:21px;
+ border-radius:17px;
+ border:1px solid var(--border);
+ box-shadow:0 7px 0 #030b16,0 13px 22px #0005,inset 0 1px #ffffff12;
+ transition:.3s;
 }
-.card h3{color:#0756a5;margin-top:5px}
-form{
- background:white;
- padding:20px;
+.card:hover{
+ transform:translateY(-7px) perspective(700px) rotateX(2deg);
+ border-color:var(--gold);
+ box-shadow:0 11px 0 #030b16,0 20px 30px #0008,0 0 18px #f4c76b22;
+}
+.card h3{color:#f5d48d;margin:7px 0 10px}
+.card p{color:#c1d0e0;line-height:1.65;font-size:13px}
+.service-icon{
+ width:48px;
+ height:48px;
+ display:grid;
+ place-items:center;
  border-radius:14px;
- box-shadow:0 4px 15px #164b7712;
- max-width:650px;
+ font-size:24px;
+ color:#172238;
+ background:linear-gradient(145deg,#fff0bd,#e5aa40,#98621b);
+ box-shadow:0 4px 0 #765019,0 8px 12px #0005;
+}
+.card .btn{font-size:11px;padding:10px 13px}
+.notice{
+ background:linear-gradient(120deg,#193e5f,#102841);
+ padding:16px;
+ border:1px solid #4b9ad566;
+ border-left:4px solid var(--gold);
+ border-radius:12px;
+ color:#dceaff;
+ line-height:1.7;
+}
+form{
+ background:linear-gradient(145deg,#193653,#0b1d32);
+ padding:22px;
+ border:1px solid var(--border);
+ border-radius:17px;
+ box-shadow:0 9px 25px #0005;
+ max-width:680px;
  margin:auto;
 }
 input,select,textarea{
  width:100%;
- padding:12px;
- margin:7px 0 14px;
- border:1px solid #c8d9e9;
- border-radius:8px;
- font-size:15px;
-}
-label{font-weight:bold;color:#173b62}
-.notice{
- background:#e5f3ff;
- padding:15px;
- border-left:4px solid #0879d2;
- border-radius:8px;
-}
-footer{
- background:#06264d;
+ padding:13px;
+ margin:7px 0 15px;
+ border:1px solid #47627f;
+ border-radius:9px;
+ background:#07182c;
  color:white;
- text-align:center;
- padding:25px;
- line-height:1.8;
+ font-size:15px;
+ outline:none;
 }
-.hidden{display:none}
-.small{font-size:13px;color:#64758a}
-#result,#loginMessage{font-weight:bold;margin-top:12px}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;background:white;min-width:650px}
-th,td{border:1px solid #d8e5f1;padding:10px;text-align:left;font-size:13px}
-th{background:#0756a5;color:white}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--gold);
+ box-shadow:0 0 0 3px #f4c76b20;
+}
+input::placeholder,textarea::placeholder{color:#8297ae}
+label{font-weight:bold;color:#f3d18a;font-size:13px}
+.small{font-size:12px;color:#9fb3ca;line-height:1.6}
+#result,#loginMessage{font-weight:bold;margin-top:12px;overflow-wrap:anywhere}
+.hidden{display:none!important}
+
+/* CONTACT */
 .profile{text-align:center}
-.profile strong{color:#0756a5}
-@media(max-width:500px){
- header{padding-right:76px}
- .ambedkar-box{width:60px;right:7px}
- .ambedkar-photo{width:58px;height:72px}
- .ambedkar-caption{font-size:8px}
- nav{gap:4px}
+.profile strong{color:var(--gold)}
+.contact-icon{font-size:28px}
+
+/* TABLE */
+.tablewrap{overflow-x:auto;border-radius:12px}
+table{
+ width:100%;
+ border-collapse:collapse;
+ background:#10243b;
+ min-width:650px;
+}
+th,td{
+ border:1px solid #304963;
+ padding:11px;
+ text-align:left;
+ font-size:13px;
+ color:#e8f0fa;
+}
+th{background:#0756a5;color:white}
+td select{margin:0;min-width:100px;padding:7px}
+
+/* FOOTER */
+footer{
+ background:linear-gradient(130deg,#061326,#102a46,#061326);
+ color:#d7e5f4;
+ text-align:center;
+ padding:32px 15px;
+ line-height:1.9;
+ border-top:1px solid var(--border);
+}
+footer strong{color:var(--gold);font-size:18px}
+footer a{color:#f4d18b;text-decoration:none}
+
+/* MOBILE */
+.overlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0009;
+ z-index:900;
+}
+@media(max-width:850px){
+ .sidebar{transform:translateX(-110%)}
+ .sidebar.open{transform:translateX(0)}
+ .overlay.show{display:block}
+ .main{margin-left:0}
+ .menu-toggle{display:block}
+ .topbar{padding:10px 14px}
+ .hero{margin:14px;padding:40px 15px}
+ section{padding:28px 14px}
+}
+@media(max-width:480px){
+ .top-title{font-size:12px}
+ .top-status{font-size:9px;padding:6px 8px}
+ header{padding:28px 10px}
+ .brand{letter-spacing:1px}
+ .brand2{letter-spacing:3px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .card{padding:15px}
+ .card h3{font-size:15px}
  .hero h1{font-size:25px}
+ .btn{padding:12px 14px;font-size:12px}
 }
 </style>
 </head>
 
 <body>
 
-<header>
- <div class="ambedkar-box">
-  <img class="ambedkar-photo"
-   src="https://commons.wikimedia.org/wiki/Special:FilePath/Dr.%20Bhimrao%20Ambedkar.jpg"
-   alt="डॉ. बाबासाहेब भीमराव अंबेडकर"
-   onerror="this.style.display='none'">
-  <div class="ambedkar-caption">डॉ. बाबासाहेब अंबेडकर</div>
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+
+<!-- LEFT ANIMATED SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+ <div class="side-brand">
+  <div class="side-logo">SK</div>
+  <h2>SK DIGITAL</h2>
+  <p>CYBER CAFE ONLINE</p>
+  <p>आपकी डिजिटल सेवाओं का भरोसेमंद केंद्र</p>
  </div>
 
- <div class="brand">SK DIGITAL</div>
- <div class="brand2">CYBER CAFE</div>
- <div class="online">ONLINE</div>
- <p>आपकी डिजिटल सेवाओं का भरोसेमंद केंद्र</p>
-</header>
+ <div class="menu-label">MAIN MENU / मुख्य मेन्यू</div>
 
+ <a class="menu-link" href="#home" onclick="closeMenu()">
+  <span class="menu-icon">🏠</span> Home / होम
+ </a>
 
-<nav>
- <a href="index.html#home">HOME</a>
- <a href="services.html">SERVICES</a>
- <a href="applications.html">APPLY ONLINE</a>
- <a href="index.html#track">TRACK</a>
- <a href="index.html#contact">CONTACT</a>
- <a href="admin.html">ADMIN</a>
- <a href="documents.html">DOCUMENTS</a>
- <a href="payment.html">PAYMENT</a>
- <a href="customer.html">CUSTOMER LOGIN</a>
- <a href="staff.html">STAFF LOGIN</a>
-</nav>
- 
+ <details class="menu-group">
+  <summary class="menu-summary">
+   <span class="menu-icon">📋</span> Services / सेवाएँ
+  </summary>
+  <div class="submenu">
+   <a href="#service-income" onclick="closeMenu()">आय प्रमाण पत्र / Income</a>
+   <a href="#service-caste" onclick="closeMenu()">जाति प्रमाण पत्र / Caste</a>
+   <a href="#service-residence" onclick="closeMenu()">निवास प्रमाण पत्र / Residence</a>
+   <a href="#service-ration" onclick="closeMenu()">राशन कार्ड / Ration Card</a>
+   <a href="#service-khatauni" onclick="closeMenu()">खतौनी संशोधन</a>
+   <a href="#service-farmer" onclick="closeMenu()">Farmer ID</a>
+   <a href="#service-aadhaar" onclick="closeMenu()">आधार पता सुधार</a>
+   <a href="services.html" onclick="closeMenu()">सभी सेवाएँ / All Services</a>
+  </div>
+ </details>
 
-<div class="hero" id="home">
- <h1>SK Digital Cyber Cafe में आपका स्वागत है</h1>
- <p>सरकारी ऑनलाइन आवेदन, प्रमाण पत्र एवं डिजिटल सेवाओं के लिए संपर्क करें।</p>
- <a class="btn" href="#apply">अभी आवेदन करें</a>
- <a class="btn btn2" href="https://wa.me/919305907819">WhatsApp करें</a>
-</div>
+ <a class="menu-link" href="applications.html">
+  <span class="menu-icon">📝</span> Apply Online / आवेदन
+ </a>
 
-<section id="services">
-<h2>हमारी ऑनलाइन सेवाएँ</h2>
-<div class="grid">
- <div class="card"><h3>आय प्रमाण पत्र</h3><p>Income Certificate आवेदन सहायता।</p></div>
- <div class="card"><h3>जाति प्रमाण पत्र</h3><p>Caste Certificate आवेदन सहायता।</p></div>
- <div class="card"><h3>निवास प्रमाण पत्र</h3><p>Residence Certificate आवेदन सहायता।</p></div>
- <div class="card"><h3>राशन कार्ड</h3><p>राशन कार्ड संबंधित ऑनलाइन सेवाएँ।</p></div>
- <div class="card"><h3>खतौनी संशोधन</h3><p>खतौनी सुधार संबंधित सहायता।</p></div>
- <div class="card"><h3>Farmer ID</h3><p>किसान पहचान पत्र संबंधी सहायता।</p></div>
- <div class="card"><h3>आधार पता सुधार</h3><p>आधार पता अपडेट संबंधी सहायता।</p></div>
- <div class="card"><h3>अन्य ऑनलाइन सेवाएँ</h3><p>अन्य डिजिटल सेवाओं के लिए संपर्क करें।</p></div>
-</div>
-</section>
+ <a class="menu-link" href="#track" onclick="closeMenu()">
+  <span class="menu-icon">🔍</span> Track Status / स्थिति
+ </a>
 
-<section id="apply">
-<h2>ऑनलाइन आवेदन करें</h2>
-<form id="applyForm">
- <label>आवेदक का पूरा नाम *</label>
- <input id="name" required maxlength="100" placeholder="अपना नाम लिखें">
+ <a class="menu-link" href="customer.html">
+  <span class="menu-icon">👤</span> Customer Login
+ </a>
 
- <label>मोबाइल नंबर *</label>
- <input id="mobile" required inputmode="numeric" maxlength="10"
-  pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर">
+ <a class="menu-link" href="documents.html">
+  <span class="menu-icon">📁</span> Documents / दस्तावेज
+ </a>
 
- <label>सेवा चुनें *</label>
- <select id="service" required>
-  <option value="">सेवा चुनें</option>
-  <option>आय प्रमाण पत्र</option>
-  <option>जाति प्रमाण पत्र</option>
-  <option>निवास प्रमाण पत्र</option>
-  <option>राशन कार्ड</option>
-  <option>खतौनी संशोधन</option>
-  <option>Farmer ID</option>
-  <option>आधार पता सुधार</option>
-  <option>अन्य सेवा</option>
- </select>
+ <a class="menu-link" href="payment.html">
+  <span class="menu-icon">💳</span> Payment / भुगतान
+ </a>
 
- <label>पूरा पता</label>
- <textarea id="address" rows="2" placeholder="अपना पता लिखें"></textarea>
+ <div class="menu-label">OFFICE / कार्यालय</div>
 
- <label>अतिरिक्त जानकारी</label>
- <textarea id="message" rows="3" placeholder="यदि कोई जानकारी देनी हो"></textarea>
+ <a class="menu-link" href="#contact" onclick="closeMenu()">
+  <span class="menu-icon">☎️</span> Contact / संपर्क
+ </a>
 
- <button class="btn" type="submit" id="submitBtn">आवेदन जमा करें</button>
- <div id="result"></div>
-</form>
-<p class="small" style="text-align:center">
- अभी इस फॉर्म में दस्तावेज अपलोड की सुविधा चालू नहीं है।
-</p>
-</section>
+ <a class="menu-link" href="staff.html">
+  <span class="menu-icon">👨‍💼</span> Staff Login
+ </a>
 
-<section id="track">
-<h2>आवेदन की स्थिति</h2>
-<div class="card" style="max-width:600px;margin:auto;text-align:center">
- <p>आवेदन नंबर संभालकर रखें।</p>
- <p class="notice">ऑनलाइन Tracking सुविधा का सुरक्षित Backend सेटअप होना बाकी है।</p>
-</div>
-</section>
+ <a class="menu-link" href="#admin" onclick="closeMenu()">
+  <span class="menu-icon">🔐</span> Admin Login
+ </a>
 
-<section id="contact">
-<h2>हमसे संपर्क करें</h2>
-<div class="grid">
- <div class="card profile">
-  <h3>Director & Founder</h3>
-  <p><strong>Shivang Kumar</strong></p>
-  <p>Mobile: 9305907819</p>
-  <p>Email: officelinepro.3@gmail.com</p>
-  <a class="btn" href="tel:9305907819">Call Now</a>
+ <div class="side-bottom">
+  <strong>SK DIGITAL CYBER CAFE</strong><br>
+  Sahson, Prayagraj<br>
+  Mobile: 9305907819<br>
+  © 2026 All Rights Reserved
  </div>
- <div class="card profile">
-  <h3>Office Operator</h3>
-  <p><strong>Ravi Kumar</strong></p>
-  <p>Mobile: 7084950340</p>
-  <a class="btn" href="tel:7084950340">Call Now</a>
+
+</aside>
+
+<!-- MAIN WEBSITE -->
+<div class="main">
+
+ <div class="topbar">
+  <div class="top-left">
+   <button class="menu-toggle" onclick="toggleMenu()" aria-label="Open Menu">☰</button>
+   <div class="top-title">SK DIGITAL CYBER CAFE</div>
+  </div>
+  <div class="top-status">● ONLINE SERVICE</div>
  </div>
+
+ <header id="home">
+  <div class="brand">SK DIGITAL</div>
+  <div class="brand2">CYBER CAFE</div>
+  <div class="online">ONLINE</div>
+  <p>आपकी डिजिटल सेवाओं का भरोसेमंद केंद्र | Your Trusted Digital Service Office</p>
+ </header>
+
+ <!-- HERO -->
+ <div class="hero">
+  <div class="hero-tag">✦ DIGITAL INDIA • ONLINE SERVICES ✦</div>
+  <h1>आपका स्वागत है / Welcome to SK Digital</h1>
+  <p>
+   सरकारी ऑनलाइन आवेदन, प्रमाण पत्र, डिजिटल सेवाएँ और अन्य सुविधाएँ
+   अब एक ही जगह। आपकी सेवा में हमेशा तत्पर।
+  </p>
+  <a class="btn" href="applications.html">📝 Apply Now / आवेदन करें</a>
+  <a class="btn btn-blue" href="services.html">📋 Explore Services / सेवाएँ</a>
+  <a class="btn btn-green" href="https://wa.me/919305907819" target="_blank" rel="noopener">💬 WhatsApp</a>
+ </div>
+
+ <!-- QUICK OPTIONS -->
+ <section>
+  <h2 class="section-title">Quick Access / तुरंत सेवा</h2>
+  <p class="section-subtitle">अपनी जरूरत का विकल्प चुनें / Choose Your Option</p>
+
+  <div class="grid">
+   <div class="card">
+    <div class="service-icon">📋</div>
+    <h3>All Services</h3>
+    <p>सभी उपलब्ध ऑनलाइन सेवाएँ एक जगह देखें।</p>
+    <a class="btn" href="services.html">Open Services →</a>
+   </div>
+
+   <div class="card">
+    <div class="service-icon">📝</div>
+    <h3>Apply Online</h3>
+    <p>अपना नया ऑनलाइन आवेदन जमा करें।</p>
+    <a class="btn" href="applications.html">Apply Now →</a>
+   </div>
+
+   <div class="card">
+    <div class="service-icon">🔍</div>
+    <h3>Track Application</h3>
+    <p>अपने आवेदन की स्थिति की जानकारी प्राप्त करें।</p>
+    <a class="btn" href="#track">Check Status →</a>
+   </div>
+
+   <div class="card">
+    <div class="service-icon">👤</div>
+    <h3>Customer Login</h3>
+    <p>ग्राहक पोर्टल में Login करें।</p>
+    <a class="btn" href="customer.html">Customer Login →</a>
+   </div>
+
+   <div class="card">
+    <div class="service-icon">💳</div>
+    <h3>Online Payment</h3>
+    <p>ऑनलाइन भुगतान की जानकारी प्राप्त करें।</p>
+    <a class="btn" href="payment.html">Make Payment →</a>
+   </div>
+
+   <div class="card">
+    <div class="service-icon">📁</div>
+    <h3>Documents</h3>
+    <p>आवेदन के लिए जरूरी दस्तावेज देखें।</p>
+    <a class="btn" href="documents.html">View Documents →</a>
+   </div>
+  </div>
+ </section>
+
+ <!-- SERVICES -->
+ <section id="services">
+  <h2 class="section-title">हमारी ऑनलाइन सेवाएँ / Our Services</h2>
+  <p class="section-subtitle">Digital Services at Your Fingertips</p>
+
+  <div class="grid">
+
+   <div class="card" id="service-income">
+    <div class="service-icon">📄</div>
+    <h3>आय प्रमाण पत्र</h3>
+    <p>Income Certificate आवेदन सहायता।</p>
+    <a class="btn" href="applications.html">Apply Now</a>
+   </div>
+
+   <div class="card" id="service-caste">
+    <div class="service-icon">📜</div>
+    <h3>जाति प्रमाण पत्र</h3>
+    <p>Caste Certificate आवेदन सहायता।</p>
+    <a class="btn" href="applications.html">Apply Now</a>
+   </div>
+
+   <div class="card" id="service-residence">
+    <div class="service-icon">🏠</div>
+    <h3>निवास प्रमाण पत्र</h3>
+    <p>Residence Certificate आवेदन सहायता।</p>
+    <a class="btn" href="applications.html">Apply Now</a>
+   </div>
+
+   <div class="card" id="service-ration">
+    <div class="service-icon">🍚</div>
+    <h3>राशन कार्ड</h3>
+    <p>राशन कार्ड संबंधित ऑनलाइन सेवाएँ।</p>
+    <a class="btn" href="applications.html">Apply Now</a>
+   </div>
+
+   <div class="card" id="service-khatauni">
+    <div class="service-icon">🌾</div>
+    <h3>खतौनी संशोधन</h3>
+    <p>खतौनी सुधार संबंधित सहायता।</p>
+    <a class="btn" href="applications.html">Apply Now</a>
+   </div>
+
+   <div class="card" id="service-farmer">
+    <div class="service-icon">👨‍🌾</div>
+    <h3>Farmer ID</h3>
+    <p>किसान पहचान पत्र संबंधी सहायता।</p>
+    <a class="btn" href="applications.html">Apply Now</a>
+   </div>
+
+   <div class="card" id="service-aadhaar">
+    <div class="service-icon">🪪</div>
+    <h3>आधार पता सुधार</h3>
+    <p>Aadhaar Address Update संबंधी सहायता।</p>
+    <a class="btn" href="applications.html">Apply Now</a>
+   </div>
+
+   <div class="card">
+    <div class="service-icon">🌐</div>
+    <h3>अन्य ऑनलाइन सेवाएँ</h3>
+    <p>अन्य डिजिटल सेवाओं के लिए संपर्क करें।</p>
+    <a class="btn" href="services.html">View More</a>
+   </div>
+
+  </div>
+
+  <p style="text-align:center;margin-top:25px">
+   <a class="btn btn-blue" href="services.html">सभी सेवाएँ देखें / View All Services →</a>
+  </p>
+ </section>
+
+ <!-- APPLY FORM -->
+ <section id="apply">
+  <h2 class="section-title">ऑनलाइन आवेदन करें / Apply Online</h2>
+  <p class="section-subtitle">अपनी जानकारी भरकर आवेदन जमा करें</p>
+
+  <form id="applyForm">
+   <label>आवेदक का पूरा नाम / Full Name *</label>
+   <input id="name" required maxlength="100" placeholder="अपना नाम लिखें">
+
+   <label>मोबाइल नंबर / Mobile Number *</label>
+   <input id="mobile" required inputmode="numeric" maxlength="10"
+    pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर">
+
+   <label>सेवा चुनें / Select Service *</label>
+   <select id="service" required>
+    <option value="">सेवा चुनें / Select Service</option>
+    <option>आय प्रमाण पत्र</option>
+    <option>जाति प्रमाण पत्र</option>
+    <option>निवास प्रमाण पत्र</option>
+    <option>राशन कार्ड</option>
+    <option>खतौनी संशोधन</option>
+    <option>Farmer ID</option>
+    <option>आधार पता सुधार</option>
+    <option>अन्य सेवा</option>
+   </select>
+
+   <label>पूरा पता / Full Address</label>
+   <textarea id="address" rows="2" placeholder="अपना पता लिखें"></textarea>
+
+   <label>अतिरिक्त जानकारी / Additional Information</label>
+   <textarea id="message" rows="3" placeholder="यदि कोई जानकारी देनी हो"></textarea>
+
+   <button class="btn" type="submit" id="submitBtn">आवेदन जमा करें / Submit Application</button>
+   <div id="result"></div>
+  </form>
+
+  <p class="small" style="text-align:center;margin-top:12px">
+   अभी इस फॉर्म में दस्तावेज अपलोड की सुविधा चालू नहीं है।
+  </p>
+ </section>
+
+ <!-- TRACK -->
+ <section id="track">
+  <h2 class="section-title">आवेदन की स्थिति / Track Application</h2>
+  <p class="section-subtitle">अपने आवेदन की स्थिति जानें</p>
+  <div class="card" style="max-width:700px;margin:auto;text-align:center">
+   <div class="service-icon" style="margin:auto">🔍</div>
+   <h3>Application Tracking</h3>
+   <p>अपना आवेदन नंबर सुरक्षित रखें। Tracking सुविधा का सुरक्षित Backend सेटअप अभी बाकी है।</p>
+   <div class="notice">
+    आवेदन की स्थिति जानने के लिए कार्यालय से संपर्क करें।
+    <br>For application status, please contact our office.
+   </div>
+   <a class="btn btn-green" href="https://wa.me/919305907819" target="_blank" rel="noopener">WhatsApp पर पूछें</a>
+  </div>
+ </section>
+
+ <!-- NOTICE -->
+ <section id="notice">
+  <h2 class="section-title">Notice Board / सूचना पट्ट</h2>
+  <p class="section-subtitle">महत्वपूर्ण सूचना और अपडेट</p>
+  <div class="notice">
+   <strong style="color:var(--gold)">महत्वपूर्ण सूचना / Important Notice</strong>
+   <p style="margin-bottom:0">
+    ऑनलाइन आवेदन करने से पहले सभी जानकारी सही भरें।
+    अधिक जानकारी के लिए कार्यालय से संपर्क करें।
+   </p>
+  </div>
+ </section>
+
+ <!-- CONTACT -->
+ <section id="contact">
+  <h2 class="section-title">हमसे संपर्क करें / Contact Us</h2>
+  <p class="section-subtitle">हम आपकी सहायता के लिए उपलब्ध हैं</p>
+
+  <div class="grid">
+   <div class="card profile">
+    <div class="contact-icon">👨‍💼</div>
+    <h3>Director & Founder</h3>
+    <p><strong>Shivang Kumar</strong></p>
+    <p>Mobile: 9305907819</p>
+    <p>Email: officelinepro.3@gmail.com</p>
+    <a class="btn" href="tel:9305907819">Call Now</a>
+   </div>
+
+   <div class="card profile">
+    <div class="contact-icon">🧑‍💻</div>
+    <h3>Office Operator</h3>
+    <p><strong>Ravi Kumar</strong></p>
+    <p>Mobile: 7084950340</p>
+    <a class="btn" href="tel:7084950340">Call Now</a>
+   </div>
+  </div>
+
+  <div class="card" style="margin-top:18px;text-align:center">
+   <div class="contact-icon">📍</div>
+   <h3>Office Address / कार्यालय का पता</h3>
+   <p>Sahson, Near Jio Office, Phulpur Road, Prayagraj, Uttar Pradesh, India</p>
+   <p><strong style="color:var(--gold)">Office Timing:</strong> 8:00 AM से 5:00 PM</p>
+   <a class="btn btn-blue" target="_blank" rel="noopener"
+    href="https://www.google.com/maps/search/?api=1&query=Sahson+Phulpur+Road+Prayagraj">Google Maps</a>
+   <a class="btn btn-green" target="_blank" rel="noopener"
+    href="https://wa.me/919305907819">WhatsApp</a>
+  </div>
+ </section>
+
+ <!-- ADMIN LOGIN -->
+ <section id="admin">
+  <h2 class="section-title">Admin Login / एडमिन लॉगिन</h2>
+  <p class="section-subtitle">केवल अधिकृत Admin के लिए</p>
+  <form id="loginForm">
+   <label>Admin Email</label>
+   <input id="adminEmail" type="email" required placeholder="अपना Admin Email">
+   <label>Password</label>
+   <input id="adminPassword" type="password" required placeholder="Password">
+   <button class="btn" type="submit">Login</button>
+   <div id="loginMessage"></div>
+  </form>
+ </section>
+
+ <!-- ADMIN DASHBOARD -->
+ <section id="dashboard" class="hidden">
+  <h2 class="section-title">Admin Dashboard</h2>
+  <div class="grid">
+   <div class="card"><h3>Total Applications</h3><h2 id="totalCount">0</h2></div>
+   <div class="card"><h3>Pending</h3><h2 id="pendingCount">0</h2></div>
+   <div class="card"><h3>Done</h3><h2 id="doneCount">0</h2></div>
+  </div>
+
+  <p style="text-align:center">
+   <button class="btn btn-blue" onclick="loadApplications()">Refresh</button>
+   <button class="btn" onclick="exportCSV()">Export CSV</button>
+   <button class="btn btn-green" onclick="logout()">Logout</button>
+  </p>
+
+  <div class="tablewrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Application No.</th><th>Name</th><th>Mobile</th>
+      <th>Service</th><th>Date</th><th>Status</th><th>Update</th>
+     </tr>
+    </thead>
+    <tbody id="applicationRows"></tbody>
+   </table>
+  </div>
+ </section>
+
+ <footer>
+  <strong>SK DIGITAL CYBER CAFE ONLINE</strong><br>
+  Your Digital Service Office<br>
+  Sahson, Prayagraj, Uttar Pradesh<br>
+  Mobile: 9305907819<br>
+  <a href="#home">Home</a> |
+  <a href="services.html">Services</a> |
+  <a href="#contact">Contact</a><br>
+  © 2026 SK Digital Cyber Cafe. All Rights Reserved.
+ </footer>
+
 </div>
-
-<div class="card" style="margin-top:15px;text-align:center">
- <h3>Office Address</h3>
- <p>Sahson, Near Jio Office, Phulpur Road, Prayagraj, Uttar Pradesh, India</p>
- <p><strong>Office Timing:</strong> 8:00 AM से 5:00 PM</p>
- <a class="btn" target="_blank"
- href="https://www.google.com/maps/search/?api=1&query=Sahson+Phulpur+Road+Prayagraj">Google Maps</a>
- <a class="btn btn2" target="_blank"
- href="https://wa.me/919305907819">WhatsApp</a>
-</div>
-</section>
-
-<section id="admin">
-<h2>Admin Login</h2>
-<form id="loginForm">
- <label>Admin Email</label>
- <input id="adminEmail" type="email" required placeholder="अपना Admin Email">
- <label>Password</label>
- <input id="adminPassword" type="password" required placeholder="Password">
- <button class="btn" type="submit">Login</button>
- <div id="loginMessage"></div>
-</form>
-</section>
-
-<section id="dashboard" class="hidden">
-<h2>Admin Dashboard</h2>
-<div class="grid">
- <div class="card"><h3>Total Applications</h3><h2 id="totalCount">0</h2></div>
- <div class="card"><h3>Pending</h3><h2 id="pendingCount">0</h2></div>
- <div class="card"><h3>Done</h3><h2 id="doneCount">0</h2></div>
-</div>
-
-<p style="text-align:center">
- <button class="btn" onclick="loadApplications()">Refresh</button>
- <button class="btn" onclick="exportCSV()">Export CSV</button>
- <button class="btn btn2" onclick="logout()">Logout</button>
-</p>
-
-<div class="tablewrap">
-<table>
-<thead>
-<tr>
- <th>Application No.</th><th>Name</th><th>Mobile</th>
- <th>Service</th><th>Date</th><th>Status</th><th>Update</th>
-</tr>
-</thead>
-<tbody id="applicationRows"></tbody>
-</table>
-</div>
-</section>
-
-<footer>
-<strong>SK DIGITAL CYBER CAFE ONLINE</strong><br>
-Your Digital Service Office<br>
-Sahson, Prayagraj, Uttar Pradesh<br>
-Mobile: 9305907819<br>
-© 2026 SK Digital Cyber Cafe. All Rights Reserved.
-</footer>
 
 <script>
+/* SIDEBAR MENU */
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+function closeMenu(){
+ document.getElementById("sidebar").classList.remove("open");
+ document.getElementById("overlay").classList.remove("show");
+}
+
+/* SUPABASE - EXISTING CONNECTION */
 const SUPABASE_URL="https://vbanawzfmubiezizuntg.supabase.co";
 const SUPABASE_KEY="sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let applicationData=[];
 
-function showResult(message,color="#0756a5"){
+function showResult(message,color="#f4c76b"){
  const el=document.getElementById("result");
  el.style.color=color;
  el.textContent=message;
 }
 
+/* APPLICATION SUBMISSION - EXISTING FUNCTION */
 document.getElementById("applyForm").addEventListener("submit",async function(e){
  e.preventDefault();
+
  const button=document.getElementById("submitBtn");
  button.disabled=true;
- showResult("आवेदन जमा हो रहा है...");
+ showResult("आवेदन जमा हो रहा है... / Submitting Application...");
+
  try{
   const {data,error}=await db.rpc("submit_application",{
    p_applicant_name:document.getElementById("name").value.trim(),
@@ -378,95 +977,147 @@ document.getElementById("applyForm").addEventListener("submit",async function(e)
    p_address:document.getElementById("address").value.trim(),
    p_message:document.getElementById("message").value.trim()
   });
+
   if(error)throw error;
-  showResult("आवेदन जमा हुआ! आपका आवेदन नंबर: "+data,"green");
+
+  showResult("आवेदन जमा हुआ! आपका आवेदन नंबर: "+data,"#72e6a5");
   this.reset();
+
  }catch(err){
-  showResult("आवेदन जमा नहीं हुआ: "+err.message,"red");
+  showResult("आवेदन जमा नहीं हुआ: "+err.message,"#ff7777");
  }finally{
   button.disabled=false;
  }
 });
 
+/* ADMIN LOGIN - EXISTING FUNCTION */
 document.getElementById("loginForm").addEventListener("submit",async function(e){
  e.preventDefault();
+
  const msg=document.getElementById("loginMessage");
  msg.textContent="Login हो रहा है...";
+
  const {error}=await db.auth.signInWithPassword({
   email:document.getElementById("adminEmail").value.trim(),
   password:document.getElementById("adminPassword").value
  });
- if(error){msg.textContent="Login असफल: "+error.message;return;}
+
+ if(error){
+  msg.textContent="Login असफल: "+error.message;
+  return;
+ }
+
  msg.textContent="Login सफल";
  document.getElementById("dashboard").classList.remove("hidden");
  await loadApplications();
 });
 
+/* LOAD APPLICATIONS - EXISTING FUNCTION */
 async function loadApplications(){
  const {data,error}=await db.from("applications")
  .select("*").order("created_at",{ascending:false});
- if(error){alert("डेटा लोड नहीं हुआ: "+error.message);return;}
+
+ if(error){
+  alert("डेटा लोड नहीं हुआ: "+error.message);
+  return;
+ }
+
  applicationData=data||[];
+
  document.getElementById("totalCount").textContent=applicationData.length;
- document.getElementById("pendingCount").textContent=applicationData.filter(x=>x.status==="Pending").length;
- document.getElementById("doneCount").textContent=applicationData.filter(x=>x.status==="Done").length;
+ document.getElementById("pendingCount").textContent=
+  applicationData.filter(x=>x.status==="Pending").length;
+ document.getElementById("doneCount").textContent=
+  applicationData.filter(x=>x.status==="Done").length;
+
  const rows=document.getElementById("applicationRows");
  rows.innerHTML="";
+
  applicationData.forEach(a=>{
-  const appNo="SK"+new Date(a.created_at).getFullYear()+String(a.application_number).padStart(4,"0");
+  const appNo="SK"+new Date(a.created_at).getFullYear()+
+   String(a.application_number).padStart(4,"0");
+
   const tr=document.createElement("tr");
+
   [appNo,a.applicant_name,a.mobile,a.service,
    new Date(a.created_at).toLocaleDateString("hi-IN")].forEach(v=>{
     const td=document.createElement("td");
     td.textContent=v;
     tr.appendChild(td);
   });
+
   const statusTd=document.createElement("td");
   const select=document.createElement("select");
+
   ["Pending","Done","Rejected"].forEach(s=>{
    const o=document.createElement("option");
-   o.value=s;o.textContent=s;
+   o.value=s;
+   o.textContent=s;
    if(a.status===s)o.selected=true;
    select.appendChild(o);
   });
-  statusTd.appendChild(select);tr.appendChild(statusTd);
+
+  statusTd.appendChild(select);
+  tr.appendChild(statusTd);
+
   const actionTd=document.createElement("td");
   const b=document.createElement("button");
-  b.textContent="Save";b.className="btn";
+  b.textContent="Save";
+  b.className="btn";
   b.onclick=()=>updateStatus(a.id,select.value);
-  actionTd.appendChild(b);tr.appendChild(actionTd);
+  actionTd.appendChild(b);
+  tr.appendChild(actionTd);
+
   rows.appendChild(tr);
  });
 }
 
+/* UPDATE STATUS - EXISTING FUNCTION */
 async function updateStatus(id,status){
  const {error}=await db.from("applications").update({status}).eq("id",id);
- if(error){alert("Status update नहीं हुआ: "+error.message);return;}
+
+ if(error){
+  alert("Status update नहीं हुआ: "+error.message);
+  return;
+ }
+
  alert("Status अपडेट हो गया");
  await loadApplications();
 }
 
+/* CSV EXPORT - EXISTING FUNCTION */
 function exportCSV(){
  const header=["Name","Mobile","Service","Status","Created"];
+
  const lines=[header,...applicationData.map(a=>[
   a.applicant_name,a.mobile,a.service,a.status,a.created_at
  ])];
+
  const csv=lines.map(row=>row.map(v=>
   '"'+String(v??"").replace(/"/g,'""')+'"'
  ).join(",")).join("\n");
- const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+
+ const blob=new Blob(["\ufeff"+csv],{
+  type:"text/csv;charset=utf-8"
+ });
+
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
- link.href=url;link.download="SK-Cyber-Cafe-Applications.csv";
+ link.href=url;
+ link.download="SK-Cyber-Cafe-Applications.csv";
  link.click();
  URL.revokeObjectURL(url);
 }
 
+/* LOGOUT - EXISTING FUNCTION */
 async function logout(){
  await db.auth.signOut();
  document.getElementById("dashboard").classList.add("hidden");
  document.getElementById("loginMessage").textContent="Logout हो गया";
 }
 </script>
+
 </body>
 </html>
+
+ 
