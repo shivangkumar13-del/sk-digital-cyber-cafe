@@ -4,306 +4,514 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Staff Dashboard - SK Digital Cyber Cafe</title>
+<title>SK Digital Cyber Cafe - Staff Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#eef4fb;color:#18324d}
-header{
- background:linear-gradient(135deg,#09264b,#087bd1);
- color:white;padding:18px;
- display:flex;justify-content:space-between;
- align-items:center;flex-wrap:wrap;gap:12px
-}
+header{background:linear-gradient(135deg,#09264b,#087bd1);color:white;padding:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 header h2{margin:0}
-header p{margin:5px 0}
-button{
- padding:12px 18px;border:0;border-radius:8px;
- background:#0756a5;color:white;font-size:15px;
- cursor:pointer
-}
-button:disabled{opacity:.6}
-header button{background:white;color:#0756a5}
-main{max-width:950px;margin:25px auto;padding:0 15px}
-.card{
- background:white;padding:20px;border-radius:14px;
- margin-bottom:18px;
- box-shadow:0 3px 14px rgba(0,0,0,.07)
-}
+main{max-width:1100px;margin:20px auto;padding:0 12px}
+.card{background:white;padding:18px;border-radius:13px;margin-bottom:16px;box-shadow:0 3px 12px #00000010}
 h3{color:#0756a5;margin-top:0}
-input,textarea,select{
- width:100%;padding:13px;margin:8px 0;
- border:1px solid #bbb;border-radius:8px;
- font-size:15px;font-family:Arial
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccd5df;border-radius:8px;font-size:15px}
+textarea{min-height:70px}
+button{padding:11px 15px;border:0;border-radius:8px;background:#0756a5;color:white;font-size:14px;cursor:pointer;margin:3px}
+button:disabled{opacity:.5}
+.logout{background:white;color:#0756a5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+.tabs button{flex:1;min-width:105px}
+.tabs button.active{background:#09264b}
+.section{display:none}
+.section.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat{background:#f1f7ff;padding:15px;border-radius:10px;border:1px solid #dce8f5}
+.stat span{display:block;font-size:13px;color:#536b83}
+.stat strong{display:block;font-size:22px;color:#0756a5;margin-top:7px}
+.item{border:1px solid #dce8f5;background:#f8fbff;border-radius:10px;padding:13px;margin:10px 0;white-space:pre-line;overflow-wrap:anywhere}
+.item strong{color:#0756a5}
+.small{font-size:12px;color:#667}
+.msg{font-weight:bold;overflow-wrap:anywhere}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+@media print{
+ header,.tabs,button,.no-print{display:none!important}
+ body{background:white}
+ .section{display:block!important}
+ .card{box-shadow:none}
 }
-textarea{min-height:85px;resize:vertical}
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
- gap:15px
-}
-.tile{
- background:#f3f8ff;padding:16px;
- border:1px solid #dce8f5;border-radius:12px;
- margin-top:12px;white-space:pre-line
-}
-.tile strong{display:block;color:#0756a5;margin-bottom:10px}
-#msg,#appMsg,#listMsg{font-weight:bold;overflow-wrap:anywhere}
-.small{font-size:13px;color:#60758a}
 </style>
 </head>
-
 <body>
 
 <header>
  <div>
   <h2>SK DIGITAL CYBER CAFE</h2>
-  <p>Staff Dashboard</p>
+  <div>Staff Management Panel</div>
  </div>
- <button type="button" onclick="logout()">Logout</button>
+ <button class="logout" onclick="logout()">Logout</button>
 </header>
 
 <main>
 
 <div class="card">
- <h3>स्वागत है, <span id="staffName">Staff</span>!</h3>
- <p><b>Email:</b> <span id="staffEmail">लोड हो रहा है...</span></p>
- <p><b>Staff Code:</b> <span id="staffCode">लोड हो रहा है...</span></p>
- <p id="msg">Dashboard लोड हो रहा है...</p>
+ <h3>स्वागत है, <span id="staffName">Staff</span></h3>
+ <p>Email: <span id="staffEmail">-</span></p>
+ <p>Staff Code: <b id="staffCode">-</b></p>
+ <p id="mainMsg" class="msg"></p>
 </div>
 
 <div class="card">
- <h3>नया ग्राहक आवेदन</h3>
-
- <input id="appName" placeholder="ग्राहक का पूरा नाम">
- <input id="appMobile" type="tel" placeholder="मोबाइल नंबर">
- <input id="appService" placeholder="सेवा का नाम">
- <textarea id="appAddress" placeholder="पूरा पता"></textarea>
- <textarea id="appMessage" placeholder="अन्य जानकारी"></textarea>
-
- <button type="button" id="submitBtn" onclick="addApplication()">
-  आवेदन जमा करें
- </button>
-
- <p id="appMsg"></p>
-</div>
-
-<div class="card">
- <h3>आवेदन विवरण</h3>
- <button type="button" onclick="loadApplications()">आवेदन Refresh करें</button>
- <p class="small">आवेदन की स्थिति और जानकारी यहाँ दिखाई देगी।</p>
- <p id="listMsg"></p>
- <div id="applicationList">आवेदन लोड हो रहे हैं...</div>
-</div>
-
-<div class="card">
- <h3>मेरा Staff Panel</h3>
  <div class="grid">
-  <div class="tile">
-   <strong>आवेदन विवरण</strong>
-   नए आवेदन भरें और आवेदन की स्थिति देखें।
-  </div>
-  <div class="tile">
-   <strong>काम का हिसाब</strong>
-   काम और फीस का हिसाब।
-   <p class="small">अगले चरण में चालू करेंगे।</p>
-  </div>
-  <div class="tile">
-   <strong>ग्राहक विवरण</strong>
-   ग्राहकों की जानकारी।
-   <p class="small">अगले चरण में चालू करेंगे।</p>
-  </div>
-  <div class="tile">
-   <strong>भुगतान विवरण</strong>
-   फीस और भुगतान का विवरण।
-   <p class="small">अगले चरण में चालू करेंगे।</p>
-  </div>
+  <div class="stat"><span>कुल काम की फीस</span><strong id="totalFee">₹0</strong></div>
+  <div class="stat"><span>जमा रकम</span><strong id="totalPaid">₹0</strong></div>
+  <div class="stat"><span>बाकी रकम</span><strong id="totalDue">₹0</strong></div>
+  <div class="stat"><span>कुल खर्च</span><strong id="totalExpense">₹0</strong></div>
  </div>
 </div>
+
+<div class="tabs no-print">
+ <button class="active" onclick="showTab('applications',this)">आवेदन</button>
+ <button onclick="showTab('customers',this)">ग्राहक</button>
+ <button onclick="showTab('work',this)">काम का हिसाब</button>
+ <button onclick="showTab('payments',this)">भुगतान</button>
+ <button onclick="showTab('reports',this)">रिपोर्ट</button>
+</div>
+
+<!-- APPLICATIONS -->
+<section id="applications" class="section active">
+ <div class="card">
+  <h3>नया ग्राहक आवेदन</h3>
+  <input id="aName" placeholder="ग्राहक का नाम">
+  <input id="aMobile" placeholder="मोबाइल नंबर" type="tel">
+  <input id="aService" placeholder="सेवा का नाम">
+  <textarea id="aAddress" placeholder="पूरा पता"></textarea>
+  <textarea id="aMessage" placeholder="अन्य जानकारी"></textarea>
+  <button onclick="addApplication()">आवेदन जमा करें</button>
+  <p id="aMsg" class="msg"></p>
+ </div>
+ <div class="card">
+  <h3>आवेदन सूची</h3>
+  <input id="aSearch" placeholder="नाम, मोबाइल या सेवा खोजें" oninput="renderApplications()">
+  <div id="aList">लोड हो रहा है...</div>
+ </div>
+</section>
+
+<!-- CUSTOMERS -->
+<section id="customers" class="section">
+ <div class="card">
+  <h3>नया ग्राहक जोड़ें</h3>
+  <input id="cName" placeholder="ग्राहक का नाम">
+  <input id="cMobile" placeholder="मोबाइल नंबर">
+  <textarea id="cAddress" placeholder="पूरा पता"></textarea>
+  <button onclick="addCustomer()">ग्राहक सेव करें</button>
+  <p id="cMsg" class="msg"></p>
+ </div>
+ <div class="card">
+  <h3>ग्राहक सूची</h3>
+  <input id="cSearch" placeholder="ग्राहक खोजें" oninput="renderCustomers()">
+  <div id="cList"></div>
+ </div>
+</section>
+
+<!-- WORK -->
+<section id="work" class="section">
+ <div class="card">
+  <h3>नया काम दर्ज करें</h3>
+  <input id="wName" placeholder="ग्राहक का नाम">
+  <input id="wMobile" placeholder="मोबाइल नंबर">
+  <input id="wService" placeholder="कौन-सा काम किया">
+  <input id="wFee" type="number" min="0" step="0.01" placeholder="कुल फीस ₹">
+  <input id="wExpense" type="number" min="0" step="0.01" placeholder="खर्च ₹">
+  <input id="wPaid" type="number" min="0" step="0.01" placeholder="जमा रकम ₹">
+  <textarea id="wNotes" placeholder="अन्य जानकारी"></textarea>
+  <button onclick="addWork()">काम सेव करें</button>
+  <p id="wMsg" class="msg"></p>
+ </div>
+ <div class="card">
+  <h3>काम की सूची</h3>
+  <input id="wSearch" placeholder="नाम, मोबाइल या काम खोजें" oninput="renderWork()">
+  <div id="wList"></div>
+ </div>
+</section>
+
+<!-- PAYMENTS -->
+<section id="payments" class="section">
+ <div class="card">
+  <h3>भुगतान दर्ज करें</h3>
+  <select id="pWork"><option value="">काम चुनें</option></select>
+  <input id="pName" placeholder="ग्राहक का नाम">
+  <input id="pAmount" type="number" min="0.01" step="0.01" placeholder="जमा रकम ₹">
+  <select id="pMode">
+   <option>Cash</option>
+   <option>Online</option>
+   <option>UPI</option>
+   <option>Bank</option>
+  </select>
+  <input id="pNotes" placeholder="भुगतान की जानकारी">
+  <button onclick="addPayment()">भुगतान सेव करें</button>
+  <p id="pMsg" class="msg"></p>
+ </div>
+ <div class="card">
+  <h3>भुगतान हिस्ट्री</h3>
+  <div id="pList"></div>
+ </div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="section">
+ <div class="card">
+  <h3>कमाई और हिसाब रिपोर्ट</h3>
+  <div class="grid">
+   <div class="stat"><span>कुल काम</span><strong id="rCount">0</strong></div>
+   <div class="stat"><span>कुल आवेदन</span><strong id="rApps">0</strong></div>
+   <div class="stat"><span>कुल ग्राहक</span><strong id="rCustomers">0</strong></div>
+   <div class="stat"><span>बाकी उधारी</span><strong id="rDue">₹0</strong></div>
+  </div>
+  <p class="small">रिपोर्ट में दर्ज काम, भुगतान और आवेदन का हिसाब दिखेगा।</p>
+  <button onclick="window.print()">रिपोर्ट / रसीद प्रिंट करें</button>
+  <button onclick="refreshAll()">रिपोर्ट Refresh करें</button>
+ </div>
+</section>
 
 </main>
 
 <script>
-const SUPABASE_URL =
-'https://vbanawzfmubiezizuntg.supabase.co';
+const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZiYW5hd3pmbXViaWV6aXp1bnRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3OTgzNzUsImV4cCI6MjExMTM3NDM3NX0.53BbdqW6rEteoO61L3FAu-buOl8GQK1jidM8ORbEh9I';
 
-const SUPABASE_KEY =
-'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZiYW5hd3pmbXViaWV6aXp1bnRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3OTgzNzUsImV4cCI6MjExMTM3NDM3NX0.53BbdqW6rEteoO61L3FAu-buOl8GQK1jidM8ORbEh9I';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const ADMIN_ID='5087da7c-bc55-428b-8b95-eae51cb7a360';
 
-const db = supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+let currentUser=null;
+let isAdmin=false;
+let applications=[];
+let customers=[];
+let works=[];
+let payments=[];
 
-function showMessage(id,text,color='red'){
- const el=document.getElementById(id);
- el.textContent=text;
- el.style.color=color;
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const el=id=>document.getElementById(id);
+const val=id=>el(id).value.trim();
+const safe=v=>String(v??'-');
+
+function message(id,text,color='red'){
+ el(id).textContent=text;
+ el(id).style.color=color;
 }
 
-async function loadDashboard(){
- try{
-  const {data,error}=await db.auth.getSession();
+function showTab(id,button){
+ document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+ el(id).classList.add('active');
+ button.classList.add('active');
+}
 
-  if(error || !data.session){
-   window.location.replace('staff.html');
-   return;
-  }
-
-  const user=data.session.user;
-
-  document.getElementById('staffEmail').textContent=user.email || '-';
-
-  const {data:profile,error:profileError}=await db
-   .from('staff_profiles')
-   .select('*')
-   .eq('user_id',user.id)
-   .maybeSingle();
-
-  if(profileError){
-   showMessage('msg','Profile Error: '+profileError.message);
-   return;
-  }
-
-  document.getElementById('staffName').textContent=
-   profile?.full_name || profile?.staff_name || profile?.name || 'Staff';
-
-  document.getElementById('staffCode').textContent=
-   profile?.staff_code || 'कोड उपलब्ध नहीं है';
-
-  showMessage('msg','Login सफल है। Dashboard तैयार है।','green');
-
-  await loadApplications();
-
- }catch(error){
-  showMessage('msg','Error: '+error.message);
+async function init(){
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session){
+  location.replace('staff.html');
+  return;
  }
+ currentUser=data.session.user;
+ isAdmin=currentUser.id===ADMIN_ID;
+
+ el('staffEmail').textContent=currentUser.email||'-';
+
+ const {data:profile,error:profileError}=await db
+  .from('staff_profiles').select('*')
+  .eq('user_id',currentUser.id).maybeSingle();
+
+ if(profileError){
+  message('mainMsg','Profile: '+profileError.message);
+ }else{
+  el('staffName').textContent=profile?.full_name||profile?.staff_name||profile?.name||'Staff';
+  el('staffCode').textContent=profile?.staff_code||'Staff';
+ }
+
+ await refreshAll();
+}
+
+function ownerFilter(query){
+ return isAdmin?query:query.eq('staff_user_id',currentUser.id);
 }
 
 async function addApplication(){
- const btn=document.getElementById('submitBtn');
-
- try{
-  const applicant_name=document.getElementById('appName').value.trim();
-  const mobile=document.getElementById('appMobile').value.trim();
-  const service=document.getElementById('appService').value.trim();
-  const address=document.getElementById('appAddress').value.trim();
-  const message=document.getElementById('appMessage').value.trim();
-
-  if(!applicant_name || !mobile || !service){
-   showMessage('appMsg','नाम, मोबाइल और सेवा भरना जरूरी है।');
-   return;
-  }
-
-  btn.disabled=true;
-  btn.textContent='आवेदन जमा हो रहा है...';
-  showMessage('appMsg','कृपया प्रतीक्षा करें...','blue');
-
-  const {data:sessionData,error:sessionError}=await db.auth.getSession();
-
-  if(sessionError || !sessionData.session){
-   showMessage('appMsg','Login समाप्त हो गया है। दोबारा Login करें।');
-   return;
-  }
-
-  const {error}=await db.from('applications').insert([{
-   applicant_name:applicant_name,
-   mobile:mobile,
-   service:service,
-   address:address,
-   message:message,
-   status:'Pending'
-  }]);
-
-  if(error){
-   showMessage('appMsg','आवेदन जमा नहीं हुआ: '+error.message);
-   return;
-  }
-
-  showMessage('appMsg','आवेदन सफलतापूर्वक जमा हो गया!','green');
-
-  document.getElementById('appName').value='';
-  document.getElementById('appMobile').value='';
-  document.getElementById('appService').value='';
-  document.getElementById('appAddress').value='';
-  document.getElementById('appMessage').value='';
-
-  await loadApplications();
-
- }catch(error){
-  showMessage('appMsg','Error: '+error.message);
- }finally{
-  btn.disabled=false;
-  btn.textContent='आवेदन जमा करें';
+ const name=val('aName'),mobile=val('aMobile'),service=val('aService');
+ if(!name||!mobile||!service){
+  message('aMsg','नाम, मोबाइल और सेवा भरें।');
+  return;
  }
+ message('aMsg','आवेदन जमा हो रहा है...','blue');
+
+ const {error}=await db.from('applications').insert([{
+  applicant_name:name,
+  mobile,
+  service,
+  address:val('aAddress'),
+  message:val('aMessage'),
+  status:'Pending',
+  staff_user_id:currentUser.id
+ }]);
+
+ if(error){message('aMsg','Error: '+error.message);return;}
+
+ ['aName','aMobile','aService','aAddress','aMessage'].forEach(id=>el(id).value='');
+ message('aMsg','आवेदन सफलतापूर्वक जमा हुआ।','green');
+ await loadApplications();
 }
 
 async function loadApplications(){
- const list=document.getElementById('applicationList');
+ let q=db.from('applications')
+  .select('id,applicant_name,mobile,service,address,message,status,created_at,staff_user_id')
+  .order('created_at',{ascending:false});
+ const {data,error}=await ownerFilter(q);
+ if(error){el('aList').textContent='Error: '+error.message;return;}
+ applications=data||[];
+ renderApplications();
+}
 
- list.textContent='आवेदन लोड हो रहे हैं...';
- showMessage('listMsg','');
+function renderApplications(){
+ const term=val('aSearch').toLowerCase();
+ const list=el('aList');list.innerHTML='';
+ const rows=applications.filter(a=>
+  [a.applicant_name,a.mobile,a.service].some(x=>String(x||'').toLowerCase().includes(term))
+ );
+ if(!rows.length){list.textContent='कोई आवेदन नहीं मिला।';return;}
 
- try{
-  const {data,error}=await db
-   .from('applications')
-   .select('applicant_name,mobile,service,address,message,status,created_at')
-   .order('created_at',{ascending:false});
-
-  if(error){
-   list.textContent='';
-   showMessage('listMsg','आवेदन लोड नहीं हुए: '+error.message);
-   return;
-  }
-
-  list.innerHTML='';
-
-  if(!data || data.length===0){
-   list.textContent='अभी कोई आवेदन नहीं है।';
-   return;
-  }
-
-  data.forEach(app=>{
-   const card=document.createElement('div');
-   card.className='tile';
-
-   const name=document.createElement('strong');
-   name.textContent=app.applicant_name || '-';
-
-   const details=document.createElement('p');
-   details.textContent=
-    'मोबाइल: '+(app.mobile || '-')+
-    '\nसेवा: '+(app.service || '-')+
-    '\nपता: '+(app.address || '-')+
-    '\nस्थिति: '+(app.status || 'Pending')+
-    '\nतारीख: '+(app.created_at ?
-     new Date(app.created_at).toLocaleString('hi-IN') : '-');
-
-   card.appendChild(name);
-   card.appendChild(details);
-   list.appendChild(card);
+ rows.forEach(a=>{
+  const box=document.createElement('div');box.className='item';
+  const title=document.createElement('strong');title.textContent=safe(a.applicant_name);
+  const info=document.createElement('p');
+  info.textContent='मोबाइल: '+safe(a.mobile)+'\nसेवा: '+safe(a.service)+'\nपता: '+safe(a.address)+'\nस्थिति: '+safe(a.status);
+  const select=document.createElement('select');
+  ['Pending','Processing','Done','Rejected'].forEach(s=>{
+   const op=document.createElement('option');op.value=s;op.textContent=s;
+   if(s===a.status)op.selected=true;
+   select.appendChild(op);
   });
+  const btn=document.createElement('button');btn.textContent='Status सेव करें';
+  btn.onclick=()=>updateApplication(a.id,select.value);
+  box.append(title,info,select,btn);list.appendChild(box);
+ });
+}
 
- }catch(error){
-  list.textContent='';
-  showMessage('listMsg','Error: '+error.message);
+async function updateApplication(id,status){
+ let q=db.from('applications').update({status}).eq('id',id);
+ const {error}=await ownerFilter(q);
+ if(error){alert('Status Error: '+error.message);return;}
+ await loadApplications();
+}
+
+async function addCustomer(){
+ const name=val('cName');
+ if(!name){message('cMsg','ग्राहक का नाम भरें।');return;}
+ const {error}=await db.from('customers').insert([{
+  staff_user_id:currentUser.id,
+  name,
+  mobile:val('cMobile'),
+  address:val('cAddress')
+ }]);
+ if(error){message('cMsg','Error: '+error.message);return;}
+ ['cName','cMobile','cAddress'].forEach(id=>el(id).value='');
+ message('cMsg','ग्राहक सेव हो गया।','green');
+ await loadCustomers();
+}
+
+async function loadCustomers(){
+ let q=db.from('customers').select('*').order('created_at',{ascending:false});
+ const {data,error}=await ownerFilter(q);
+ if(error){el('cList').textContent='Error: '+error.message;return;}
+ customers=data||[];
+ renderCustomers();
+}
+
+function renderCustomers(){
+ const term=val('cSearch').toLowerCase();
+ const list=el('cList');list.innerHTML='';
+ const rows=customers.filter(c=>
+  [c.name,c.mobile,c.address].some(x=>String(x||'').toLowerCase().includes(term))
+ );
+ if(!rows.length){list.textContent='कोई ग्राहक नहीं मिला।';return;}
+ rows.forEach(c=>{
+  const box=document.createElement('div');box.className='item';
+  const title=document.createElement('strong');title.textContent=safe(c.name);
+  const info=document.createElement('p');
+  info.textContent='मोबाइल: '+safe(c.mobile)+'\nपता: '+safe(c.address);
+  box.append(title,info);list.appendChild(box);
+ });
+}
+
+async function addWork(){
+ const name=val('wName'),service=val('wService');
+ const fee=Number(val('wFee')||0),expense=Number(val('wExpense')||0),paid=Number(val('wPaid')||0);
+ if(!name||!service){message('wMsg','नाम और काम भरना जरूरी है।');return;}
+ if(fee<0||expense<0||paid<0||paid>fee){
+  message('wMsg','रकम जाँचें। जमा रकम फीस से अधिक नहीं हो सकती।');return;
  }
+
+ const {error}=await db.from('work_entries').insert([{
+  staff_user_id:currentUser.id,
+  customer_name:name,
+  mobile:val('wMobile'),
+  service,
+  total_fee:fee,
+  expense,
+  paid,
+  status:paid>=fee?'Done':'Pending',
+  notes:val('wNotes')
+ }]);
+ if(error){message('wMsg','Error: '+error.message);return;}
+
+ ['wName','wMobile','wService','wFee','wExpense','wPaid','wNotes'].forEach(id=>el(id).value='');
+ message('wMsg','काम का हिसाब सेव हो गया।','green');
+ await loadWorks();
+}
+
+async function loadWorks(){
+ let q=db.from('work_entries').select('*').order('created_at',{ascending:false});
+ const {data,error}=await ownerFilter(q);
+ if(error){el('wList').textContent='Error: '+error.message;return;}
+ works=data||[];
+ renderWork();
+ updateWorkOptions();
+}
+
+function renderWork(){
+ const term=val('wSearch').toLowerCase();
+ const list=el('wList');list.innerHTML='';
+ const rows=works.filter(w=>
+  [w.customer_name,w.mobile,w.service].some(x=>String(x||'').toLowerCase().includes(term))
+ );
+ if(!rows.length){list.textContent='कोई काम नहीं मिला।';return;}
+ rows.forEach(w=>{
+  const due=Math.max(0,Number(w.total_fee||0)-Number(w.paid||0));
+  const box=document.createElement('div');box.className='item';
+  const title=document.createElement('strong');title.textContent=safe(w.customer_name)+' — '+safe(w.service);
+  const info=document.createElement('p');
+  info.textContent='मोबाइल: '+safe(w.mobile)+'\nफीस: '+money(w.total_fee)+'\nखर्च: '+money(w.expense)+'\nजमा: '+money(w.paid)+'\nबाकी: '+money(due)+'\nस्थिति: '+safe(w.status);
+  const btn=document.createElement('button');btn.textContent='रसीद प्रिंट';
+  btn.onclick=()=>printReceipt(w);
+  box.append(title,info,btn);list.appendChild(box);
+ });
+}
+
+function updateWorkOptions(){
+ const select=el('pWork');select.innerHTML='<option value="">काम चुनें (वैकल्पिक)</option>';
+ works.forEach(w=>{
+  const op=document.createElement('option');
+  op.value=w.id;
+  op.textContent=w.customer_name+' - '+w.service+' (बाकी '+money(Number(w.total_fee)-Number(w.paid))+')';
+  select.appendChild(op);
+ });
+}
+
+async function addPayment(){
+ const amount=Number(val('pAmount')||0);
+ if(amount<=0){message('pMsg','सही भुगतान राशि भरें।');return;}
+
+ const work=works.find(w=>w.id===val('pWork'));
+ if(work && amount>Number(work.total_fee)-Number(work.paid)){
+  message('pMsg','भुगतान बाकी रकम से अधिक है।');return;
+ }
+
+ const name=val('pName')||(work?work.customer_name:'');
+ if(!name){message('pMsg','ग्राहक का नाम भरें या काम चुनें।');return;}
+
+ const {error}=await db.from('staff_payments').insert([{
+  staff_user_id:currentUser.id,
+  work_id:work?work.id:null,
+  customer_name:name,
+  amount,
+  payment_mode:val('pMode'),
+  notes:val('pNotes')
+ }]);
+ if(error){message('pMsg','Error: '+error.message);return;}
+
+ if(work){
+  const newPaid=Number(work.paid||0)+amount;
+  const {error:updateError}=await db.from('work_entries')
+   .update({paid:newPaid,status:newPaid>=Number(work.total_fee)?'Done':'Pending'})
+   .eq('id',work.id);
+  if(updateError){message('pMsg','भुगतान सेव हुआ, लेकिन काम का बकाया अपडेट नहीं हुआ: '+updateError.message);await loadWorks();await loadPayments();return;}
+ }
+
+ el('pAmount').value='';el('pName').value='';el('pNotes').value='';
+ message('pMsg','भुगतान सफलतापूर्वक सेव हुआ।','green');
+ await loadWorks();await loadPayments();
+}
+
+async function loadPayments(){
+ let q=db.from('staff_payments').select('*').order('created_at',{ascending:false});
+ const {data,error}=await ownerFilter(q);
+ if(error){el('pList').textContent='Error: '+error.message;return;}
+ payments=data||[];
+ const list=el('pList');list.innerHTML='';
+ if(!payments.length){list.textContent='अभी कोई भुगतान नहीं है।';return;}
+ payments.forEach(p=>{
+  const box=document.createElement('div');box.className='item';
+  const title=document.createElement('strong');title.textContent=safe(p.customer_name)+' — '+money(p.amount);
+  const info=document.createElement('p');
+  info.textContent='माध्यम: '+safe(p.payment_mode)+'\nतारीख: '+new Date(p.created_at).toLocaleString('hi-IN')+'\nजानकारी: '+safe(p.notes);
+  box.append(title,info);list.appendChild(box);
+ });
+}
+
+function printReceipt(w){
+ const due=Number(w.total_fee||0)-Number(w.paid||0);
+ const win=window.open('','_blank');
+ if(!win){alert('Receipt खोलने के लिए Popup की अनुमति दें।');return;}
+ win.document.write(`
+ <!DOCTYPE html><html><head><title>SK Digital Receipt</title>
+ <style>body{font-family:Arial;padding:25px;color:#123}h2{text-align:center;color:#0756a5}hr{margin:20px 0}p{padding:5px}</style>
+ </head><body>
+ <h2>SK DIGITAL CYBER CAFE</h2>
+ <h3 style="text-align:center">काम की रसीद</h3><hr>
+ <p>ग्राहक: ${escapeHtml(w.customer_name)}</p>
+ <p>मोबाइल: ${escapeHtml(w.mobile)}</p>
+ <p>काम: ${escapeHtml(w.service)}</p>
+ <p>कुल फीस: ${money(w.total_fee)}</p>
+ <p>जमा रकम: ${money(w.paid)}</p>
+ <p>बाकी रकम: ${money(due)}</p>
+ <p>तारीख: ${new Date(w.created_at).toLocaleString('hi-IN')}</p>
+ <hr><p>धन्यवाद!</p><script>window.onload=()=>window.print();<\/script>
+ </body></html>`);
+ win.document.close();
+}
+
+function escapeHtml(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+async function refreshAll(){
+ await Promise.all([
+  loadApplications(),loadCustomers(),loadWorks(),loadPayments()
+ ]);
+ updateReports();
+}
+
+function updateReports(){
+ const fee=works.reduce((s,w)=>s+Number(w.total_fee||0),0);
+ const paid=works.reduce((s,w)=>s+Number(w.paid||0),0);
+ const expense=works.reduce((s,w)=>s+Number(w.expense||0),0);
+ el('totalFee').textContent=money(fee);
+ el('totalPaid').textContent=money(paid);
+ el('totalDue').textContent=money(Math.max(0,fee-paid));
+ el('totalExpense').textContent=money(expense);
+ el('rCount').textContent=works.length;
+ el('rApps').textContent=applications.length;
+ el('rCustomers').textContent=customers.length;
+ el('rDue').textContent=money(Math.max(0,fee-paid));
 }
 
 async function logout(){
  const {error}=await db.auth.signOut();
-
- if(error){
-  alert('Logout Error: '+error.message);
-  return;
- }
-
- window.location.replace('staff.html');
+ if(error){alert(error.message);return;}
+ location.replace('staff.html');
 }
 
-loadDashboard();
+init();
 </script>
-
 </body>
 </html>
