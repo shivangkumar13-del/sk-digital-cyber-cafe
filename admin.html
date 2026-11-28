@@ -224,7 +224,11 @@ async function initializeSupabase(){
  }
 }
 
-window.addEventListener('load',()=>initializeSupabase());
+if(document.readyState === 'loading'){
+ document.addEventListener('DOMContentLoaded', initializeSupabase);
+}else{
+ initializeSupabase();
+}
 
 async function login(){
  const button=document.getElementById('loginButton');
