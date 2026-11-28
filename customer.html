@@ -370,10 +370,7 @@ async function login(){
 }
 async function logout(){
  await db.auth.signOut();
- currentUser=null;
- document.getElementById('dashboard').classList.add('hidden');
- document.getElementById('authArea').classList.remove('hidden');
- showLogin();
+ window.location.href = "index.html";
 }
 async function submitApplication(){
  const name=document.getElementById('appName').value.trim();
