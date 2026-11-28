@@ -449,10 +449,15 @@ async function approveStaff(id){
   }
  );
 
- if(error){
-  msg('Approval Error: '+error.message);
+if(error){
+  let detail=error.message;
+  try{
+    const body=await error.context.json();
+    detail=body.error || body.message || JSON.stringify(body);
+  }catch(e){}
+  msg('Approval Error: '+detail);
   return;
- }
+}
 
  if(data?.error){
   msg('Approval Error: '+data.error);
