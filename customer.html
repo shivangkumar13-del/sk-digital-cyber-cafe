@@ -4,359 +4,432 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#071326">
-<title>Customer Portal - SK Digital Cyber Cafe</title>
-
+<title>Customer Login - SK Digital Cyber Cafe</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root{
- --blue:#087bd1;
- --deep:#061326;
- --gold:#f4c76b;
- --gold2:#a96e19;
-}
 *{box-sizing:border-box}
+:root{
+ --orange:#ff7a00;
+ --purple:#7027c9;
+ --gold:#ffbd35;
+ --green:#159957;
+ --dark:#21152f;
+ --light:#fff8ef;
+}
 body{
- margin:0;
- min-height:100vh;
- font-family:Arial,sans-serif;
- color:#fff;
- background:
- radial-gradient(circle at 50% 0%,#164c78,transparent 45%),
- linear-gradient(135deg,#030b18,#0b2039,#061326);
- display:flex;
- justify-content:center;
- align-items:center;
- padding:20px;
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#fff0d9,#f4e7ff,#e5ffef);
+ color:#281b35;min-height:100vh
 }
-.container{width:100%;max-width:440px}
-.box{
- background:linear-gradient(145deg,#193653,#0b1c31 75%);
- border:1px solid #f4c76b66;
- border-radius:22px;
- padding:27px;
- text-align:center;
- box-shadow:0 9px 0 #020914,0 20px 40px #0009,
- inset 0 1px #ffffff20,0 0 25px #f4c76b18;
+header{
+ background:linear-gradient(100deg,#ff7a00,#8b2bd1,#159957);
+ color:white;padding:18px 14px;text-align:center;
+ box-shadow:0 5px 18px #0002
 }
-.logo{
- width:75px;height:75px;margin:0 auto 13px;
- display:grid;place-items:center;
- border-radius:20px;
- color:#142238;font-size:29px;font-weight:1000;
- background:linear-gradient(145deg,#fff1bd,#e6ad43,#98621b);
- box-shadow:0 5px 0 #69420d,0 12px 20px #0008;
+header h2{margin:0;font-size:22px}
+header p{margin:7px 0 0;font-size:13px}
+.container{max-width:1050px;margin:22px auto;padding:12px}
+.panel{
+ background:white;border-radius:18px;padding:22px;
+ box-shadow:0 8px 28px #42205a18;margin-bottom:18px
 }
-h2{color:#ffe0a0;font-size:22px;margin:8px 0}
-h3{color:#f4c76b;margin:12px 0}
-p{color:#c5d7e9;font-size:13px;line-height:1.6}
-input{
- width:100%;padding:14px;margin:8px 0 13px;
- border:1px solid #536d89;border-radius:10px;
- background:#07172a;color:white;font-size:15px;
- outline:none;
+.auth{max-width:440px;margin:35px auto}
+h3{margin-top:0;color:#7027c9}
+input,select,textarea{
+ width:100%;padding:13px;margin:7px 0 13px;
+ border:1px solid #e3d7ed;border-radius:10px;
+ font-size:15px;background:#fff
 }
-input:focus{border-color:#f4c76b;box-shadow:0 0 0 3px #f4c76b22}
-label{
- display:block;text-align:left;color:#f4d18b;
- font-size:13px;font-weight:bold;margin-top:9px;
+textarea{min-height:85px;resize:vertical}
+button{
+ border:0;border-radius:10px;padding:12px 17px;
+ font-size:15px;font-weight:bold;cursor:pointer;
+ color:white;background:linear-gradient(100deg,#ff7a00,#d64d9c)
 }
-button,.btn{
- width:100%;padding:14px;margin:7px 0;
- border:1px solid #f8d88e;border-radius:11px;
- color:#172238;font-size:14px;font-weight:bold;
- cursor:pointer;text-decoration:none;
- display:block;
- background:linear-gradient(145deg,#fff0bd,#f0c363,#b77c21);
- box-shadow:0 5px 0 #805216,0 9px 16px #0007;
- transition:.2s;
-}
-button:hover,.btn:hover{transform:translateY(-3px);filter:brightness(1.08)}
-button:active{transform:translateY(3px);box-shadow:0 2px 0 #805216}
-.blue{
- color:white;border-color:#51baff;
- background:linear-gradient(145deg,#1598ed,#0861a9,#063d72);
- box-shadow:0 5px 0 #03345e,0 9px 16px #0007;
-}
-.green{
- color:white;border-color:#54e6a0;
- background:linear-gradient(145deg,#22c879,#07864b,#05633b);
-}
-.link{
- color:#f4c76b;text-decoration:none;font-size:13px;
- display:inline-block;margin-top:14px;
-}
-.message{
- margin-top:12px;padding:11px;border-radius:9px;
- font-size:13px;line-height:1.6;
- overflow-wrap:anywhere;
-}
+button:disabled{opacity:.6}
+.btn-purple{background:linear-gradient(100deg,#7027c9,#a044e8)}
+.btn-green{background:linear-gradient(100deg,#159957,#36b66c)}
+.btn-gold{background:linear-gradient(100deg,#e9a400,#ffbd35);color:#382400}
+.btn-light{background:#f3e9ff;color:#7027c9}
+.switch{color:#7027c9;font-weight:bold;cursor:pointer}
+.msg{padding:10px;border-radius:9px;margin:10px 0;display:none}
+.error{background:#ffe5e5;color:#a00000}
+.success{background:#e1ffec;color:#08733b}
 .hidden{display:none!important}
-hr{border:0;border-top:1px solid #ffffff22;margin:20px 0}
-.welcome{
- padding:15px;background:#ffffff0b;
- border:1px solid #f4c76b55;border-radius:12px;
- margin:15px 0;
+.topbar{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap
 }
-.chatbox{
- padding:18px;border:1px solid #f4c76b55;
- border-radius:13px;background:#07172a;
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:13px;margin-top:17px
 }
-.small{font-size:11px;color:#91a9c2}
+.tile{
+ min-height:120px;border-radius:16px;padding:17px 10px;
+ color:white;text-align:center;cursor:pointer;
+ box-shadow:0 5px 14px #0002;transition:.2s;
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px
+}
+.tile:hover{transform:translateY(-3px)}
+.tile .ico{font-size:30px}
+.tile strong{font-size:14px}
+.t1{background:linear-gradient(135deg,#ff7a00,#ffad32)}
+.t2{background:linear-gradient(135deg,#7027c9,#a45be8)}
+.t3{background:linear-gradient(135deg,#159957,#40bd79)}
+.t4{background:linear-gradient(135deg,#d99a00,#ffca49);color:#392500}
+.t5{background:linear-gradient(135deg,#df4385,#ff7d9b)}
+.t6{background:linear-gradient(135deg,#5941a9,#9a73df)}
+.section{margin-top:20px}
+.section h3{border-bottom:2px solid #f0e3fb;padding-bottom:10px}
+.scheme-list{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px
+}
+.scheme{
+ border:1px solid #eee0f8;border-radius:12px;padding:14px;
+ background:#fffaff
+}
+.scheme strong{display:block;color:#7027c9;margin-bottom:7px}
+.scheme p{font-size:13px;line-height:1.5;color:#5d5266}
+.note{font-size:12px;color:#776b80;line-height:1.5}
+footer{text-align:center;padding:18px;color:#766b7b;font-size:12px}
+@media(max-width:520px){
+ .panel{padding:16px}
+ header h2{font-size:19px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 
 <body>
+<header>
+ <h2>🌟 SK Digital Cyber Cafe</h2>
+ <p>आपकी सभी ऑनलाइन सेवाएँ एक ही जगह</p>
+</header>
+
 <div class="container">
 
- <div class="box">
-  <div class="logo">SK</div>
-  <h2>SK DIGITAL</h2>
-  <h3>CYBER CAFE</h3>
-  <p>Customer Digital Portal / ग्राहक पोर्टल</p>
-
-  <!-- LOGIN -->
-  <div id="loginSection">
-   <h3>Customer Login</h3>
-
-   <label>मोबाइल नंबर / Mobile Number</label>
-   <input id="loginPhone" type="tel" inputmode="tel"
-    maxlength="15" placeholder="10 अंकों का मोबाइल नंबर">
-
-   <label>Password</label>
-   <input id="loginPassword" type="password"
-    placeholder="अपना Password डालें">
-
-   <button onclick="loginCustomer()">Login / लॉगिन करें</button>
-
-   <hr>
-
-   <button class="blue" onclick="showRegister()">
-    नया ग्राहक / OTP से Password बनाएँ
-   </button>
-
-   <div id="loginMsg" class="message hidden"></div>
-  </div>
-
-  <!-- OTP REGISTRATION -->
-  <div id="registerSection" class="hidden">
-   <h3>Mobile OTP Verification</h3>
-
-   <label>मोबाइल नंबर / Mobile Number</label>
-   <input id="registerPhone" type="tel" inputmode="tel"
-    maxlength="15" placeholder="10 अंकों का मोबाइल नंबर">
-
-   <button class="blue" id="sendOtpBtn" onclick="sendOTP()">
-    Send OTP / OTP भेजें
-   </button>
-
-   <div id="otpFields" class="hidden">
-    <label>OTP डालें / Enter OTP</label>
-    <input id="otpCode" type="text" inputmode="numeric"
-     maxlength="6" placeholder="6 अंकों का OTP">
-
-    <label>नया Password बनाएँ</label>
-    <input id="newPassword" type="password"
-     minlength="8" placeholder="कम से कम 8 अक्षर">
-
-    <label>Password दोबारा डालें</label>
-    <input id="confirmPassword" type="password"
-     minlength="8" placeholder="Confirm Password">
-
-    <button class="green" onclick="verifyOTP()">
-     Verify OTP & Create Password
-    </button>
-   </div>
-
-   <div id="registerMsg" class="message hidden"></div>
-
-   <button class="blue" onclick="showLogin()">वापस Login पर जाएँ</button>
-  </div>
-
-  <!-- CUSTOMER DASHBOARD -->
-  <div id="dashboard" class="hidden">
-   <h3>Customer Dashboard</h3>
-
-   <div class="welcome">
-    <h3>स्वागत है! 🎉</h3>
-    <p>आप सफलतापूर्वक Login हो चुके हैं।</p>
-    <p id="customerMobile"></p>
-   </div>
-
-   <div class="chatbox">
-    <h3>💬 Live Customer Support</h3>
-    <p>अब आप Customer Portal में हैं। Live Chat सुविधा का अगला चरण Chat Database और Staff/Admin Inbox से जोड़ना है।</p>
-    <p class="small">आपका Login सुरक्षित रूप से Supabase Authentication से जुड़ा है।</p>
-   </div>
-
-   <button class="green" onclick="logoutCustomer()">Logout</button>
-  </div>
-
-  <hr>
-  <a class="link" href="index.html">← मुख्य पेज / Home Page</a>
-  <p class="small">SK DIGITAL CYBER CAFE • Sahson, Prayagraj</p>
+<!-- LOGIN -->
+<div id="authArea" class="panel auth">
+ <div id="loginBox">
+  <h3>🔐 Customer Login</h3>
+  <div id="loginMsg" class="msg error"></div>
+  <label>Email Address</label>
+  <input id="loginEmail" type="email" placeholder="अपना Email लिखें">
+  <label>Password</label>
+  <input id="loginPassword" type="password" placeholder="अपना Password लिखें">
+  <button id="loginBtn" style="width:100%" onclick="login()">Login करें</button>
+  <p style="text-align:center">नया ग्राहक हैं?
+   <span class="switch" onclick="showSignup()">Registration करें</span>
+  </p>
  </div>
 
+ <div id="signupBox" class="hidden">
+  <h3>📝 Customer Registration</h3>
+  <div id="signupMsg" class="msg error"></div>
+  <label>पूरा नाम</label>
+  <input id="regName" placeholder="अपना नाम लिखें">
+  <label>मोबाइल नंबर</label>
+  <input id="regMobile" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+  <label>Email Address</label>
+  <input id="regEmail" type="email" placeholder="अपना Email लिखें">
+  <label>Password</label>
+  <input id="regPassword" type="password" placeholder="कम से कम 6 अक्षर">
+  <button id="signupBtn" style="width:100%" onclick="signup()">Account बनाएँ</button>
+  <p style="text-align:center">पहले से अकाउंट है?
+   <span class="switch" onclick="showLogin()">Login करें</span>
+  </p>
+ </div>
 </div>
 
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+ <div class="panel">
+  <div class="topbar">
+   <div>
+    <h3 style="margin-bottom:5px">👋 स्वागत है!</h3>
+    <strong id="customerName">Customer</strong>
+    <div class="note" id="customerEmail"></div>
+   </div>
+   <button class="btn-purple" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="grid">
+   <div class="tile t1" onclick="showSection('newApplication')">
+    <span class="ico">📝</span><strong>नया आवेदन</strong>
+   </div>
+   <div class="tile t2" onclick="showSection('statusSection')">
+    <span class="ico">📋</span><strong>आवेदन की स्थिति</strong>
+   </div>
+   <div class="tile t3" onclick="showSection('paymentSection')">
+    <span class="ico">💳</span><strong>फीस जमा करें</strong>
+   </div>
+   <div class="tile t4" onclick="showSection('documentSection')">
+    <span class="ico">📂</span><strong>दस्तावेज दें</strong>
+   </div>
+   <div class="tile t5" onclick="showSection('schemeSection')">
+    <span class="ico">🏛️</span><strong>सरकारी योजनाएँ</strong>
+   </div>
+   <div class="tile t6" onclick="showSection('profileSection')">
+    <span class="ico">👤</span><strong>मेरी Profile</strong>
+   </div>
+  </div>
+ </div>
+
+ <!-- NEW APPLICATION -->
+ <div id="newApplication" class="panel section hidden">
+  <h3>📝 नया आवेदन करें</h3>
+  <div id="applicationMsg" class="msg"></div>
+  <label>आवेदक का नाम</label>
+  <input id="appName" placeholder="पूरा नाम">
+  <label>मोबाइल नंबर</label>
+  <input id="appMobile" type="tel" maxlength="10" placeholder="मोबाइल नंबर">
+  <label>सेवा चुनें</label>
+  <select id="appService">
+   <option value="">-- सेवा चुनें --</option>
+   <option>आय प्रमाण पत्र</option>
+   <option>जाति प्रमाण पत्र</option>
+   <option>निवास प्रमाण पत्र</option>
+   <option>खतौनी संशोधन</option>
+   <option>राशन कार्ड</option>
+   <option>Farmer ID</option>
+   <option>आधार Address Correction</option>
+   <option>अन्य सेवा</option>
+  </select>
+  <label>पूरा पता</label>
+  <textarea id="appAddress" placeholder="अपना पूरा पता लिखें"></textarea>
+  <label>अतिरिक्त जानकारी</label>
+  <textarea id="appMessage" placeholder="यदि कोई विशेष जानकारी हो"></textarea>
+  <button class="btn-green" id="appSubmitBtn" onclick="submitApplication()">आवेदन भेजें</button>
+  <p class="note">आवेदन भेजने के बाद कार्यालय द्वारा आगे की प्रक्रिया की जाएगी।</p>
+ </div>
+
+ <!-- STATUS -->
+ <div id="statusSection" class="panel section hidden">
+  <h3>📋 आवेदन की स्थिति</h3>
+  <p>आपके आवेदन की स्थिति देखने की सुविधा जल्द ही आपके आवेदन रिकॉर्ड से जोड़ी जाएगी।</p>
+  <p class="note">अभी आवेदन की लाइव स्थिति इस पेज से उपलब्ध नहीं है। कार्यालय से संपर्क करके जानकारी प्राप्त करें।</p>
+ </div>
+
+ <!-- PAYMENT -->
+ <div id="paymentSection" class="panel section hidden">
+  <h3>💳 फीस जमा करें</h3>
+  <p>फीस जमा करने के लिए कार्यालय से भुगतान की जानकारी प्राप्त करें।</p>
+  <p class="note">ऑनलाइन पेमेंट गेटवे अभी कनेक्ट नहीं है। इस पेज पर अभी भुगतान न करें।</p>
+ </div>
+
+ <!-- DOCUMENTS -->
+ <div id="documentSection" class="panel section hidden">
+  <h3>📂 दस्तावेज जमा करें</h3>
+  <p>अपने आवेदन से संबंधित दस्तावेज कार्यालय में जमा करें।</p>
+  <p class="note">ऑनलाइन दस्तावेज अपलोड की सुविधा अभी Supabase Storage से कनेक्ट नहीं है।</p>
+ </div>
+
+ <!-- SCHEMES -->
+ <div id="schemeSection" class="panel section hidden">
+  <h3>🏛️ सरकारी योजनाएँ</h3>
+  <p>नीचे उपलब्ध योजनाओं की जानकारी देखें। आवेदन के लिए योजना चुनें।</p>
+  <div class="scheme-list">
+   <div class="scheme">
+    <strong>🏠 PM आवास योजना ग्रामीण</strong>
+    <p>ग्रामीण क्षेत्र के पात्र परिवारों के लिए आवास सहायता योजना।</p>
+    <button class="btn-purple" onclick="applyScheme('PM आवास योजना ग्रामीण')">आवेदन करें</button>
+   </div>
+   <div class="scheme">
+    <strong>🏢 PM आवास योजना शहरी</strong>
+    <p>शहरी क्षेत्र के पात्र परिवारों के लिए आवास योजना।</p>
+    <button class="btn-purple" onclick="applyScheme('PM आवास योजना शहरी')">आवेदन करें</button>
+   </div>
+   <div class="scheme">
+    <strong>🏙️ नगर निगम योजना</strong>
+    <p>नगर निगम से संबंधित उपलब्ध सरकारी सेवाएँ और योजनाएँ।</p>
+    <button class="btn-purple" onclick="applyScheme('नगर निगम योजना')">आवेदन करें</button>
+   </div>
+   <div class="scheme">
+    <strong>💍 शादी अनुदान</strong>
+    <p>पात्र परिवारों के लिए विवाह सहायता योजना।</p>
+    <button class="btn-purple" onclick="applyScheme('शादी अनुदान')">आवेदन करें</button>
+   </div>
+   <div class="scheme">
+    <strong>🌾 PM किसान सम्मान निधि</strong>
+    <p>पात्र किसान परिवारों के लिए आर्थिक सहायता योजना।</p>
+    <button class="btn-purple" onclick="applyScheme('PM किसान सम्मान निधि')">आवेदन करें</button>
+   </div>
+   <div class="scheme">
+    <strong>📑 अन्य सरकारी योजना</strong>
+    <p>अन्य सरकारी योजनाओं के लिए अपनी जानकारी देकर आवेदन करें।</p>
+    <button class="btn-purple" onclick="applyScheme('अन्य सरकारी योजना')">आवेदन करें</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- PROFILE -->
+ <div id="profileSection" class="panel section hidden">
+  <h3>👤 मेरी Profile</h3>
+  <p><b>नाम:</b> <span id="profileName">-</span></p>
+  <p><b>Email:</b> <span id="profileEmail">-</span></p>
+  <p><b>मोबाइल:</b> <span id="profileMobile">-</span></p>
+ </div>
+</div>
+</div>
+
+<footer>© SK Digital Cyber Cafe | Customer Portal</footer>
+
 <script>
-const SUPABASE_URL="https://vbanawzfmubiezizuntg.supabase.co";
-const SUPABASE_KEY="sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL = 'https://vbanawzfmubiezizuntg.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
 
-let verifiedPhone="";
+let db = null;
+let currentUser = null;
 
-function normalizePhone(value){
- let phone=value.trim().replace(/[\s()-]/g,"");
- if(/^[6-9]\d{9}$/.test(phone)) return "+91"+phone;
- if(/^\+91[6-9]\d{9}$/.test(phone)) return phone;
- return "";
-}
-
-function message(id,text,success=false){
+function showMsg(id,text,type='error'){
  const el=document.getElementById(id);
  el.textContent=text;
- el.style.color=success?"#72e6a5":"#ff9999";
- el.classList.remove("hidden");
+ el.className='msg '+type;
+ el.style.display='block';
 }
-
+function hideMsg(id){
+ const el=document.getElementById(id);
+ el.style.display='none';
+}
+function showSignup(){
+ document.getElementById('loginBox').classList.add('hidden');
+ document.getElementById('signupBox').classList.remove('hidden');
+}
 function showLogin(){
- document.getElementById("loginSection").classList.remove("hidden");
- document.getElementById("registerSection").classList.add("hidden");
- document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById('signupBox').classList.add('hidden');
+ document.getElementById('loginBox').classList.remove('hidden');
 }
-
-function showRegister(){
- document.getElementById("loginSection").classList.add("hidden");
- document.getElementById("registerSection").classList.remove("hidden");
- document.getElementById("dashboard").classList.add("hidden");
+function setLoading(id,loading,text){
+ const b=document.getElementById(id);
+ b.disabled=loading;
+ b.textContent=loading?'कृपया प्रतीक्षा करें...':text;
 }
-
-function showDashboard(phone){
- document.getElementById("loginSection").classList.add("hidden");
- document.getElementById("registerSection").classList.add("hidden");
- document.getElementById("dashboard").classList.remove("hidden");
- document.getElementById("customerMobile").textContent="Mobile: "+(phone||"Customer");
+function getProfile(){
+ const meta=currentUser?.user_metadata||{};
+ const name=meta.full_name||meta.name||'Customer';
+ const mobile=meta.mobile||'';
+ document.getElementById('customerName').textContent=name;
+ document.getElementById('customerEmail').textContent=currentUser.email||'';
+ document.getElementById('profileName').textContent=name;
+ document.getElementById('profileEmail').textContent=currentUser.email||'-';
+ document.getElementById('profileMobile').textContent=mobile||'-';
+ document.getElementById('appName').value=name==='Customer'?'':name;
+ document.getElementById('appMobile').value=mobile;
 }
-
-async function sendOTP(){
- const phone=normalizePhone(document.getElementById("registerPhone").value);
-
- if(!phone){
-  message("registerMsg","सही 10 अंकों का भारतीय मोबाइल नंबर डालें।");
-  return;
- }
-
- const btn=document.getElementById("sendOtpBtn");
- btn.disabled=true;
- btn.textContent="OTP भेजा जा रहा है...";
-
- try{
-  const {error}=await db.auth.signInWithOtp({
-   phone:phone,
-   options:{shouldCreateUser:true}
-  });
-
-  if(error) throw error;
-
-  verifiedPhone=phone;
-  document.getElementById("otpFields").classList.remove("hidden");
-  message("registerMsg","OTP भेज दिया गया है। अपना OTP डालें।",true);
-
- }catch(error){
-  message("registerMsg","OTP नहीं भेजा गया: "+error.message);
- }finally{
-  btn.disabled=false;
-  btn.textContent="Send OTP / OTP भेजें";
- }
+function openDashboard(user){
+ currentUser=user;
+ document.getElementById('authArea').classList.add('hidden');
+ document.getElementById('dashboard').classList.remove('hidden');
+ getProfile();
 }
-
-async function verifyOTP(){
- const otp=document.getElementById("otpCode").value.trim();
- const password=document.getElementById("newPassword").value;
- const confirm=document.getElementById("confirmPassword").value;
-
- if(!verifiedPhone){
-  message("registerMsg","पहले OTP भेजें।");
-  return;
- }
- if(!/^\d{6}$/.test(otp)){
-  message("registerMsg","6 अंकों का सही OTP डालें।");
-  return;
- }
- if(password.length<8){
-  message("registerMsg","Password कम से कम 8 अक्षरों का होना चाहिए।");
-  return;
- }
- if(password!==confirm){
-  message("registerMsg","दोनों Password एक जैसे नहीं हैं।");
-  return;
- }
-
- try{
-  const {data,error}=await db.auth.verifyOtp({
-   phone:verifiedPhone,
-   token:otp,
-   type:"sms"
-  });
-
-  if(error) throw error;
-
-  const {error:passwordError}=await db.auth.updateUser({
-   password:password
-  });
-
-  if(passwordError) throw passwordError;
-
-  message("registerMsg","OTP Verified! Password बन गया। Login हो रहा है...",true);
-  showDashboard(verifiedPhone);
-
- }catch(error){
-  message("registerMsg","Verification असफल: "+error.message);
- }
+function showSection(id){
+ document.querySelectorAll('.section').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
 }
-
-async function loginCustomer(){
- const phone=normalizePhone(document.getElementById("loginPhone").value);
- const password=document.getElementById("loginPassword").value;
-
- if(!phone){
-  message("loginMsg","सही 10 अंकों का मोबाइल नंबर डालें।");
-  return;
+async function signup(){
+ hideMsg('signupMsg');
+ const name=document.getElementById('regName').value.trim();
+ const mobile=document.getElementById('regMobile').value.trim();
+ const email=document.getElementById('regEmail').value.trim();
+ const password=document.getElementById('regPassword').value;
+ if(!name||!mobile||!email||!password){
+  return showMsg('signupMsg','सभी जानकारी भरें।');
  }
- if(!password){
-  message("loginMsg","Password डालें।");
-  return;
+ if(!/^[0-9]{10}$/.test(mobile)){
+  return showMsg('signupMsg','सही 10 अंकों का मोबाइल नंबर लिखें।');
  }
-
- try{
-  const {data,error}=await db.auth.signInWithPassword({
-   phone:phone,
-   password:password
-  });
-
-  if(error) throw error;
-  showDashboard(phone);
-
- }catch(error){
-  message("loginMsg","Login असफल: "+error.message);
+ if(password.length<6){
+  return showMsg('signupMsg','Password कम से कम 6 अक्षर का होना चाहिए।');
  }
-}
-
-async function logoutCustomer(){
- await db.auth.signOut();
- window.location.href="index.html";
-}
-
-async function checkSession(){
- const {data}=await db.auth.getSession();
+ setLoading('signupBtn',true,'Account बनाएँ');
+ const {data,error}=await db.auth.signUp({
+  email,password,
+  options:{data:{full_name:name,mobile:mobile}}
+ });
+ setLoading('signupBtn',false,'Account बनाएँ');
+ if(error) return showMsg('signupMsg',error.message);
  if(data.session){
-  showDashboard(data.session.user.phone);
+  openDashboard(data.user);
+ }else{
+  showMsg('signupMsg','Account बन गया। यदि Email Confirmation चालू है तो Email verify करके Login करें।','success');
+  showLogin();
  }
 }
-
-checkSession();
+async function login(){
+ hideMsg('loginMsg');
+ const email=document.getElementById('loginEmail').value.trim();
+ const password=document.getElementById('loginPassword').value;
+ if(!email||!password) return showMsg('loginMsg','Email और Password भरें।');
+ setLoading('loginBtn',true,'Login करें');
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ setLoading('loginBtn',false,'Login करें');
+ if(error) return showMsg('loginMsg',error.message);
+ openDashboard(data.user);
+}
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ document.getElementById('dashboard').classList.add('hidden');
+ document.getElementById('authArea').classList.remove('hidden');
+ showLogin();
+}
+async function submitApplication(){
+ const name=document.getElementById('appName').value.trim();
+ const mobile=document.getElementById('appMobile').value.trim();
+ const service=document.getElementById('appService').value;
+ const address=document.getElementById('appAddress').value.trim();
+ const message=document.getElementById('appMessage').value.trim();
+ if(!name||!mobile||!service||!address){
+  return showMsg('applicationMsg','नाम, मोबाइल, सेवा और पता भरना जरूरी है।');
+ }
+ if(!/^[0-9]{10}$/.test(mobile)){
+  return showMsg('applicationMsg','सही 10 अंकों का मोबाइल नंबर लिखें।');
+ }
+ setLoading('appSubmitBtn',true,'आवेदन भेजें');
+ const {error}=await db.rpc('submit_application',{
+  p_applicant_name:name,
+  p_mobile:mobile,
+  p_service:service,
+  p_address:address,
+  p_message:message
+ });
+ setLoading('appSubmitBtn',false,'आवेदन भेजें');
+ if(error){
+  return showMsg('applicationMsg','आवेदन जमा नहीं हुआ: '+error.message,'error');
+ }
+ showMsg('applicationMsg','आपका आवेदन सफलतापूर्वक भेज दिया गया है।','success');
+ document.getElementById('appMessage').value='';
+}
+function applyScheme(scheme){
+ document.getElementById('appService').value='';
+ const select=document.getElementById('appService');
+ if(![...select.options].some(o=>o.value===scheme)){
+  const option=document.createElement('option');
+  option.value=scheme;
+  option.textContent=scheme;
+  select.appendChild(option);
+ }
+ select.value=scheme;
+ showSection('newApplication');
+}
+async function init(){
+ if(!window.supabase||!window.supabase.createClient){
+  showMsg('loginMsg','Supabase Library लोड नहीं हुई। Internet जाँचें।');
+  return;
+ }
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const {data,error}=await db.auth.getSession();
+ if(!error&&data.session){
+  openDashboard(data.session.user);
+ }
+ db.auth.onAuthStateChange((event,session)=>{
+  if(session&&event==='SIGNED_IN') openDashboard(session.user);
+ });
+}
+window.addEventListener('load',init);
 </script>
 </body>
-</html>
+     </html>
+     
