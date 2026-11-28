@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff Reports - SK Digital Cyber Cafe</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3fa;font-family:Arial,sans-serif;color:#172b45}
+header{background:linear-gradient(120deg,#09264b,#087bd1);color:white;padding:22px 16px}
+header h2{margin:0 0 7px}
+header p{margin:0;color:#d7e8ff;font-size:13px}
+.container{max-width:1100px;margin:auto;padding:16px}
+.card{background:white;border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 4px 16px #16365b12}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:linear-gradient(135deg,#123d70,#087bd1);color:white;border-radius:14px;padding:16px}
+.stat small{color:#d7e8ff}
+.stat h2{margin:10px 0 0;font-size:23px}
+button{border:0;border-radius:10px;padding:12px 16px;background:#087bd1;color:white;font-weight:bold;cursor:pointer}
+button.gold{background:#e5a928;color:#172b45}
+button.dark{background:#123d70}
+input,select{padding:12px;border:1px solid #ccd7e5;border-radius:9px;width:100%;background:white}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:12px;border-bottom:1px solid #e6edf5;text-align:left;font-size:13px}
+th{background:#edf4fc;color:#123d70}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.muted{color:#718096;font-size:13px}
+.error{color:#b42318}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr}.container{padding:10px}.stat h2{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+<h2>SK DIGITAL CYBER CAFE</h2>
+<p>Premium Admin Panel · Staff Reports</p>
+</header>
+<div class="container">
+<div class="card">
+<div class="actions">
+<button class="dark" onclick="location.href='admin.html'">← Admin Panel</button>
+<button class="gold" onclick="loadReports()">Refresh Report</button>
+<button onclick="downloadCSV()">Download Excel CSV</button>
+</div>
+</div>
+
+<div class="card">
+<h3>Report Filter</h3>
+<div class="filters">
+<div><label>Report Type</label><select id="period" onchange="loadReports()"><option value="all">All Time</option><option value="today">Today</option><option value="month">This Month</option></select></div>
+<div><label>From Date</label><input type="date" id="fromDate"></div>
+<div><label>To Date</label><input type="date" id="toDate"></div>
+</div>
+<br><button onclick="loadReports()">Apply Filter</button>
+<p class="muted" id="message">Report देखने के लिए Admin Login करें।</p>
+</div>
+
+<div class="stats">
+<div class="stat"><small>Total Applications</small><h2 id="apps">0</h2></div>
+<div class="stat"><small>Total Customers</small><h2 id="customers">0</h2></div>
+<div class="stat"><small>Total Work</small><h2 id="works">0</h2></div>
+<div class="stat"><small>Total Fee</small><h2 id="fee">₹0</h2></div>
+<div class="stat"><small>Total Received</small><h2 id="paid">₹0</h2></div>
+<div class="stat"><small>Remaining Balance</small><h2 id="due">₹0</h2></div>
+<div class="stat"><small>Total Expenses</small><h2 id="expense">₹0</h2></div>
+<div class="stat"><small>Total Staff</small><h2 id="staff">0</h2></div>
+</div>
+
+<div class="card">
+<h3>Staff Wise Report</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Staff</th><th>Applications</th><th>Customers</th><th>Work</th><th>Total Fee</th><th>Received</th><th>Due</th><th>Expense</th></tr></thead>
+<tbody id="staffRows"><tr><td colspan="8">Loading...</td></tr></tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<h3>Work Summary</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Customer</th><th>Service</th><th>Fee</th><th>Paid</th><th>Due</th><th>Status</th><th>Date</th></tr></thead>
+<tbody id="workRows"><tr><td colspan="7">Loading...</td></tr></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL="https://vbanawzfmubiezizuntg.supabase.co";
+const SUPABASE_KEY="PASTE_YOUR_EXISTING_ANON_PUBLIC_KEY_HERE";
+const ADMIN_UID="5087da7c-bc55-428b-8b95-eae51cb7a360";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let csvRows=[];
+
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
+function show(id,value){document.getElementById(id).textContent=value}
+function dateFilter(rows){
+ const period=document.getElementById("period").value;
+ const from=document.getElementById("fromDate").value;
+ const to=document.getElementById("toDate").value;
+ return rows.filter(r=>{
+  const d=(r.created_at||"").slice(0,10);
+  const now=new Date();
+  const today=now.toISOString().slice(0,10);
+  const month=today.slice(0,7);
+  if(period==="today" && d!==today)return false;
+  if(period==="month" && !d.startsWith(month))return false;
+  if(from && d<from)return false;
+  if(to && d>to)return false;
+  return true;
+ });
+}
+async function getAll(table){
+ const {data,error}=await db.from(table).select("*").order("created_at",{ascending:false});
+ if(error)throw error;
+ return data||[];
+}
+async function loadReports(){
+ show("message","रिपोर्ट लोड हो रही है...");
+ try{
+  const {data:{user},error:authError}=await db.auth.getUser();
+  if(authError||!user)throw new Error("पहले Admin Login करें।");
+  if(user.id!==ADMIN_UID)throw new Error("यह रिपोर्ट केवल Admin देख सकता है।");
+
+  const [apps0,customers0,works0,profiles0]=await Promise.all([
+   getAll("applications"),getAll("customers"),getAll("work_entries"),getAll("staff_profiles")
+  ]);
+  const apps=dateFilter(apps0),customers=dateFilter(customers0),works=dateFilter(works0);
+  const staffMap={};
+  profiles0.forEach(p=>{
+   const id=p.user_id;
+   staffMap[id]={id,name:p.full_name||p.name||p.email||"Staff",apps:0,customers:0,works:0,fee:0,paid:0,due:0,expense:0};
+  });
+  function getStaff(id){
+   if(!staffMap[id])staffMap[id]={id,name:"Staff",apps:0,customers:0,works:0,fee:0,paid:0,due:0,expense:0};
+   return staffMap[id];
+  }
+  apps.forEach(r=>{if(r.staff_user_id)getStaff(r.staff_user_id).apps++});
+  customers.forEach(r=>{if(r.staff_user_id)getStaff(r.staff_user_id).customers++});
+  works.forEach(r=>{
+   if(!r.staff_user_id)return;
+   const s=getStaff(r.staff_user_id);
+   s.works++;s.fee+=Number(r.total_fee||0);
+   s.paid+=Number(r.paid||0);
+   s.due+=Math.max(0,Number(r.total_fee||0)-Number(r.paid||0));
+   s.expense+=Number(r.expense||0);
+  });
+  show("apps",apps.length);show("customers",customers.length);show("works",works.length);
+  show("fee",money(works.reduce((a,r)=>a+Number(r.total_fee||0),0)));
+  show("paid",money(works.reduce((a,r)=>a+Number(r.paid||0),0)));
+  show("due",money(works.reduce((a,r)=>a+Math.max(0,Number(r.total_fee||0)-Number(r.paid||0)),0)));
+  show("expense",money(works.reduce((a,r)=>a+Number(r.expense||0),0)));
+  show("staff",Object.keys(staffMap).length);
+
+  const staffList=Object.values(staffMap);
+  document.getElementById("staffRows").innerHTML=staffList.map(s=>
+   `<tr><td>${safe(s.name)}</td><td>${s.apps}</td><td>${s.customers}</td><td>${s.works}</td><td>${money(s.fee)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td>${money(s.expense)}</td></tr>`
+  ).join("")||'<tr><td colspan="8">कोई रिकॉर्ड नहीं मिला</td></tr>';
+
+  document.getElementById("workRows").innerHTML=works.map(r=>
+   `<tr><td>${safe(r.customer_name)}</td><td>${safe(r.service)}</td><td>${money(r.total_fee)}</td><td>${money(r.paid)}</td><td>${money(Math.max(0,Number(r.total_fee||0)-Number(r.paid||0)))}</td><td>${safe(r.status)}</td><td>${safe((r.created_at||"").slice(0,10))}</td></tr>`
+  ).join("")||'<tr><td colspan="7">कोई रिकॉर्ड नहीं मिला</td></tr>';
+
+  csvRows=[["Staff","Applications","Customers","Work","Fee","Received","Due","Expense"],
+   ...staffList.map(s=>[s.name,s.apps,s.customers,s.works,s.fee,s.paid,s.due,s.expense])];
+  show("message","रिपोर्ट सफलतापूर्वक अपडेट हो गई।");
+ }catch(e){
+  show("message","Error: "+e.message);
+  document.getElementById("staffRows").innerHTML='<tr><td colspan="8" class="error">'+safe(e.message)+'</td></tr>';
+ }
+}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function downloadCSV(){
+ if(!csvRows.length){alert("पहले रिपोर्ट लोड करें");return}
+ const csv=csvRows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SK-Staff-Report.csv";a.click();URL.revokeObjectURL(a.href);
+}
+(async()=>{
+ const {data:{user}}=await db.auth.getUser();
+ if(user)await loadReports();
+ else show("message","पहले Admin Login करें।");
+})();
+</script>
+</body>
+  </html>
+  
