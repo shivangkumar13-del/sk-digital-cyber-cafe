@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Registration - SK Digital Cyber Cafe</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial;background:linear-gradient(135deg,#09264b,#087bd1);min-height:100vh;display:grid;place-items:center}
+.box{background:white;padding:25px;border-radius:16px;width:100%;max-width:420px}
+h2{text-align:center;color:#0756a5}
+input,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #bbb;border-radius:8px;font-size:15px}
+button{width:100%;padding:14px;background:#0756a5;color:white;border:0;border-radius:8px;font-size:16px;cursor:pointer}
+#msg{text-align:center;font-weight:bold}
+a{color:#0756a5}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>SK DIGITAL CYBER CAFE</h2>
+<h3 style="text-align:center">Staff Registration</h3>
+
+<form id="staffForm">
+<input id="name" placeholder="पूरा नाम" required>
+<input id="mobile" placeholder="मोबाइल नंबर" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
+<input id="email" type="email" placeholder="Email Address" required>
+<textarea id="address" placeholder="पूरा पता" required></textarea>
+<textarea id="message" placeholder="अपने बारे में जानकारी (वैकल्पिक)"></textarea>
+<button type="submit" id="submitBtn">Registration Request भेजें</button>
+</form>
+
+<p id="msg"></p>
+<p style="text-align:center">Request भेजने के बाद Admin की मंजूरी का इंतजार करें।</p>
+<p style="text-align:center"><a href="staff.html">Staff Login</a> | <a href="index.html">मुख्य पेज</a></p>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://vbanawzfmubiezizuntg.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_MB4tOykr7to-2joVAgii_WhZjI0B9';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.getElementById('staffForm').addEventListener('submit', async function(e){
+ e.preventDefault();
+
+ const btn=document.getElementById('submitBtn');
+ const msg=document.getElementById('msg');
+ btn.disabled=true;
+ btn.textContent='भेजा जा रहा है...';
+ msg.textContent='';
+
+ const data={
+  full_name:document.getElementById('name').value.trim(),
+  mobile:document.getElementById('mobile').value.trim(),
+  email:document.getElementById('email').value.trim().toLowerCase(),
+  address:document.getElementById('address').value.trim(),
+  message:document.getElementById('message').value.trim(),
+  status:'Pending'
+ };
+
+ const {error}=await db.from('staff_requests').insert(data);
+
+ if(error){
+  msg.style.color='red';
+  msg.textContent='Request नहीं भेजी गई: '+error.message;
+  btn.disabled=false;
+  btn.textContent='Registration Request भेजें';
+ }else{
+  msg.style.color='green';
+  msg.textContent='आपकी Request सफलतापूर्वक भेज दी गई है। Admin की मंजूरी का इंतजार करें।';
+  document.getElementById('staffForm').reset();
+  btn.textContent='Request भेज दी गई';
+ }
+});
+</script>
+</body>
+</html>
