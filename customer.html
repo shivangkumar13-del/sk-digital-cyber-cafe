@@ -4,25 +4,359 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Customer Login - SK Digital Cyber Cafe</title>
+<meta name="theme-color" content="#071326">
+<title>Customer Portal - SK Digital Cyber Cafe</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-body{margin:0;font-family:Arial;background:linear-gradient(135deg,#062b55,#087bd1);min-height:100vh;display:grid;place-items:center}
-.box{background:white;padding:28px;border-radius:16px;width:85%;max-width:360px;text-align:center;box-shadow:0 8px 25px #001b3d66}
-h2{color:#0756a5}
-input{width:92%;padding:13px;margin:9px 0;border:1px solid #bbb;border-radius:8px}
-button{width:100%;padding:13px;background:#0756a5;color:white;border:0;border-radius:8px;font-size:16px}
-a{color:#0756a5}
+:root{
+ --blue:#087bd1;
+ --deep:#061326;
+ --gold:#f4c76b;
+ --gold2:#a96e19;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:#fff;
+ background:
+ radial-gradient(circle at 50% 0%,#164c78,transparent 45%),
+ linear-gradient(135deg,#030b18,#0b2039,#061326);
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+}
+.container{width:100%;max-width:440px}
+.box{
+ background:linear-gradient(145deg,#193653,#0b1c31 75%);
+ border:1px solid #f4c76b66;
+ border-radius:22px;
+ padding:27px;
+ text-align:center;
+ box-shadow:0 9px 0 #020914,0 20px 40px #0009,
+ inset 0 1px #ffffff20,0 0 25px #f4c76b18;
+}
+.logo{
+ width:75px;height:75px;margin:0 auto 13px;
+ display:grid;place-items:center;
+ border-radius:20px;
+ color:#142238;font-size:29px;font-weight:1000;
+ background:linear-gradient(145deg,#fff1bd,#e6ad43,#98621b);
+ box-shadow:0 5px 0 #69420d,0 12px 20px #0008;
+}
+h2{color:#ffe0a0;font-size:22px;margin:8px 0}
+h3{color:#f4c76b;margin:12px 0}
+p{color:#c5d7e9;font-size:13px;line-height:1.6}
+input{
+ width:100%;padding:14px;margin:8px 0 13px;
+ border:1px solid #536d89;border-radius:10px;
+ background:#07172a;color:white;font-size:15px;
+ outline:none;
+}
+input:focus{border-color:#f4c76b;box-shadow:0 0 0 3px #f4c76b22}
+label{
+ display:block;text-align:left;color:#f4d18b;
+ font-size:13px;font-weight:bold;margin-top:9px;
+}
+button,.btn{
+ width:100%;padding:14px;margin:7px 0;
+ border:1px solid #f8d88e;border-radius:11px;
+ color:#172238;font-size:14px;font-weight:bold;
+ cursor:pointer;text-decoration:none;
+ display:block;
+ background:linear-gradient(145deg,#fff0bd,#f0c363,#b77c21);
+ box-shadow:0 5px 0 #805216,0 9px 16px #0007;
+ transition:.2s;
+}
+button:hover,.btn:hover{transform:translateY(-3px);filter:brightness(1.08)}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #805216}
+.blue{
+ color:white;border-color:#51baff;
+ background:linear-gradient(145deg,#1598ed,#0861a9,#063d72);
+ box-shadow:0 5px 0 #03345e,0 9px 16px #0007;
+}
+.green{
+ color:white;border-color:#54e6a0;
+ background:linear-gradient(145deg,#22c879,#07864b,#05633b);
+}
+.link{
+ color:#f4c76b;text-decoration:none;font-size:13px;
+ display:inline-block;margin-top:14px;
+}
+.message{
+ margin-top:12px;padding:11px;border-radius:9px;
+ font-size:13px;line-height:1.6;
+ overflow-wrap:anywhere;
+}
+.hidden{display:none!important}
+hr{border:0;border-top:1px solid #ffffff22;margin:20px 0}
+.welcome{
+ padding:15px;background:#ffffff0b;
+ border:1px solid #f4c76b55;border-radius:12px;
+ margin:15px 0;
+}
+.chatbox{
+ padding:18px;border:1px solid #f4c76b55;
+ border-radius:13px;background:#07172a;
+}
+.small{font-size:11px;color:#91a9c2}
 </style>
 </head>
+
 <body>
-<div class="box">
-<h2>SK DIGITAL CYBER CAFE</h2>
-<h3>Customer Login</h3>
-<input type="tel" placeholder="Mobile Number">
-<input type="password" placeholder="Password">
-<button onclick="alert('Customer login abhi setup hona baaki hai.')">Login</button>
-<p>नया ग्राहक? <a href="applications.html">ऑनलाइन आवेदन करें</a></p>
-<a href="index.html">मुख्य पेज पर जाएं</a>
+<div class="container">
+
+ <div class="box">
+  <div class="logo">SK</div>
+  <h2>SK DIGITAL</h2>
+  <h3>CYBER CAFE</h3>
+  <p>Customer Digital Portal / ग्राहक पोर्टल</p>
+
+  <!-- LOGIN -->
+  <div id="loginSection">
+   <h3>Customer Login</h3>
+
+   <label>मोबाइल नंबर / Mobile Number</label>
+   <input id="loginPhone" type="tel" inputmode="tel"
+    maxlength="15" placeholder="10 अंकों का मोबाइल नंबर">
+
+   <label>Password</label>
+   <input id="loginPassword" type="password"
+    placeholder="अपना Password डालें">
+
+   <button onclick="loginCustomer()">Login / लॉगिन करें</button>
+
+   <hr>
+
+   <button class="blue" onclick="showRegister()">
+    नया ग्राहक / OTP से Password बनाएँ
+   </button>
+
+   <div id="loginMsg" class="message hidden"></div>
+  </div>
+
+  <!-- OTP REGISTRATION -->
+  <div id="registerSection" class="hidden">
+   <h3>Mobile OTP Verification</h3>
+
+   <label>मोबाइल नंबर / Mobile Number</label>
+   <input id="registerPhone" type="tel" inputmode="tel"
+    maxlength="15" placeholder="10 अंकों का मोबाइल नंबर">
+
+   <button class="blue" id="sendOtpBtn" onclick="sendOTP()">
+    Send OTP / OTP भेजें
+   </button>
+
+   <div id="otpFields" class="hidden">
+    <label>OTP डालें / Enter OTP</label>
+    <input id="otpCode" type="text" inputmode="numeric"
+     maxlength="6" placeholder="6 अंकों का OTP">
+
+    <label>नया Password बनाएँ</label>
+    <input id="newPassword" type="password"
+     minlength="8" placeholder="कम से कम 8 अक्षर">
+
+    <label>Password दोबारा डालें</label>
+    <input id="confirmPassword" type="password"
+     minlength="8" placeholder="Confirm Password">
+
+    <button class="green" onclick="verifyOTP()">
+     Verify OTP & Create Password
+    </button>
+   </div>
+
+   <div id="registerMsg" class="message hidden"></div>
+
+   <button class="blue" onclick="showLogin()">वापस Login पर जाएँ</button>
+  </div>
+
+  <!-- CUSTOMER DASHBOARD -->
+  <div id="dashboard" class="hidden">
+   <h3>Customer Dashboard</h3>
+
+   <div class="welcome">
+    <h3>स्वागत है! 🎉</h3>
+    <p>आप सफलतापूर्वक Login हो चुके हैं।</p>
+    <p id="customerMobile"></p>
+   </div>
+
+   <div class="chatbox">
+    <h3>💬 Live Customer Support</h3>
+    <p>अब आप Customer Portal में हैं। Live Chat सुविधा का अगला चरण Chat Database और Staff/Admin Inbox से जोड़ना है।</p>
+    <p class="small">आपका Login सुरक्षित रूप से Supabase Authentication से जुड़ा है।</p>
+   </div>
+
+   <button class="green" onclick="logoutCustomer()">Logout</button>
+  </div>
+
+  <hr>
+  <a class="link" href="index.html">← मुख्य पेज / Home Page</a>
+  <p class="small">SK DIGITAL CYBER CAFE • Sahson, Prayagraj</p>
+ </div>
+
 </div>
+
+<script>
+const SUPABASE_URL="https://vbanawzfmubiezizuntg.supabase.co";
+const SUPABASE_KEY="sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let verifiedPhone="";
+
+function normalizePhone(value){
+ let phone=value.trim().replace(/[\s()-]/g,"");
+ if(/^[6-9]\d{9}$/.test(phone)) return "+91"+phone;
+ if(/^\+91[6-9]\d{9}$/.test(phone)) return phone;
+ return "";
+}
+
+function message(id,text,success=false){
+ const el=document.getElementById(id);
+ el.textContent=text;
+ el.style.color=success?"#72e6a5":"#ff9999";
+ el.classList.remove("hidden");
+}
+
+function showLogin(){
+ document.getElementById("loginSection").classList.remove("hidden");
+ document.getElementById("registerSection").classList.add("hidden");
+ document.getElementById("dashboard").classList.add("hidden");
+}
+
+function showRegister(){
+ document.getElementById("loginSection").classList.add("hidden");
+ document.getElementById("registerSection").classList.remove("hidden");
+ document.getElementById("dashboard").classList.add("hidden");
+}
+
+function showDashboard(phone){
+ document.getElementById("loginSection").classList.add("hidden");
+ document.getElementById("registerSection").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("customerMobile").textContent="Mobile: "+(phone||"Customer");
+}
+
+async function sendOTP(){
+ const phone=normalizePhone(document.getElementById("registerPhone").value);
+
+ if(!phone){
+  message("registerMsg","सही 10 अंकों का भारतीय मोबाइल नंबर डालें।");
+  return;
+ }
+
+ const btn=document.getElementById("sendOtpBtn");
+ btn.disabled=true;
+ btn.textContent="OTP भेजा जा रहा है...";
+
+ try{
+  const {error}=await db.auth.signInWithOtp({
+   phone:phone,
+   options:{shouldCreateUser:true}
+  });
+
+  if(error) throw error;
+
+  verifiedPhone=phone;
+  document.getElementById("otpFields").classList.remove("hidden");
+  message("registerMsg","OTP भेज दिया गया है। अपना OTP डालें।",true);
+
+ }catch(error){
+  message("registerMsg","OTP नहीं भेजा गया: "+error.message);
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Send OTP / OTP भेजें";
+ }
+}
+
+async function verifyOTP(){
+ const otp=document.getElementById("otpCode").value.trim();
+ const password=document.getElementById("newPassword").value;
+ const confirm=document.getElementById("confirmPassword").value;
+
+ if(!verifiedPhone){
+  message("registerMsg","पहले OTP भेजें।");
+  return;
+ }
+ if(!/^\d{6}$/.test(otp)){
+  message("registerMsg","6 अंकों का सही OTP डालें।");
+  return;
+ }
+ if(password.length<8){
+  message("registerMsg","Password कम से कम 8 अक्षरों का होना चाहिए।");
+  return;
+ }
+ if(password!==confirm){
+  message("registerMsg","दोनों Password एक जैसे नहीं हैं।");
+  return;
+ }
+
+ try{
+  const {data,error}=await db.auth.verifyOtp({
+   phone:verifiedPhone,
+   token:otp,
+   type:"sms"
+  });
+
+  if(error) throw error;
+
+  const {error:passwordError}=await db.auth.updateUser({
+   password:password
+  });
+
+  if(passwordError) throw passwordError;
+
+  message("registerMsg","OTP Verified! Password बन गया। Login हो रहा है...",true);
+  showDashboard(verifiedPhone);
+
+ }catch(error){
+  message("registerMsg","Verification असफल: "+error.message);
+ }
+}
+
+async function loginCustomer(){
+ const phone=normalizePhone(document.getElementById("loginPhone").value);
+ const password=document.getElementById("loginPassword").value;
+
+ if(!phone){
+  message("loginMsg","सही 10 अंकों का मोबाइल नंबर डालें।");
+  return;
+ }
+ if(!password){
+  message("loginMsg","Password डालें।");
+  return;
+ }
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   phone:phone,
+   password:password
+  });
+
+  if(error) throw error;
+  showDashboard(phone);
+
+ }catch(error){
+  message("loginMsg","Login असफल: "+error.message);
+ }
+}
+
+async function logoutCustomer(){
+ await db.auth.signOut();
+ window.location.href="index.html";
+}
+
+async function checkSession(){
+ const {data}=await db.auth.getSession();
+ if(data.session){
+  showDashboard(data.session.user.phone);
+ }
+}
+
+checkSession();
+</script>
 </body>
 </html>
