@@ -123,17 +123,26 @@ async function loadDashboard(){
  document.getElementById('staffEmail').textContent =
  user.email || '-';
 
+ const {data:profile,error:profileError} = await db
+  .from('staff_profiles')
+  .select('*')
+  .eq('user_id',user.id)
+  .maybeSingle();
+
+ if(profileError){
+  document.getElementById('msg').textContent =
+   'Profile Error: '+profileError.message;
+  return;
+ }
+
  document.getElementById('staffName').textContent =
- user.user_metadata?.full_name ||
- user.user_metadata?.name ||
- 'Staff';
+  profile?.full_name || profile?.staff_name || profile?.name || 'Staff';
 
  document.getElementById('staffCode').textContent =
- user.user_metadata?.staff_code ||
- 'Admin द्वारा जारी कोड';
+  profile?.staff_code || 'कोड उपलब्ध नहीं है';
 
  document.getElementById('msg').textContent =
- 'Login सफल है। आपका Dashboard तैयार है।';
+  'Login सफल है। आपका Dashboard तैयार है।';
 
  document.getElementById('msg').style.color='green';
 }
