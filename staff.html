@@ -79,14 +79,20 @@ async function login(){
 
   showMessage('Login हो रहा है...','blue');
 
-  const {error}=await db.auth.signInWithPassword({email,password});
+  const {data,error}=await db.auth.signInWithPassword({email,password});
 
   if(error){
     showMessage('Login नहीं हुआ: '+error.message);
     return;
   }
 
-  showMessage('Login सफल हुआ!','green');
+  if(!data.session){
+    showMessage('Login session नहीं मिला। दोबारा प्रयास करें।');
+    return;
+  }
+
+  showMessage('Login सफल! Dashboard खुल रहा है...','green');
+  window.location.href='staff-dashboard.html';
 }
 
 async function forgotPassword(){
