@@ -305,7 +305,7 @@ hr{
 <label>Password</label>
 <input type="password" id="password" placeholder="Admin Password">
 
-<button onclick="alert('Button Working')">Login करें ➜</button>
+<button onclick="login()">Login करें ➜</button>
 
 <p id="loginMsg"></p>
 </div>
@@ -899,8 +899,71 @@ async function loadSettings(){
 
  const v=data?.setting_value||{};
 
- document.getElementById('siteName').value=v.site_name||'';
- document.getElementById('siteMobile').value=v.mobile||'';
- document.getElementById('siteAddress').value=v.address||'';
- document.getElementById('siteLogo').value=v.logo_url||'';
- document.getElementById('siteBanner').value=v
+ 
+document.getElementById('siteLogo').value=v.logo_url||'';
+ document.getElementById('siteBanner').value=v.banner_url||'';
+ document.getElementById('siteColor').value=v.primary_color||'#0756a5';
+}
+
+async function saveSettings(){
+ const setting_value={
+  site_name:document.getElementById('siteName').value.trim(),
+  mobile:document.getElementById('siteMobile').value.trim(),
+  address:document.getElementById('siteAddress').value.trim(),
+  logo_url:document.getElementById('siteLogo').value.trim(),
+  banner_url:document.getElementById('siteBanner').value.trim(),
+  primary_color:document.getElementById('siteColor').value
+ };
+
+ const {error}=await db.from('site_settings').upsert({
+  setting_key:'website',
+  setting_value,
+  updated_at:new Date().toISOString()
+ });
+
+ msg(error?error.message:'Website Settings Save हो गईं');
+}
+
+async function loadPayments(){
+ const {data,error}=await db.from('payment_settings')
+  .select('*').order('updated_at',{ascending:false});
+
+ if(error){msg(error.message);return;}
+
+ document.getElementById('paymentRows').innerHTML=(data||[]).map(p=>`
+ <tr>
+ <td>${safe(p.method)}</td>
+ <td>${safe(p.display_name)}</td>
+ <td>${safe(p.upi_id)}</td>
+ <td>${p.active?'Active':'Inactive'}</td>
+ </tr>`).join('')||'<tr><td colspan="4">कोई Payment Setting नहीं है।</td></tr>';
+}
+
+async function savePayment(){
+ const item={
+  method:document.getElementById('payMethod').value,
+  display_name:document.getElementById('payDisplay').value.trim(),
+  upi_id:document.getElementById('upiId').value.trim()||null,
+  qr_image_path:document.getElementById('qrPath').value.trim()||null,
+  bank_name:document.getElementById('bankName').value.trim()||null,
+  account_name:document.getElementById('accountName').value.trim()||null,
+  account_number:document.getElementById('accountNumber').value.trim()||null,
+  ifsc:document.getElementById('ifsc').value.trim()||null,
+  active:true
+ };
+
+ const {error}=await db.from('payment_settings').insert(item);
+
+ msg(error?error.message:'Payment Settings Save हो गईं');
+
+ if(!error)loadPayments();
+}
+
+(async()=>{
+ const {data}=await db.auth.getSession();
+ await checkAdmin(data.session?.user||null);
+})();
+</script>
+
+</body>
+</html>
