@@ -109,28 +109,59 @@ h3{color:#0756a5}
 </div>
 </div>
 
+
 <div id="staff" class="tab card hidden">
 <h3>Staff Management</h3>
-<p class="small">यहाँ केवल पहले से बने Supabase Auth User की Staff Profile जोड़ी जा सकती है। नया Login ID/Password बनाना अभी इस पेज से संभव नहीं है।</p>
+
+<h3>नए Staff Registration Requests</h3>
+<button onclick="loadStaffRequests()">Refresh Requests</button>
+
+<div class="tablebox">
+<table>
+<thead>
+<tr>
+<th>नाम</th>
+<th>मोबाइल</th>
+<th>Email</th>
+<th>पता</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="staffRequestRows"></tbody>
+</table>
+</div>
+
+<hr>
+
+<h3>Approved Staff List</h3>
 <label>Staff का Auth User UID</label>
 <input id="staffUid" placeholder="Supabase Authentication UID">
+
 <label>Staff Name</label>
 <input id="staffName" placeholder="Staff का नाम">
+
 <label>Staff Code</label>
 <input id="staffCode" placeholder="जैसे STAFF001">
+
 <label>स्थिति</label>
 <select id="staffActive">
 <option value="true">Active</option>
 <option value="false">Blocked</option>
 </select>
+
 <button onclick="saveStaff()">Staff Profile Save करें</button>
+
 <div class="tablebox">
 <table>
-<thead><tr><th>नाम</th><th>Code</th><th>स्थिति</th><th>Action</th></tr></thead>
+<thead>
+<tr><th>नाम</th><th>Code</th><th>स्थिति</th><th>Action</th></tr>
+</thead>
 <tbody id="staffRows"></tbody>
 </table>
 </div>
 </div>
+ 
 
 <div id="settings" class="tab card hidden">
 <h3>Website Settings</h3>
@@ -261,6 +292,7 @@ function showTab(id){
  if(id==='apps')loadApps();
  if(id==='services')loadServices();
  if(id==='staff')loadStaff();
+ if(id==='staff')loadStaffRequests();
  if(id==='settings')loadSettings();
  if(id==='payments')loadPayments();
 }
@@ -368,6 +400,85 @@ async function deleteService(id){
  if(!error)loadServices();
 }
 
+async function loadStaffRequests(){
+ const tbody=document.getElementById('staffRequestRows');
+ tbody.innerHTML='<tr><td colspan="6">लोड हो रहा है...</td></tr>';
+
+ const {data,error}=await db.from('staff_requests')
+  .select('*')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  tbody.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';
+  return;
+ }
+
+ if(!data.length){
+  tbody.innerHTML='<tr><td colspan="6">कोई Registration Request नहीं है।</td></tr>';
+  return;
+ }
+
+ tbody.innerHTML=data.map(r=>`
+ <tr>
+ <td>${safe(r.full_name)}</td>
+ <td>${safe(r.mobile)}</td>
+ <td>${safe(r.email)}</td>
+ <td>${safe(r.address)}</td>
+ <td>${safe(r.status)}</td>
+ <td>
+ ${r.status==='Pending'?`
+ <button class="green" onclick="approveStaff('${r.id}')">Approve</button>
+ <button class="red" onclick="rejectStaff('${r.id}')">Reject</button>
+ `:'-'}
+ </td>
+ </tr>`).join('');
+}
+
+async function approveStaff(id){
+ if(!confirm('इस Staff को मंजूरी देनी है?'))return;
+
+ msg('Staff Approval हो रहा है...');
+
+ const {data:{session}}=await db.auth.getSession();
+
+ const {data,error}=await db.functions.invoke(
+  'approve-staff-request',
+  {
+   body:{request_id:id},
+   headers:{Authorization:'Bearer '+session.access_token}
+  }
+ );
+
+ if(error){
+  msg('Approval Error: '+error.message);
+  return;
+ }
+
+ if(data?.error){
+  msg('Approval Error: '+data.error);
+  return;
+ }
+
+ msg('Staff Approved! Staff Code: '+data.staff_code);
+ await loadStaffRequests();
+ await loadStaff();
+}
+
+async function rejectStaff(id){
+ if(!confirm('इस Registration को Reject करना है?'))return;
+
+ const {error}=await db.from('staff_requests')
+  .update({
+   status:'Rejected',
+   reviewed_at:new Date().toISOString()
+  })
+  .eq('id',id)
+  .eq('status','Pending');
+
+ msg(error?'Reject Error: '+error.message:'Registration Rejected');
+ if(!error)loadStaffRequests();
+}
+ 
 async function loadStaff(){
  const {data,error}=await db.from('staff_profiles').select('*');
  if(error){msg(error.message);return;}
