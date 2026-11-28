@@ -497,3 +497,14 @@ async function loadStaff(){
  const {data,error}=await db.from('staff_profiles').select('*');
  if(error){msg(error.message);return;}
  document.getElementById('staffRows').innerHTML=(data||[]).m
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    if (window.supabase && window.supabase.createClient) {
+      document.getElementById('connectionMsg').textContent =
+        'Supabase Library Loaded Successfully';
+    } else {
+      document.getElementById('connectionMsg').textContent =
+        'Supabase Library Load Failed';
+    }
+  }, 1500);
+});
