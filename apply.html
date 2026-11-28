@@ -1,0 +1,512 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff4e3">
+<title>Online Application | SK Digital Cyber Cafe</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+ font-family:Arial,"Noto Sans Devanagari",sans-serif;
+ background:linear-gradient(135deg,#fff3df,#fff,#e7f8e9);
+ color:#30291f;
+ min-height:100vh;
+ overflow-x:hidden;
+}
+
+header{
+ text-align:center;
+ padding:25px 15px;
+ color:white;
+ background:linear-gradient(110deg,#ed7900,#ffb52e,#168b45);
+ box-shadow:0 8px 25px #75451b40;
+}
+
+header h1{
+ font-size:clamp(27px,5vw,42px);
+ font-weight:1000;
+ text-shadow:2px 4px 8px #66300070;
+}
+
+header p{font-size:16px;margin-top:9px}
+
+.topbar{text-align:center;padding:18px}
+
+.topbar a{
+ display:inline-block;
+ text-decoration:none;
+ background:#168b45;
+ color:white;
+ padding:13px 24px;
+ border-radius:30px;
+ font-weight:900;
+ box-shadow:0 8px 20px #168b4540;
+}
+
+.page-title{text-align:center;padding:20px 12px}
+
+.page-title h2{
+ font-size:clamp(29px,5vw,43px);
+ font-weight:1000;
+ background:linear-gradient(90deg,#d66b00,#ff9e20,#168b45);
+ -webkit-background-clip:text;
+ background-clip:text;
+ color:transparent;
+}
+
+.page-title p{
+ margin-top:12px;
+ font-size:17px;
+ color:#71675c;
+ line-height:1.7;
+}
+
+.form-wrapper{
+ width:min(950px,94%);
+ margin:25px auto 45px;
+ perspective:1200px;
+}
+
+.form-card{
+ position:relative;
+ padding:clamp(20px,4vw,40px);
+ border:2px solid #f3d5ad;
+ border-radius:28px;
+ background:linear-gradient(145deg,#fff,#fff1dc,#edfff0);
+ box-shadow:0 25px 60px #7d4b2030,
+ inset 0 2px 15px white;
+ animation:cardFloat 5s ease-in-out infinite;
+ transform-style:preserve-3d;
+ overflow:hidden;
+}
+
+.form-card:before{
+ content:"";
+ position:absolute;
+ inset:0;
+ border-radius:26px;
+ border-top:5px solid #ff9b24;
+ border-bottom:5px solid #168b45;
+ pointer-events:none;
+}
+
+@keyframes cardFloat{
+ 0%,100%{transform:translateY(0) rotateX(0)}
+ 50%{transform:translateY(-6px) rotateX(1deg)}
+}
+
+.form-heading{
+ text-align:center;
+ margin-bottom:30px;
+}
+
+.form-heading .icon{
+ display:block;
+ font-size:70px;
+ filter:drop-shadow(0 10px 12px #ff9b2470);
+ animation:iconFloat 2.5s infinite;
+}
+
+@keyframes iconFloat{
+ 0%,100%{transform:translateY(0) rotateY(0)}
+ 50%{transform:translateY(-12px) rotateY(180deg)}
+}
+
+.form-heading h3{
+ font-size:clamp(27px,5vw,38px);
+ font-weight:1000;
+ margin:12px 0;
+ background:linear-gradient(90deg,#d96b00,#ff9c19,#168b45);
+ -webkit-background-clip:text;
+ background-clip:text;
+ color:transparent;
+}
+
+.form-heading p{
+ font-size:17px;
+ color:#756b60;
+ line-height:1.9;
+}
+
+.form-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:20px;
+}
+
+.field{
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+ margin-bottom:18px;
+ animation:fieldEntry .7s ease both;
+}
+
+@keyframes fieldEntry{
+ from{opacity:0;transform:translateY(18px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.field.full{grid-column:1/-1}
+
+.field label{
+ font-size:19px;
+ font-weight:1000;
+ color:#49331e;
+}
+
+.field input,.field select,.field textarea{
+ width:100%;
+ padding:18px;
+ border:2px solid #f0d4ad;
+ border-radius:17px;
+ background:linear-gradient(145deg,#fff,#fffaf2);
+ color:#30291f;
+ font-size:18px;
+ font-weight:600;
+ outline:none;
+ transition:.3s;
+ box-shadow:0 7px 18px #8b552010;
+}
+
+.field input:hover,.field select:hover,.field textarea:hover{
+ border-color:#ff9c25;
+ transform:translateY(-3px);
+ box-shadow:0 12px 22px #ff9c2525;
+}
+
+.field input:focus,.field select:focus,.field textarea:focus{
+ border-color:#168b45;
+ transform:translateY(-3px);
+ box-shadow:0 0 0 4px #168b4520,0 12px 25px #168b4520;
+}
+
+.field input::placeholder,.field textarea::placeholder{
+ color:#a69a8b;
+ font-weight:500;
+}
+
+.field textarea{min-height:115px;resize:vertical}
+
+.submit-btn{
+ width:100%;
+ border:0;
+ border-radius:19px;
+ padding:21px;
+ margin-top:10px;
+ color:white;
+ font-size:23px;
+ font-weight:1000;
+ cursor:pointer;
+ background:linear-gradient(110deg,#e97800,#ffb52e,#f28b16,#168b45);
+ background-size:250% 250%;
+ box-shadow:0 13px 25px #b5682645,inset 0 2px 5px #ffffff70;
+ animation:buttonGradient 4s ease infinite,button3D 3s ease-in-out infinite;
+}
+
+@keyframes buttonGradient{
+ 0%,100%{background-position:0% 50%}
+ 50%{background-position:100% 50%}
+}
+
+@keyframes button3D{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-4px)}
+}
+
+.submit-btn:active{transform:scale(.97)}
+.submit-btn:disabled{opacity:.65;cursor:not-allowed;animation:none}
+
+.notice{
+ background:linear-gradient(120deg,#fff0d3,#fffaf0);
+ border-left:6px solid #ff970e;
+ border-radius:16px;
+ padding:19px;
+ margin-top:20px;
+ line-height:1.8;
+ font-size:16px;
+ color:#66513a;
+ box-shadow:0 8px 20px #a86b1b15;
+}
+
+#status{
+ margin-top:18px;
+ text-align:center;
+ font-size:19px;
+ font-weight:900;
+ line-height:1.6;
+}
+
+footer{
+ text-align:center;
+ padding:25px 12px;
+ background:#fff0d9;
+ color:#695b49;
+ font-size:15px;
+ line-height:1.8;
+}
+
+@media(max-width:650px){
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .form-card{padding:20px 16px}
+ .field label{font-size:17px}
+ .field input,.field select,.field textarea{
+  font-size:16px;padding:16px
+ }
+ .submit-btn{font-size:19px;padding:18px}
+ .notice{font-size:14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>SK Digital Cyber Cafe</h1>
+ <p>आपकी डिजिटल सेवाओं का भरोसेमंद केंद्र</p>
+</header>
+
+<div class="topbar">
+ <a href="index.html">← होम पेज पर वापस जाएँ</a>
+</div>
+
+<div class="page-title">
+ <h2>ऑनलाइन आवेदन केंद्र</h2>
+ <p>अपनी जरूरत की सेवा चुनें और आवेदन हमारी टीम तक पहुँचाएँ</p>
+</div>
+
+<div class="form-wrapper">
+<div class="form-card">
+
+<div class="form-heading">
+ <span class="icon">📝</span>
+ <h3>नया आवेदन करें</h3>
+ <p>अपनी जानकारी सही-सही भरें।<br>
+ हमारी टीम आपसे संपर्क करेगी।</p>
+</div>
+
+<form id="applicationForm">
+
+<div class="form-grid">
+
+<div class="field">
+ <label for="applicantName">👤 आवेदक का पूरा नाम *</label>
+ <input type="text" id="applicantName"
+ placeholder="अपना पूरा नाम लिखें"
+ required maxlength="100">
+</div>
+
+<div class="field">
+ <label for="mobile">📱 मोबाइल नंबर *</label>
+ <input type="tel" id="mobile"
+ placeholder="10 अंकों का मोबाइल नंबर"
+ inputmode="numeric" maxlength="10"
+ pattern="[6-9][0-9]{9}" required>
+</div>
+
+<div class="field full">
+ <label for="service">📋 कौन-सी सेवा चाहिए? *</label>
+ <select id="service" required>
+  <option value="">-- अपनी सेवा चुनें --</option>
+
+  <optgroup label="प्रमाण पत्र सेवाएँ">
+   <option>आय प्रमाण पत्र</option>
+   <option>जाति प्रमाण पत्र</option>
+   <option>निवास प्रमाण पत्र</option>
+   <option>जन्म प्रमाण पत्र</option>
+   <option>मृत्यु प्रमाण पत्र</option>
+  </optgroup>
+
+  <optgroup label="आधार एवं अन्य सेवाएँ">
+   <option>आधार कार्ड सेवा</option>
+   <option>आधार एड्रेस करेक्शन</option>
+   <option>Farmer ID</option>
+   <option>राशन कार्ड</option>
+   <option>खतौनी संशोधन</option>
+  </optgroup>
+
+  <optgroup label="सरकारी योजनाएँ">
+   <option>प्रधानमंत्री किसान सम्मान निधि</option>
+   <option>प्रधानमंत्री आवास योजना ग्रामीण</option>
+   <option>प्रधानमंत्री आवास योजना शहरी</option>
+   <option>मुख्यमंत्री कन्या सुमंगला योजना</option>
+   <option>वृद्धावस्था पेंशन</option>
+   <option>विधवा पेंशन</option>
+   <option>दिव्यांग पेंशन</option>
+  </optgroup>
+
+  <optgroup label="श्रम विभाग / UPBOCW">
+   <option>श्रम विभाग सेवा</option>
+   <option>UPBOCW सामूहिक विवाह योजना</option>
+   <option>UPBOCW शादी अनुदान</option>
+   <option>मातृत्व एवं शिशु हितलाभ योजना</option>
+   <option>श्रमिक सामान्य मृत्यु बीमा</option>
+   <option>श्रमिक दुर्घटना बीमा</option>
+  </optgroup>
+
+  <optgroup label="अन्य डिजिटल सेवाएँ">
+   <option>ऑनलाइन भुगतान सेवा</option>
+   <option>प्रिंट / स्कैन / डॉक्यूमेंट</option>
+   <option>ऑनलाइन फॉर्म</option>
+   <option>अन्य सेवा</option>
+  </optgroup>
+ </select>
+  </div>
+  
+<div class="field full">
+ <label for="address">📍 पूरा पता *</label>
+ <textarea id="address"
+ placeholder="गाँव, पोस्ट, ब्लॉक, जिला और पिन कोड लिखें"
+ required maxlength="500"></textarea>
+</div>
+
+<div class="field full">
+ <label for="message">🗒️ आवेदन से जुड़ी जानकारी</label>
+ <textarea id="message"
+ placeholder="कोई विशेष जानकारी हो तो यहाँ लिखें (वैकल्पिक)"
+ maxlength="1000"></textarea>
+</div>
+
+</div>
+
+<button type="submit" class="submit-btn" id="submitBtn">
+ 🚀 आवेदन जमा करें
+</button>
+
+<div id="status" role="status" aria-live="polite"></div>
+
+<div class="notice">
+ <strong>⚠️ जरूरी सूचना:</strong><br>
+ आवेदन भेजने से पहले अपना नाम, मोबाइल नंबर और पता जाँच लें।
+ आवेदन जमा होने के बाद हमारी टीम आपसे संपर्क करेगी।
+ सरकारी योजनाओं की पात्रता और लाभ संबंधित सरकारी नियमों के अनुसार होंगे।
+</div>
+
+</form>
+</div>
+</div>
+
+<footer>
+ <strong>SK Digital Cyber Cafe</strong><br>
+ डिजिटल सेवाएँ • ऑनलाइन आवेदन • सरकारी योजनाएँ
+</footer>
+
+<script>
+const SUPABASE_URL="https://vbanawzfmubiezizuntg.supabase.co";
+const SUPABASE_KEY="sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZj0I0B9";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+// URL से चुनी हुई सेवा अपने आप भरना
+const params = new URLSearchParams(window.location.search);
+const selectedService = params.get("service");
+const serviceSelect = document.getElementById("service");
+
+if(selectedService){
+ let found = [...serviceSelect.options].some(
+  option => option.value === selectedService
+ );
+
+ if(!found){
+  const option = document.createElement("option");
+  option.value = selectedService;
+  option.textContent = selectedService;
+  serviceSelect.add(option);
+ }
+
+ serviceSelect.value = selectedService;
+}
+
+// मोबाइल नंबर में केवल अंक
+document.getElementById("mobile").addEventListener("input",function(){
+ this.value = this.value.replace(/\D/g,"").slice(0,10);
+});
+
+// आवेदन जमा करना
+document.getElementById("applicationForm")
+.addEventListener("submit",async function(event){
+
+ event.preventDefault();
+
+ const name = document.getElementById("applicantName").value.trim();
+ const mobile = document.getElementById("mobile").value.trim();
+ const service = document.getElementById("service").value;
+ const address = document.getElementById("address").value.trim();
+ const message = document.getElementById("message").value.trim();
+
+ const status = document.getElementById("status");
+ const button = document.getElementById("submitBtn");
+
+ if(!name || !mobile || !service || !address){
+  status.style.color="#d00000";
+  status.textContent="कृपया सभी जरूरी जानकारी भरें।";
+  return;
+ }
+
+ if(!/^[6-9]\d{9}$/.test(mobile)){
+  status.style.color="#d00000";
+  status.textContent="कृपया सही 10 अंकों का मोबाइल नंबर लिखें।";
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="⏳ आवेदन जमा हो रहा है...";
+ status.style.color="#8a6500";
+ status.textContent="कृपया प्रतीक्षा करें...";
+
+ try{
+
+  const {data,error} = await db.rpc("submit_application",{
+   p_applicant_name:name,
+   p_mobile:mobile,
+   p_service:service,
+   p_address:address,
+   p_message:message
+  });
+
+  if(error) throw error;
+
+  status.style.color="#168b45";
+  status.innerHTML="✅ आपका आवेदन सफलतापूर्वक जमा हो गया है।<br>हमारी टीम जल्द आपसे संपर्क करेगी।";
+
+  this.reset();
+
+ }catch(error){
+
+  console.error("Application Error:",error);
+
+  status.style.color="#d00000";
+  status.textContent="❌ आवेदन जमा नहीं हुआ। कृपया दोबारा प्रयास करें।";
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="🚀 आवेदन जमा करें";
+
+ }
+
+});
+
+// फोन पर साफ और सुंदर अनुभव
+document.querySelectorAll(".field input,.field select,.field textarea")
+.forEach((element)=>{
+ element.addEventListener("focus",()=>{
+  element.parentElement.style.zIndex="2";
+ });
+ element.addEventListener("blur",()=>{
+  element.parentElement.style.zIndex="1";
+ });
+});
+</script>
+
+</body>
+</html>
