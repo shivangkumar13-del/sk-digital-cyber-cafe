@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -10,15 +11,25 @@
 
 <style>
 :root{
- --bg:#fff8ed;--white:#fff;--orange:#f47721;--orange2:#ffad59;
- --green:#16834b;--cream:#fff0dc;--ink:#30291f;
- --muted:#786f64;--line:#eddfce;
+ --bg:#fff8ed;
+ --white:#fff;
+ --orange:#f47721;
+ --orange2:#ffad59;
+ --green:#16834b;
+ --cream:#fff0dc;
+ --ink:#30291f;
+ --muted:#786f64;
+ --line:#eddfce;
  --shadow:0 15px 40px #5e390f18;
  --deep:0 22px 55px #4a2d0f25;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:85px}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Devanagari",sans-serif;overflow-x:hidden}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+ margin:0;background:var(--bg);color:var(--ink);
+ font-family:Arial,"Noto Sans Devanagari",sans-serif;
+ overflow-x:hidden;
+}
 a{text-decoration:none;color:inherit}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
@@ -27,141 +38,352 @@ button{cursor:pointer}
 
 body:before{
  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
- background:radial-gradient(circle at 8% 12%,#ffd49a38,transparent 25%),
- radial-gradient(circle at 92% 38%,#b7e9c637,transparent 27%),
- radial-gradient(circle at 50% 95%,#ffe2bd35,transparent 30%)
+ background:
+ radial-gradient(circle at 8% 12%,#ffd49a45,transparent 25%),
+ radial-gradient(circle at 92% 38%,#b7e9c645,transparent 27%),
+ radial-gradient(circle at 50% 95%,#ffe2bd45,transparent 30%);
 }
-.bg-orb{position:fixed;z-index:-1;border-radius:50%;filter:blur(2px);pointer-events:none;opacity:.5;animation:orbFloat 12s ease-in-out infinite alternate}
-.orb-one{width:150px;height:150px;background:#ffc47735;top:22%;left:-70px}
+.bg-orb{
+ position:fixed;z-index:-1;border-radius:50%;
+ filter:blur(2px);pointer-events:none;opacity:.5;
+ animation:orbFloat 12s ease-in-out infinite alternate;
+}
+.orb-one{width:160px;height:160px;background:#ffc47735;top:22%;left:-70px}
 .orb-two{width:190px;height:190px;background:#9edcb633;right:-90px;top:58%;animation-delay:2s}
 
 @keyframes orbFloat{to{transform:translate(25px,-35px) scale(1.12)}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
 @keyframes floatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #f4772130}50%{box-shadow:0 0 0 10px #f4772100}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #f4772130}50%{box-shadow:0 0 0 11px #f4772100}}
 @keyframes rotateSlow{to{transform:rotate(360deg)}}
 @keyframes coinFloat{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-9px) rotate(12deg)}}
 @keyframes moneyShine{0%{background-position:-200% 0}100%{background-position:200% 0}}
-@keyframes countGlow{0%,100%{text-shadow:0 0 0 #f4772100}50%{text-shadow:0 0 15px #f4772150}}
-@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes glowText{0%,100%{text-shadow:0 0 0 #f4772100}50%{text-shadow:0 0 17px #f4772160}}
+@keyframes borderGlow{0%,100%{border-color:#f3d8b9}50%{border-color:#f6a34f}}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 
-header{position:sticky;top:0;z-index:100;background:#fffdf6ed;backdrop-filter:blur(18px);border-bottom:1px solid var(--line);box-shadow:0 5px 20px #60401a08}
-.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+header{
+ position:sticky;top:0;z-index:100;
+ background:#fffdf6ed;backdrop-filter:blur(18px);
+ border-bottom:1px solid var(--line);
+ box-shadow:0 5px 20px #60401a08;
+}
+.nav{
+ min-height:76px;display:flex;align-items:center;
+ justify-content:space-between;gap:15px;
+}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
-.brand-logo{width:51px;height:51px;flex-shrink:0;border-radius:17px;display:grid;place-items:center;color:white;font-weight:1000;font-size:19px;background:linear-gradient(145deg,#ff8a31,#e65d13 55%,#ffc16b);box-shadow:0 8px 20px #e96c253d;border:2px solid #fff4e6;position:relative;overflow:hidden}
-.brand-logo:after{content:"";position:absolute;inset:-50%;background:linear-gradient(90deg,transparent,#ffffff65,transparent);transform:rotate(35deg);animation:shine 5s linear infinite}
+.brand-logo{
+ width:53px;height:53px;flex-shrink:0;border-radius:18px;
+ display:grid;place-items:center;color:white;font-weight:1000;
+ font-size:20px;
+ background:linear-gradient(145deg,#ff9b43,#e65d13 55%,#ffc16b);
+ box-shadow:0 8px 22px #e96c2545;
+ border:2px solid #fff4e6;position:relative;overflow:hidden;
+}
+.brand-logo:after{
+ content:"";position:absolute;inset:-50%;
+ background:linear-gradient(90deg,transparent,#ffffff75,transparent);
+ transform:rotate(35deg);animation:shine 4s linear infinite;
+}
 .brand strong{display:block;font-size:17px;white-space:nowrap}
 .brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.navlinks{display:flex;align-items:center;gap:17px;font-size:12px;font-weight:800}
-.navlinks a{transition:.2s}
+.navlinks{display:flex;align-items:center;gap:17px;font-size:13px;font-weight:900}
+.navlinks a{transition:.25s}
 .navlinks a:hover{color:var(--orange);transform:translateY(-2px)}
 .nav-actions{display:flex;align-items:center;gap:8px}
-.nav-login{background:linear-gradient(135deg,var(--orange),#e85d16);color:white;padding:11px 15px;border-radius:12px;font-size:12px;font-weight:900;box-shadow:0 6px 15px #f4772130}
-.menu-btn{display:none;border:0;background:var(--cream);padding:10px 13px;border-radius:12px;font-size:21px;color:#75400e}
+.nav-login{
+ background:linear-gradient(135deg,var(--orange),#e85d16);
+ color:white;padding:12px 16px;border-radius:13px;
+ font-size:12px;font-weight:900;
+ box-shadow:0 6px 18px #f4772140;
+}
+.menu-btn{
+ display:none;border:0;background:var(--cream);
+ padding:10px 14px;border-radius:12px;font-size:22px;color:#75400e;
+}
 
-.top-strip{background:linear-gradient(90deg,#16834b,#26995b,#16834b);color:white;font-size:11px;font-weight:800;overflow:hidden}
-.top-strip-inner{display:flex;align-items:center;gap:12px;min-height:32px;white-space:nowrap}
-.live-dot{width:7px;height:7px;border-radius:50%;background:#ffdc83;flex-shrink:0;box-shadow:0 0 0 4px #ffffff25}
+.top-strip{
+ background:linear-gradient(90deg,#116c3c,#26995b,#116c3c);
+ color:white;font-size:12px;font-weight:900;overflow:hidden;
+}
+.top-strip-inner{display:flex;align-items:center;gap:12px;min-height:35px;white-space:nowrap}
+.live-dot{
+ width:8px;height:8px;border-radius:50%;background:#ffdc83;
+ flex-shrink:0;box-shadow:0 0 0 5px #ffffff25;
+}
 .strip-text{overflow:hidden;text-overflow:ellipsis}
 
-.hero{padding:34px 0 25px;position:relative}
-.welcome{border-radius:30px;padding:38px;position:relative;overflow:hidden;background:linear-gradient(125deg,#fff0d8,#fffaf2 54%,#e6f8eb);border:1px solid #f1dfc8;box-shadow:var(--shadow);animation:fadeUp .7s ease both}
-.welcome:before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-100px;top:-130px;background:radial-gradient(circle,#ffb75b55,transparent 68%)}
-.welcome:after{content:"";position:absolute;width:190px;height:190px;border:1px dashed #e8a65b75;border-radius:50%;right:30px;bottom:-120px;animation:rotateSlow 35s linear infinite}
+.hero{padding:38px 0 28px;position:relative}
+.welcome{
+ border-radius:32px;padding:45px;position:relative;overflow:hidden;
+ background:linear-gradient(125deg,#fff0d8,#fffaf2 54%,#e6f8eb);
+ border:1px solid #f1dfc8;box-shadow:var(--deep);
+ animation:fadeUp .8s ease both;
+}
+.welcome:before{
+ content:"";position:absolute;width:340px;height:340px;
+ border-radius:50%;right:-110px;top:-150px;
+ background:radial-gradient(circle,#ffb75b65,transparent 68%);
+}
+.welcome:after{
+ content:"";position:absolute;width:210px;height:210px;
+ border:1px dashed #e8a65b85;border-radius:50%;
+ right:30px;bottom:-135px;animation:rotateSlow 35s linear infinite;
+}
 .hero-content{position:relative;z-index:2}
-.tag{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #f2d5b2;color:#a84d0a;padding:8px 13px;border-radius:30px;font-size:11px;font-weight:900;box-shadow:0 5px 15px #a95c1710}
-.tag-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
-.welcome h1{font-size:clamp(30px,4vw,48px);line-height:1.2;margin:19px 0 13px;letter-spacing:-1px}
-.welcome h1 span{color:var(--orange);text-shadow:2px 3px 0 #f4772112}
-.welcome p{color:#62594e;line-height:1.9;max-width:760px;font-size:14px;margin:0}
-.hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:24px}
-.btn{border:0;border-radius:13px;padding:12px 18px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.25s;position:relative;overflow:hidden}
-.btn:hover{transform:translateY(-3px);filter:brightness(.98)}
+.tag{
+ display:inline-flex;align-items:center;gap:8px;
+ background:#fff;border:1px solid #f2d5b2;color:#a84d0a;
+ padding:10px 15px;border-radius:30px;font-size:12px;font-weight:900;
+ box-shadow:0 5px 15px #a95c1710;
+}
+.tag-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.welcome h1{
+ font-size:clamp(34px,5vw,55px);line-height:1.22;
+ margin:21px 0 15px;letter-spacing:-1px;font-weight:1000;
+}
+.welcome h1 span{
+ color:var(--orange);text-shadow:2px 3px 0 #f4772112;
+ animation:glowText 3s infinite;
+}
+.welcome p{
+ color:#62594e;line-height:2;max-width:780px;
+ font-size:16px;margin:0;
+}
+.hero-actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:27px}
+.btn{
+ border:0;border-radius:14px;padding:14px 20px;
+ font-weight:900;display:inline-flex;align-items:center;
+ justify-content:center;gap:8px;transition:.25s;
+ position:relative;overflow:hidden;font-size:14px;
+}
+.btn:hover{transform:translateY(-4px);filter:brightness(.98)}
 .btn:active{transform:scale(.97)}
-.btn-orange{background:linear-gradient(135deg,#ff963d,#ed681b);color:white;box-shadow:0 8px 18px #f477213b}
-.btn-green{background:linear-gradient(135deg,#1c9b59,#11713e);color:white;box-shadow:0 8px 18px #16834b30}
+.btn-orange{
+ background:linear-gradient(135deg,#ff963d,#ed681b);
+ color:white;box-shadow:0 9px 22px #f4772145;
+ animation:pulse 3s infinite;
+}
+.btn-green{
+ background:linear-gradient(135deg,#1c9b59,#11713e);
+ color:white;box-shadow:0 8px 18px #16834b30;
+}
 .btn-light{background:#fff;border:1px solid var(--line);color:var(--ink)}
-.hero-highlights{display:flex;gap:9px;flex-wrap:wrap;margin-top:25px}
-.hero-pill{background:#ffffffc9;border:1px solid #f0dfca;border-radius:30px;padding:8px 11px;font-size:10px;font-weight:800;color:#665746}
+.hero-highlights{display:flex;gap:10px;flex-wrap:wrap;margin-top:27px}
+.hero-pill{
+ background:#ffffffd9;border:1px solid #f0dfca;
+ border-radius:30px;padding:10px 13px;
+ font-size:12px;font-weight:900;color:#665746;
+}
 
-.section{padding:38px 0;position:relative}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:21px}
-.section-head h2{font-size:26px;margin:0 0 7px}
-.section-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
-.section-label{color:#b95a12;font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px}
-.section-badge{background:#fff;border:1px solid var(--line);padding:9px 13px;border-radius:30px;font-size:10px;color:#8b5a2a;font-weight:900;white-space:nowrap}
+.section{padding:43px 0;position:relative}
+.section-head{
+ display:flex;justify-content:space-between;align-items:end;
+ gap:15px;margin-bottom:23px;
+}
+.section-head h2{font-size:30px;margin:0 0 8px;font-weight:1000}
+.section-head p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+.section-label{
+ color:#b95a12;font-size:11px;font-weight:1000;
+ letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;
+}
+.section-badge{
+ background:#fff;border:1px solid var(--line);
+ padding:10px 14px;border-radius:30px;
+ font-size:12px;color:#8b5a2a;font-weight:900;white-space:nowrap;
+}
 
-/* Scheme cards and animated money */
-.scheme-showcase{padding:25px;border-radius:28px;background:linear-gradient(135deg,#fff0dc,#fffdf8 55%,#eaf8ed);border:1px solid #efddc6;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.scheme-showcase:before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-90px;top:-110px;background:#ffb75b25}
-.scheme-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;position:relative;z-index:1}
-.scheme-search{flex:1;min-width:190px;border:1px solid var(--line);border-radius:13px;padding:12px 14px;background:white;outline:none;font-size:12px}
-.scheme-filter{border:1px solid var(--line);border-radius:13px;padding:12px;background:white;color:var(--ink);font-size:12px;outline:none}
-.scheme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative;z-index:1}
-.scheme-card{background:white;border:1px solid var(--line);border-radius:21px;padding:17px;position:relative;overflow:hidden;transition:.3s;box-shadow:0 8px 25px #79501b0b;animation:fadeUp .55s ease both}
-.scheme-card:after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-50px;bottom:-60px;background:#fff0dc;pointer-events:none}
-.scheme-card:hover{transform:translateY(-7px) perspective(700px) rotateX(2deg);box-shadow:var(--deep);border-color:#f1b16e}
-.scheme-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
-.scheme-logo{width:51px;height:51px;flex-shrink:0;border-radius:16px;display:grid;place-items:center;font-size:25px;background:linear-gradient(145deg,#fff0dc,#ffe0b8);border:1px solid #f5dfc4}
+/* Scheme showcase */
+.scheme-showcase{
+ padding:27px;border-radius:30px;
+ background:linear-gradient(135deg,#fff0dc,#fffdf8 55%,#eaf8ed);
+ border:1px solid #efddc6;box-shadow:var(--shadow);
+ position:relative;overflow:hidden;
+}
+.scheme-showcase:before{
+ content:"";position:absolute;width:250px;height:250px;
+ border-radius:50%;right:-90px;top:-110px;background:#ffb75b25;
+}
+.scheme-tools{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;position:relative;z-index:1}
+.scheme-search{
+ flex:1;min-width:190px;border:1px solid var(--line);
+ border-radius:14px;padding:14px;background:white;outline:none;font-size:14px;
+}
+.scheme-search:focus,.scheme-filter:focus{border-color:var(--orange);box-shadow:0 0 0 3px #f4772118}
+.scheme-filter{
+ border:1px solid var(--line);border-radius:14px;
+ padding:14px;background:white;color:var(--ink);font-size:14px;outline:none;
+}
+.scheme-grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:17px;position:relative;z-index:1;
+}
+.scheme-card{
+ background:white;border:1px solid var(--line);border-radius:23px;
+ padding:19px;position:relative;overflow:hidden;
+ transition:.35s;box-shadow:0 8px 25px #79501b0b;
+ animation:fadeUp .55s ease both;
+}
+.scheme-card:after{
+ content:"";position:absolute;width:130px;height:130px;
+ border-radius:50%;right:-55px;bottom:-65px;
+ background:#fff0dc;pointer-events:none;
+}
+.scheme-card:hover{
+ transform:translateY(-8px) perspective(800px) rotateX(2deg);
+ box-shadow:var(--deep);border-color:#f1b16e;
+}
+.scheme-top{display:flex;align-items:center;gap:13px;position:relative;z-index:1}
+.scheme-logo{
+ width:54px;height:54px;flex-shrink:0;border-radius:17px;
+ display:grid;place-items:center;font-size:27px;
+ background:linear-gradient(145deg,#fff0dc,#ffe0b8);
+ border:1px solid #f5dfc4;
+}
 .scheme-card:nth-child(even) .scheme-logo{background:linear-gradient(145deg,#e7f8ec,#c9eed5)}
-.scheme-card h3{font-size:13px;margin:0 0 5px;line-height:1.5}
-.scheme-card small{font-size:10px;color:var(--muted)}
-.scheme-card p{font-size:11px;color:#6e655a;line-height:1.7;margin:12px 0;min-height:40px;position:relative;z-index:1}
-.scheme-tags{display:flex;gap:6px;flex-wrap:wrap;position:relative;z-index:1}
-.scheme-tags span{font-size:9px;font-weight:800;padding:6px 9px;background:#fff5e8;color:#a45b1b;border-radius:20px}
+.scheme-card h3{font-size:15px;margin:0 0 6px;line-height:1.5;font-weight:1000}
+.scheme-card small{font-size:11px;color:var(--muted)}
+.scheme-card p{
+ font-size:13px;color:#6e655a;line-height:1.8;
+ margin:13px 0;min-height:48px;position:relative;z-index:1;
+}
+.scheme-tags{display:flex;gap:7px;flex-wrap:wrap;position:relative;z-index:1}
+.scheme-tags span{
+ font-size:10px;font-weight:900;padding:7px 10px;
+ background:#fff5e8;color:#a45b1b;border-radius:20px;
+}
 
-/* Animated amount display */
-.money-panel{position:relative;z-index:1;margin:13px 0;padding:12px;border-radius:15px;background:linear-gradient(110deg,#fff4df,#fff,#eaf8ed,#fff4df);background-size:250% 100%;animation:moneyShine 7s linear infinite;border:1px solid #f3dfc0;display:flex;align-items:center;gap:10px}
-.money-coin{width:37px;height:37px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe18a,#efa52b);border:2px solid #fff0b6;color:#85500a;font-size:20px;box-shadow:0 4px 10px #d99b2d45;animation:coinFloat 2.5s ease-in-out infinite}
-.money-caption{font-size:9px;color:#88704c;font-weight:800}
-.money-amount{font-size:21px;color:#16834b;font-weight:1000;line-height:1.3;animation:countGlow 2.5s ease-in-out infinite}
-.money-note{font-size:9px;color:#8a7963;margin-top:2px}
-.scheme-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:13px;position:relative;z-index:2}
-.scheme-bottom button{font-size:10px;font-weight:900;color:#16834b;background:none;border:0;padding:7px 0}
+/* Animated money */
+.money-panel{
+ position:relative;z-index:1;margin:14px 0;padding:13px;
+ border-radius:16px;
+ background:linear-gradient(110deg,#fff4df,#fff,#eaf8ed,#fff4df);
+ background-size:250% 100%;animation:moneyShine 7s linear infinite;
+ border:1px solid #f3dfc0;display:flex;align-items:center;gap:11px;
+}
+.money-coin{
+ width:40px;height:40px;flex-shrink:0;border-radius:50%;
+ display:grid;place-items:center;
+ background:linear-gradient(145deg,#ffe18a,#efa52b);
+ border:2px solid #fff0b6;color:#85500a;font-size:21px;
+ box-shadow:0 4px 10px #d99b2d45;
+ animation:coinFloat 2.5s ease-in-out infinite;
+}
+.money-caption{font-size:11px;color:#88704c;font-weight:900}
+.money-amount{
+ font-size:23px;color:#16834b;font-weight:1000;
+ line-height:1.35;animation:glowText 2.5s ease-in-out infinite;
+}
+.money-note{font-size:10px;color:#8a7963;margin-top:3px}
+.scheme-bottom{
+ display:flex;align-items:center;justify-content:space-between;
+ margin-top:14px;position:relative;z-index:2;gap:8px;
+}
+.scheme-bottom button{
+ font-size:12px;font-weight:1000;color:#16834b;
+ background:none;border:0;padding:8px 0;
+}
 .scheme-bottom button:last-child{color:var(--orange)}
-.scheme-more{display:flex;justify-content:center;margin-top:20px}
+.scheme-more{display:flex;justify-content:center;margin-top:22px}
 
-.worker-banner{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:27px;border-radius:25px;background:linear-gradient(120deg,#e5f7e9,#fff8e9 65%,#ffebd5);border:1px solid #d8ead8;box-shadow:var(--shadow);overflow:hidden;position:relative}
-.worker-banner:after{content:"👷";position:absolute;right:18%;top:50%;transform:translateY(-50%);font-size:95px;opacity:.12}
+/* Worker banner */
+.worker-banner{
+ display:grid;grid-template-columns:1fr auto;gap:20px;
+ align-items:center;padding:30px;border-radius:27px;
+ background:linear-gradient(120deg,#e5f7e9,#fff8e9 65%,#ffebd5);
+ border:1px solid #d8ead8;box-shadow:var(--shadow);
+ overflow:hidden;position:relative;
+}
+.worker-banner:after{
+ content:"👷";position:absolute;right:18%;top:50%;
+ transform:translateY(-50%);font-size:100px;opacity:.12;
+}
 .worker-content{position:relative;z-index:1}
-.worker-content h2{font-size:23px;margin:0 0 9px}
-.worker-content p{font-size:12px;color:#5c695c;line-height:1.8;max-width:650px}
-.worker-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
-.worker-icon{width:75px;height:75px;border-radius:23px;display:grid;place-items:center;font-size:38px;background:#ffffffb8;box-shadow:0 8px 25px #477b3b17;position:relative;z-index:1}
+.worker-content h2{font-size:27px;margin:0 0 10px}
+.worker-content p{font-size:14px;color:#5c695c;line-height:1.9;max-width:680px}
+.worker-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.worker-icon{
+ width:85px;height:85px;border-radius:25px;display:grid;
+ place-items:center;font-size:42px;background:#ffffffc9;
+ box-shadow:0 8px 25px #477b3b17;position:relative;z-index:1;
+}
 
-@media(max-width:900px){
+/* Details */
+.detail-amount{
+ display:inline-block;margin:15px 0;padding:13px 20px;
+ border-radius:15px;background:#e7f8ec;color:#16834b;
+ font-size:23px;font-weight:1000;
+}
+.detail-intro{font-size:16px;line-height:1.9;color:var(--muted)}
+.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin:20px 0}
+.detail-box{
+ background:white;border:1px solid var(--line);border-radius:18px;
+ padding:20px;box-shadow:0 8px 22px #79501b0a;
+}
+.detail-box h3{font-size:17px;margin:0 0 12px}
+.detail-box li{font-size:14px;line-height:1.9;margin-bottom:7px;color:#62594e}
+.detail-warning{
+ background:#fff3df;border:1px solid #f1d6ad;border-radius:15px;
+ padding:15px;font-size:13px;line-height:1.8;margin:18px 0;
+}
+
+/* Floating WhatsApp */
+.floating-whatsapp{
+ position:fixed;right:20px;bottom:20px;z-index:90;
+ width:58px;height:58px;border-radius:50%;
+ display:grid;place-items:center;font-size:29px;
+ background:linear-gradient(145deg,#24d366,#128c4a);
+ color:white;box-shadow:0 8px 25px #16834b55;
+ animation:pulse 2.5s infinite;
+}
+
+/* Responsive */
+@media(max-width:950px){
  .navlinks{gap:10px;font-size:11px}
  .scheme-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:700px){
- .nav{min-height:67px}
- .brand-logo{width:44px;height:44px}
+ .nav{min-height:68px}
+ .brand-logo{width:45px;height:45px}
  .brand strong{font-size:14px}
  .brand small{font-size:9px}
  .menu-btn{display:block}
- .navlinks{display:none;position:absolute;top:67px;left:4%;right:4%;background:white;padding:12px;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch;gap:0}
- .navlinks.show{display:flex}
- .navlinks a{padding:12px;border-radius:9px}
+ .navlinks{
+  display:none;position:absolute;top:68px;left:4%;right:4%;
+  background:white;padding:12px;border:1px solid var(--line);
+  border-radius:17px;box-shadow:var(--shadow);
+  flex-direction:column;align-items:stretch;gap:0;
+ }
+ .navlinks.show{display:flex;animation:popIn .2s ease}
+ .navlinks a{padding:13px;border-radius:9px;font-size:14px}
  .navlinks a:hover{background:#fff2e1}
  .nav-actions .nav-login{display:none}
  .hero{padding-top:20px}
- .welcome{padding:26px 22px}
- .welcome h1{font-size:32px}
- .section{padding:28px 0}
+ .welcome{padding:29px 22px;border-radius:25px}
+ .welcome h1{font-size:34px}
+ .welcome p{font-size:14px}
+ .section{padding:30px 0}
  .section-head{align-items:start;flex-direction:column}
- .section-head h2{font-size:23px}
+ .section-head h2{font-size:25px}
  .scheme-showcase{padding:14px}
  .scheme-grid{grid-template-columns:1fr 1fr;gap:10px}
- .scheme-card{padding:12px}
- .scheme-logo{width:42px;height:42px;font-size:21px}
- .scheme-card h3{font-size:11px}
- .scheme-card p{font-size:10px;min-height:58px}
+ .scheme-card{padding:12px;border-radius:17px}
+ .scheme-logo{width:43px;height:43px;font-size:21px}
+ .scheme-card h3{font-size:12px}
+ .scheme-card p{font-size:11px;min-height:65px}
  .money-panel{padding:9px;gap:7px}
  .money-coin{width:31px;height:31px;font-size:17px}
  .money-amount{font-size:17px}
- .worker-banner{grid-template-columns:1fr;padding:21px}
+ .money-caption{font-size:9px}
+ .money-note{font-size:8px}
+ .scheme-bottom button{font-size:10px}
+ .worker-banner{grid-template-columns:1fr;padding:22px}
  .worker-icon{display:none}
+ .worker-content h2{font-size:22px}
+ .detail-grid{grid-template-columns:1fr}
+ .floating-whatsapp{width:53px;height:53px;right:14px;bottom:14px}
 }
 @media(max-width:390px){
  .scheme-grid{grid-template-columns:1fr}
@@ -169,11 +391,11 @@ header{position:sticky;top:0;z-index:100;background:#fffdf6ed;backdrop-filter:bl
 }
 </style>
 </head>
-
 <body>
 <div class="bg-orb orb-one"></div>
 <div class="bg-orb orb-two"></div>
 
+<!-- TOP STRIP -->
 <div class="top-strip">
  <div class="container top-strip-inner">
   <span class="live-dot"></span>
@@ -181,6 +403,7 @@ header{position:sticky;top:0;z-index:100;background:#fffdf6ed;backdrop-filter:bl
  </div>
 </div>
 
+<!-- HEADER -->
 <header>
  <div class="container nav">
   <a class="brand" href="#home">
@@ -190,13 +413,16 @@ header{position:sticky;top:0;z-index:100;background:#fffdf6ed;backdrop-filter:bl
     <small>YOUR DIGITAL SERVICE PARTNER</small>
    </div>
   </a>
+
   <nav class="navlinks" id="mainNav">
    <a href="#home" onclick="closeMenu()">होम</a>
    <a href="#schemes" onclick="closeMenu()">सरकारी योजनाएं</a>
    <a href="#worker" onclick="closeMenu()">श्रमिक कार्ड</a>
-   <a href="#apply" onclick="closeMenu()">आवेदन करें</a>
+   <a href="apply.html">आवेदन करें</a>
+   <a href="#services" onclick="closeMenu()">सेवाएं</a>
    <a href="#contact" onclick="closeMenu()">संपर्क</a>
   </nav>
+
   <div class="nav-actions">
    <a href="customer.html" class="nav-login">लॉगिन / आवेदन ↗</a>
    <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu">☰</button>
@@ -205,27 +431,39 @@ header{position:sticky;top:0;z-index:100;background:#fffdf6ed;backdrop-filter:bl
 </header>
 
 <main>
+
+<!-- HERO -->
 <section class="hero" id="home">
  <div class="container">
   <div class="welcome">
    <div class="hero-content">
     <div class="tag"><span class="tag-dot"></span> आपका भरोसेमंद डिजिटल सेवा केंद्र</div>
+
     <h1>आपकी सुविधा,<br><span>हमारी जिम्मेदारी!</span></h1>
-    <p>सरकारी योजनाओं की जानकारी, ऑनलाइन आवेदन, प्रमाण पत्र, श्रमिक सेवाएं और डिजिटल सुविधाएं — अब एक ही जगह। आसान प्रक्रिया और सहयोग के साथ अपनी सेवा प्राप्त करें।</p>
+
+    <p>
+     सरकारी योजनाओं की जानकारी, ऑनलाइन आवेदन, प्रमाण पत्र,
+     श्रमिक सेवाएं और डिजिटल सुविधाएं — अब एक ही जगह।
+     आसान प्रक्रिया और सहयोग के साथ अपनी सेवा प्राप्त करें।
+    </p>
+
     <div class="hero-actions">
-     <a href="#apply" class="btn btn-orange">📝 नया आवेदन करें</a>
+     <a href="apply.html" class="btn btn-orange">📝 नया आवेदन करें ↗</a>
      <a href="#schemes" class="btn btn-light">सरकारी योजनाएं देखें ↗</a>
     </div>
+
     <div class="hero-highlights">
      <span class="hero-pill">✓ आसान आवेदन</span>
      <span class="hero-pill">✓ आवेदन की जानकारी</span>
      <span class="hero-pill">✓ ऑनलाइन सहायता</span>
+     <span class="hero-pill">✓ डिजिटल सेवाएं</span>
     </div>
    </div>
   </div>
  </div>
 </section>
 
+<!-- GOVERNMENT SCHEMES -->
 <section class="section" id="schemes">
  <div class="container">
   <div class="section-head">
@@ -239,7 +477,9 @@ header{position:sticky;top:0;z-index:100;background:#fffdf6ed;backdrop-filter:bl
 
   <div class="scheme-showcase">
    <div class="scheme-tools">
-    <input class="scheme-search" id="schemeSearch" type="search" placeholder="🔎 योजना का नाम खोजें..." oninput="filterSchemes()">
+    <input class="scheme-search" id="schemeSearch" type="search"
+     placeholder="🔎 योजना का नाम खोजें..." oninput="filterSchemes()">
+
     <select class="scheme-filter" id="schemeFilter" onchange="filterSchemes()">
      <option value="all">सभी योजनाएं</option>
      <option value="farmer">किसान योजना</option>
@@ -251,259 +491,317 @@ header{position:sticky;top:0;z-index:100;background:#fffdf6ed;backdrop-filter:bl
    </div>
 
    <div class="scheme-grid" id="schemeGrid">
-    <!-- PM Kisan -->
-<article class="scheme-card" data-category="farmer">
- <div class="scheme-top">
-  <div class="scheme-logo">🌾</div>
-  <div><h3>PM किसान सम्मान निधि</h3><small>भारत सरकार</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">वार्षिक सहायता राशि</div><div class="money-amount" data-amount="6000">₹0</div><div class="money-note">₹6,000 प्रति वर्ष</div></div>
- </div>
- <p>पात्र किसान परिवारों को आर्थिक सहायता।</p>
- <div class="scheme-tags"><span>किसान</span><span>कृषि सहायता</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('pmkisan')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('PM Kisan Samman Nidhi')">आवेदन करें</button>
- </div>
-</article>
 
-<!-- PM Awas Gramin -->
-<article class="scheme-card" data-category="housing">
- <div class="scheme-top">
-  <div class="scheme-logo">🏠</div>
-  <div><h3>प्रधानमंत्री आवास योजना ग्रामीण</h3><small>भारत सरकार</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">दी गई सहायता राशि</div><div class="money-amount" data-amount="120000">₹0</div><div class="money-note">पात्रता और क्षेत्र के अनुसार</div></div>
- </div>
- <p>ग्रामीण क्षेत्र के पात्र परिवारों के लिए आवास सहायता।</p>
- <div class="scheme-tags"><span>ग्रामीण आवास</span><span>घर निर्माण</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('awasgramin')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('आवास योजना')">आवेदन करें</button>
- </div>
-</article>
+    <!-- PM KISAN -->
+    <article class="scheme-card" data-category="farmer">
+     <div class="scheme-top">
+      <div class="scheme-logo">🌾</div>
+      <div><h3>PM किसान सम्मान निधि</h3><small>भारत सरकार</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">वार्षिक सहायता राशि</div>
+       <div class="money-amount" data-amount="6000">₹0</div>
+       <div class="money-note">₹6,000 प्रति वर्ष</div>
+      </div>
+     </div>
+     <p>पात्र किसान परिवारों को आर्थिक सहायता।</p>
+     <div class="scheme-tags"><span>किसान</span><span>कृषि सहायता</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('pmkisan')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('PM Kisan Samman Nidhi')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- PM Awas Urban -->
-<article class="scheme-card" data-category="housing">
- <div class="scheme-top">
-  <div class="scheme-logo">🏢</div>
-  <div><h3>प्रधानमंत्री आवास योजना शहरी</h3><small>भारत सरकार</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">बताई गई सहायता राशि</div><div class="money-amount" data-amount="250000">₹0</div><div class="money-note">घटक और पात्रता के अनुसार</div></div>
- </div>
- <p>शहरी पात्र परिवारों के लिए आवास संबंधी सहायता।</p>
- <div class="scheme-tags"><span>शहरी आवास</span><span>आवास सहायता</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('awasurban')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('आवास योजना')">आवेदन करें</button>
- </div>
-</article>
+    <!-- PM AWAS GRAMIN -->
+    <article class="scheme-card" data-category="housing">
+     <div class="scheme-top">
+      <div class="scheme-logo">🏠</div>
+      <div><h3>प्रधानमंत्री आवास योजना ग्रामीण</h3><small>भारत सरकार</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">दी गई सहायता राशि</div>
+       <div class="money-amount" data-amount="120000">₹0</div>
+       <div class="money-note">पात्रता और क्षेत्र के अनुसार</div>
+      </div>
+     </div>
+     <p>ग्रामीण क्षेत्र के पात्र परिवारों के लिए आवास सहायता।</p>
+     <div class="scheme-tags"><span>ग्रामीण आवास</span><span>घर निर्माण</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('awasgramin')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('आवास योजना')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- Shramik Shadi -->
-<article class="scheme-card" data-category="labour">
- <div class="scheme-top">
-  <div class="scheme-logo">💍</div>
-  <div><h3>श्रमिक शादी अनुदान</h3><small>UPBOCW, उत्तर प्रदेश</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">सहायता राशि</div><div class="money-amount" data-amount="65000">₹0</div><div class="money-note">पात्रता के अनुसार</div></div>
- </div>
- <p>पंजीकृत निर्माण श्रमिकों के पात्र परिवारों के लिए विवाह सहायता।</p>
- <div class="scheme-tags"><span>श्रमिक परिवार</span><span>विवाह</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('shadi')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('UPBOCW शादी अनुदान')">आवेदन करें</button>
- </div>
-</article>
+    <!-- PM AWAS URBAN -->
+    <article class="scheme-card" data-category="housing">
+     <div class="scheme-top">
+      <div class="scheme-logo">🏢</div>
+      <div><h3>प्रधानमंत्री आवास योजना शहरी</h3><small>भारत सरकार</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">बताई गई सहायता राशि</div>
+       <div class="money-amount" data-amount="250000">₹0</div>
+       <div class="money-note">घटक और पात्रता के अनुसार</div>
+      </div>
+     </div>
+     <p>शहरी पात्र परिवारों के लिए आवास संबंधी सहायता।</p>
+     <div class="scheme-tags"><span>शहरी आवास</span><span>आवास सहायता</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('awasurban')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('आवास योजना')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- Samuhik Vivah -->
-<article class="scheme-card" data-category="labour">
- <div class="scheme-top">
-  <div class="scheme-logo">👰</div>
-  <div><h3>श्रमिक सामूहिक विवाह योजना</h3><small>UPBOCW, उत्तर प्रदेश</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">आपके बताए अनुसार राशि</div><div class="money-amount" data-amount="85000">₹0</div><div class="money-note">अंतिम राशि विभाग से जांचें</div></div>
- </div>
- <p>पात्र श्रमिक परिवारों के सामूहिक विवाह कार्यक्रम की सहायता।</p>
- <div class="scheme-tags"><span>सामूहिक विवाह</span><span>श्रम विभाग</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('samuhik')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('UPBOCW सामूहिक विवाह योजना')">आवेदन करें</button>
- </div>
-</article>
+    <!-- SHRAMIK SHADI -->
+    <article class="scheme-card" data-category="labour">
+     <div class="scheme-top">
+      <div class="scheme-logo">💍</div>
+      <div><h3>श्रमिक शादी अनुदान</h3><small>UPBOCW, उत्तर प्रदेश</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">सहायता राशि</div>
+       <div class="money-amount" data-amount="65000">₹0</div>
+       <div class="money-note">पात्रता के अनुसार</div>
+      </div>
+     </div>
+     <p>पंजीकृत निर्माण श्रमिकों के पात्र परिवारों के लिए विवाह सहायता।</p>
+     <div class="scheme-tags"><span>श्रमिक परिवार</span><span>विवाह</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('shadi')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('UPBOCW शादी अनुदान')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- Matritva -->
-<article class="scheme-card" data-category="labour">
- <div class="scheme-top">
-  <div class="scheme-logo">🤱</div>
-  <div><h3>मातृत्व एवं शिशु हितलाभ</h3><small>UPBOCW, उत्तर प्रदेश</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">अधिकतम बताई गई राशि</div><div class="money-amount" data-amount="60000">₹0</div><div class="money-note">लाभ नियमों के अनुसार</div></div>
- </div>
- <p>पात्र श्रमिक परिवारों के मातृत्व और शिशु हित के लिए सहायता।</p>
- <div class="scheme-tags"><span>मातृत्व</span><span>शिशु सहायता</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('matritva')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('मातृत्व एवं शिशु हितलाभ')">आवेदन करें</button>
- </div>
-</article>
+    <!-- SAMUHIK VIVAH -->
+    <article class="scheme-card" data-category="labour">
+     <div class="scheme-top">
+      <div class="scheme-logo">👰</div>
+      <div><h3>श्रमिक सामूहिक विवाह योजना</h3><small>UPBOCW, उत्तर प्रदेश</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">आपके बताए अनुसार राशि</div>
+       <div class="money-amount" data-amount="85000">₹0</div>
+       <div class="money-note">अंतिम राशि विभाग से जांचें</div>
+      </div>
+     </div>
+     <p>पात्र श्रमिक परिवारों के सामूहिक विवाह कार्यक्रम की सहायता।</p>
+     <div class="scheme-tags"><span>सामूहिक विवाह</span><span>श्रम विभाग</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('samuhik')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('UPBOCW सामूहिक विवाह योजना')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- Death Insurance -->
-<article class="scheme-card" data-category="labour">
- <div class="scheme-top">
-  <div class="scheme-logo">🛡️</div>
-  <div><h3>श्रमिक सामान्य मृत्यु बीमा</h3><small>UPBOCW, उत्तर प्रदेश</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">आपके बताए अनुसार राशि</div><div class="money-amount" data-amount="225000">₹0</div><div class="money-note">दावा और पात्रता के अनुसार</div></div>
- </div>
- <p>पात्र पंजीकृत श्रमिक की सामान्य मृत्यु पर सहायता।</p>
- <div class="scheme-tags"><span>बीमा सहायता</span><span>श्रमिक</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('death')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('श्रमिक सामान्य मृत्यु बीमा')">आवेदन करें</button>
- </div>
-</article>
+    <!-- MATRITVA -->
+    <article class="scheme-card" data-category="labour">
+     <div class="scheme-top">
+      <div class="scheme-logo">🤱</div>
+      <div><h3>मातृत्व एवं शिशु हितलाभ</h3><small>UPBOCW, उत्तर प्रदेश</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">अधिकतम बताई गई राशि</div>
+       <div class="money-amount" data-amount="60000">₹0</div>
+       <div class="money-note">लाभ नियमों के अनुसार</div>
+      </div>
+     </div>
+     <p>पात्र श्रमिक परिवारों के मातृत्व और शिशु हित के लिए सहायता।</p>
+     <div class="scheme-tags"><span>मातृत्व</span><span>शिशु सहायता</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('matritva')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('मातृत्व एवं शिशु हितलाभ')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- Accident -->
-<article class="scheme-card" data-category="labour">
- <div class="scheme-top">
-  <div class="scheme-logo">🚑</div>
-  <div><h3>श्रमिक दुर्घटना बीमा</h3><small>UPBOCW, उत्तर प्रदेश</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">आपके बताए अनुसार राशि</div><div class="money-amount" data-amount="500000">₹0</div><div class="money-note">दुर्घटना और पात्रता के अनुसार</div></div>
- </div>
- <p>पात्र श्रमिकों के दुर्घटना संबंधी मामलों में आर्थिक सहायता।</p>
- <div class="scheme-tags"><span>दुर्घटना</span><span>बीमा सहायता</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('accident')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('श्रमिक दुर्घटना बीमा')">आवेदन करें</button>
- </div>
-</article>
+    <!-- DEATH -->
+    <article class="scheme-card" data-category="labour">
+     <div class="scheme-top">
+      <div class="scheme-logo">🛡️</div>
+      <div><h3>श्रमिक सामान्य मृत्यु बीमा</h3><small>UPBOCW, उत्तर प्रदेश</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">आपके बताए अनुसार राशि</div>
+       <div class="money-amount" data-amount="225000">₹0</div>
+       <div class="money-note">दावा और पात्रता के अनुसार</div>
+      </div>
+     </div>
+     <p>पात्र पंजीकृत श्रमिक की सामान्य मृत्यु पर सहायता।</p>
+     <div class="scheme-tags"><span>बीमा सहायता</span><span>श्रमिक</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('death')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('श्रमिक सामान्य मृत्यु बीमा')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- Pension -->
-<article class="scheme-card" data-category="pension">
- <div class="scheme-top">
-  <div class="scheme-logo">👵</div>
-  <div><h3>वृद्धावस्था पेंशन</h3><small>उत्तर प्रदेश सरकार</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">मासिक पेंशन</div><div class="money-amount" data-amount="1000">₹0</div><div class="money-note">प्रति माह — वर्तमान दर जांचें</div></div>
- </div>
- <p>पात्र वरिष्ठ नागरिकों के लिए सामाजिक सुरक्षा पेंशन।</p>
- <div class="scheme-tags"><span>बुजुर्ग</span><span>पेंशन</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('oldpension')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('वृद्धावस्था पेंशन')">आवेदन करें</button>
- </div>
-</article>
+    <!-- ACCIDENT -->
+    <article class="scheme-card" data-category="labour">
+     <div class="scheme-top">
+      <div class="scheme-logo">🚑</div>
+      <div><h3>श्रमिक दुर्घटना बीमा</h3><small>UPBOCW, उत्तर प्रदेश</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">आपके बताए अनुसार राशि</div>
+       <div class="money-amount" data-amount="500000">₹0</div>
+       <div class="money-note">दुर्घटना और पात्रता के अनुसार</div>
+      </div>
+     </div>
+     <p>पात्र श्रमिकों के दुर्घटना संबंधी मामलों में आर्थिक सहायता।</p>
+     <div class="scheme-tags"><span>दुर्घटना</span><span>बीमा सहायता</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('accident')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('श्रमिक दुर्घटना बीमा')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- Widow -->
-<article class="scheme-card" data-category="pension">
- <div class="scheme-top">
-  <div class="scheme-logo">🌷</div>
-  <div><h3>विधवा पेंशन</h3><small>उत्तर प्रदेश सरकार</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">मासिक पेंशन</div><div class="money-amount" data-amount="1000">₹0</div><div class="money-note">प्रति माह — वर्तमान दर जांचें</div></div>
- </div>
- <p>पात्र निराश्रित महिलाओं के लिए पेंशन सहायता।</p>
- <div class="scheme-tags"><span>महिला सहायता</span><span>पेंशन</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('widow')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('विधवा पेंशन')">आवेदन करें</button>
- </div>
-</article>
+    <!-- OLD AGE -->
+    <article class="scheme-card" data-category="pension">
+     <div class="scheme-top">
+      <div class="scheme-logo">👵</div>
+      <div><h3>वृद्धावस्था पेंशन</h3><small>उत्तर प्रदेश सरकार</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">मासिक पेंशन</div>
+       <div class="money-amount" data-amount="1000">₹0</div>
+       <div class="money-note">प्रति माह — वर्तमान दर जांचें</div>
+      </div>
+     </div>
+     <p>पात्र वरिष्ठ नागरिकों के लिए सामाजिक सुरक्षा पेंशन।</p>
+     <div class="scheme-tags"><span>बुजुर्ग</span><span>पेंशन</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('oldpension')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('वृद्धावस्था पेंशन')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- Disability -->
-<article class="scheme-card" data-category="pension">
- <div class="scheme-top">
-  <div class="scheme-logo">♿</div>
-  <div><h3>दिव्यांग पेंशन</h3><small>उत्तर प्रदेश सरकार</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">मासिक पेंशन</div><div class="money-amount" data-amount="1000">₹0</div><div class="money-note">प्रति माह — वर्तमान दर जांचें</div></div>
- </div>
- <p>पात्र दिव्यांगजनों के लिए सामाजिक सुरक्षा पेंशन।</p>
- <div class="scheme-tags"><span>दिव्यांग सहायता</span><span>पेंशन</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('disability')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('दिव्यांग पेंशन')">आवेदन करें</button>
- </div>
-</article>
+    <!-- WIDOW -->
+    <article class="scheme-card" data-category="pension">
+     <div class="scheme-top">
+      <div class="scheme-logo">🌷</div>
+      <div><h3>विधवा पेंशन</h3><small>उत्तर प्रदेश सरकार</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">मासिक पेंशन</div>
+       <div class="money-amount" data-amount="1000">₹0</div>
+       <div class="money-note">प्रति माह — वर्तमान दर जांचें</div>
+      </div>
+     </div>
+     <p>पात्र निराश्रित महिलाओं के लिए पेंशन सहायता।</p>
+     <div class="scheme-tags"><span>महिला सहायता</span><span>पेंशन</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('widow')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('विधवा पेंशन')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- Kanya Sumangala -->
-<article class="scheme-card" data-category="other">
- <div class="scheme-top">
-  <div class="scheme-logo">👧</div>
-  <div><h3>मुख्यमंत्री कन्या सुमंगला</h3><small>उत्तर प्रदेश सरकार</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">कुल अधिकतम बताई गई राशि</div><div class="money-amount" data-amount="25000">₹0</div><div class="money-note">अलग-अलग चरणों में</div></div>
- </div>
- <p>बालिकाओं की शिक्षा और विकास के लिए चरणबद्ध सहायता।</p>
- <div class="scheme-tags"><span>बालिका</span><span>शिक्षा</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('kanya')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('मुख्यमंत्री कन्या सुमंगला योजना')">आवेदन करें</button>
- </div>
-</article>
+    <!-- DISABILITY -->
+    <article class="scheme-card" data-category="pension">
+     <div class="scheme-top">
+      <div class="scheme-logo">♿</div>
+      <div><h3>दिव्यांग पेंशन</h3><small>उत्तर प्रदेश सरकार</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">मासिक पेंशन</div>
+       <div class="money-amount" data-amount="1000">₹0</div>
+       <div class="money-note">प्रति माह — वर्तमान दर जांचें</div>
+      </div>
+     </div>
+     <p>पात्र दिव्यांगजनों के लिए सामाजिक सुरक्षा पेंशन।</p>
+     <div class="scheme-tags"><span>दिव्यांग सहायता</span><span>पेंशन</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('disability')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('दिव्यांग पेंशन')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- Ration -->
-<article class="scheme-card" data-category="other">
- <div class="scheme-top">
-  <div class="scheme-logo">🍚</div>
-  <div><h3>राशन कार्ड सेवा</h3><small>खाद्य एवं रसद विभाग</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">✓</div>
-  <div><div class="money-caption">लाभ</div><div class="money-amount">नियमानुसार</div><div class="money-note">पात्रता के अनुसार राशन</div></div>
- </div>
- <p>नया राशन कार्ड, संशोधन और परिवार के सदस्यों से संबंधित सहायता।</p>
- <div class="scheme-tags"><span>खाद्य सुरक्षा</span><span>राशन</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('ration')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('राशन कार्ड')">आवेदन करें</button>
- </div>
-</article>
+    <!-- KANYA -->
+    <article class="scheme-card" data-category="other">
+     <div class="scheme-top">
+      <div class="scheme-logo">👧</div>
+      <div><h3>मुख्यमंत्री कन्या सुमंगला</h3><small>उत्तर प्रदेश सरकार</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">कुल अधिकतम बताई गई राशि</div>
+       <div class="money-amount" data-amount="25000">₹0</div>
+       <div class="money-note">अलग-अलग चरणों में</div>
+      </div>
+     </div>
+     <p>बालिकाओं की शिक्षा और विकास के लिए चरणबद्ध सहायता।</p>
+     <div class="scheme-tags"><span>बालिका</span><span>शिक्षा</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('kanya')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('मुख्यमंत्री कन्या सुमंगला योजना')">आवेदन करें</button>
+     </div>
+    </article>
 
-<!-- Khatauni -->
-<article class="scheme-card" data-category="other">
- <div class="scheme-top">
-  <div class="scheme-logo">📜</div>
-  <div><h3>खतौनी संशोधन</h3><small>राजस्व विभाग</small></div>
- </div>
- <div class="money-panel">
-  <div class="money-coin">₹</div>
-  <div><div class="money-caption">सेवा शुल्क</div><div class="money-amount" style="font-size:17px">काम के अनुसार</div><div class="money-note">कार्य के प्रकार पर निर्भर</div></div>
- </div>
- <p>खतौनी में नाम या अन्य विवरण संबंधी सुधार के लिए सहायता।</p>
- <div class="scheme-tags"><span>भूमि रिकॉर्ड</span><span>संशोधन</span></div>
- <div class="scheme-bottom">
-  <button onclick="openScheme('khatauni')">पूरी जानकारी ↗</button>
-  <button onclick="applyFor('खतौनी संशोधन')">आवेदन करें</button>
- </div>
-</article>
+    <!-- RATION -->
+    <article class="scheme-card" data-category="other">
+     <div class="scheme-top">
+      <div class="scheme-logo">🍚</div>
+      <div><h3>राशन कार्ड सेवा</h3><small>खाद्य एवं रसद विभाग</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">✓</div>
+      <div>
+       <div class="money-caption">लाभ</div>
+       <div class="money-amount">नियमानुसार</div>
+       <div class="money-note">पात्रता के अनुसार राशन</div>
+      </div>
+     </div>
+     <p>नया राशन कार्ड, संशोधन और परिवार के सदस्यों से संबंधित सहायता।</p>
+     <div class="scheme-tags"><span>खाद्य सुरक्षा</span><span>राशन</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('ration')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('राशन कार्ड')">आवेदन करें</button>
+     </div>
+    </article>
+
+    <!-- KHATAUNI -->
+    <article class="scheme-card" data-category="other">
+     <div class="scheme-top">
+      <div class="scheme-logo">📜</div>
+      <div><h3>खतौनी संशोधन</h3><small>राजस्व विभाग</small></div>
+     </div>
+     <div class="money-panel">
+      <div class="money-coin">₹</div>
+      <div>
+       <div class="money-caption">सेवा शुल्क</div>
+       <div class="money-amount" style="font-size:18px">काम के अनुसार</div>
+       <div class="money-note">कार्य के प्रकार पर निर्भर</div>
+      </div>
+     </div>
+     <p>खतौनी में नाम या अन्य विवरण संबंधी सुधार के लिए सहायता।</p>
+     <div class="scheme-tags"><span>भूमि रिकॉर्ड</span><span>संशोधन</span></div>
+     <div class="scheme-bottom">
+      <button onclick="openScheme('khatauni')">पूरी जानकारी ↗</button>
+      <button onclick="applyFor('खतौनी संशोधन')">आवेदन करें</button>
+     </div>
+    </article>
 
    </div>
+
    <div class="scheme-more">
     <span class="section-badge">योजना पर टैप करके पूरी जानकारी देखें</span>
    </div>
@@ -511,7 +809,7 @@ header{position:sticky;top:0;z-index:100;background:#fffdf6ed;backdrop-filter:bl
  </div>
 </section>
 
-<!-- Scheme detail page -->
+<!-- SCHEME DETAILS -->
 <section class="section" id="schemeDetails" style="display:none">
  <div class="container">
   <div class="scheme-showcase">
@@ -521,519 +819,649 @@ header{position:sticky;top:0;z-index:100;background:#fffdf6ed;backdrop-filter:bl
  </div>
 </section>
 
-<!-- Worker -->
+<!-- WORKER SECTION -->
 <section class="section" id="worker">
  <div class="container">
   <div class="worker-banner">
    <div class="worker-content">
     <div class="section-label">UP Building & Other Construction Workers</div>
     <h2>👷 उत्तर प्रदेश श्रमिक कार्ड सेवाएं</h2>
-    <p>निर्माण श्रमिक पंजीकरण, नवीनीकरण और श्रमिक कल्याण योजनाओं की जानकारी एवं आवेदन सहायता। पात्रता और नियम आधिकारिक पोर्टल पर जांचें।</p>
+    <p>
+     निर्माण श्रमिक पंजीकरण, नवीनीकरण और श्रमिक कल्याण योजनाओं
+     की जानकारी एवं आवेदन सहायता। पात्रता और नियम आधिकारिक
+     पोर्टल पर जांचें।
+    </p>
     <div class="worker-actions">
-     <a class="btn btn-green" href="https://upbocw.in/" target="_blank" rel="noopener noreferrer">आधिकारिक वेबसाइट ↗</a>
-     <button class="btn btn-light" onclick="applyFor('श्रम विभाग सेवा')">आवेदन सहायता लें</button>
+     <a class="btn btn-green" href="https://upbocw.in/"
+      target="_blank" rel="noopener noreferrer">आधिकारिक वेबसाइट ↗</a>
+     <a class="btn btn-light" href="apply.html?service=श्रम%20विभाग%20सेवा">
+      आवेदन सहायता लें ↗
+     </a>
     </div>
    </div>
    <div class="worker-icon">👷</div>
   </div>
  </div>
 </section>
-
-<!-- Application form -->
-<section class="section" id="apply">
- <div class="container">
-  <div class="section-head">
-   <div>
-    <div class="section-label">Online Application</div>
-    <h2>ऑनलाइन आवेदन करें</h2>
-    <p>अपनी जानकारी भरें, हमारी टीम आपसे संपर्क करेगी।</p>
-   </div>
-   <span class="section-badge">📝 आवेदन सहायता</span>
-  </div>
-
-  <div class="application-area">
-   <div class="apply-info">
-    <div class="section-label">How It Works</div>
-    <h2>आपका आवेदन, आसान प्रक्रिया के साथ</h2>
-    <p>अपनी जरूरत की सेवा चुनें और आवेदन की जानकारी भेजें। हमारी टीम आपसे संपर्क करके आगे की प्रक्रिया बताएगी।</p>
-    <div class="apply-feature"><span>1️⃣</span> अपनी जानकारी भरें</div>
-    <div class="apply-feature"><span>2️⃣</span> जरूरी सेवा चुनें</div>
-    <div class="apply-feature"><span>3️⃣</span> आवेदन भेजें</div>
-    <div class="apply-feature"><span>4️⃣</span> हमारी टीम से संपर्क प्राप्त करें</div>
-    <div style="margin-top:24px;padding:14px;background:#ffffffa8;border-radius:15px;font-size:11px;line-height:1.8;color:#6b5a45">
-     <strong>ध्यान दें:</strong> आवेदन भेजने के बाद संबंधित दस्तावेज और शुल्क की जानकारी हमारी टीम आपको देगी। सरकारी योजना की पात्रता और स्वीकृति संबंधित विभाग के नियमों पर निर्भर है।
-    </div>
-   </div>
-
-   <form class="application-form" id="applicationForm">
-    <h2>📋 आवेदन विवरण</h2>
-    <div class="form-grid">
-     <div class="form-group">
-      <label for="appName">पूरा नाम *</label>
-      <input id="appName" type="text" placeholder="अपना नाम लिखें" required>
-     </div>
-     <div class="form-group">
-      <label for="appMobile">मोबाइल नंबर *</label>
-      <input id="appMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का नंबर" required>
-     </div>
-     <div class="form-group full">
-      <label for="appService">सेवा / योजना चुनें *</label>
-      <select id="appService" required>
-       <option value="">सेवा चुनें</option>
-       <option>आय / जाति / निवास प्रमाण पत्र</option>
-       <option>आधार कार्ड सेवा</option>
-       <option>Farmer ID</option>
-       <option>आवास योजना</option>
-       <option>राशन कार्ड</option>
-       <option>श्रम विभाग सेवा</option>
-       <option>खतौनी संशोधन</option>
-       <option>UPBOCW सामूहिक विवाह योजना</option>
-       <option>UPBOCW शादी अनुदान</option>
-       <option>मातृत्व एवं शिशु हितलाभ</option>
-       <option>PM Kisan Samman Nidhi</option>
-       <option>वृद्धावस्था पेंशन</option>
-       <option>विधवा पेंशन</option>
-       <option>दिव्यांग पेंशन</option>
-       <option>मुख्यमंत्री कन्या सुमंगला योजना</option>
-       <option>श्रमिक सामान्य मृत्यु बीमा</option>
-       <option>श्रमिक दुर्घटना बीमा</option>
-       <option>जन्म / मृत्यु प्रमाण पत्र</option>
-       <option>ऑनलाइन भुगतान सेवा</option>
-       <option>प्रिंट / स्कैन / डॉक्यूमेंट</option>
-       <option>ऑनलाइन फॉर्म</option>
-       <option>अन्य सेवा</option>
-      </select>
-     </div>
-     <div class="form-group full">
-      <label for="appAddress">पता</label>
-      <input id="appAddress" type="text" placeholder="गांव, ब्लॉक, जिला">
-     </div>
-     <div class="form-group full">
-      <label for="appMessage">अतिरिक्त जानकारी</label>
-      <textarea id="appMessage" placeholder="अपनी समस्या या आवेदन के बारे में लिखें"></textarea>
-     </div>
-    </div>
-    <button type="submit" class="btn btn-orange form-submit" id="submitBtn">आवेदन भेजें →</button>
-    <div class="form-message" id="formMessage" aria-live="polite"></div>
-   </form>
-  </div>
- </div>
-</section>
- <!-- DIGITAL SERVICES -->
+</main>
+    
+<!-- SERVICES SECTION -->
 <section class="section" id="services">
  <div class="container">
   <div class="section-head">
    <div>
     <div class="section-label">Our Digital Services</div>
     <h2>हमारी डिजिटल सेवाएं</h2>
-    <p>एक ही जगह पर आपकी सभी ऑनलाइन सेवाएं।</p>
+    <p>आपकी जरूरत की ऑनलाइन सेवाएं एक ही जगह।</p>
    </div>
-   <span class="section-badge">⚡ Fast Service</span>
+   <span class="section-badge">SK Digital Services</span>
   </div>
 
   <div class="service-grid">
-   <div class="service-card"><div class="scheme-logo">📄</div><h3>आय / जाति / निवास</h3><p>प्रमाण पत्र आवेदन सहायता</p><button onclick="applyFor('आय जाति निवास प्रमाण पत्र')">आवेदन करें</button></div>
-   <div class="service-card"><div class="scheme-logo">🪪</div><h3>आधार कार्ड सेवा</h3><p>आधार से संबंधित ऑनलाइन सहायता</p><button onclick="applyFor('आधार कार्ड सेवा')">आवेदन करें</button></div>
-   <div class="service-card"><div class="scheme-logo">🌾</div><h3>Farmer ID</h3><p>किसान पहचान पत्र संबंधी सहायता</p><button onclick="applyFor('Farmer ID')">आवेदन करें</button></div>
-   <div class="service-card"><div class="scheme-logo">🍚</div><h3>राशन कार्ड</h3><p>नया आवेदन और संशोधन</p><button onclick="applyFor('राशन कार्ड')">आवेदन करें</button></div>
-   <div class="service-card"><div class="scheme-logo">📜</div><h3>खतौनी संशोधन</h3><p>भूमि रिकॉर्ड सुधार सहायता</p><button onclick="applyFor('खतौनी संशोधन')">आवेदन करें</button></div>
-   <div class="service-card"><div class="scheme-logo">🖨️</div><h3>प्रिंट / स्कैन</h3><p>फोटो, प्रिंट और डॉक्यूमेंट सेवाएं</p><button onclick="applyFor('प्रिंट / स्कैन / डॉक्यूमेंट')">आवेदन करें</button></div>
+   <div class="service-card">
+    <div class="service-icon">📄</div>
+    <h3>आय, जाति, निवास प्रमाण पत्र</h3>
+    <p>ऑनलाइन आवेदन और प्रमाण पत्र संबंधी सहायता।</p>
+    <a href="apply.html?service=आय%20जाति%20निवास%20प्रमाण%20पत्र">आवेदन करें ↗</a>
+   </div>
+
+   <div class="service-card">
+    <div class="service-icon">🪪</div>
+    <h3>आधार कार्ड सेवा</h3>
+    <p>आधार से संबंधित उपलब्ध ऑनलाइन सेवाओं में सहायता।</p>
+    <a href="apply.html?service=आधार%20कार्ड%20सेवा">आवेदन करें ↗</a>
+   </div>
+
+   <div class="service-card">
+    <div class="service-icon">🌾</div>
+    <h3>Farmer ID</h3>
+    <p>किसान पहचान और संबंधित आवेदन में सहायता।</p>
+    <a href="apply.html?service=Farmer%20ID">आवेदन करें ↗</a>
+   </div>
+
+   <div class="service-card">
+    <div class="service-icon">🍚</div>
+    <h3>राशन कार्ड</h3>
+    <p>नया राशन कार्ड और संशोधन संबंधी सहायता।</p>
+    <a href="apply.html?service=राशन%20कार्ड">आवेदन करें ↗</a>
+   </div>
+
+   <div class="service-card">
+    <div class="service-icon">📜</div>
+    <h3>खतौनी संशोधन</h3>
+    <p>भूमि रिकॉर्ड और खतौनी संशोधन के लिए सहायता।</p>
+    <a href="apply.html?service=खतौनी%20संशोधन">आवेदन करें ↗</a>
+   </div>
+
+   <div class="service-card">
+    <div class="service-icon">👷</div>
+    <h3>श्रम विभाग सेवाएं</h3>
+    <p>श्रमिक कार्ड और सरकारी योजनाओं में आवेदन सहायता।</p>
+    <a href="apply.html?service=श्रम%20विभाग%20सेवा">आवेदन करें ↗</a>
+   </div>
+
+   <div class="service-card">
+    <div class="service-icon">🖨️</div>
+    <h3>प्रिंट और स्कैन</h3>
+    <p>दस्तावेज प्रिंट, स्कैन और PDF संबंधी सेवाएं।</p>
+    <a href="apply.html?service=प्रिंट%20और%20स्कैन">आवेदन करें ↗</a>
+   </div>
+
+   <div class="service-card">
+    <div class="service-icon">💻</div>
+    <h3>ऑनलाइन फॉर्म</h3>
+    <p>विभिन्न सरकारी और गैर-सरकारी फॉर्म भरने में सहायता।</p>
+    <a href="apply.html?service=ऑनलाइन%20फॉर्म">आवेदन करें ↗</a>
+   </div>
   </div>
  </div>
 </section>
 
-<!-- LOGIN LINKS -->
-<section class="section" id="login">
+<!-- LOGIN SECTION -->
+<section class="section">
  <div class="container">
   <div class="section-head">
    <div>
-    <div class="section-label">Secure Login</div>
-    <h2>लॉगिन पोर्टल</h2>
-    <p>अपने अकाउंट के अनुसार लॉगिन करें।</p>
+    <div class="section-label">Digital Portal Login</div>
+    <h2>पोर्टल लॉगिन</h2>
+    <p>अपने खाते के अनुसार लॉगिन करें।</p>
    </div>
   </div>
+
   <div class="login-grid">
-   <a class="login-card" href="customer.html"><div class="scheme-logo">👤</div><h3>Customer Login</h3><p>अपना आवेदन और स्टेटस देखें।</p><span>लॉगिन करें →</span></a>
-   <a class="login-card" href="staff.html"><div class="scheme-logo">🧑‍💻</div><h3>Staff Login</h3><p>ग्राहकों के आवेदन संभालें।</p><span>लॉगिन करें →</span></a>
-   <a class="login-card" href="admin.html"><div class="scheme-logo">🔐</div><h3>Admin Login</h3><p>वेबसाइट और आवेदन मैनेज करें।</p><span>लॉगिन करें →</span></a>
+   <a class="login-card" href="customer.html">
+    <div class="service-icon">👤</div>
+    <h3>ग्राहक लॉगिन</h3>
+    <p>आवेदन करें और अपने आवेदन की जानकारी देखें।</p>
+    <span>लॉगिन करें ↗</span>
+   </a>
+
+   <a class="login-card" href="staff.html">
+    <div class="service-icon">🧑‍💻</div>
+    <h3>स्टाफ लॉगिन</h3>
+    <p>स्टाफ पोर्टल में लॉगिन करके कार्य करें।</p>
+    <span>लॉगिन करें ↗</span>
+   </a>
+
+   <a class="login-card" href="admin.html">
+    <div class="service-icon">🛡️</div>
+    <h3>एडमिन लॉगिन</h3>
+    <p>एडमिन पैनल और प्रबंधन सुविधाएं।</p>
+    <span>लॉगिन करें ↗</span>
+   </a>
   </div>
  </div>
 </section>
 
-<!-- CONTACT -->
+<!-- CONTACT SECTION -->
 <section class="section" id="contact">
  <div class="container">
   <div class="section-head">
    <div>
     <div class="section-label">Contact Us</div>
     <h2>हमसे संपर्क करें</h2>
-    <p>किसी भी ऑनलाइन सेवा के लिए हमसे बात करें।</p>
+    <p>किसी भी सेवा या आवेदन की जानकारी के लिए संपर्क करें।</p>
    </div>
   </div>
+
   <div class="contact-grid">
    <div class="contact-card">
-    <div class="scheme-logo">📞</div>
-    <h3>फोन नंबर</h3>
+    <div class="service-icon">📞</div>
+    <h3>मोबाइल नंबर</h3>
     <p>9305907819</p>
-    <a href="tel:9305907819">कॉल करें →</a>
+    <a href="tel:9305907819">कॉल करें ↗</a>
    </div>
+
    <div class="contact-card">
-    <div class="scheme-logo">💬</div>
+    <div class="service-icon">💬</div>
     <h3>WhatsApp</h3>
-    <p>सीधे मैसेज भेजें</p>
-    <a href="https://wa.me/919305907819" target="_blank" rel="noopener">WhatsApp करें →</a>
+    <p>सीधे WhatsApp पर संदेश भेजें।</p>
+    <a href="https://wa.me/919305907819" target="_blank" rel="noopener noreferrer">WhatsApp करें ↗</a>
    </div>
+
    <div class="contact-card">
-    <div class="scheme-logo">📧</div>
-    <h3>Email</h3>
+    <div class="service-icon">✉️</div>
+    <h3>ईमेल</h3>
     <p>officelinepro.3@gmail.com</p>
-    <a href="mailto:officelinepro.3@gmail.com">ईमेल भेजें →</a>
+    <a href="mailto:officelinepro.3@gmail.com">ईमेल भेजें ↗</a>
    </div>
+
    <div class="contact-card">
-    <div class="scheme-logo">📍</div>
+    <div class="service-icon">📍</div>
     <h3>हमारा पता</h3>
-    <p>Sahson, Near Jio Office, Phulpur Road, Prayagraj, Uttar Pradesh</p>
-    <a href="https://www.google.com/maps/search/?api=1&query=Sahson+Phulpur+Road+Prayagraj" target="_blank" rel="noopener">लोकेशन देखें →</a>
+    <p>Sahson, Jio Office के पास, Phulpur Road, Prayagraj, Uttar Pradesh</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Sahson+Prayagraj+Uttar+Pradesh" target="_blank" rel="noopener noreferrer">लोकेशन देखें ↗</a>
    </div>
   </div>
+
   <div class="contact-extra">
-   <strong>Founder:</strong> Shivang Kumar
-   <span> | </span>
-   <strong>Office Operator:</strong> Ravi Kumar
-   <span> | </span>
-   <strong>समय:</strong> सुबह 8 बजे से शाम 5 बजे तक
-   <p>दूसरा संपर्क नंबर: <a href="tel:7084950340">7084950340</a></p>
+   <h3>SK Digital Cyber Cafe</h3>
+   <p>आपकी सुविधा, हमारी जिम्मेदारी!</p>
+   <a class="btn btn-green" href="https://wa.me/919305907819?text=Namaste%2C%20mujhe%20digital%20service%20ki%20jankari%20chahiye." target="_blank" rel="noopener noreferrer">
+    WhatsApp पर पूछें ↗
+   </a>
   </div>
  </div>
 </section>
+
+</main>
 
 <!-- FOOTER -->
 <footer class="site-footer">
  <div class="container">
   <div class="footer-grid">
    <div>
-    <h2>🟠 SK Digital Cyber Cafe</h2>
-    <p>आपकी डिजिटल सेवाओं का भरोसेमंद केंद्र। सरकारी योजनाओं, ऑनलाइन आवेदन और डिजिटल सेवाओं में सहायता।</p>
+    <div class="brand footer-brand">
+     <div class="brand-logo">SK</div>
+     <div>
+      <strong>SK Digital Cyber Cafe</strong>
+      <small>YOUR DIGITAL SERVICE PARTNER</small>
+     </div>
+    </div>
+    <p>सरकारी योजनाएं, ऑनलाइन आवेदन और डिजिटल सेवाओं के लिए आपका भरोसेमंद सेवा केंद्र।</p>
    </div>
+
    <div>
     <h3>Quick Links</h3>
     <a href="#home">होम</a>
     <a href="#schemes">सरकारी योजनाएं</a>
-    <a href="#services">डिजिटल सेवाएं</a>
-    <a href="#apply">आवेदन करें</a>
+    <a href="#services">हमारी सेवाएं</a>
     <a href="#contact">संपर्क करें</a>
    </div>
+
    <div>
-    <h3>Login</h3>
-    <a href="customer.html">Customer Login</a>
-    <a href="staff.html">Staff Login</a>
-    <a href="admin.html">Admin Login</a>
+    <h3>Customer Support</h3>
+    <a href="customer.html">ग्राहक लॉगिन</a>
+    <a href="apply.html">नया आवेदन</a>
+    <a href="tel:9305907819">9305907819</a>
+    <a href="mailto:officelinepro.3@gmail.com">ईमेल सहायता</a>
    </div>
   </div>
+
   <div class="footer-bottom">
-   © <span id="currentYear"></span> SK Digital Cyber Cafe. All Rights Reserved.
-   <p>योजना की राशि, पात्रता और नियमों में सरकारी आदेश के अनुसार बदलाव हो सकता है। आवेदन से पहले आधिकारिक जानकारी अवश्य जांचें।</p>
+   <p>© <span id="currentYear"></span> SK Digital Cyber Cafe. All Rights Reserved.</p>
+   <p>Designed for Digital Services ❤️</p>
   </div>
  </div>
 </footer>
 
 <!-- FLOATING WHATSAPP -->
-<a class="floating-whatsapp" href="https://wa.me/919305907819" target="_blank" rel="noopener" aria-label="WhatsApp पर संपर्क करें">💬</a>
+<a class="floating-whatsapp"
+ href="https://wa.me/919305907819"
+ target="_blank"
+ rel="noopener noreferrer"
+ aria-label="WhatsApp पर संपर्क करें">☏</a>
 
-<!-- SCHEME DETAILS DATA + WEBSITE JAVASCRIPT -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- BACK TO TOP -->
+<button id="backToTop" onclick="goToTop()" aria-label="ऊपर जाएं">↑</button>
+
+<!-- SCHEME DATA AND WEBSITE JAVASCRIPT -->
 <script>
-const schemeInfo = {
+"use strict";
+
+/* MOBILE MENU */
+function toggleMenu(){
+ const nav = document.getElementById("mainNav");
+ if(nav) nav.classList.toggle("show");
+}
+
+function closeMenu(){
+ const nav = document.getElementById("mainNav");
+ if(nav) nav.classList.remove("show");
+}
+
+/* APPLY PAGE REDIRECT */
+function applyFor(service){
+ const url = "apply.html?service=" + encodeURIComponent(service);
+ window.location.href = url;
+}
+
+/* SCHEME INFORMATION */
+const schemeData = {
  pmkisan:{
-  title:"🌾 PM किसान सम्मान निधि",
+  title:"PM किसान सम्मान निधि",
   amount:"₹6,000 प्रति वर्ष",
-  intro:"पात्र किसान परिवारों को आर्थिक सहायता प्रदान करने वाली योजना।",
-  eligibility:["आवेदक किसान परिवार से होना चाहिए।","योजना के वर्तमान सरकारी पात्रता नियम पूरे होने चाहिए।","अपात्र श्रेणियों पर सरकारी नियम लागू होंगे।"],
-  docs:["खतौनी","आधार कार्ड","Farmer ID"],
-  process:["दस्तावेज तैयार करें।","आवेदन की जानकारी भरें।","विभागीय जांच और सत्यापन होगा।","पात्र पाए जाने पर लाभ मिलेगा।"]
+  intro:"पात्र किसान परिवारों को आर्थिक सहायता देने की योजना।",
+  eligibility:[
+   "आवेदक किसान परिवार से संबंधित होना चाहिए।",
+   "भूमि और पात्रता संबंधी सरकारी नियम पूरे होने चाहिए।",
+   "आधार और बैंक विवरण सही होने चाहिए।"
+  ],
+  documents:[
+   "आधार कार्ड",
+   "बैंक पासबुक",
+   "भूमि संबंधी दस्तावेज",
+   "मोबाइल नंबर"
+  ],
+  link:"https://pmkisan.gov.in/"
  },
  awasgramin:{
-  title:"🏠 प्रधानमंत्री आवास योजना ग्रामीण",
-  amount:"₹1,20,000 (बताई गई राशि)",
-  intro:"ग्रामीण क्षेत्रों के पात्र परिवारों को आवास निर्माण में सहायता।",
-  eligibility:["ग्रामीण क्षेत्र का पात्र परिवार।","सरकारी सूची और वर्तमान नियमों के अनुसार पात्रता।","पहले से पक्का मकान होने जैसी शर्तें लागू हो सकती हैं।"],
-  docs:["आधार कार्ड","मनरेगा जॉब कार्ड","फोटो","राशन कार्ड"],
-  process:["पात्रता और सूची की जांच करें।","दस्तावेज तैयार करें।","संबंधित विभाग में आवेदन/सत्यापन कराएं।","स्वीकृति के बाद नियमानुसार सहायता मिलती है।"]
+  title:"प्रधानमंत्री आवास योजना ग्रामीण",
+  amount:"क्षेत्र और पात्रता के अनुसार सहायता",
+  intro:"ग्रामीण क्षेत्रों के पात्र परिवारों को आवास निर्माण के लिए सहायता।",
+  eligibility:[
+   "लाभार्थी का चयन सरकारी पात्रता और सूची के अनुसार होता है।",
+   "परिवार के पास पक्का मकान न होने संबंधी नियम लागू होते हैं।",
+   "अंतिम पात्रता विभाग द्वारा तय की जाती है।"
+  ],
+  documents:[
+   "आधार कार्ड",
+   "बैंक पासबुक",
+   "निवास संबंधी जानकारी",
+   "परिवार का विवरण"
+  ],
+  link:"https://pmayg.nic.in/"
  },
  awasurban:{
-  title:"🏢 प्रधानमंत्री आवास योजना शहरी",
-  amount:"₹2,50,000 (बताई गई राशि)",
-  intro:"शहरी पात्र परिवारों के लिए आवास सहायता।",
-  eligibility:["शहरी क्षेत्र में निवास।","योजना के संबंधित घटक की पात्रता।","आय और मकान संबंधी शर्तें लागू।"],
-  docs:["आधार कार्ड","आय प्रमाण पत्र","बैंक विवरण","फोटो","माता-पिता का आधार (जहां लागू हो)","पति-पत्नी का आधार (जहां लागू हो)"],
-  process:["योजना के घटक की जानकारी लें।","आवश्यक दस्तावेज तैयार करें।","आवेदन जमा करें।","विभागीय सत्यापन के बाद निर्णय होगा।"]
+  title:"प्रधानमंत्री आवास योजना शहरी",
+  amount:"योजना के घटक और पात्रता के अनुसार",
+  intro:"शहरी पात्र परिवारों के लिए आवास सहायता योजना।",
+  eligibility:[
+   "आवेदक को संबंधित शहरी योजना के नियम पूरे करने होंगे।",
+   "आय और आवास संबंधी शर्तें लागू हो सकती हैं।",
+   "अंतिम पात्रता विभाग द्वारा निर्धारित होती है।"
+  ],
+  documents:[
+   "आधार कार्ड",
+   "आय प्रमाण पत्र",
+   "बैंक विवरण",
+   "निवास प्रमाण"
+  ],
+  link:"https://pmay-urban.gov.in/"
  },
  shadi:{
-  title:"💍 UPBOCW श्रमिक शादी अनुदान",
-  amount:"₹65,000 (बताई गई राशि)",
-  intro:"पात्र पंजीकृत निर्माण श्रमिक परिवारों के विवाह हेतु सहायता।",
-  eligibility:["निर्माण श्रमिक का वैध पंजीकरण आवश्यक हो सकता है।","विवाह और पारिवारिक पात्रता की शर्तें लागू।","वर्तमान विभागीय नियमों के अनुसार आवेदन।"],
-  docs:["आधार कार्ड","बैंक विवरण","विवाह प्रमाण पत्र","राशन कार्ड","श्रमिक कार्ड"],
-  process:["श्रमिक पंजीकरण और पात्रता जांचें।","विवाह संबंधी दस्तावेज तैयार करें।","विभागीय पोर्टल पर आवेदन करें।","आवेदन का सत्यापन होगा।"]
+  title:"श्रमिक शादी अनुदान",
+  amount:"वर्तमान विभागीय नियमों के अनुसार",
+  intro:"पात्र पंजीकृत निर्माण श्रमिकों के परिवारों के लिए विवाह सहायता।",
+  eligibility:[
+   "निर्माण श्रमिक का वैध पंजीकरण आवश्यक हो सकता है।",
+   "योजना की निर्धारित शर्तें पूरी होनी चाहिए।",
+   "विवाह और आवेदन की समय-सीमा के नियम लागू होते हैं।"
+  ],
+  documents:[
+   "श्रमिक कार्ड",
+   "आधार कार्ड",
+   "विवाह प्रमाण संबंधी दस्तावेज",
+   "बैंक पासबुक"
+  ],
+  link:"https://upbocw.in/"
  },
  samuhik:{
-  title:"👰 श्रमिक सामूहिक विवाह योजना",
-  amount:"₹85,000 (आपके बताए अनुसार; पुष्टि आवश्यक)",
-  intro:"पात्र श्रमिक परिवारों के सामूहिक विवाह कार्यक्रम से जुड़ी सहायता।",
-  eligibility:["श्रमिक पंजीकरण और योजना की पात्रता लागू।","विवाह कार्यक्रम और विभागीय शर्तें लागू।"],
-  docs:["आधार कार्ड","श्रमिक कार्ड","विवाह संबंधी दस्तावेज","बैंक विवरण","परिवार का विवरण"],
-  process:["संबंधित योजना की वर्तमान उपलब्धता जांचें।","दस्तावेज तैयार करें।","विभागीय निर्देश के अनुसार आवेदन करें।","अंतिम सहायता विभागीय स्वीकृति पर निर्भर।"]
+  title:"श्रमिक सामूहिक विवाह योजना",
+  amount:"वर्तमान विभागीय नियमों के अनुसार",
+  intro:"पात्र निर्माण श्रमिक परिवारों के लिए सामूहिक विवाह योजना।",
+  eligibility:[
+   "श्रमिक पंजीकरण और पात्रता की जांच आवश्यक है।",
+   "विभाग द्वारा निर्धारित सामूहिक विवाह प्रक्रिया लागू होगी।",
+   "आवेदन की स्वीकृति विभाग के नियमों पर निर्भर है।"
+  ],
+  documents:[
+   "श्रमिक कार्ड",
+   "आधार कार्ड",
+   "आयु प्रमाण",
+   "बैंक पासबुक"
+  ],
+  link:"https://upbocw.in/"
  },
  matritva:{
-  title:"🤱 मातृत्व एवं शिशु हितलाभ",
-  amount:"₹60,000 तक (बताई गई अधिकतम राशि)",
-  intro:"पात्र निर्माण श्रमिक परिवारों के मातृत्व और शिशु हित के लिए सहायता।",
-  eligibility:["श्रमिक का वैध पंजीकरण और योजना की शर्तें लागू।","मातृत्व/शिशु से संबंधित पात्रता आवश्यक।"],
-  docs:["जन्म प्रमाण पत्र","पति का आधार कार्ड","पत्नी का आधार कार्ड","बैंक विवरण"],
-  process:["पात्रता की जांच करें।","जन्म और पहचान संबंधी दस्तावेज तैयार करें।","विभागीय पोर्टल पर आवेदन करें।","सत्यापन के बाद लाभ का निर्णय होगा।"]
+  title:"मातृत्व एवं शिशु हितलाभ योजना",
+  amount:"लाभ और राशि विभागीय नियमों के अनुसार",
+  intro:"पात्र श्रमिक परिवारों के मातृत्व और शिशु हित के लिए सहायता।",
+  eligibility:[
+   "निर्माण श्रमिक का पंजीकरण और पात्रता आवश्यक हो सकती है।",
+   "योजना के निर्धारित समय और शर्तें लागू होंगी।",
+   "अंतिम स्वीकृति विभाग द्वारा दी जाती है।"
+  ],
+  documents:[
+   "श्रमिक कार्ड",
+   "आधार कार्ड",
+   "बैंक पासबुक",
+   "चिकित्सा संबंधी दस्तावेज"
+  ],
+  link:"https://upbocw.in/"
  },
  death:{
-  title:"🛡️ श्रमिक सामान्य मृत्यु बीमा",
-  amount:"₹2,25,000 (बताई गई राशि)",
+  title:"श्रमिक सामान्य मृत्यु बीमा",
+  amount:"विभागीय नियम और स्वीकृत दावे के अनुसार",
   intro:"पात्र पंजीकृत श्रमिक की सामान्य मृत्यु की स्थिति में सहायता।",
-  eligibility:["श्रमिक का पंजीकरण और योजना की शर्तें लागू।","मृत्यु और दावा संबंधी विभागीय नियम पूरे होने चाहिए।"],
-  docs:["मृत्यु प्रमाण पत्र","श्रमिक कार्ड"],
-  process:["मृत्यु प्रमाण पत्र प्राप्त करें।","श्रमिक पंजीकरण का विवरण तैयार करें।","दावा आवेदन जमा करें।","विभागीय जांच के बाद निर्णय होगा।"]
+  eligibility:[
+   "श्रमिक का पंजीकरण और योजना की शर्तें जांची जाएंगी।",
+   "दावा निर्धारित समय में प्रस्तुत करना आवश्यक हो सकता है।",
+   "दस्तावेजों का सत्यापन विभाग द्वारा किया जाएगा।"
+  ],
+  documents:[
+   "श्रमिक कार्ड",
+   "मृत्यु प्रमाण पत्र",
+   "आश्रित का आधार कार्ड",
+   "बैंक पासबुक"
+  ],
+  link:"https://upbocw.in/"
  },
  accident:{
-  title:"🚑 श्रमिक दुर्घटना बीमा",
-  amount:"₹5,00,000 (बताई गई राशि)",
-  intro:"पात्र श्रमिक के दुर्घटना संबंधी मामले में सहायता।",
-  eligibility:["श्रमिक पंजीकरण और योजना की शर्तें लागू।","दुर्घटना के प्रकार के अनुसार लाभ तय होगा।"],
-  docs:["श्रमिक कार्ड","पोस्टमार्टम रिपोर्ट (जहां लागू हो)","FIR रिपोर्ट","मृत्यु प्रमाण पत्र (जहां लागू हो)"],
-  process:["दुर्घटना से संबंधित दस्तावेज तैयार करें।","दावा आवेदन जमा करें।","विभागीय जांच होगी।","स्वीकृति विभागीय नियमों पर निर्भर।"]
+  title:"श्रमिक दुर्घटना बीमा",
+  amount:"दुर्घटना और विभागीय नियमों के अनुसार",
+  intro:"पात्र श्रमिकों के दुर्घटना संबंधी मामलों में आर्थिक सहायता।",
+  eligibility:[
+   "श्रमिक का पंजीकरण और योजना की शर्तें लागू होंगी।",
+   "दुर्घटना संबंधी प्रमाण आवश्यक होंगे।",
+   "दावे की जांच के बाद विभाग निर्णय लेगा।"
+  ],
+  documents:[
+   "श्रमिक कार्ड",
+   "आधार कार्ड",
+   "चिकित्सा या दुर्घटना रिपोर्ट",
+   "बैंक पासबुक"
+  ],
+  link:"https://upbocw.in/"
  },
  oldpension:{
-  title:"👵 वृद्धावस्था पेंशन",
-  amount:"₹1,000 प्रति माह (बताई गई राशि)",
+  title:"वृद्धावस्था पेंशन",
+  amount:"वर्तमान सरकारी दर के अनुसार",
   intro:"पात्र वरिष्ठ नागरिकों के लिए सामाजिक सुरक्षा पेंशन।",
-  eligibility:["निर्धारित आयु पूरी हो।","आय और निवास संबंधी नियम पूरे हों।","वर्तमान सरकारी पात्रता लागू।"],
-  docs:["आधार कार्ड","आय प्रमाण पत्र","आयु प्रमाण","बैंक विवरण","फोटो"],
-  process:["पात्रता जांचें।","दस्तावेज तैयार करें।","ऑनलाइन आवेदन जमा करें।","सत्यापन के बाद पेंशन स्वीकृति होगी।"]
+  eligibility:[
+   "निर्धारित आयु पूरी होनी चाहिए।",
+   "आय और अन्य सरकारी पात्रता नियम लागू होंगे।",
+   "एक ही लाभ के संबंध में सरकारी नियमों की जांच जरूरी है।"
+  ],
+  documents:[
+   "आधार कार्ड",
+   "आय प्रमाण पत्र",
+   "बैंक पासबुक",
+   "आयु प्रमाण"
+  ],
+  link:"https://sspy-up.gov.in/"
  },
  widow:{
-  title:"🌷 विधवा पेंशन",
-  amount:"₹1,000 प्रति माह (बताई गई राशि)",
+  title:"विधवा पेंशन",
+  amount:"वर्तमान सरकारी दर के अनुसार",
   intro:"पात्र निराश्रित महिलाओं के लिए सामाजिक सुरक्षा पेंशन।",
-  eligibility:["विधवा होने का प्रमाण आवश्यक।","आय और अन्य सरकारी शर्तें लागू।"],
-  docs:["आधार कार्ड","पति का मृत्यु प्रमाण पत्र","आय प्रमाण पत्र","बैंक विवरण","फोटो"],
-  process:["दस्तावेज तैयार करें।","ऑनलाइन आवेदन करें।","विभागीय सत्यापन होगा।","पात्रता के अनुसार पेंशन मिलेगी।"]
+  eligibility:[
+   "आवेदिका को योजना की पात्रता शर्तें पूरी करनी होंगी।",
+   "आय संबंधी सरकारी नियम लागू होंगे।",
+   "विभाग द्वारा दस्तावेजों का सत्यापन किया जाएगा।"
+  ],
+  documents:[
+   "आधार कार्ड",
+   "पति का मृत्यु प्रमाण पत्र",
+   "बैंक पासबुक",
+   "आय प्रमाण पत्र"
+  ],
+  link:"https://sspy-up.gov.in/"
  },
  disability:{
-  title:"♿ दिव्यांग पेंशन",
-  amount:"₹1,000 प्रति माह (बताई गई राशि)",
+  title:"दिव्यांग पेंशन",
+  amount:"वर्तमान सरकारी दर के अनुसार",
   intro:"पात्र दिव्यांगजनों के लिए सामाजिक सुरक्षा पेंशन।",
-  eligibility:["मान्य दिव्यांगता प्रमाण पत्र आवश्यक।","निर्धारित दिव्यांगता प्रतिशत और आय नियम लागू।"],
-  docs:["आधार कार्ड","दिव्यांगता प्रमाण पत्र","आय प्रमाण पत्र","आयु प्रमाण","बैंक विवरण","फोटो"],
-  process:["दिव्यांगता प्रमाण पत्र तैयार करें।","पात्रता और दस्तावेज जांचें।","ऑनलाइन आवेदन जमा करें।","सत्यापन के बाद निर्णय होगा।"]
+  eligibility:[
+   "निर्धारित दिव्यांगता संबंधी शर्तें पूरी होनी चाहिए।",
+   "आय और अन्य सरकारी नियम लागू होंगे।",
+   "विभाग द्वारा प्रमाण पत्रों की जांच की जाएगी।"
+  ],
+  documents:[
+   "आधार कार्ड",
+   "दिव्यांगता प्रमाण पत्र",
+   "बैंक पासबुक",
+   "आय प्रमाण पत्र"
+  ],
+  link:"https://sspy-up.gov.in/"
  },
  kanya:{
-  title:"👧 मुख्यमंत्री कन्या सुमंगला योजना",
-  amount:"₹25,000 तक (बताई गई राशि; वर्तमान नियम जांचें)",
-  intro:"बालिकाओं के जन्म, स्वास्थ्य और शिक्षा से जुड़े चरणों में सहायता।",
-  eligibility:["बालिका और परिवार को वर्तमान योजना नियम पूरे करने होंगे।","परिवार की आय और अन्य शर्तें लागू।"],
-  docs:["माता-पिता का आधार कार्ड","बालिका का आधार (जहां लागू हो)","जन्म प्रमाण पत्र","निवास प्रमाण पत्र","आय प्रमाण पत्र","बैंक विवरण","टीकाकरण कार्ड","स्कूल प्रवेश/शिक्षा प्रमाण"],
-  process:["लागू चरण की पात्रता जांचें।","उस चरण के दस्तावेज तैयार करें।","ऑनलाइन आवेदन जमा करें।","सत्यापन के बाद चरणवार लाभ मिलेगा।"]
+  title:"मुख्यमंत्री कन्या सुमंगला योजना",
+  amount:"वर्तमान योजना नियमों के अनुसार चरणबद्ध सहायता",
+  intro:"बालिकाओं की शिक्षा और विकास को प्रोत्साहित करने के लिए योजना।",
+  eligibility:[
+   "परिवार को योजना की निर्धारित पात्रता पूरी करनी होगी।",
+   "बालिका के जन्म और शिक्षा से संबंधित चरण लागू होंगे।",
+   "आय और परिवार संबंधी सरकारी नियमों की जांच जरूरी है।"
+  ],
+  documents:[
+   "अभिभावक का आधार कार्ड",
+   "बालिका का जन्म प्रमाण पत्र",
+   "बैंक विवरण",
+   "शिक्षा संबंधी दस्तावेज"
+  ],
+  link:"https://mksy.up.gov.in/"
  },
  ration:{
-  title:"🍚 राशन कार्ड सेवा",
-  amount:"पात्रता के अनुसार राशन",
-  intro:"नया राशन कार्ड, संशोधन और परिवार के सदस्यों से जुड़ी सहायता।",
-  eligibility:["परिवार को खाद्य सुरक्षा नियमों के अनुसार पात्र होना चाहिए।","एक से अधिक राशन कार्ड और अन्य शर्तों पर सरकारी नियम लागू।"],
-  docs:["परिवार के मुखिया का आधार","सभी सदस्यों के आधार","मुखिया की फोटो","निवास प्रमाण","परिवार का विवरण","मोबाइल नंबर","बिजली/पानी बिल या अन्य पता प्रमाण"],
-  process:["परिवार के दस्तावेज तैयार करें।","नया आवेदन या संशोधन चुनें।","आवेदन जमा करें।","विभागीय सत्यापन होगा।"]
+  title:"राशन कार्ड सेवा",
+  amount:"पात्रता के अनुसार राशन लाभ",
+  intro:"नया राशन कार्ड, संशोधन और परिवार के सदस्यों से संबंधित सहायता।",
+  eligibility:[
+   "परिवार को खाद्य सुरक्षा के निर्धारित नियम पूरे करने होंगे।",
+   "एक से अधिक राशन कार्ड संबंधी नियम लागू होंगे।",
+   "अंतिम निर्णय खाद्य एवं रसद विभाग का होगा।"
+  ],
+  documents:[
+   "परिवार के सदस्यों के आधार कार्ड",
+   "निवास संबंधी दस्तावेज",
+   "मोबाइल नंबर",
+   "परिवार का विवरण"
+  ],
+  link:"https://fcs.up.gov.in/"
  },
  khatauni:{
-  title:"📜 खतौनी संशोधन",
-  amount:"शुल्क कार्य के अनुसार",
-  intro:"भूमि रिकॉर्ड में नाम या अन्य विवरण के सुधार के लिए सहायता।",
-  eligibility:["भूमि रिकॉर्ड से संबंधित वैध दावा/प्रमाण होना चाहिए।","सुधार का प्रकार और राजस्व विभाग की प्रक्रिया लागू।"],
-  docs:["आधार कार्ड","संबंधित खतौनी","सुधार से संबंधित प्रमाण/दस्तावेज"],
-  process:["खतौनी और गलती की जांच करें।","सहायक दस्तावेज तैयार करें।","संबंधित राजस्व कार्यालय/पोर्टल पर आवेदन करें।","जांच के बाद संशोधन पर निर्णय होगा।"]
+  title:"खतौनी संशोधन",
+  amount:"कार्य और सरकारी प्रक्रिया के अनुसार",
+  intro:"भूमि रिकॉर्ड में नाम या अन्य विवरण संबंधी सुधार के लिए सहायता।",
+  eligibility:[
+   "भूमि और आवेदक से संबंधित रिकॉर्ड की जांच आवश्यक है।",
+   "संशोधन के प्रकार के अनुसार अलग प्रक्रिया हो सकती है।",
+   "अंतिम निर्णय संबंधित राजस्व अधिकारी का होगा।"
+  ],
+  documents:[
+   "खतौनी की प्रति",
+   "आधार कार्ड",
+   "संबंधित भूमि दस्तावेज",
+   "सुधार के समर्थन में प्रमाण"
+  ],
+  link:"https://upbhulekh.gov.in/"
  }
 };
 
+/* OPEN SCHEME DETAILS */
 function openScheme(id){
- const s=schemeInfo[id];
- if(!s) return;
- const detail=document.getElementById("schemeDetailContent");
- const makeList=(items)=>items.map(x=>`<li>${x}</li>`).join("");
- detail.innerHTML=`
-  <div class="section-label">Scheme Information</div>
-  <h1>${s.title}</h1>
-  <div class="detail-amount">${s.amount}</div>
-  <p class="detail-intro">${s.intro}</p>
-  <div class="detail-grid">
-   <div class="detail-box"><h3>✅ पात्रता</h3><ul>${makeList(s.eligibility)}</ul></div>
-   <div class="detail-box"><h3>📂 जरूरी दस्तावेज</h3><ul>${makeList(s.docs)}</ul></div>
-   <div class="detail-box"><h3>📝 आवेदन प्रक्रिया</h3><ol>${makeList(s.process)}</ol></div>
+ const data = schemeData[id];
+ if(!data) return;
+
+ const list = items => items.map(item=>"<li>"+item+"</li>").join("");
+
+ const html = `
+  <div class="detail-intro">
+   <div class="section-label">Scheme Information</div>
+   <h2>${data.title}</h2>
+   <p>${data.intro}</p>
   </div>
-  <div class="detail-warning">ध्यान दें: यहां दी गई राशि और जानकारी शुरुआती मार्गदर्शन के लिए है। अंतिम राशि, पात्रता और दस्तावेज वर्तमान सरकारी नियमों के अनुसार तय होंगे।</div>
-  <button class="btn btn-orange" onclick="applyFor('${s.title.replace(/'/g,"")}')">इस योजना के लिए आवेदन करें →</button>
+
+  <div class="detail-amount">
+   <span>योजना सहायता / लाभ</span>
+   <strong>${data.amount}</strong>
+  </div>
+
+  <div class="detail-grid">
+   <div class="detail-box">
+    <h3>✅ पात्रता की जानकारी</h3>
+    <ul>${list(data.eligibility)}</ul>
+   </div>
+
+   <div class="detail-box">
+    <h3>📁 जरूरी दस्तावेज</h3>
+    <ul>${list(data.documents)}</ul>
+   </div>
+  </div>
+
+  <div class="detail-warning">
+   ⚠️ योजना की राशि, पात्रता और दस्तावेज समय के साथ बदल सकते हैं।
+   आवेदन से पहले संबंधित सरकारी विभाग की आधिकारिक वेबसाइट पर पुष्टि करें।
+  </div>
+
+  <div class="hero-actions" style="margin-top:20px">
+   <a class="btn btn-green" href="${data.link}" target="_blank" rel="noopener noreferrer">
+    आधिकारिक वेबसाइट ↗
+   </a>
+   <button class="btn btn-orange" onclick="applyFor('${data.title.replace(/'/g,"")}')">
+    आवेदन सहायता लें
+   </button>
+  </div>
  `;
- document.getElementById("schemes").style.display="none";
- document.getElementById("schemeDetails").style.display="block";
+
+ document.getElementById("schemeDetailContent").innerHTML = html;
+ document.getElementById("schemes").style.display = "none";
+ document.getElementById("schemeDetails").style.display = "block";
+
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
+/* CLOSE SCHEME DETAILS */
 function closeScheme(){
- document.getElementById("schemeDetails").style.display="none";
- document.getElementById("schemes").style.display="";
+ document.getElementById("schemeDetails").style.display = "none";
+ document.getElementById("schemes").style.display = "block";
  document.getElementById("schemes").scrollIntoView({behavior:"smooth"});
 }
 
-function applyFor(service){
- const select=document.getElementById("appService");
- if(select){
-  let option=[...select.options].find(o=>o.text.trim()===service);
-  if(!option){
-   option=document.createElement("option");
-   option.value=service;
-   option.textContent=service;
-   select.appendChild(option);
-  }
-  select.value=service;
- }
- document.getElementById("apply").scrollIntoView({behavior:"smooth"});
- setTimeout(()=>document.getElementById("appName")?.focus(),500);
+/* SCHEME SEARCH AND FILTER */
+function filterSchemes(){
+ const search = (document.getElementById("schemeSearch")?.value || "").toLowerCase().trim();
+ const category = document.getElementById("schemeFilter")?.value || "all";
+
+ document.querySelectorAll(".scheme-card").forEach(card=>{
+  const text = card.innerText.toLowerCase();
+  const cardCategory = card.dataset.category || "";
+
+  const matchesSearch = text.includes(search);
+  const matchesCategory = category === "all" || cardCategory === category;
+
+  card.style.display = matchesSearch && matchesCategory ? "" : "none";
+ });
 }
 
-// Animated money counters
-function animateMoney(element){
- if(element.dataset.animated==="yes") return;
- const target=Number(element.dataset.amount);
- if(!Number.isFinite(target)) return;
- element.dataset.animated="yes";
- const duration=1600;
- const start=performance.now();
- function frame(now){
-  const progress=Math.min((now-start)/duration,1);
-  const eased=1-Math.pow(1-progress,3);
-  const value=Math.round(target*eased);
-  element.textContent="₹"+value.toLocaleString("en-IN");
-  if(progress<1) requestAnimationFrame(frame);
-  else element.textContent="₹"+target.toLocaleString("en-IN");
- }
- requestAnimationFrame(frame);
+/* MONEY COUNTER ANIMATION */
+function animateMoney(){
+ document.querySelectorAll(".money-amount[data-amount]").forEach(element=>{
+  if(element.dataset.done === "yes") return;
+
+  element.dataset.done = "yes";
+
+  const target = Number(element.dataset.amount) || 0;
+  const duration = 1600;
+  const start = performance.now();
+
+  function frame(now){
+   const progress = Math.min((now-start)/duration,1);
+   const eased = 1-Math.pow(1-progress,3);
+   const current = Math.round(target*eased);
+
+   element.textContent = "₹"+current.toLocaleString("en-IN");
+
+   if(progress<1) requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+ });
 }
-if("IntersectionObserver" in window){
- const moneyObserver=new IntersectionObserver(entries=>{
+
+/* REVEAL ANIMATION */
+function setupReveal(){
+ if(!("IntersectionObserver" in window)) return;
+
+ const observer = new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
    if(entry.isIntersecting){
-    animateMoney(entry.target);
-    moneyObserver.unobserve(entry.target);
+    entry.target.classList.add("visible");
+    observer.unobserve(entry.target);
    }
   });
- },{threshold:.35});
- document.querySelectorAll(".money-amount[data-amount]").forEach(el=>moneyObserver.observe(el));
-}else{
- document.querySelectorAll(".money-amount[data-amount]").forEach(animateMoney);
-}
+ },{threshold:0.12});
 
-// Scheme search and category filter
-const schemeSearch=document.getElementById("schemeSearch");
-const schemeCategory=document.getElementById("schemeCategory");
-function filterSchemes(){
- const search=(schemeSearch?.value||"").toLowerCase().trim();
- const category=schemeCategory?.value||"all";
- document.querySelectorAll("#schemeGrid .scheme-card").forEach(card=>{
-  const matchText=card.innerText.toLowerCase().includes(search);
-  const matchCategory=category==="all"||card.dataset.category===category;
-  card.style.display=matchText&&matchCategory?"":"none";
+ document.querySelectorAll(
+  ".service-card,.scheme-card,.login-card,.contact-card"
+ ).forEach(element=>{
+  element.classList.add("reveal");
+  observer.observe(element);
  });
 }
-schemeSearch?.addEventListener("input",filterSchemes);
-schemeCategory?.addEventListener("change",filterSchemes);
 
-// Application form and Supabase
-const SUPABASE_URL="https://vbanawzfmubiezizuntg.supabase.co";
-const SUPABASE_KEY="sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9";
-let db=null;
-try{
- if(window.supabase?.createClient){
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- }
-}catch(error){
- console.error("Supabase setup error:",error);
+/* BACK TO TOP */
+function goToTop(){
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
-document.getElementById("applicationForm")?.addEventListener("submit",async function(e){
- e.preventDefault();
- const name=document.getElementById("appName").value.trim();
- const mobile=document.getElementById("appMobile").value.trim();
- const service=document.getElementById("appService").value;
- const address=document.getElementById("appAddress").value.trim();
- const message=document.getElementById("appMessage").value.trim();
- const msg=document.getElementById("formMessage");
- const btn=document.getElementById("submitBtn");
-
- if(!/^[6-9]\d{9}$/.test(mobile)){
-  msg.textContent="कृपया सही 10 अंकों का मोबाइल नंबर लिखें।";
-  msg.style.color="#c0392b";
-  return;
- }
- if(!db){
-  msg.textContent="सर्वर से कनेक्शन नहीं हो पाया। कृपया WhatsApp पर संपर्क करें।";
-  msg.style.color="#c0392b";
-  return;
- }
- btn.disabled=true;
- btn.textContent="भेजा जा रहा है...";
- msg.textContent="कृपया प्रतीक्षा करें...";
- msg.style.color="#94621e";
-
- try{
-  const {data,error}=await db.rpc("submit_application",{
-   p_applicant_name:name,
-   p_mobile:mobile,
-   p_service:service,
-   p_address:address,
-   p_message:message
-  });
-  if(error) throw error;
-  msg.textContent="✅ आपका आवेदन सफलतापूर्वक भेज दिया गया है। हमारी टीम आपसे संपर्क करेगी।";
-  msg.style.color="#16834a";
-  this.reset();
- }catch(error){
-  console.error("Application error:",error);
-  msg.textContent="आवेदन भेजने में समस्या आई। कृपया WhatsApp या फोन से संपर्क करें।";
-  msg.style.color="#c0392b";
- }finally{
-  btn.disabled=false;
-  btn.textContent="आवेदन भेजें →";
+window.addEventListener("scroll",()=>{
+ const button = document.getElementById("backToTop");
+ if(button){
+  button.style.display = window.scrollY>400 ? "flex" : "none";
  }
 });
 
-// Mobile navigation
-document.querySelector(".menu-toggle")?.addEventListener("click",()=>{
- document.querySelector(".main-nav")?.classList.toggle("active");
-});
-document.querySelectorAll(".main-nav a").forEach(link=>{
- link.addEventListener("click",()=>{
-  document.querySelector(".main-nav")?.classList.remove("active");
- });
-});
+/* FOOTER YEAR */
+document.getElementById("currentYear").textContent = new Date().getFullYear();
 
-// Footer year
-document.getElementById("currentYear").textContent=new Date().getFullYear();
-
-// Smooth section links
-document.querySelectorAll('a[href^="#"]').forEach(link=>{
- link.addEventListener("click",function(e){
-  const target=document.querySelector(this.getAttribute("href"));
-  if(target){
-   e.preventDefault();
-   target.scrollIntoView({behavior:"smooth"});
-  }
- });
+/* START WEBSITE FEATURES */
+document.addEventListener("DOMContentLoaded",()=>{
+ animateMoney();
+ setupReveal();
 });
 </script>
 
 </body>
  </html>
-    
+ 
