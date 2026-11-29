@@ -541,6 +541,11 @@ th {
 <div id="coinGrantMessage" class="small" style="margin-top:8px"></div>
 </div>
 <div class="card"><h3>Recent Coin Transactions</h3><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Coin Type</th><th>Amount</th><th>Reason</th><th>Date</th></tr></thead><tbody id="coinLedgerAdminRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div></div>
+<div class="card"><h3>💳 Purchased Coin Payment Verification</h3>
+<p class="small">हर UTR को अपने बैंक/UPI रिकॉर्ड में मिलाएँ। केवल Screenshot या Customer के दावे पर Approve न करें। Approved Coins केवल सफल verification पर Ledger में जुड़ेंगे।</p>
+<button class="light" onclick="loadCoinPurchaseRequests()">↻ Refresh Purchase Requests</button>
+<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Paid Amount</th><th>Requested Coins</th><th>UTR / Ref</th><th>Note</th><th>Status / Action</th></tr></thead><tbody id="coinPurchaseAdminRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
+</div>
 <div class="card"><h3>Customer Referral History</h3><div class="table-wrap"><table><thead><tr><th>Referrer</th><th>New Customer</th><th>Referral Code</th><th>Application</th><th>Status</th><th>Reward</th><th>Action</th></tr></thead><tbody id="referralAdminRows"><tr><td colspan="7">Loading...</td></tr></tbody></table></div></div>
 </section>
 <!-- DOCUMENTS SECTION -->
@@ -2114,6 +2119,40 @@ async function savePaymentSettings() {
 document.addEventListener('DOMContentLoaded', () => {
   checkAdminSession();
 });
+
+async function loadCoinPurchaseRequests(){
+ const host=document.getElementById('coinPurchaseAdminRows');
+ const {data,error}=await db.from('customer_coin_purchase_requests').select('id,customer_user_id,amount_inr,requested_coins,utr,customer_note,status,created_at,customer_profiles!customer_coin_purchase_requests_customer_user_id_fkey(full_name,customer_number,mobile)').order('created_at',{ascending:false}).limit(150);
+ if(error){host.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';return}
+ if(!data?.length){host.innerHTML='<tr><td colspan="6">कोई Coin Purchase Request नहीं है।</td></tr>';return}
+ host.innerHTML=data.map(r=>{
+  const customerName=(r.customer_profiles?.full_name||'Customer')+' / '+(r.customer_profiles?.customer_number||'');
+  const actions=r.status==='pending'
+   ? '<button class="green" onclick="approveCoinPurchase(\''+r.id+'\','+Number(r.amount_inr)+','+Number(r.requested_coins)+')">Verify & Approve</button> <button class="secondary" onclick="rejectCoinPurchase(\''+r.id+'\')">Reject</button>'
+   : safe(r.status)+(r.approved_coins?' • '+Number(r.approved_coins)+' Coins':'');
+  return '<tr><td>'+safe(customerName)+'<br><small>'+safe(r.customer_profiles?.mobile||'')+'</small></td><td>₹'+Number(r.amount_inr).toFixed(2)+'</td><td>'+Number(r.requested_coins)+'</td><td>'+safe(r.utr)+'</td><td>'+safe(r.customer_note||'—')+'</td><td>'+actions+'</td></tr>';
+ }).join('');
+}
+async function approveCoinPurchase(id,amount,requestedCoins){
+ const verifiedAmount=Number(prompt('Bank/UPI statement में मिला exact amount (₹) दर्ज करें:',amount));
+ if(!Number.isFinite(verifiedAmount)||verifiedAmount<=0){alert('सही verified amount दर्ज नहीं किया।');return}
+ const approvedCoins=Number(prompt('Verify किए गए भुगतान पर कितने Purchased Coins जारी करने हैं?',requestedCoins));
+ if(!Number.isInteger(approvedCoins)||approvedCoins<1||approvedCoins>1000000){alert('Coins की संख्या सही नहीं है।');return}
+ const note=prompt('Admin Note (वैकल्पिक):','')||null;
+ if(!confirm('क्या आपने अपने Bank/UPI record में भुगतान verify कर लिया है? ₹'+verifiedAmount+' के बदले '+approvedCoins+' Purchased Coins जारी होंगे।'))return;
+ const {data,error}=await db.rpc('admin_approve_customer_coin_purchase',{p_request_id:id,p_verified_amount_inr:verifiedAmount,p_approved_coins:approvedCoins,p_admin_note:note});
+ if(error){alert('Approval नहीं हुआ: '+error.message);return}
+ alert('भुगतान verify हुआ और '+approvedCoins+' Purchased Coins जारी हो गए।');
+ await Promise.all([loadCoinPurchaseRequests(),loadCoinAdmin()]);
+}
+async function rejectCoinPurchase(id){
+ const reason=prompt('Reject करने का कारण लिखें (कम से कम 3 अक्षर):');
+ if(!reason||reason.trim().length<3)return;
+ if(!confirm('इस Coin Purchase Request को Reject करना है?'))return;
+ const {error}=await db.rpc('admin_reject_customer_coin_purchase',{p_request_id:id,p_admin_note:reason.trim()});
+ if(error){alert('Reject नहीं हुआ: '+error.message);return}
+ await loadCoinPurchaseRequests();
+}
 
 async function loadCoinAdmin(){
  const select=document.getElementById('coinGrantCustomer');
