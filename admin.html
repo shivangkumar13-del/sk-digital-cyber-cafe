@@ -1855,14 +1855,14 @@ async function loadServices() {
   }
 
   host.innerHTML = (data || []).map(s => `
-    <div class="item">
-      <b>${safe(s.name || 'Service')}</b>
-      <p>${safe(s.description || '')}</p>
-      <p><b>Charge: ₹${safe(s.charge || 0)}</b></p>
-      <p>Status: ${s.active === false ? 'Inactive' : 'Active'}</p>
-      <button class="red" onclick="deleteService('${safe(s.id)}')">
-        Delete
-      </button>
+    <div class="item service-admin-item">
+      <div class="service-admin-head"><b>${safe(s.name || 'Service')}</b><span class="service-state ${s.active === false ? 'inactive' : 'active'}">${s.active === false ? 'Inactive' : 'Active'}</span></div>
+      <label for="serviceEditCharge-${safe(s.id)}">Service Charge (₹)</label>
+      <input id="serviceEditCharge-${safe(s.id)}" type="number" min="0" max="1000000" step="0.01" value="${safe(s.charge ?? 0)}">
+      <label for="serviceEditDescription-${safe(s.id)}">Description</label>
+      <textarea id="serviceEditDescription-${safe(s.id)}" maxlength="500">${safe(s.description || '')}</textarea>
+      <label class="service-active-toggle"><input id="serviceEditActive-${safe(s.id)}" type="checkbox" ${s.active === false ? '' : 'checked'}> Customer Portal पर उपलब्ध रखें</label>
+      <div class="service-admin-actions"><button onclick="updateService('${safe(s.id)}')">Save Changes</button><button class="red" onclick="deleteService('${safe(s.id)}')">Delete</button></div>
     </div>
   `).join('') || 'कोई Service नहीं है।';
 }
@@ -1897,6 +1897,23 @@ async function addService() {
   document.getElementById('serviceDescription').value = '';
 
   loadServices();
+}
+
+async function updateService(id) {
+  const chargeInput=document.getElementById('serviceEditCharge-'+id);
+  const descriptionInput=document.getElementById('serviceEditDescription-'+id);
+  const activeInput=document.getElementById('serviceEditActive-'+id);
+  const charge=Number(chargeInput?.value);
+  const description=descriptionInput?.value.trim()||'';
+  if(!Number.isFinite(charge)||charge<0||charge>1000000){alert('सही Service Charge भरें।');return;}
+  const {error}=await db.from('services').update({
+    charge,
+    description,
+    active:!!activeInput?.checked
+  }).eq('id',id);
+  if(error){msg('Service update नहीं हुई: '+error.message);return;}
+  msg('Service Fee, Description और Status अपडेट हो गए।');
+  await loadServices();
 }
 
 async function deleteService(id) {
