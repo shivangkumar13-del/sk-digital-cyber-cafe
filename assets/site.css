@@ -127,3 +127,46 @@ body.sk-admin-page,body.sk-staff-page,body.sk-report-page{background:var(--sk-bg
 .sk-customer-page .status-pill{background:#fff2d8!important;color:#805514!important}
 .sk-customer-page .upload-box{border-color:#c9d5ef!important;background:#f8faff}
 .sk-customer-page footer{color:var(--sk-muted)!important}
+
+
+/* Admin workspace refresh */
+.sk-admin-page #adminApp[style*="block"]{display:grid!important;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh;align-items:start}
+.sk-admin-page #adminApp>.sk-app-header{grid-column:1/-1;position:sticky;top:0;z-index:35;min-height:76px;box-shadow:0 5px 22px #0b25531c}
+.sk-admin-page #adminApp>.sk-app-nav{grid-column:1;grid-row:2;position:sticky;top:76px;align-self:start;height:calc(100vh - 76px);overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:18px 12px!important;border:0;border-right:1px solid var(--sk-line);border-radius:0;background:#fff}
+.sk-admin-page #adminApp>.sk-app-nav button,.sk-admin-page #adminApp>.sk-app-nav a{width:100%;text-align:left;justify-content:flex-start;margin:0!important;padding:12px 14px!important;border-radius:11px!important;min-height:43px}
+.sk-admin-page #adminApp>.container{grid-column:2;grid-row:2;width:100%;max-width:none!important;margin:0;padding:25px clamp(14px,2.4vw,34px)}
+.sk-admin-page #adminApp .section>h2,.sk-admin-page #adminApp .sk-page-intro h2{margin:4px 0 8px;font-size:clamp(21px,2vw,28px);letter-spacing:-.3px}
+.sk-admin-page #adminApp .sk-page-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.sk-admin-page #adminApp .sk-page-intro .small{margin:0}
+.sk-admin-page #adminApp .card,.sk-admin-page #adminApp .stat{box-shadow:0 7px 24px rgba(20,45,90,.055)!important}
+.sk-admin-page #adminApp .stat strong{font-size:clamp(22px,2vw,30px)}
+.sk-admin-page #adminApp .table-wrap{border:1px solid var(--sk-line);border-radius:12px}
+.sk-admin-page #adminApp .sk-app-nav button.active{background:linear-gradient(120deg,#1746a2,#7651c8)!important;color:#fff!important}
+.sk-admin-page #loginBox{margin:8vh auto}
+.sk-admin-page #loginBox h2{color:#1746a2}
+.sk-admin-page #adminApp .sk-staff-request{padding:16px;border-radius:13px}
+.sk-admin-page #adminApp .sk-request-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sk-admin-page #adminApp .sk-request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sk-admin-page #adminApp button:disabled{opacity:.55;cursor:wait}
+@media(max-width:850px){
+ .sk-admin-page #adminApp[style*="block"]{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
+ .sk-admin-page #adminApp>.sk-app-header{grid-column:1;position:relative}
+ .sk-admin-page #adminApp>.sk-app-nav{grid-column:1;grid-row:2;position:sticky;top:0;z-index:30;height:auto;display:flex;flex-direction:row;overflow-x:auto;white-space:nowrap;padding:9px 12px!important;border-right:0;border-bottom:1px solid var(--sk-line)}
+ .sk-admin-page #adminApp>.sk-app-nav button,.sk-admin-page #adminApp>.sk-app-nav a{width:auto;flex:0 0 auto}
+ .sk-admin-page #adminApp>.container{grid-column:1;grid-row:3;padding:15px}
+}
+@media(max-width:560px){
+ .sk-admin-page #adminApp>.sk-app-header{padding:14px!important}
+ .sk-admin-page #adminApp>.container{padding:12px}
+ .sk-admin-page #adminApp>.sk-app-nav button{font-size:12px;padding:10px!important}
+ .sk-admin-page #adminApp .sk-page-intro{align-items:flex-start}
+ .sk-admin-page #adminApp .sk-request-actions button{flex:1}
+}
+.sk-staff-page main{display:grid;grid-template-columns:225px minmax(0,1fr);gap:14px;align-items:start}
+.sk-staff-page main>.card:nth-child(1),.sk-staff-page main>.card:nth-child(2){grid-column:1/-1}
+.sk-staff-page main>.tabs{grid-column:1;grid-row:3;position:sticky;top:16px;display:flex;flex-direction:column;align-items:stretch;padding:12px!important;gap:7px}
+.sk-staff-page main>.tabs button{width:100%;text-align:left;margin:0;min-height:43px}
+.sk-staff-page main>section.section{grid-column:2;grid-row:3;min-width:0}
+.sk-staff-page main .tabs button.active{background:linear-gradient(120deg,#1746a2,#7651c8)!important}
+@media(max-width:850px){.sk-staff-page main{grid-template-columns:1fr}.sk-staff-page main>.card:nth-child(1),.sk-staff-page main>.card:nth-child(2){grid-column:1}.sk-staff-page main>.tabs{grid-column:1;grid-row:3;position:sticky;top:0;z-index:25;flex-direction:row;overflow-x:auto;white-space:nowrap}.sk-staff-page main>.tabs button{width:auto;flex:0 0 auto}.sk-staff-page main>section.section{grid-column:1;grid-row:4}}
+@media(prefers-reduced-motion:reduce){.sk-admin-page *, .sk-staff-page *{animation:none!important;transition:none!important}}
