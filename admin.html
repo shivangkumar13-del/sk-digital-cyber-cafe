@@ -1211,9 +1211,13 @@ async function assignApplication(id) {
   let result;
 
   if (existing.data) {
-    result = await db.from('work_assignments')
-      .update(values)
-      .eq('id', existing.data.id);
+    result = await db.rpc('admin_update_work_assignment', {
+      p_assignment_id: existing.data.id,
+      p_application_id: id,
+      p_staff_user_id: staffId,
+      p_instructions: instructions,
+      p_deadline: deadline
+    });
   } else {
     result = await db.from('work_assignments').insert(values);
   }
