@@ -122,6 +122,9 @@ button,.btn{background:linear-gradient(135deg,#4b9bf5,#7569ed 58%,#38bfd0)!impor
 <section class="panel">
  <h2>🏛️ योजना / सेवा चुनें</h2>
  <p class="small">किसी योजना या सेवा को चुनकर आगे बढ़ें। पात्रता और स्वीकृति संबंधित विभाग के नियमों पर निर्भर है।</p>
+  <div class="service-search"><span class="search-icon" aria-hidden="true">🔎</span><input id="serviceSearch" type="search" maxlength="80" placeholder="सेवा खोजें — जैसे आय प्रमाण पत्र, राशन कार्ड, Farmer ID" aria-label="योजना या सेवा खोजें" oninput="filterServiceCards()"></div>
+  <p class="service-search-count" id="serviceSearchCount" aria-live="polite">12 सेवाएँ उपलब्ध हैं</p>
+  <div class="service-empty" id="serviceSearchEmpty">इस नाम से कोई सेवा नहीं मिली। दूसरा नाम लिखकर खोजें।</div>
  <div class="scheme-grid" id="schemeGrid">
   <div class="scheme-card" data-scheme="PM आवास योजना ग्रामीण"><div class="scheme-icon">🏠</div><strong>PM आवास ग्रामीण</strong><p>ग्रामीण आवास सहायता</p><button onclick="selectScheme('PM आवास योजना ग्रामीण')">चुनें</button></div>
   <div class="scheme-card" data-scheme="PM आवास योजना शहरी"><div class="scheme-icon">🏢</div><strong>PM आवास शहरी</strong><p>शहरी आवास सहायता</p><button onclick="selectScheme('PM आवास योजना शहरी')">चुनें</button></div>
@@ -266,6 +269,21 @@ function showPanel(id){
 function hidePanel(id){
   const el=$(id);
   if(el)el.classList.add('hidden');
+}
+
+function filterServiceCards(){
+  const query=($('serviceSearch')?.value||'').trim().toLocaleLowerCase('hi-IN');
+  const cards=[...document.querySelectorAll('#schemeGrid .scheme-card')];
+  let visible=0;
+  cards.forEach(card=>{
+    const haystack=(card.dataset.scheme+' '+card.textContent).toLocaleLowerCase('hi-IN');
+    const match=!query||haystack.includes(query);
+    card.style.display=match?'':'none';
+    if(match)visible++;
+  });
+  const count=$('serviceSearchCount'),empty=$('serviceSearchEmpty');
+  if(count)count.textContent=visible+' सेवाएँ मिलीं';
+  if(empty)empty.style.display=visible?'none':'block';
 }
 
 function selectScheme(scheme){
