@@ -266,6 +266,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  <button onclick="showTab('customers',this)">ग्राहक</button>
  <button onclick="showTab('work',this)">काम का हिसाब</button>
  <button onclick="showTab('payments',this)">भुगतान</button>
+ <button onclick="showTab('staffWallet',this)">💰 मेरा Wallet</button>
  <button onclick="showTab('reports',this)">रिपोर्ट</button>
 </div>
 
@@ -363,6 +364,30 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  </div>
 </section>
 
+<section id="staffWallet" class="section">
+ <div class="card">
+  <h3>💰 मेरा Staff Wallet</h3>
+  <p class="small">Commission, Admin Payment और Withdrawal का पूरा हिसाब यहाँ देखें।</p>
+  <div class="grid">
+   <div class="stat"><span>Available Balance</span><strong id="staffWalletBalance">₹0</strong></div>
+   <div class="stat"><span>कुल Commission</span><strong id="staffWalletCommission">₹0</strong></div>
+   <div class="stat"><span>Admin Payment</span><strong id="staffWalletAdminCredit">₹0</strong></div>
+   <div class="stat"><span>कुल Withdrawal</span><strong id="staffWalletWithdrawn">₹0</strong></div>
+  </div>
+  <button onclick="loadStaffWallet()">↻ Refresh Wallet</button>
+ </div>
+ <div class="card">
+  <h3>🏦 पैसे निकालने की Request</h3>
+  <input id="staffWithdrawAmount" type="number" min="1" step="0.01" placeholder="रकम ₹">
+  <textarea id="staffWithdrawDetails" maxlength="500" placeholder="अपना UPI ID या Bank Account Details लिखें"></textarea>
+  <button onclick="requestStaffWithdrawal()">Withdrawal Request भेजें</button>
+  <p id="staffWithdrawMessage" class="msg"></p>
+  <p class="small">Request Pending रहेगी। Admin द्वारा भुगतान करने और UTR दर्ज करने पर Paid होगी। Reject होने पर रकम Wallet में वापस जुड़ जाएगी।</p>
+ </div>
+ <div class="card"><h3>Transaction History</h3><div id="staffWalletTransactions">लोड हो रहा है...</div></div>
+ <div class="card"><h3>मेरी Withdrawal Requests</h3><div id="staffWalletRequests">लोड हो रहा है...</div></div>
+</section>
+
 <section id="reports" class="section">
  <div class="card">
   <h3>कमाई और हिसाब रिपोर्ट</h3>
@@ -444,6 +469,7 @@ function showTab(id,button){
  el(id).classList.add('active');
  button.classList.add('active');
  if(id==='assigned')loadAssignedWork();
+ if(id==='staffWallet')loadStaffWallet();
  if(id==='notifications')loadUserNotifications();
  if(id==='staffChat')loadStaffChat();
  if(id==='customerSupportChat')loadStaffCustomerChats();
@@ -484,6 +510,7 @@ async function init(){
  await loadStaffPhoto();
 
  await refreshAll();
+ await loadStaffWallet();
  await loadAssignedWork();
  await loadUserNotifications();
  await loadStaffChat();
@@ -1032,7 +1059,34 @@ async function loadPayments(){
  });
 }
  
-function printReceipt(w){
+
+async function loadStaffWallet(){
+ if(!currentUser)return;
+ const [wallet,ledger,requests]=await Promise.all([
+  db.from('staff_wallets').select('balance').eq('staff_user_id',currentUser.id).maybeSingle(),
+  db.from('staff_wallet_transactions').select('transaction_type,amount,direction,description,created_at').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(100),
+  db.from('staff_wallet_withdrawals').select('amount,status,admin_note,transaction_reference,created_at,processed_at').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50)
+ ]);
+ if(wallet.error||ledger.error||requests.error){
+  el('staffWalletTransactions').textContent='Wallet load error: '+(wallet.error||ledger.error||requests.error).message;return;
+ }
+ const rows=ledger.data||[];
+ const total=(type)=>rows.filter(x=>x.transaction_type===type&&x.direction==='credit').reduce((s,x)=>s+Number(x.amount||0),0);
+ el('staffWalletBalance').textContent=money(wallet.data?.balance||0);
+ el('staffWalletCommission').textContent=money(total('commission'));
+ el('staffWalletAdminCredit').textContent=money(total('admin_credit'));
+ el('staffWalletWithdrawn').textContent=money(rows.filter(x=>x.transaction_type==='withdrawal'&&x.direction==='debit').reduce((s,x)=>s+Number(x.amount||0),0));
+ el('staffWalletTransactions').innerHTML=rows.map(x=>'<div class="item"><strong>'+safe(x.description)+'</strong><p>'+money(x.amount)+' · '+(x.direction==='credit'?'जमा':'निकासी')+' · '+new Date(x.created_at).toLocaleString('hi-IN')+'</p></div>').join('')||'अभी कोई Transaction नहीं है।';
+ el('staffWalletRequests').innerHTML=(requests.data||[]).map(x=>'<div class="item"><strong>'+money(x.amount)+' · '+safe(x.status)+'</strong><p>'+new Date(x.created_at).toLocaleString('hi-IN')+' '+safe(x.transaction_reference||x.admin_note||'')+'</p></div>').join('')||'अभी कोई Withdrawal Request नहीं है।';
+}
+async function requestStaffWithdrawal(){
+ const amount=Number(val('staffWithdrawAmount')),details=val('staffWithdrawDetails');
+ if(!Number.isFinite(amount)||amount<=0||details.length<5){message('staffWithdrawMessage','सही रकम और UPI / Bank Details भरें।');return;}
+ const {error}=await db.rpc('staff_wallet_request_withdrawal',{p_amount:amount,p_payout_details:details});
+ if(error){message('staffWithdrawMessage','Request नहीं भेजी गई: '+error.message);return;}
+ el('staffWithdrawAmount').value='';message('staffWithdrawMessage','Withdrawal Request भेज दी गई।','green');await loadStaffWallet();
+}
+\nfunction printReceipt(w){
  const due=Number(w.total_fee||0)-Number(w.paid||0);
  const win=window.open('','_blank');
 
