@@ -662,7 +662,7 @@ th {
     <label>UPI ID</label>
     <input id="settingUpi" placeholder="example@upi">
 
-    <label>Payment QR Image URL</label>
+    <label>Payment QR Image URL / Storage Path</label>
     <input id="settingQr" placeholder="QR Image URL">
 
     <label>Payment Instructions</label>
@@ -1211,9 +1211,13 @@ async function assignApplication(id) {
   let result;
 
   if (existing.data) {
-    result = await db.from('work_assignments')
-      .update(values)
-      .eq('id', existing.data.id);
+    result = await db.rpc('admin_update_work_assignment', {
+      p_assignment_id: existing.data.id,
+      p_application_id: id,
+      p_staff_user_id: staffId,
+      p_instructions: instructions,
+      p_deadline: deadline
+    });
   } else {
     result = await db.from('work_assignments').insert(values);
   }
@@ -1576,9 +1580,10 @@ async function loadServices() {
 
   host.innerHTML = (data || []).map(s => `
     <div class="item">
-      <b>${safe(s.service_name || s.name)}</b>
+      <b>${safe(s.name || 'Service')}</b>
       <p>${safe(s.description || '')}</p>
-      <p><b>Charge: ₹${safe(s.price || s.amount || 0)}</b></p>
+      <p><b>Charge: ₹${safe(s.charge || 0)}</b></p>
+      <p>Status: ${s.active === false ? 'Inactive' : 'Active'}</p>
       <button class="red" onclick="deleteService('${safe(s.id)}')">
         Delete
       </button>
@@ -1598,9 +1603,11 @@ async function addService() {
   }
 
   const { error } = await db.from('services').insert({
-    service_name: name,
-    price,
-    description
+    name,
+    charge: price,
+    description,
+    active: true,
+    sort_order: 0
   });
 
   if (error) {
@@ -1655,8 +1662,8 @@ async function loadPayments() {
       <tr>
         <td>${safe(staff?.staff_name || p.staff_user_id || '-')}</td>
         <td>₹${safe(p.amount || 0)}</td>
-        <td>${formatDate(p.payment_date || p.created_at)}</td>
-        <td>${safe(p.note || p.description || '-')}</td>
+        <td>${formatDate(p.created_at)}</td>
+        <td>${safe(p.payment_mode || 'Manual')} — ${safe(p.notes || '-')}</td>
       </tr>
     `;
   }).join('') || '<tr><td colspan="4">No Payments</td></tr>';
@@ -1676,8 +1683,11 @@ async function addStaffPayment() {
   const { error } = await db.from('staff_payments').insert({
     staff_user_id: staffId,
     amount,
-    payment_date: date || new Date().toISOString().slice(0, 10),
-    note
+    payment_mode: 'Manual',
+    notes: note,
+    created_at: date
+      ? new Date(date + 'T12:00:00').toISOString()
+      : new Date().toISOString()
   });
 
   if (error) {
@@ -1767,30 +1777,30 @@ async function sendAdminReply() {
 
 async function loadSettings() {
   const [site, pay] = await Promise.all([
-    db.from('site_settings').select('*').limit(1).maybeSingle(),
-    db.from('payment_settings').select('*').limit(1).maybeSingle()
+    db.from('site_settings').select('setting_key,setting_value'),
+    db.from('payment_settings').select('*')
+      .eq('method', 'UPI').eq('active', true).limit(1).maybeSingle()
   ]);
 
-  if (site.data) {
-    document.getElementById('settingShopName').value =
-      site.data.shop_name || '';
+  const siteRows = site.data || [];
+  const settings = Object.fromEntries(
+    siteRows.map(row => [row.setting_key, row.setting_value])
+  );
+  const settingText = value => {
+    if (value == null) return '';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'object' && value.value != null) return String(value.value);
+    return JSON.stringify(value);
+  };
 
-    document.getElementById('settingMobile').value =
-      site.data.mobile || '';
-
-    document.getElementById('settingAddress').value =
-      site.data.address || '';
-  }
+  document.getElementById('settingShopName').value = settingText(settings.shop_name);
+  document.getElementById('settingMobile').value = settingText(settings.mobile);
+  document.getElementById('settingAddress').value = settingText(settings.address);
+  document.getElementById('settingPaymentNote').value = settingText(settings.payment_instructions);
 
   if (pay.data) {
-    document.getElementById('settingUpi').value =
-      pay.data.upi_id || '';
-
-    document.getElementById('settingQr').value =
-      pay.data.qr_url || '';
-
-    document.getElementById('settingPaymentNote').value =
-      pay.data.instructions || '';
+    document.getElementById('settingUpi').value = pay.data.upi_id || '';
+    document.getElementById('settingQr').value = pay.data.qr_image_path || '';
   }
 
   if (site.error) msg('Site Settings: ' + site.error.message);
@@ -1798,44 +1808,35 @@ async function loadSettings() {
 }
 
 async function saveSiteSettings() {
-  const values = {
-    shop_name: document.getElementById('settingShopName').value.trim(),
-    mobile: document.getElementById('settingMobile').value.trim(),
-    address: document.getElementById('settingAddress').value.trim()
-  };
+  const now = new Date().toISOString();
+  const values = [
+    ['shop_name', document.getElementById('settingShopName').value.trim()],
+    ['mobile', document.getElementById('settingMobile').value.trim()],
+    ['address', document.getElementById('settingAddress').value.trim()]
+  ].map(([setting_key, setting_value]) => ({
+    setting_key,
+    setting_value,
+    updated_at: now
+  }));
 
-  const existing = await db.from('site_settings')
-    .select('id')
-    .limit(1)
-    .maybeSingle();
+  const { error } = await db.from('site_settings')
+    .upsert(values, { onConflict: 'setting_key' });
 
-  if (existing.error) {
-    msg(existing.error.message);
+  if (error) {
+    msg(error.message);
     return;
   }
-
-  const result = existing.data
-    ? await db.from('site_settings').update(values).eq('id', existing.data.id)
-    : await db.from('site_settings').insert(values);
-
-  if (result.error) {
-    msg(result.error.message);
-    return;
-  }
-
   msg('Site Settings Saved');
 }
 
 async function savePaymentSettings() {
-  const values = {
-    upi_id: document.getElementById('settingUpi').value.trim(),
-    qr_url: document.getElementById('settingQr').value.trim(),
-    instructions: document.getElementById('settingPaymentNote').value.trim()
-  };
+  const upiId = document.getElementById('settingUpi').value.trim();
+  const qrPath = document.getElementById('settingQr').value.trim();
+  const instructions = document.getElementById('settingPaymentNote').value.trim();
 
   const existing = await db.from('payment_settings')
     .select('id')
-    .limit(1)
+    .eq('method', 'UPI')
     .maybeSingle();
 
   if (existing.error) {
@@ -1843,18 +1844,36 @@ async function savePaymentSettings() {
     return;
   }
 
-  const result = existing.data
+  const values = {
+    method: 'UPI',
+    display_name: 'UPI Payment',
+    upi_id: upiId,
+    qr_image_path: qrPath,
+    active: true,
+    updated_at: new Date().toISOString()
+  };
+
+  const paymentResult = existing.data
     ? await db.from('payment_settings').update(values).eq('id', existing.data.id)
     : await db.from('payment_settings').insert(values);
 
-  if (result.error) {
-    msg(result.error.message);
+  if (paymentResult.error) {
+    msg(paymentResult.error.message);
     return;
   }
 
+  const { error: noteError } = await db.from('site_settings').upsert({
+    setting_key: 'payment_instructions',
+    setting_value: instructions,
+    updated_at: new Date().toISOString()
+  }, { onConflict: 'setting_key' });
+
+  if (noteError) {
+    msg('Payment saved, but instructions could not be saved: ' + noteError.message);
+    return;
+  }
   msg('Payment Settings Saved');
 }
-
 
 /* INITIALIZATION */
 
