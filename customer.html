@@ -901,21 +901,22 @@ function setupFinalPortal() {
 async function loadPublicServicePricing(){
   const {data,error}=await db.from('services').select('name,charge,active,sort_order').order('sort_order',{ascending:true});
   if(error){console.warn('Service catalog is not available:',error.message);return;}
-  const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\\s\\u200B-\\u200D\\uFEFF]+/g,'').trim();
+  const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replaceAll(' ','').trim();
   const aliases=[
-    {match:['आय प्रमाण पत्र'],scheme:'आय प्रमाण पत्र'},
-    {match:['जाति प्रमाण पत्र'],scheme:'जाति प्रमाण पत्र'},
-    {match:['निवास प्रमाण पत्र'],scheme:'निवास प्रमाण पत्र'},
-    {match:['राशन कार्ड'],scheme:'राशन कार्ड'},
-    {match:['फार्मर आईडी','farmerid'],scheme:'Farmer ID'},
-    {match:['खतौनी संशोधन'],scheme:'खतौनी संशोधन'},
-    {match:['आधार एड्रेस करेक्शन','आधार पता सुधार'],scheme:'आधार पता सुधार'}
+    {match:['आयप्रमाणपत्र'],scheme:'आय प्रमाण पत्र'},
+    {match:['जातिप्रमाणपत्र'],scheme:'जाति प्रमाण पत्र'},
+    {match:['निवासप्रमाणपत्र'],scheme:'निवास प्रमाण पत्र'},
+    {match:['राशनकार्ड'],scheme:'राशन कार्ड'},
+    {match:['फार्मरआईडी','farmerid'],scheme:'Farmer ID'},
+    {match:['खतौनीसंशोधन'],scheme:'खतौनी संशोधन'},
+    {match:['आधारएड्रेसकरेक्शन','आधारपतासुधार'],scheme:'आधार पता सुधार'}
   ];
+  const cards=[...document.querySelectorAll('#schemeGrid .scheme-card')];
   (data||[]).forEach(service=>{
     const key=normalize(service.name);
     const rule=aliases.find(x=>x.match.some(name=>normalize(name)===key));
     if(!rule)return;
-    const card=document.querySelector('#schemeGrid .scheme-card[data-scheme="'+CSS.escape(rule.scheme)+'"]');
+    const card=cards.find(item=>normalize(item.dataset.scheme)===normalize(rule.scheme));
     if(!card)return;
     if(service.active===false){card.style.display='none';return;}
     const badge=card.querySelector('.service-price')||document.createElement('div');
