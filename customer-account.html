@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f28c28">
+<title>Customer Account | SK Digital Cyber Cafe</title>
+<link rel="stylesheet" href="assets/site.css?v=bright-3d-20261129">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--saffron:#f28c28;--green:#16834b;--blue:#2878c8;--ink:#17345a;--muted:#62758d;--line:#dce6f1}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff8ef,#f7fbff 48%,#f0fff5);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.topstripe{height:7px;background:linear-gradient(90deg,var(--saffron) 0 33.3%,#fff 33.3% 66.6%,var(--green) 66.6%)}
+.wrap{width:min(1120px,94%);margin:22px auto}.head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;padding:16px 20px;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px #1d477010}
+.brand{font-weight:900;font-size:21px}.brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted)}
+a{color:var(--blue);text-decoration:none;font-weight:700}.btn,button{border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(120deg,var(--blue),#5b68d8);color:#fff;font-weight:800;cursor:pointer}.btn.secondary,button.secondary{background:#edf4fc;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:wait}
+.hero{margin:18px 0;padding:25px;border-radius:22px;background:linear-gradient(115deg,#fff,#eef7ff 55%,#effcf3);border:1px solid var(--line);box-shadow:0 12px 28px #1d477012}.hero h1{margin:0 0 7px;font-size:clamp(24px,4vw,36px)}.hero p{color:var(--muted);margin:0;line-height:1.65}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 22px #1d47700d}.card h2{font-size:19px;margin:0 0 14px}.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}.field input,.field textarea{width:100%;padding:12px;border:1px solid #cfdae8;border-radius:11px;font:inherit;color:var(--ink);background:#fff}.field textarea{min-height:75px}
+.note{font-size:12px;color:var(--muted);line-height:1.6}.msg{display:none;padding:12px;border-radius:11px;margin:12px 0;font-size:14px}.msg.show{display:block}.msg.error{background:#fff0f0;color:#a42c2c}.msg.ok{background:#ecfff3;color:#17613a}.msg.info{background:#eef6ff;color:#24568d}
+.tabs{display:flex;gap:8px;margin-bottom:15px}.tabs button{flex:1}.tabs .active{background:linear-gradient(120deg,var(--saffron),#f0a83b)}
+.hidden{display:none!important}.dash-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stat{background:#f5f9ff;border:1px solid var(--line);border-radius:13px;padding:14px}.stat span{display:block;font-size:12px;color:var(--muted)}.stat b{font-size:23px;color:var(--blue)}
+.code{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--green);word-break:break-word}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:150px}.list{display:grid;gap:9px}.item{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fbfdff}.item small{color:var(--muted)}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.wrap{width:96%}.card{padding:15px}}
+</style>
+</head>
+<body><div class="topstripe"></div><div class="wrap">
+<header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="customer.html">Apply / Track</a><a href="index.html">Home</a></div></header>
+<section class="hero"><h1>आपका अपना Customer Dashboard</h1><p>अपना आवेदन, दस्तावेज, परिवार के सदस्य, Referral Code और Coins एक ही जगह देखें। नया अकाउंट बनाने के बाद भी पुराना Secure Tracking Token सिस्टम चलता रहेगा।</p></section>
+<div id="authArea" class="grid">
+<section class="card"><div class="tabs"><button id="loginTab" class="active" type="button" onclick="setMode('login')">Login</button><button id="signupTab" class="secondary" type="button" onclick="setMode('signup')">नया Registration</button></div>
+<div id="authMessage" class="msg"></div>
+<div id="nameField" class="field hidden"><label>पूरा नाम</label><input id="fullName" maxlength="100" placeholder="आपका नाम"></div>
+<div id="mobileField" class="field hidden"><label>मोबाइल नंबर</label><input id="mobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल"></div>
+<div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="आपका Email"></div>
+<div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="कम से कम 8 अक्षर"></div>
+<div id="refField" class="field hidden"><label>Referral Code (वैकल्पिक)</label><input id="referralInput" maxlength="24" placeholder="दोस्त का Referral Code"></div>
+<button id="authButton" type="button" onclick="submitAuth()">Login करें</button>
+<p class="note">Registration के बाद आपके Email पर verification OTP भेजा जाएगा। Email template में Supabase OTP token सेट होना जरूरी है।</p>
+<div id="otpArea" class="hidden"><div class="field"><label>Email OTP</label><input id="otp" inputmode="numeric" maxlength="8" placeholder="Email पर आया OTP"></div><button type="button" onclick="verifyEmailOtp()">OTP Verify करें</button></div>
+</section>
+<section class="card"><h2>Customer Account के फायदे</h2><div class="list">
+<div class="item">📄 <b>Application History</b><br><small>अपने सभी आवेदन और उनकी स्थिति देखें</small></div>
+<div class="item">🗂️ <b>Document Locker</b><br><small>अपने दस्तावेज सुरक्षित रूप से रखें और दोबारा उपयोग करें</small></div>
+<div class="item">👨‍👩‍👧 <b>Family Profiles</b><br><small>परिवार के सदस्यों के अलग-अलग प्रोफाइल</small></div>
+<div class="item">🎁 <b>Referral Rewards</b><br><small>अपना कोड साझा करें और योग्य Referral पर Promotional Coins पाएँ</small></div>
+</div><p class="note">Purchased Coins और Free/Promotional Coins का हिसाब अलग रहेगा। Coins अपने आप रुपये या cash withdrawal नहीं बनते।</p></section>
+</div>
+<section id="dashboard" class="hidden">
+<div class="card"><div class="dash-head"><div><h2 id="welcome">नमस्ते!</h2><p class="note" id="customerNumber">Customer ID: —</p></div><button class="secondary" onclick="signOut()">Logout</button></div>
+<div class="stats"><div class="stat"><span>Purchased Coins</span><b id="purchasedCoins">0</b></div><div class="stat"><span>Free / Promotional Coins</span><b id="promoCoins">0</b></div><div class="stat"><span>Total Applications</span><b id="appCount">0</b></div></div>
+</div>
+<div class="grid" style="margin-top:16px">
+<section class="card"><h2>🎁 आपका Referral Code</h2><div class="code" id="myReferralCode">—</div><div class="row" style="margin-top:12px"><button onclick="copyReferral()">Code Copy करें</button><button class="secondary" onclick="shareReferral()">Share करें</button></div><p class="note">आपका दोस्त Registration में यह कोड डालेगा। उसके पहले Application जमा करने और Admin द्वारा Verify होने पर आपको Free Coins मिलेंगे।</p><div class="field"><label>किसी दोस्त का Referral Code (यदि Registration में नहीं डाला)</label><input id="applyReferralCode" maxlength="24" placeholder="Referral Code"><button style="margin-top:8px" onclick="applyReferral()">Apply Referral Code</button></div><div id="referralMessage" class="msg"></div></section>
+<section class="card"><h2>👨‍👩‍👧 Family Profiles</h2><div class="field"><label>सदस्य का नाम</label><input id="familyName" maxlength="100" placeholder="परिवार के सदस्य का नाम"></div><div class="field"><label>रिश्ता</label><input id="familyRelation" maxlength="50" placeholder="जैसे पिता / माता / पत्नी"></div><div class="field"><label>जन्म तारीख (वैकल्पिक)</label><input id="familyDob" type="date"></div><button onclick="addFamily()">सदस्य जोड़ें</button><div id="familyList" class="list" style="margin-top:12px"></div></section>
+<section class="card"><h2>📑 आपके आवेदन</h2><div id="applicationList" class="list"><p class="note">लोड हो रहा है...</p></div><a class="btn" style="display:inline-block;margin-top:12px" href="customer.html">नया आवेदन करें</a></section>
+<section class="card"><h2>🎉 Referral History</h2><div id="referralList" class="list"><p class="note">लोड हो रहा है...</p></div></section>
+</div>
+</section>
+<footer class="note" style="text-align:center;padding:22px">© SK Digital Cyber Cafe • सुरक्षित Customer Portal</footer>
+</div>
+<script>
+const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co';
+const SUPABASE_KEY='sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZj0B9';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let mode='login', currentUser=null, profile=null;
+const el=id=>document.getElementById(id);
+function message(id,text,type='info'){const x=el(id);x.textContent=text;x.className='msg show '+type}
+function setMode(next){mode=next;el('loginTab').classList.toggle('active',mode==='login');el('signupTab').classList.toggle('active',mode==='signup');el('signupTab').classList.toggle('secondary',mode!=='signup');el('loginTab').classList.toggle('secondary',mode!=='login');el('nameField').classList.toggle('hidden',mode!=='signup');el('mobileField').classList.toggle('hidden',mode!=='signup');el('refField').classList.toggle('hidden',mode!=='signup');el('authButton').textContent=mode==='signup'?'Registration करें':'Login करें';el('otpArea').classList.add('hidden');}
+async function submitAuth(){
+ const email=el('email').value.trim().toLowerCase(),password=el('password').value;
+ if(!email||!password){message('authMessage','Email और Password भरें।','error');return}
+ el('authButton').disabled=true;
+ try{
+  if(mode==='signup'){
+   const full_name=el('fullName').value.trim(),mobile=el('mobile').value.trim();
+   if(full_name.length<2){throw new Error('पूरा नाम भरें।')}
+   if(!/^[6-9][0-9]{9}$/.test(mobile)){throw new Error('सही 10 अंकों का मोबाइल नंबर भरें।')}
+   if(password.length<8){throw new Error('Password कम से कम 8 अक्षर का रखें।')}
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,mobile},emailRedirectTo:location.origin+'/customer-account.html'}});
+   if(error)throw error;
+   if(data.session){currentUser=data.user;await afterLogin();return}
+   message('authMessage','Registration शुरू हो गया। Email पर आया OTP डालकर Verify करें।','ok');
+   el('otpArea').classList.remove('hidden');
+   sessionStorage.setItem('skdc_pending_email',email);
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   currentUser=data.user;await afterLogin();
+  }
+ }catch(e){message('authMessage',e.message||'कुछ गलत हुआ।','error')}
+ finally{el('authButton').disabled=false}
+}
+async function verifyEmailOtp(){
+ const email=sessionStorage.getItem('skdc_pending_email')||el('email').value.trim().toLowerCase(),token=el('otp').value.trim();
+ if(!token){message('authMessage','Email OTP भरें।','error');return}
+ try{const {data,error}=await db.auth.verifyOtp({email,token,type:'signup'});if(error)throw error;sessionStorage.removeItem('skdc_pending_email');currentUser=data.user;await afterLogin()}catch(e){message('authMessage',e.message||'OTP Verify नहीं हुआ।','error')}
+}
+async function afterLogin(){
+ if(!currentUser){const {data}=await db.auth.getUser();currentUser=data.user}
+ if(!currentUser)return;
+ const {data,error}=await db.from('customer_profiles').select('user_id,customer_number,full_name,mobile,referral_code,referred_by_user_id').eq('user_id',currentUser.id).single();
+ if(error)throw new Error('Customer Profile नहीं मिला। कृपया थोड़ी देर बाद दोबारा Login करें।');
+ profile=data;
+ el('authArea').classList.add('hidden');el('dashboard').classList.remove('hidden');
+ el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
+ el('customerNumber').textContent='Customer ID: '+profile.customer_number;
+ el('myReferralCode').textContent=profile.referral_code;
+ await Promise.all([loadBalances(),loadApplications(),loadFamily(),loadReferrals()]);
+}
+async function loadBalances(){
+ const {data}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins').eq('customer_user_id',currentUser.id).maybeSingle();
+ el('purchasedCoins').textContent=data?.purchased_coins??0;el('promoCoins').textContent=data?.promotional_coins??0;
+}
+async function loadApplications(){
+ const {data,error}=await db.from('applications').select('application_number,service,status,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
+ const box=el('applicationList');if(error){box.textContent='आवेदन लोड नहीं हो सके।';return}
+ el('appCount').textContent=(data||[]).length;
+ box.innerHTML='';
+ if(!data?.length){box.textContent='अभी कोई Account-linked Application नहीं है।';return}
+ data.forEach(a=>{const d=document.createElement('div');d.className='item';const b=document.createElement('b');b.textContent=a.service;const s=document.createElement('small');s.textContent='आवेदन: '+a.application_number+' • '+a.status+' • '+new Date(a.created_at).toLocaleDateString('hi-IN');d.append(b,document.createElement('br'),s);box.append(d)})
+}
+async function loadFamily(){
+ const {data,error}=await db.from('customer_family_profiles').select('id,full_name,relationship,date_of_birth').eq('customer_user_id',currentUser.id).order('created_at');
+ const box=el('familyList');box.innerHTML='';
+ if(error){box.textContent='Family profiles लोड नहीं हुए।';return}
+ if(!data?.length){box.textContent='अभी कोई सदस्य नहीं जोड़ा गया।';return}
+ data.forEach(f=>{const d=document.createElement('div');d.className='item';const t=document.createElement('b');t.textContent=f.full_name;const s=document.createElement('small');s.textContent=' • '+(f.relationship||'परिवार')+(f.date_of_birth?' • '+f.date_of_birth:'');const del=document.createElement('button');del.className='secondary';del.textContent='हटाएँ';del.onclick=()=>deleteFamily(f.id);d.append(t,s,del);box.append(d)})
+}
+async function addFamily(){
+ const full_name=el('familyName').value.trim();if(full_name.length<2){alert('सदस्य का नाम भरें।');return}
+ const {error}=await db.from('customer_family_profiles').insert({customer_user_id:currentUser.id,full_name,relationship:el('familyRelation').value.trim()||null,date_of_birth:el('familyDob').value||null});
+ if(error){alert(error.message);return}el('familyName').value='';el('familyRelation').value='';el('familyDob').value='';await loadFamily()
+}
+async function deleteFamily(id){if(!confirm('इस Family Profile को हटाएँ?'))return;const {error}=await db.from('customer_family_profiles').delete().eq('id',id);if(error)alert(error.message);else await loadFamily()}
+async function loadReferrals(){
+ const {data,error}=await db.from('customer_referrals').select('id,status,reward_coins,created_at').eq('referrer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
+ const box=el('referralList');box.innerHTML='';if(error){box.textContent='Referral History लोड नहीं हुई।';return}
+ if(!data?.length){box.textContent='अभी कोई Referral नहीं है।';return}
+ data.forEach(r=>{const d=document.createElement('div');d.className='item';const b=document.createElement('b');b.textContent='Status: '+r.status;const s=document.createElement('small');s.textContent=' • Coins: '+r.reward_coins+' • '+new Date(r.created_at).toLocaleDateString('hi-IN');d.append(b,s);box.append(d)})
+}
+async function applyReferral(){
+ const code=el('applyReferralCode').value.trim().toUpperCase();if(!code){message('referralMessage','Referral Code भरें।','error');return}
+ const {data,error}=await db.rpc('apply_customer_referral_code',{p_referral_code:code});
+ if(error){message('referralMessage',error.message,'error');return}
+ message('referralMessage','Referral Code सफलतापूर्वक लागू हो गया। Admin Verification के बाद reward मिलेगा।','ok');el('applyReferralCode').disabled=true;await loadReferrals()
+}
+async function copyReferral(){try{await navigator.clipboard.writeText(profile.referral_code);alert('Referral Code Copy हो गया।')}catch(e){alert('आपका Referral Code: '+profile.referral_code)}}
+function shareReferral(){const text='SK Digital Cyber Cafe पर जुड़ें। मेरा Referral Code: '+profile.referral_code;const url='https://wa.me/?text='+encodeURIComponent(text);window.open(url,'_blank','noopener')}
+async function signOut(){await db.auth.signOut();currentUser=null;profile=null;el('dashboard').classList.add('hidden');el('authArea').classList.remove('hidden');setMode('login')}
+(async()=>{const {data}=await db.auth.getSession();if(data.session){currentUser=data.session.user;try{await afterLogin()}catch(e){message('authMessage',e.message,'error')}}})();
+</script></body></html>
