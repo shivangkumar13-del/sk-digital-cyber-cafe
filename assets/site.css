@@ -118,3 +118,12 @@ body.sk-admin-page,body.sk-staff-page,body.sk-report-page{background:var(--sk-bg
 .sk-customer-page .scheme-side-card strong{color:var(--sk-blue)!important}
 .sk-customer-page .scheme-side-card p{color:var(--sk-muted)!important}
 .sk-customer-page footer{color:var(--sk-muted)}
+
+.sk-customer-page .hero{background:linear-gradient(120deg,#edf3ff,#f5f1ff)!important;border:1px solid #dfe7fb!important;box-shadow:none!important}
+.sk-customer-page .hero h2{color:var(--sk-blue)!important}
+.sk-customer-page .hero p{color:var(--sk-muted)!important}
+.sk-customer-page .token-box{background:#f3f6ff!important;border-color:#9aafe8!important}
+.sk-customer-page .token-value{color:var(--sk-blue)!important}
+.sk-customer-page .status-pill{background:#fff2d8!important;color:#805514!important}
+.sk-customer-page .upload-box{border-color:#c9d5ef!important;background:#f8faff}
+.sk-customer-page footer{color:var(--sk-muted)!important}
