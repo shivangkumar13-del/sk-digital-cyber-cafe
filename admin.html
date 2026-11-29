@@ -531,7 +531,16 @@ th {
     <label>Terms</label><textarea id="refRewardTerms" maxlength="1000"></textarea>
     <p class="small">Reward तभी मिलेगा जब नया Customer अपना पहला Application जमा करे और Admin उसे Verify करे। Coins Promotional हैं; रुपये या Withdrawable Cash नहीं हैं।</p>
     <button class="green" onclick="saveReferralSettings()">Settings Save करें</button></div>
-  <div class="card"><h3>Customer Referral History</h3><div class="table-wrap"><table><thead><tr><th>Referrer</th><th>New Customer</th><th>Referral Code</th><th>Application</th><th>Status</th><th>Reward</th><th>Action</th></tr></thead><tbody id="referralAdminRows"><tr><td colspan="7">Loading...</td></tr></tbody></table></div></div>
+  <div class="card"><h3>🪙 Customer Coin Wallet</h3>
+<p class="small">यहाँ से केवल Free / Promotional Coins दिए जा सकते हैं। Purchased Coins सिर्फ verified payment के बाद payment workflow से credit होंगे। Coins को रुपये में बदलने या withdraw करने की सुविधा नहीं है।</p>
+<label>Customer चुनें</label><select id="coinGrantCustomer"><option value="">Customer चुनें</option></select>
+<label>Promotional Coins</label><input id="coinGrantAmount" type="number" min="1" max="100000" step="1" placeholder="जैसे 50">
+<label>कारण</label><input id="coinGrantReason" maxlength="200" placeholder="जैसे Festival Bonus / Service Offer">
+<button class="green" onclick="adminGrantPromotionalCoins()">Free Coins दें</button>
+<div id="coinGrantMessage" class="small" style="margin-top:8px"></div>
+</div>
+<div class="card"><h3>Recent Coin Transactions</h3><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Coin Type</th><th>Amount</th><th>Reason</th><th>Date</th></tr></thead><tbody id="coinLedgerAdminRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div></div>
+<div class="card"><h3>Customer Referral History</h3><div class="table-wrap"><table><thead><tr><th>Referrer</th><th>New Customer</th><th>Referral Code</th><th>Application</th><th>Status</th><th>Reward</th><th>Action</th></tr></thead><tbody id="referralAdminRows"><tr><td colspan="7">Loading...</td></tr></tbody></table></div></div>
 </section>
 <!-- DOCUMENTS SECTION -->
 <section id="documents" class="section">
@@ -2105,8 +2114,38 @@ document.addEventListener('DOMContentLoaded', () => {
   checkAdminSession();
 });
 
+async function loadCoinAdmin(){
+ const select=document.getElementById('coinGrantCustomer');
+ const [customers,ledger]=await Promise.all([
+  db.from('customer_profiles').select('user_id,full_name,customer_number').order('full_name').limit(1000),
+  db.from('customer_coin_ledger').select('id,customer_user_id,coin_type,amount,reason,created_at,customer_profiles!customer_coin_ledger_customer_user_id_fkey(full_name,customer_number)').order('created_at',{ascending:false}).limit(100)
+ ]);
+ if(customers.error){document.getElementById('coinGrantMessage').textContent='Customer list: '+customers.error.message}
+ else{
+  const previous=select.value;select.innerHTML='<option value="">Customer चुनें</option>';
+  (customers.data||[]).forEach(c=>{const o=document.createElement('option');o.value=c.user_id;o.textContent=(c.full_name||'Customer')+' — '+(c.customer_number||'');select.append(o)});
+  if(previous)select.value=previous;
+ }
+ const host=document.getElementById('coinLedgerAdminRows');
+ if(ledger.error){host.innerHTML='<tr><td colspan="5">'+safe(ledger.error.message)+'</td></tr>';return}
+ host.innerHTML=(ledger.data||[]).map(r=>'<tr><td>'+safe((r.customer_profiles?.full_name||'Customer')+' / '+(r.customer_profiles?.customer_number||''))+'</td><td>'+safe(r.coin_type)+'</td><td>'+Number(r.amount)+'</td><td>'+safe(r.reason)+'</td><td>'+safe(formatDate(r.created_at))+'</td></tr>').join('')||'<tr><td colspan="5">अभी कोई Coin Transaction नहीं है।</td></tr>';
+}
+async function adminGrantPromotionalCoins(){
+ const customer=document.getElementById('coinGrantCustomer').value;
+ const amount=Number(document.getElementById('coinGrantAmount').value);
+ const reason=document.getElementById('coinGrantReason').value.trim();
+ const host=document.getElementById('coinGrantMessage');
+ if(!customer||!Number.isInteger(amount)||amount<1||amount>100000||reason.length<3){host.textContent='Customer, 1 से 100000 Coins और कारण सही भरें।';return}
+ if(!confirm('इस Customer को '+amount+' Free / Promotional Coins देना चाहते हैं?'))return;
+ const {data,error}=await db.rpc('admin_grant_customer_promotional_coins',{p_customer_user_id:customer,p_amount:amount,p_reason:reason,p_request_id:crypto.randomUUID()});
+ if(error){host.textContent='Coins नहीं दिए गए: '+error.message;return}
+ host.textContent=data?.credited?amount+' Promotional Coins सफलतापूर्वक दिए गए।':(data?.message||'Request पूरी हुई।');
+ if(data?.credited){document.getElementById('coinGrantAmount').value='';document.getElementById('coinGrantReason').value='';await loadCoinAdmin()}
+}
+
 /* CUSTOMER REFERRAL ADMIN */
 async function loadReferralAdmin() {
+  await loadCoinAdmin();
   const host = document.getElementById('referralAdminRows');
   host.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
   const [settingsResult, referralsResult] = await Promise.all([
