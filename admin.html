@@ -342,6 +342,7 @@ th {
   <button onclick="showSection('documents',this)">Documents</button>
   <button onclick="showSection('services',this)">Services</button>
   <button onclick="showSection('payments',this)">Payments</button>
+  <button onclick="showSection('customerPayouts',this)">Customer Payouts</button>
   <button onclick="showSection('chat',this)">Customer Chat</button>
   <button onclick="showSection('staffChat',this)">💬 Staff Chat</button>
   <button onclick="showSection('settings',this)">Settings</button>
@@ -652,6 +653,12 @@ th {
 </section>
 
 
+<!-- CUSTOMER PAYOUTS -->
+<section id="customerPayouts" class="section">
+ <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER PAYOUT MANAGEMENT</span><h2>🏦 Customer Payment Requests</h2><p class="small">Customer द्वारा दिए गए Bank / UPI विवरण और भुगतान अनुरोध। Staff को यह जानकारी उपलब्ध नहीं होगी।</p></div><button class="light" onclick="loadCustomerPayoutRequests()">↻ Refresh</button></div>
+ <div class="card"><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Amount</th><th>Bank / UPI Details</th><th>Status</th><th>Request Date</th><th>Admin Action</th></tr></thead><tbody id="customerPayoutRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div></div>
+</section>
+
 <!-- CUSTOMER SUPPORT CHAT -->
 <section id="chat" class="section">
  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER SUPPORT</span><h2>💬 Customer Chat Inbox</h2><p class="small">Homepage से आने वाले ग्राहकों के संदेश यहाँ मिलेंगे। बातचीत Staff को Assign कर सकते हैं।</p></div><button class="light" onclick="loadCustomerChats()">↻ Refresh</button></div>
@@ -829,6 +836,7 @@ function showSection(id, button) {
     loadStaff();
     loadPayments();
   }
+  if (id === 'customerPayouts') loadCustomerPayoutRequests();
   if (id === 'chat') loadCustomerChats();
   if (id === 'staffChat') loadStaffChat();
   if (id === 'settings') loadSettings();
@@ -1780,6 +1788,36 @@ async function addStaffPayment() {
   loadPayments();
 }
 
+
+
+/* CUSTOMER PAYOUT REQUESTS */
+async function loadCustomerPayoutRequests(){
+ const host=document.getElementById('customerPayoutRows');
+ const {data,error}=await db.from('customer_payout_requests').select('id,customer_user_id,amount,customer_note,status,admin_note,transaction_reference,created_at,processed_at,customer_profiles!customer_payout_requests_customer_user_id_fkey(full_name,mobile,customer_number),customer_payout_methods!customer_payout_requests_payout_method_id_fkey(method_type,account_holder_name,upi_id,bank_name,account_number,ifsc_code)').order('created_at',{ascending:false}).limit(100);
+ if(error){host.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';return}
+ host.innerHTML=(data||[]).map(r=>{
+  const p=r.customer_profiles||{},m=r.customer_payout_methods||{};
+  const detail=m.method_type==='UPI'?'UPI: '+safe(m.upi_id||'-'):'Bank: '+safe(m.bank_name||'-')+'<br>A/C: <span id="payout-acct-'+r.id+'" data-account="'+safe(m.account_number||'')+'">****'+safe(String(m.account_number||'').slice(-4))+'</span> <button class="light" type="button" onclick="revealPayoutAccount(\''+r.id+'\')">Show</button><br>IFSC: '+safe(m.ifsc_code||'-');
+  const actions=r.status==='Paid'||r.status==='Rejected'||r.status==='Cancelled'?safe(r.transaction_reference||r.admin_note||'—'):'<button type="button" onclick="adminPayoutAction(\''+r.id+'\',\'Approved\')">Approve</button> <button type="button" onclick="adminPayoutAction(\''+r.id+'\',\'Paid\')">Mark Paid</button> <button class="light" type="button" onclick="adminPayoutAction(\''+r.id+'\',\'Rejected\')">Reject</button>';
+  return '<tr><td><b>'+safe(p.full_name||'Customer')+'</b><br>'+safe(p.customer_number||'')+'<br>'+safe(p.mobile||'')+'</td><td>₹'+Number(r.amount).toFixed(2)+'</td><td>'+safe(m.account_holder_name||'')+'<br>'+detail+'</td><td>'+safe(r.status)+'</td><td>'+formatDate(r.created_at)+'</td><td>'+actions+(r.admin_note?'<br><small>'+safe(r.admin_note)+'</small>':'')+'</td></tr>';
+ }).join('')||'<tr><td colspan="6">No customer payout requests</td></tr>';
+}
+function revealPayoutAccount(id){
+ const node=document.getElementById('payout-acct-'+id);if(!node)return;
+ node.textContent=node.dataset.revealed==='yes'?'****'+node.dataset.account.slice(-4):node.dataset.account;
+ node.dataset.revealed=node.dataset.revealed==='yes'?'no':'yes';
+}
+async function adminPayoutAction(id,status){
+ let transaction_reference=null,admin_note=null;
+ if(status==='Paid'){transaction_reference=prompt('बैंक / UPI से भुगतान भेजने के बाद Transaction Reference / UTR दर्ज करें:');if(!transaction_reference||!transaction_reference.trim()){alert('भुगतान का वास्तविक UTR / Reference जरूरी है।');return}}
+ else if(status==='Rejected'){admin_note=prompt('Reject करने का कारण (वैकल्पिक):')||null}
+ const {data:userData}=await db.auth.getUser();if(!userData.user){alert('Admin session नहीं मिला।');return}
+ const patch={status,admin_note,processed_by:userData.user.id,updated_at:new Date().toISOString()};
+ if(status==='Paid'){patch.transaction_reference=transaction_reference.trim();patch.processed_at=new Date().toISOString()}else{patch.transaction_reference=null;patch.processed_at=null}
+ const {error}=await db.from('customer_payout_requests').update(patch).eq('id',id);
+ if(error){alert('Update नहीं हुआ: '+error.message);return}
+ alert(status==='Paid'?'Paid status save हुआ। बैंक/UPI transfer आपने अलग से भेजा होना चाहिए।':'Request '+status+' हो गई।');await loadCustomerPayoutRequests();
+}
 
 /* CHAT */
 
