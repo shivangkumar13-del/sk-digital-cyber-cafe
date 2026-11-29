@@ -56,13 +56,13 @@ a{color:var(--blue);text-decoration:none;font-weight:700}.btn,button{border:0;bo
 </section>
 <section class="card">
 <h2>💳 Purchased Coins खरीदें</h2>
-<p class="note">Admin द्वारा सेट किए गए UPI/Bank विवरण पर भुगतान करें। फिर UTR/Transaction ID जमा करें। Admin अपने बैंक/UPI रिकॉर्ड में भुगतान मिलाने के बाद ही Purchased Coins जारी करेगा। Screenshot अकेले भुगतान का प्रमाण नहीं है।</p>
+<p class="note">Admin द्वारा सेट किए गए UPI/Bank विवरण पर भुगतान करें। फिर UTR/Transaction ID जमा करें। Admin अपने बैंक/UPI रिकॉर्ड में भुगतान मिलाने के बाद ही Purchased Coins जारी करेगा। Screenshot अकेले भुगतान का प्रमाण नहीं है। Coins की अंतिम संख्या Admin भुगतान देखकर Confirm करेगा।</p>
 <div id="coinPaymentDestination" class="list">Payment Details लोड हो रहे हैं...</div>
 <div class="field"><label>आपने कितना भुगतान किया? (₹)</label><input id="coinPurchaseAmount" type="number" min="1" max="1000000" step="0.01" placeholder="जैसे 100"></div>
 <div class="field"><label>कितने Coins चाहिए?</label><input id="coinPurchaseRequestedCoins" type="number" min="1" max="1000000" step="1" placeholder="जैसे 100"></div>
 <div class="field"><label>UPI UTR / Transaction ID</label><input id="coinPurchaseUtr" maxlength="100" placeholder="Payment के बाद मिला UTR / Ref No."></div>
 <div class="field"><label>नोट (वैकल्पिक)</label><textarea id="coinPurchaseNote" maxlength="500" placeholder="यदि कोई जानकारी देनी हो"></textarea></div>
-<button onclick="submitCoinPurchaseRequest()">Payment Verification Request भेजें</button>
+<button id="coinPurchaseSubmitBtn" disabled onclick="submitCoinPurchaseRequest()">Payment Verification Request भेजें</button>
 <div id="coinPurchaseMessage" class="msg"></div>
 <h3>मेरी Coin Purchase Requests</h3><div id="coinPurchaseHistory" class="list">लोड हो रहा है...</div>
 </section>
@@ -157,10 +157,13 @@ async function afterLogin(){
 }
 async function loadCoinPurchasePaymentDetails(){
  const host=el('coinPaymentDestination');host.innerHTML='';
+ const submit=el('coinPurchaseSubmitBtn');submit.disabled=true;
  const {data,error}=await db.from('payment_settings').select('method,display_name,upi_id,bank_name,account_name,account_number,ifsc').eq('active',true).order('method').limit(5);
  if(error){host.textContent='Payment Details लोड नहीं हुए: '+error.message;return}
- if(!data?.length){host.textContent='अभी Admin ने Payment Details चालू नहीं किए हैं। कृपया बाद में देखें।';return}
- data.forEach(p=>{
+ const valid=(data||[]).filter(p=>p.upi_id||((p.account_number||'').length>=6&&p.ifsc));
+ if(!valid.length){host.textContent='अभी Admin ने Payment Details चालू नहीं किए हैं। कृपया बाद में देखें।';return}
+ submit.disabled=false;
+ valid.forEach(p=>{
   const item=document.createElement('div');item.className='item';
   const title=document.createElement('b');title.textContent=p.display_name||p.method||'Payment';
   const details=document.createElement('div');
