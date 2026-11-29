@@ -1467,22 +1467,19 @@ function filterDocuments() {
 async function loadStaff() {
   const host = document.getElementById('staffRows');
   const select = document.getElementById('paymentStaff');
-  const { data, error } = await db.from('staff_profiles').select('*').order('staff_name');
+  const { data, error } = await db.from('staff_profiles')
+    .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions')
+    .order('staff_name');
   if (error) {
     host.innerHTML = `<tr><td colspan="6">${safe(error.message)}</td></tr>`;
     return;
   }
-  const { data: requests } = await db.from('staff_requests').select('full_name,email,mobile,status');
-  const requestRows = requests || [];
-  allStaff = (data || []).map(s => {
-    const match = requestRows.find(r => r.email && r.full_name === s.staff_name && r.status === 'Approved');
-    return { ...s, login_email: match?.email || '', mobile: s.mobile || requestRows.find(r => r.full_name === s.staff_name)?.mobile || '' };
-  });
+  allStaff = (data || []).map(s => ({ ...s, login_email: (s.login_email || '').trim().toLowerCase() }));
   host.innerHTML = allStaff.map(s => `
     <tr>
-      <td><b>${safe(s.staff_name || s.full_name || '-')}</b></td>
+      <td><b>${safe(s.staff_name || '-')}</b></td>
       <td>${safe(s.staff_code || '-')}</td>
-      <td>${safe(s.login_email || 'Registration email unavailable')}</td>
+      <td>${safe(s.login_email || 'Login email unavailable')}</td>
       <td>${safe(s.mobile || '-')}</td>
       <td><span class="badge">${s.active ? 'Active' : 'Inactive'}</span></td>
       <td>
