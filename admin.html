@@ -339,6 +339,7 @@ th {
   <button onclick="showSection('staff',this)">Staff</button>
   <button onclick="showSection('customers',this)">Customers</button>
   <button onclick="showSection('referrals',this)">🎁 Referrals & Coins</button>
+  <button onclick="showSection('cashWallet',this)">💰 Customer Wallet</button>
   <button onclick="showSection('documents',this)">Documents</button>
   <button onclick="showSection('services',this)">Services</button>
   <button onclick="showSection('payments',this)">Payments</button>
@@ -564,6 +565,7 @@ th {
 </div>
 <div class="card"><h3>Customer Referral History</h3><div class="table-wrap"><table><thead><tr><th>Referrer</th><th>New Customer</th><th>Referral Code</th><th>Application</th><th>Status</th><th>Reward</th><th>Action</th></tr></thead><tbody id="referralAdminRows"><tr><td colspan="7">Loading...</td></tr></tbody></table></div></div>
 </section>
+<section id="cashWallet" class="section"><h2>💰 Customer INR Wallet</h2><p class="small">UTR को अपने बैंक/UPI खाते में Verify करने के बाद ही Add Money approve करें।</p><div class="card"><h3>Pending Add Money Requests</h3><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Amount</th><th>UTR</th><th>Date</th><th>Action</th></tr></thead><tbody id="cashWalletRequestRows"></tbody></table></div></div><div class="card"><h3>Wallet Adjustment</h3><label>Customer</label><select id="cashWalletCustomer" onchange="loadSelectedCashWalletAdmin()"><option value="">Customer चुनें</option></select><div id="cashWalletAdminBalance"></div><label>राशि (₹)</label><input id="cashWalletAdjustAmount" type="number" min="0.01" step="0.01"><label>Action</label><select id="cashWalletAdjustDirection"><option value="credit">Credit / Refund</option><option value="debit">Debit</option></select><label>कारण</label><input id="cashWalletAdjustReason" maxlength="200"><button class="green" onclick="adminAdjustCashWallet()">Wallet Adjust करें</button><div id="cashWalletAdjustMessage"></div></div><div class="card"><h3>Recent Wallet Transactions</h3><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Type</th><th>Amount</th><th>Balance After</th><th>Description</th><th>Date</th></tr></thead><tbody id="cashWalletLedgerRows"></tbody></table></div></div></section>
 <!-- DOCUMENTS SECTION -->
 <section id="documents" class="section">
   <h2>Application Documents</h2>
@@ -870,6 +872,7 @@ function showSection(id, button) {
   }
   if (id === 'customers') loadCustomers();
   if (id === 'referrals') loadReferralAdmin();
+  if (id === 'cashWallet') loadCashWalletAdmin();
   if (id === 'documents') loadDocuments();
   if (id === 'services') loadServices();
   if (id === 'payments') {
@@ -1935,6 +1938,18 @@ async function adminPayoutAction(id,status){
  if(error){alert('Update नहीं हुआ: '+error.message);return}
  alert(status==='Paid'?'Paid status save हुआ। बैंक/UPI transfer आपने अलग से भेजा होना चाहिए।':'Request '+status+' हो गई।');await loadCustomerPayoutRequests();
 }
+
+async function loadCashWalletAdmin(){
+ const rh=document.getElementById('cashWalletRequestRows'),lh=document.getElementById('cashWalletLedgerRows'),sel=document.getElementById('cashWalletCustomer');
+ const [r,l,p]=await Promise.all([db.from('customer_wallet_topup_requests').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(100),db.from('customer_wallet_transactions').select('*').order('created_at',{ascending:false}).limit(100),db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('created_at',{ascending:false}).limit(500)]);
+ if(r.error){rh.textContent=r.error.message;return} const profiles=p.data||[],map=new Map(profiles.map(x=>[x.user_id,x]));
+ sel.innerHTML='<option value="">Customer चुनें</option>'+(profiles.map(x=>'<option value="'+safe(x.user_id)+'">'+safe(x.full_name||'Customer')+' · '+safe(x.mobile||x.customer_number||'')+'</option>').join(''));
+ rh.innerHTML=(r.data||[]).map(x=>{const c=map.get(x.customer_user_id)||{};return '<tr><td>'+safe(c.full_name||'Customer')+'<br>'+safe(c.mobile||'')+'</td><td>₹'+Number(x.amount_inr).toFixed(2)+'</td><td>'+safe(x.utr)+'</td><td>'+formatDate(x.created_at)+'</td><td><button onclick="processCashWalletTopup(\''+x.id+'\',\'approve\')">Approve</button> <button class="red" onclick="processCashWalletTopup(\''+x.id+'\',\'reject\')">Reject</button></td></tr>'}).join('')||'<tr><td colspan="5">कोई Pending Request नहीं है।</td></tr>';
+ if(l.error)lh.textContent=l.error.message;else lh.innerHTML=(l.data||[]).map(x=>{const c=map.get(x.customer_user_id)||{};return '<tr><td>'+safe(c.full_name||'Customer')+'</td><td>'+safe(x.transaction_type)+'</td><td>₹'+Number(x.amount_inr).toFixed(2)+'</td><td>₹'+Number(x.balance_after_inr).toFixed(2)+'</td><td>'+safe(x.description)+'</td><td>'+formatDate(x.created_at)+'</td></tr>'}).join('')||'<tr><td colspan="6">अभी कोई Transaction नहीं है।</td></tr>';
+}
+async function processCashWalletTopup(id,action){if(action==='approve'&&!confirm('क्या UTR बैंक/UPI में Verify है?'))return;const note=prompt('Admin Note (वैकल्पिक):')||null;const {error}=await db.rpc('admin_process_customer_wallet_topup',{p_request_id:id,p_action:action,p_admin_note:note});if(error){alert(error.message);return}alert('Request '+action+' हो गई।');await loadCashWalletAdmin()}
+async function loadSelectedCashWalletAdmin(){const id=document.getElementById('cashWalletCustomer').value,host=document.getElementById('cashWalletAdminBalance');if(!id){host.textContent='Customer चुनें';return}const {data,error}=await db.from('customer_wallets').select('balance_inr').eq('customer_user_id',id).maybeSingle();host.textContent=error?error.message:'Balance: ₹'+Number(data?.balance_inr||0).toFixed(2)}
+async function adminAdjustCashWallet(){const id=document.getElementById('cashWalletCustomer').value,amount=Number(document.getElementById('cashWalletAdjustAmount').value),direction=document.getElementById('cashWalletAdjustDirection').value,reason=document.getElementById('cashWalletAdjustReason').value.trim(),host=document.getElementById('cashWalletAdjustMessage');if(!id||!Number.isFinite(amount)||amount<=0||!reason){host.textContent='Customer, राशि और कारण भरें';return}if(!confirm('Wallet adjustment लागू करें?'))return;const {error}=await db.rpc('admin_adjust_customer_wallet',{p_customer_user_id:id,p_amount:amount,p_description:reason,p_direction:direction});if(error){host.textContent=error.message;return}host.textContent='Wallet update सफल';await loadSelectedCashWalletAdmin();await loadCashWalletAdmin()}
 
 /* CHAT */
 
