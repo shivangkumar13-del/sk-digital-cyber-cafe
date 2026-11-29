@@ -272,11 +272,12 @@ function hidePanel(id){
 }
 
 function filterServiceCards(){
-  const query=($('serviceSearch')?.value||'').trim().toLocaleLowerCase('hi-IN');
+  const clean=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\\s\\u200B-\\u200D\\uFEFF]+/g,'').trim();
+  const query=clean($('serviceSearch')?.value);
   const cards=[...document.querySelectorAll('#schemeGrid .scheme-card')];
   let visible=0;
   cards.forEach(card=>{
-    const haystack=(card.dataset.scheme+' '+card.textContent).toLocaleLowerCase('hi-IN');
+    const haystack=clean((card.dataset.scheme||'')+' '+(card.innerText||card.textContent||''));
     const match=!query||haystack.includes(query);
     card.style.display=match?'':'none';
     if(match)visible++;
