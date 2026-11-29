@@ -50,6 +50,11 @@ a{color:var(--blue);text-decoration:none;font-weight:700}.btn,button{border:0;bo
 </div>
 <div class="grid" style="margin-top:16px">
 <section class="card">
+<h2>🪙 Coin Transaction History</h2>
+<p class="note">हर Credit और Debit का पूरा रिकॉर्ड। Purchased Coins और Free / Promotional Coins अलग दिखेंगे। Coins नकद या बैंक बैलेंस नहीं हैं।</p>
+<div id="coinHistoryList" class="list">लोड हो रहा है...</div>
+</section>
+<section class="card">
 <h2>🏦 Bank / UPI Details & Payout</h2>
 <p class="note">अपना सही बैंक खाता या UPI ID जोड़ें। Admin द्वारा जाँच के बाद ही भुगतान भेजा जाएगा। यह सुविधा Coins को रुपये में बदलने या Coins withdrawal करने के लिए नहीं है।</p>
 <div class="field"><label>भुगतान का तरीका</label><select id="payoutMethodType" onchange="togglePayoutMethodFields()"><option value="UPI">UPI</option><option value="BANK">Bank NEFT / IMPS</option></select></div>
@@ -136,8 +141,23 @@ async function afterLogin(){
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
  el('customerNumber').textContent='Customer ID: '+profile.customer_number;
  el('myReferralCode').textContent=profile.referral_code;
- await Promise.all([loadBalances(),loadApplications(),loadFamily(),loadReferrals(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
+ await Promise.all([loadBalances(),loadCoinHistory(),loadApplications(),loadFamily(),loadReferrals(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
 }
+async function loadCoinHistory(){
+ const host=el('coinHistoryList');
+ const {data,error}=await db.from('customer_coin_ledger').select('id,coin_type,amount,reason,reference_type,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
+ host.innerHTML='';
+ if(error){host.textContent='Coin History लोड नहीं हुई: '+error.message;return}
+ if(!data?.length){host.textContent='अभी कोई Coin Transaction नहीं है।';return}
+ data.forEach(row=>{
+  const item=document.createElement('div');item.className='item';
+  const title=document.createElement('b');title.textContent=(row.coin_type==='purchased'?'Purchased':'Free / Promotional')+' Coins: '+(row.amount>0?'+':'')+row.amount;
+  const reason=document.createElement('div');reason.textContent=row.reason;
+  const meta=document.createElement('small');meta.textContent=new Date(row.created_at).toLocaleString('hi-IN');
+  item.append(title,document.createElement('br'),reason,document.createElement('br'),meta);host.append(item);
+ });
+}
+
 async function loadBalances(){
  const {data}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins').eq('customer_user_id',currentUser.id).maybeSingle();
  el('purchasedCoins').textContent=data?.purchased_coins??0;el('promoCoins').textContent=data?.promotional_coins??0;
