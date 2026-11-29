@@ -445,6 +445,9 @@ th {
   <div class="sk-page-intro"><div><span class="sk-eyebrow">TEAM & ACCESS</span><h2>Staff Management</h2><p class="small">नई Registration Requests की जाँच और Staff Accounts प्रबंधित करें।</p></div></div>
 
   <div class="card">
+    <h3>➕ Create Staff Login — Admin Control</h3>
+    <p class="small">Staff Registration का लिंक साझा करें। Staff की Request आने पर Admin यहाँ से Approve करेगा। Login ID registered email होगी और Staff secure invitation link से अपना Password बनाएगा। Password कभी खुले रूप में Dashboard में नहीं दिखेगा।</p>
+    <p><a href="staff-register.html" target="_blank" rel="noopener">Staff Registration खोलें ↗</a></p>
     <h3>Staff Requests</h3>
     <button onclick="loadStaffRequests()">Refresh Requests</button>
     <div id="staffRequestRows">Loading...</div>
@@ -459,10 +462,11 @@ th {
         <thead>
           <tr>
             <th>Staff Name</th>
-            <th>Staff Code</th>
+            <th>Staff ID</th>
+            <th>Login Email / ID</th>
             <th>Mobile</th>
             <th>Status</th>
-            <th>Action</th>
+            <th>Admin Controls</th>
           </tr>
         </thead>
         <tbody id="staffRows">
@@ -1463,39 +1467,41 @@ function filterDocuments() {
 async function loadStaff() {
   const host = document.getElementById('staffRows');
   const select = document.getElementById('paymentStaff');
-
-  const { data, error } = await db.from('staff_profiles')
-    .select('*')
-    .order('staff_name');
-
+  const { data, error } = await db.from('staff_profiles').select('*').order('staff_name');
   if (error) {
-    host.innerHTML =
-      `<tr><td colspan="5">${safe(error.message)}</td></tr>`;
+    host.innerHTML = `<tr><td colspan="6">${safe(error.message)}</td></tr>`;
     return;
   }
-
-  allStaff = data || [];
-
+  const { data: requests } = await db.from('staff_requests').select('full_name,email,mobile,status');
+  const requestRows = requests || [];
+  allStaff = (data || []).map(s => {
+    const match = requestRows.find(r => r.email && r.full_name === s.staff_name && r.status === 'Approved');
+    return { ...s, login_email: match?.email || '', mobile: s.mobile || requestRows.find(r => r.full_name === s.staff_name)?.mobile || '' };
+  });
   host.innerHTML = allStaff.map(s => `
     <tr>
-      <td>${safe(s.staff_name || s.full_name || '-')}</td>
+      <td><b>${safe(s.staff_name || s.full_name || '-')}</b></td>
       <td>${safe(s.staff_code || '-')}</td>
+      <td>${safe(s.login_email || 'Registration email unavailable')}</td>
       <td>${safe(s.mobile || '-')}</td>
-      <td>${s.active ? 'Active' : 'Inactive'}</td>
+      <td><span class="badge">${s.active ? 'Active' : 'Inactive'}</span></td>
       <td>
-        <button class="orange" onclick="toggleStaff('${safe(s.user_id)}',${!!s.active})">
-          ${s.active ? 'Deactivate' : 'Activate'}
-        </button>
+        ${s.login_email ? `<button class="light" onclick="sendStaffPasswordReset('${safe(s.login_email)}')">Reset Password</button>` : ''}
+        <button class="orange" onclick="toggleStaff('${safe(s.user_id)}',${!!s.active})">${s.active ? 'Deactivate' : 'Activate'}</button>
       </td>
     </tr>
-  `).join('') || '<tr><td colspan="5">No Staff</td></tr>';
+  `).join('') || '<tr><td colspan="6">No Staff</td></tr>';
+  if (select) select.innerHTML = '<option value="">Staff चुनें</option>' +
+    allStaff.filter(s => s.active).map(s => `<option value="${safe(s.user_id)}">${safe(s.staff_name || s.staff_code || 'Staff')}</option>`).join('');
+}
 
-  if (select) {
-    select.innerHTML = '<option value="">Staff चुनें</option>' +
-      allStaff.filter(s => s.active).map(s =>
-        `<option value="${safe(s.user_id)}">${safe(s.staff_name || s.staff_code || 'Staff')}</option>`
-      ).join('');
-  }
+async function sendStaffPasswordReset(email) {
+  if (!email || !confirm('Is Staff ke registered email par secure password reset link bhejna hai?')) return;
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + '/staff.html'
+  });
+  if (error) { msg('Password reset link nahi bheja gaya: ' + error.message); return; }
+  msg('Password reset link registered email par bhej diya gaya.');
 }
 
 async function toggleStaff(id, active) {
@@ -1534,7 +1540,7 @@ async function loadStaffRequests() {
       <p class="small">Request: ${formatDate(r.created_at)}</p>
       ${r.status === 'Pending' ? `<div class="sk-request-actions"><button class="green" onclick="reviewStaffRequest('${safe(r.id)}','Approved')">✓ Approve & Invite</button><button class="red" onclick="reviewStaffRequest('${safe(r.id)}','Rejected')">Reject</button></div>` : ''}
     </div>
-  `).join('') || 'कोई Registration Request नहीं है।';
+  `).join('') || 'कोई Registration Request नहीं है।<br><span class="small">नया Staff जोड़ने के लिए Staff Registration पेज का लिंक साझा करें। Request आने पर यहाँ से Approve करके Login Invitation भेजें।</span>';
 }
 
 async function reviewStaffRequest(id, status) {
