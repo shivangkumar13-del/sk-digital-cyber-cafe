@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -5,49 +6,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SK Digital Cyber Cafe - Customer Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-:root{
- --purple:#6927c8;--orange:#ff7b18;--green:#159957;
- --dark:#21152f;--muted:#746b80;--line:#eadff4;
-}
-body{
- margin:0;font-family:Arial,sans-serif;color:var(--dark);
- background:linear-gradient(135deg,#fff4e6,#f4eaff,#e8fff2);
- background-size:220% 220%;animation:bgMove 22s ease infinite;
- min-height:100vh;
-}
+:root{--purple:#6927c8;--orange:#ff7b18;--green:#159957;--dark:#21152f;--muted:#746b80;--line:#eadff4}
+body{margin:0;font-family:Arial,sans-serif;color:var(--dark);background:linear-gradient(135deg,#fff4e6,#f4eaff,#e8fff2);background-size:220% 220%;animation:bgMove 22s ease infinite;min-height:100vh}
 @keyframes bgMove{50%{background-position:100% 100%}}
-header{
- padding:25px 15px;text-align:center;color:white;
- background:linear-gradient(110deg,#ff7b18,#7928c8,#159957);
- box-shadow:0 7px 25px #35104d30;
-}
+header{padding:25px 15px;text-align:center;color:white;background:linear-gradient(110deg,#ff7b18,#7928c8,#159957);box-shadow:0 7px 25px #35104d30}
 header h1{margin:0;font-size:25px}
 header p{margin:8px 0 0;font-size:13px}
 .container{max-width:1100px;margin:22px auto;padding:0 13px}
-.panel{
- background:#fff;border:1px solid #ffffffb5;border-radius:19px;
- padding:21px;margin-bottom:18px;
- box-shadow:0 9px 28px #35104d12;
-}
+.panel{background:#fff;border:1px solid #ffffffb5;border-radius:19px;padding:21px;margin-bottom:18px;box-shadow:0 9px 28px #35104d12}
 h2{font-size:20px;color:var(--purple);margin:0 0 15px}
 h3{font-size:17px;color:var(--purple);margin:0 0 12px}
 p{line-height:1.55}
 .small{font-size:12px;color:var(--muted);line-height:1.6}
 label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
-input,select,textarea{
- width:100%;padding:13px;border:1px solid var(--line);
- border-radius:10px;font-size:15px;background:#fff;color:#292033;
-}
+input,select,textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;color:#292033}
 textarea{min-height:85px;resize:vertical}
-button{
- border:0;border-radius:11px;padding:12px 17px;
- background:linear-gradient(100deg,var(--orange),#d64d9c);
- color:white;font-size:14px;font-weight:bold;cursor:pointer;
- transition:.2s;
-}
+button{border:0;border-radius:11px;padding:12px 17px;background:linear-gradient(100deg,var(--orange),#d64d9c);color:white;font-size:14px;font-weight:bold;cursor:pointer;transition:.2s}
 button:hover{transform:translateY(-2px);filter:brightness(1.05)}
 button:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .btn-purple{background:linear-gradient(100deg,#6927c8,#a24ee8)}
@@ -58,72 +34,33 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .error{background:#ffe8e8;color:#a40000}
 .success{background:#e4ffed;color:#08733b}
 .info{background:#eee8ff;color:#54219b}
-.hero{
- padding:23px;border-radius:18px;color:white;
- background:linear-gradient(120deg,#28134d,#7027c9,#ed7b26);
- overflow:hidden;position:relative;
-}
+.hero{padding:23px;border-radius:18px;color:white;background:linear-gradient(120deg,#28134d,#7027c9,#ed7b26);overflow:hidden;position:relative}
 .hero h2{color:white;font-size:23px;margin-bottom:8px}
 .hero p{font-size:14px;max-width:700px}
-.hero-tag{
- display:inline-block;background:#ffffff25;border:1px solid #ffffff55;
- border-radius:30px;padding:7px 12px;font-size:12px;
-}
-.scheme-grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
- gap:13px;margin-top:15px;
-}
-.scheme-card{
- border:1px solid var(--line);border-radius:15px;padding:16px;
- background:linear-gradient(145deg,#fff,#fcf8ff);
- transition:.22s;cursor:pointer;position:relative;overflow:hidden;
-}
-.scheme-card:hover,.scheme-card.selected{
- transform:translateY(-3px);border-color:#9c61df;
- box-shadow:0 9px 22px #6927c822;
-}
+.hero-tag{display:inline-block;background:#ffffff25;border:1px solid #ffffff55;border-radius:30px;padding:7px 12px;font-size:12px}
+.scheme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin-top:15px}
+.scheme-card{border:1px solid var(--line);border-radius:15px;padding:16px;background:linear-gradient(145deg,#fff,#fcf8ff);transition:.22s;cursor:pointer;position:relative;overflow:hidden}
+.scheme-card:hover,.scheme-card.selected{transform:translateY(-3px);border-color:#9c61df;box-shadow:0 9px 22px #6927c822}
 .scheme-card.selected{outline:2px solid #8a43d1}
 .scheme-icon{font-size:30px;margin-bottom:9px}
 .scheme-card strong{display:block;color:#6927c8;margin-bottom:7px}
 .scheme-card p{font-size:12px;color:var(--muted);margin:0 0 12px}
 .scheme-card button{width:100%;padding:10px}
-.details-grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
- gap:12px;
-}
-.detail{
- background:#faf7ff;border:1px solid var(--line);
- border-radius:12px;padding:13px;
-}
+.details-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.detail{background:#faf7ff;border:1px solid var(--line);border-radius:12px;padding:13px}
 .detail b{display:block;color:#6927c8;font-size:13px;margin-bottom:6px}
 .detail span{font-size:13px;line-height:1.5}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1}
-.token-box{
- background:#f5efff;border:1px dashed #8d50ce;
- border-radius:13px;padding:15px;word-break:break-all;
-}
+.token-box{background:#f5efff;border:1px dashed #8d50ce;border-radius:13px;padding:15px;word-break:break-all}
 .token-value{font-weight:bold;color:#4f168e;font-size:16px}
-.status-pill{
- display:inline-block;border-radius:30px;padding:6px 11px;
- background:#fff0d7;color:#8b5200;font-size:12px;font-weight:bold;
-}
-hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.status-pill{display:inline-block;border-radius:30px;padding:6px 11px;background:#fff0d7;color:#8b5200;font-size:12px;font-weight:bold}
+.upload-box{border:1px dashed #9c61df;background:#faf7ff;border-radius:13px;padding:16px;margin-top:12px}
 footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
-@media(max-width:550px){
- header h1{font-size:20px}
- .panel{padding:16px}
- .hero{padding:18px}
- .hero h2{font-size:20px}
- .row{display:block}
- .row button{width:100%;margin-top:8px}
-}
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation:none!important;transition:none!important}
-}
+@media(max-width:550px){header h1{font-size:20px}.panel{padding:16px}.hero{padding:18px}.hero h2{font-size:20px}.row{display:block}.row button{width:100%;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
 <header>
  <h1>🌟 SK Digital Cyber Cafe</h1>
@@ -131,249 +68,311 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 </header>
 
 <main class="container">
+<section class="hero">
+ <span class="hero-tag">WELCOME TO CUSTOMER PORTAL</span>
+ <h2>आपका आवेदन, अब आसान और सुरक्षित</h2>
+ <p>योजना चुनें, अपनी जानकारी भरें और आवेदन जमा करें। बिना Customer Login के अपने Secret Tracking Token से आवेदन की स्थिति देखें और जरूरी दस्तावेज जमा करें।</p>
+</section>
 
- <section class="hero">
-  <span class="hero-tag">WELCOME TO CUSTOMER PORTAL</span>
-  <h2>आपका आवेदन, अब आसान और सुरक्षित</h2>
-  <p>योजना चुनें, अपनी जानकारी भरें और आवेदन जमा करें।
-  बिना Customer Login के अपने Secret Tracking Token से आवेदन की स्थिति देखें।</p>
- </section>
-
- <!-- SCHEME SELECTION -->
- <section class="panel">
-  <h2>🏛️ सरकारी योजना / सेवा चुनें</h2>
-  <p class="small">किसी योजना पर क्लिक करके उसकी उपलब्ध जानकारी देखें। पात्रता और सहायता राशि की अंतिम पुष्टि संबंधित सरकारी विभाग से होगी।</p>
-
-  <div class="scheme-grid" id="schemeGrid">
-
-   <div class="scheme-card" data-scheme="PM आवास योजना ग्रामीण">
-    <div class="scheme-icon">🏠</div>
-    <strong>PM आवास योजना ग्रामीण</strong>
-    <p>ग्रामीण आवास सहायता के लिए आवेदन जानकारी।</p>
-    <button class="btn-purple" onclick="selectScheme('PM आवास योजना ग्रामीण')">योजना चुनें</button>
-   </div>
-
-   <div class="scheme-card" data-scheme="PM आवास योजना शहरी">
-    <div class="scheme-icon">🏢</div>
-    <strong>PM आवास योजना शहरी</strong>
-    <p>शहरी आवास योजना से संबंधित आवेदन।</p>
-    <button class="btn-purple" onclick="selectScheme('PM आवास योजना शहरी')">योजना चुनें</button>
-   </div>
-
-   <div class="scheme-card" data-scheme="शादी अनुदान">
-    <div class="scheme-icon">💍</div>
-    <strong>शादी अनुदान</strong>
-    <p>विवाह सहायता योजना की आवेदन प्रक्रिया।</p>
-    <button class="btn-purple" onclick="selectScheme('शादी अनुदान')">योजना चुनें</button>
-   </div>
-
-   <div class="scheme-card" data-scheme="PM किसान सम्मान निधि">
-    <div class="scheme-icon">🌾</div>
-    <strong>PM किसान सम्मान निधि</strong>
-    <p>किसान सम्मान निधि से संबंधित सेवा।</p>
-    <button class="btn-purple" onclick="selectScheme('PM किसान सम्मान निधि')">योजना चुनें</button>
-   </div>
-
-   <div class="scheme-card" data-scheme="आय प्रमाण पत्र">
-    <div class="scheme-icon">📄</div>
-    <strong>आय प्रमाण पत्र</strong>
-    <p>आय प्रमाण पत्र के लिए आवेदन।</p>
-    <button class="btn-purple" onclick="selectScheme('आय प्रमाण पत्र')">सेवा चुनें</button>
-   </div>
-
-   <div class="scheme-card" data-scheme="जाति प्रमाण पत्र">
-    <div class="scheme-icon">📑</div>
-    <strong>जाति प्रमाण पत्र</strong>
-    <p>जाति प्रमाण पत्र के लिए आवेदन।</p>
-    <button class="btn-purple" onclick="selectScheme('जाति प्रमाण पत्र')">सेवा चुनें</button>
-   </div>
-
-   <div class="scheme-card" data-scheme="निवास प्रमाण पत्र">
-    <div class="scheme-icon">🏡</div>
-    <strong>निवास प्रमाण पत्र</strong>
-    <p>निवास प्रमाण पत्र के लिए आवेदन।</p>
-    <button class="btn-purple" onclick="selectScheme('निवास प्रमाण पत्र')">सेवा चुनें</button>
-   </div>
-
-   <div class="scheme-card" data-scheme="अन्य सरकारी योजना">
-    <div class="scheme-icon">✨</div>
-    <strong>अन्य सरकारी योजना</strong>
-    <p>अन्य योजना या सेवा के लिए अनुरोध।</p>
-    <button class="btn-purple" onclick="selectScheme('अन्य सरकारी योजना')">योजना चुनें</button>
-   </div>
-
+<section class="panel">
+ <h2>🏛️ सरकारी योजना / सेवा चुनें</h2>
+ <p class="small">किसी योजना पर क्लिक करके उसकी उपलब्ध जानकारी देखें। पात्रता और सहायता राशि की अंतिम पुष्टि संबंधित सरकारी विभाग से होगी।</p>
+ <div class="scheme-grid" id="schemeGrid">
+  <div class="scheme-card" data-scheme="PM आवास योजना ग्रामीण">
+   <div class="scheme-icon">🏠</div><strong>PM आवास योजना ग्रामीण</strong>
+   <p>ग्रामीण आवास सहायता के लिए आवेदन जानकारी।</p>
+   <button class="btn-purple" onclick="selectScheme('PM आवास योजना ग्रामीण')">योजना चुनें</button>
   </div>
- </section>
-
- <!-- SELECTED SCHEME DETAILS -->
- <section class="panel hidden" id="schemeDetails">
-  <h2>📘 योजना की जानकारी</h2>
-  <h3 id="selectedSchemeName">योजना</h3>
-  <div class="details-grid">
-   <div class="detail">
-    <b>पात्रता</b>
-    <span id="schemeEligibility">संबंधित विभाग के नियमों के अनुसार पुष्टि होगी।</span>
-   </div>
-   <div class="detail">
-    <b>जरूरी दस्तावेज</b>
-    <span id="schemeDocuments">योजना के अनुसार दस्तावेज Admin द्वारा सत्यापित किए जाएँगे।</span>
-   </div>
-   <div class="detail">
-    <b>लाभ / सहायता राशि</b>
-    <span id="schemeBenefit">सरकारी पात्रता और स्वीकृति के अनुसार।</span>
-   </div>
-   <div class="detail">
-    <b>आवेदन की स्थिति</b>
-    <span>पहले Admin Verification होगा।</span>
-   </div>
+  <div class="scheme-card" data-scheme="PM आवास योजना शहरी">
+   <div class="scheme-icon">🏢</div><strong>PM आवास योजना शहरी</strong>
+   <p>शहरी आवास योजना से संबंधित आवेदन।</p>
+   <button class="btn-purple" onclick="selectScheme('PM आवास योजना शहरी')">योजना चुनें</button>
   </div>
-  <p class="small">ध्यान दें: योजना की पात्रता, आवश्यक दस्तावेज और लाभ राशि सरकारी नियमों के अनुसार बदल सकते हैं। यहाँ कोई राशि या पात्रता बिना सत्यापन के निश्चित नहीं मानी जाएगी।</p>
-  <button class="btn-green" onclick="openApplicationForm()">इस योजना के लिए आवेदन करें</button>
- </section>
-
- <!-- APPLICATION FORM -->
- <section class="panel hidden" id="applicationPanel">
-  <h2>📝 आवेदन फॉर्म</h2>
-  <div id="applicationMessage" class="message"></div>
-
-  <label>चुनी गई योजना / सेवा</label>
-  <input id="appService" readonly>
-
-  <label>आवेदक का पूरा नाम *</label>
-  <input id="appName" maxlength="100" placeholder="अपना पूरा नाम लिखें">
-
-  <label>10 अंकों का मोबाइल नंबर *</label>
-  <input id="appMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="मोबाइल नंबर">
-
-  <label>पूरा पता *</label>
-  <textarea id="appAddress" maxlength="500" placeholder="गाँव, पोस्ट, ब्लॉक, जिला आदि"></textarea>
-
-  <label>अतिरिक्त जानकारी (यदि हो)</label>
-  <textarea id="appMessage" maxlength="1000" placeholder="कोई जरूरी जानकारी लिखें"></textarea>
-
-  <p class="small">* आवेदन जमा होने के बाद पहले Admin Verification होगा। आवेदन स्वीकृत होने पर ही Staff को काम दिया जाएगा।</p>
-  <button class="btn-green" id="submitApplicationBtn" onclick="submitDirectApplication()">आवेदन जमा करें</button>
- </section>
-
- <!-- SUBMISSION RESULT -->
- <section class="panel hidden" id="submissionResult">
-  <h2>✅ आवेदन जमा हो गया</h2>
-  <div id="submissionResultMessage" class="message success" style="display:block"></div>
-  <p>आपका Secret Tracking Token नीचे दिया गया है। इसे सुरक्षित रखें। इसी Token से आवेदन की स्थिति देख सकेंगे।</p>
-  <div class="token-box">
-   <div class="small">आपका Secret Tracking Token</div>
-   <div class="token-value" id="newTrackingToken"></div>
-   <button class="btn-purple" onclick="copyTrackingToken()">Token Copy करें</button>
+  <div class="scheme-card" data-scheme="शादी अनुदान">
+   <div class="scheme-icon">💍</div><strong>शादी अनुदान</strong>
+   <p>विवाह सहायता योजना की आवेदन प्रक्रिया।</p>
+   <button class="btn-purple" onclick="selectScheme('शादी अनुदान')">योजना चुनें</button>
   </div>
-  <p class="small">सुरक्षा के लिए यह Token किसी दूसरे व्यक्ति को न दें। इसे खोने पर आवेदन तक पहुँच वापस पाना संभव नहीं हो सकता।</p>
-  <button class="btn-green" onclick="showTracking()">आवेदन Track करें</button>
- </section>
-
- <!-- TRACK APPLICATION -->
- <section class="panel" id="trackingPanel">
-  <h2>🔎 आवेदन की स्थिति देखें</h2>
-  <p class="small">अपना Secret Tracking Token डालें। केवल आवेदन नंबर या मोबाइल नंबर से आवेदन की निजी जानकारी नहीं दिखाई जाएगी।</p>
-  <label>Secret Tracking Token</label>
-  <input id="trackingToken" autocomplete="off" placeholder="अपना 64-अक्षरों वाला Token डालें">
-  <button class="btn-purple" id="trackButton" onclick="trackApplication()">स्थिति देखें</button>
-  <div id="trackingMessage" class="message"></div>
-  <div id="trackingResult" class="hidden">
-   <hr>
-   <h3>आपके आवेदन का विवरण</h3>
-   <p><b>आवेदन संख्या:</b> <span id="trackApplicationNumber">-</span></p>
-   <p><b>सेवा:</b> <span id="trackService">-</span></p>
-   <p><b>स्थिति:</b> <span class="status-pill" id="trackStatus">-</span></p>
-   <p><b>जमा करने की तारीख:</b> <span id="trackDate">-</span></p>
-   <p class="small">Final File केवल Admin की स्वीकृति के बाद उपलब्ध होगी।</p>
+  <div class="scheme-card" data-scheme="PM किसान सम्मान निधि">
+   <div class="scheme-icon">🌾</div><strong>PM किसान सम्मान निधि</strong>
+   <p>किसान सम्मान निधि से संबंधित सेवा।</p>
+   <button class="btn-purple" onclick="selectScheme('PM किसान सम्मान निधि')">योजना चुनें</button>
   </div>
- </section>
+  <div class="scheme-card" data-scheme="आय प्रमाण पत्र">
+   <div class="scheme-icon">📄</div><strong>आय प्रमाण पत्र</strong>
+   <p>आय प्रमाण पत्र के लिए आवेदन।</p>
+   <button class="btn-purple" onclick="selectScheme('आय प्रमाण पत्र')">सेवा चुनें</button>
+  </div>
+  <div class="scheme-card" data-scheme="जाति प्रमाण पत्र">
+   <div class="scheme-icon">📑</div><strong>जाति प्रमाण पत्र</strong>
+   <p>जाति प्रमाण पत्र के लिए आवेदन।</p>
+   <button class="btn-purple" onclick="selectScheme('जाति प्रमाण पत्र')">सेवा चुनें</button>
+  </div>
+  <div class="scheme-card" data-scheme="निवास प्रमाण पत्र">
+   <div class="scheme-icon">🏡</div><strong>निवास प्रमाण पत्र</strong>
+   <p>निवास प्रमाण पत्र के लिए आवेदन।</p>
+   <button class="btn-purple" onclick="selectScheme('निवास प्रमाण पत्र')">सेवा चुनें</button>
+  </div>
+  <div class="scheme-card" data-scheme="अन्य सरकारी योजना">
+   <div class="scheme-icon">✨</div><strong>अन्य सरकारी योजना</strong>
+   <p>अन्य योजना या सेवा के लिए अनुरोध।</p>
+   <button class="btn-purple" onclick="selectScheme('अन्य सरकारी योजना')">योजना चुनें</button>
+  </div>
+ </div>
+</section>
 
+<section class="panel hidden" id="schemeDetails">
+ <h2>📘 योजना की जानकारी</h2>
+ <h3 id="selectedSchemeName">योजना</h3>
+ <div class="details-grid">
+  <div class="detail"><b>पात्रता</b><span id="schemeEligibility">संबंधित विभाग के नियमों के अनुसार पुष्टि होगी।</span></div>
+  <div class="detail"><b>जरूरी दस्तावेज</b><span id="schemeDocuments">योजना के अनुसार दस्तावेज Admin द्वारा सत्यापित किए जाएँगे।</span></div>
+  <div class="detail"><b>लाभ / सहायता राशि</b><span id="schemeBenefit">सरकारी पात्रता और स्वीकृति के अनुसार।</span></div>
+  <div class="detail"><b>आवेदन की स्थिति</b><span>पहले Admin Verification होगा।</span></div>
+ </div>
+ <p class="small">ध्यान दें: पात्रता, आवश्यक दस्तावेज और लाभ राशि सरकारी नियमों के अनुसार बदल सकते हैं।</p>
+ <button class="btn-green" onclick="openApplicationForm()">इस योजना के लिए आवेदन करें</button>
+</section>
+
+<section class="panel hidden" id="applicationPanel">
+ <h2>📝 आवेदन फॉर्म</h2>
+ <div id="applicationMessage" class="message"></div>
+ <label>चुनी गई योजना / सेवा</label>
+ <input id="appService" readonly>
+ <label>आवेदक का पूरा नाम *</label>
+ <input id="appName" maxlength="100" placeholder="अपना पूरा नाम लिखें">
+ <label>10 अंकों का मोबाइल नंबर *</label>
+ <input id="appMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="मोबाइल नंबर">
+ <label>पूरा पता *</label>
+ <textarea id="appAddress" maxlength="500" placeholder="गाँव, पोस्ट, ब्लॉक, जिला आदि"></textarea>
+ <label>अतिरिक्त जानकारी (यदि हो)</label>
+ <textarea id="appMessage" maxlength="1000" placeholder="कोई जरूरी जानकारी लिखें"></textarea>
+ <p class="small">आवेदन जमा होने के बाद पहले Admin Verification होगा। आवेदन स्वीकृत होने पर ही Staff को काम दिया जाएगा।</p>
+ <button class="btn-green" id="submitApplicationBtn" onclick="submitDirectApplication()">आवेदन जमा करें</button>
+</section>
+
+<section class="panel hidden" id="submissionResult">
+ <h2>✅ आवेदन जमा हो गया</h2>
+ <div id="submissionResultMessage" class="message success" style="display:block"></div>
+ <p>आपका Secret Tracking Token नीचे दिया गया है। इसे सुरक्षित रखें।</p>
+ <div class="token-box">
+  <div class="small">आपका Secret Tracking Token</div>
+  <div class="token-value" id="newTrackingToken"></div>
+  <button class="btn-purple" onclick="copyTrackingToken()">Token Copy करें</button>
+ </div>
+ <p class="small">सुरक्षा के लिए यह Token किसी दूसरे व्यक्ति को न दें।</p>
+ <button class="btn-green" onclick="showTracking()">आवेदन Track करें</button>
+</section>
+
+<!-- CUSTOMER DOCUMENT UPLOAD -->
+<section class="panel hidden" id="customerUploadPanel">
+ 
+<label>Secret Tracking Token</label>
+<input id="uploadTrackingToken" autocomplete="off" placeholder="अपना Secret Tracking Token डालें">
+ 
+ <h2>📤 जरूरी दस्तावेज जमा करें</h2>
+ <p class="small">अपने आवेदन के लिए PDF, JPG या PNG दस्तावेज अपलोड करें। अधिकतम फाइल साइज 5 MB है।</p>
+ <div id="uploadMessage" class="message"></div>
+ <label>दस्तावेज का प्रकार *</label>
+ <select id="customerDocumentType">
+  <option value="Aadhaar Card">आधार कार्ड</option>
+  <option value="PAN Card">पैन कार्ड</option>
+  <option value="Bank Passbook">बैंक पासबुक</option>
+  <option value="Income Certificate">आय प्रमाण पत्र</option>
+  <option value="Caste Certificate">जाति प्रमाण पत्र</option>
+  <option value="Residence Certificate">निवास प्रमाण पत्र</option>
+  <option value="Photo">फोटो</option>
+  <option value="Other">अन्य दस्तावेज</option>
+ </select>
+ <label>फाइल चुनें *</label>
+ <input id="customerDocumentFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+ <label>दस्तावेज के बारे में जानकारी (वैकल्पिक)</label>
+ <textarea id="customerDocumentNotes" maxlength="500" placeholder="यदि कोई जानकारी देनी हो"></textarea>
+ <div class="upload-box">
+  <button class="btn-green" id="uploadDocumentBtn" onclick="uploadCustomerDocument()">दस्तावेज अपलोड करें</button>
+  <p class="small">आपका दस्तावेज सुरक्षित रूप से आपके आवेदन से जोड़ा जाएगा।</p>
+ </div>
+</section>
+
+<section class="panel" id="trackingPanel">
+ <h2>🔎 आवेदन की स्थिति देखें</h2>
+ <p class="small">अपना Secret Tracking Token डालें। केवल आवेदन नंबर या मोबाइल नंबर से निजी जानकारी नहीं दिखाई जाएगी।</p>
+ <label>Secret Tracking Token</label>
+ <input id="trackingToken" autocomplete="off" placeholder="अपना 64-अक्षरों वाला Token डालें">
+ <button class="btn-purple" id="trackButton" onclick="trackApplication()">स्थिति देखें</button>
+ <div id="trackingMessage" class="message"></div>
+ <div id="trackingResult" class="hidden">
+  <hr>
+  <h3>आपके आवेदन का विवरण</h3>
+  <p><b>आवेदन संख्या:</b> <span id="trackApplicationNumber">-</span></p>
+  <p><b>सेवा:</b> <span id="trackService">-</span></p>
+  <p><b>स्थिति:</b> <span class="status-pill" id="trackStatus">-</span></p>
+  <p><b>जमा करने की तारीख:</b> <span id="trackDate">-</span></p>
+  <p class="small">Final File केवल Admin की स्वीकृति के बाद उपलब्ध होगी।</p>
+ </div>
+</section>
 </main>
-
 <footer>© SK Digital Cyber Cafe | Secure Customer Portal</footer>
 
+<!-- PART 2 यहीं से जोड़ना है -->
+ 
 <script>
- const SUPABASE_URL = 'https://vbanawzfmubiezizuntg.supabase.co';
+/* =========================================
+   SK DIGITAL CYBER CAFE - CUSTOMER PORTAL
+   PART 2/3
+========================================= */
+
+const SUPABASE_URL = 'https://vbanawzfmubiezizuntg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZj0B9';
 
-let db = null;
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 let selectedScheme = '';
 let latestTrackingToken = '';
 
-function showMessage(id, text, type='info') {
-  const el = document.getElementById(id);
-  el.textContent = text;
+const $ = (id) => document.getElementById(id);
+
+function showMessage(id, message, type = 'info') {
+  const el = $(id);
+  if (!el) return;
   el.className = 'message ' + type;
+  el.textContent = message;
   el.style.display = 'block';
 }
 
 function hideMessage(id) {
-  const el = document.getElementById(id);
-  el.style.display = 'none';
+  const el = $(id);
+  if (el) el.style.display = 'none';
+}
+
+function showPanel(id) {
+  const el = $(id);
+  if (el) el.classList.remove('hidden');
+}
+
+function hidePanel(id) {
+  const el = $(id);
+  if (el) el.classList.add('hidden');
 }
 
 function selectScheme(scheme) {
   selectedScheme = scheme;
 
   document.querySelectorAll('.scheme-card').forEach(card => {
-    card.classList.toggle('selected', card.dataset.scheme === scheme);
+    card.classList.toggle(
+      'selected',
+      card.dataset.scheme === scheme
+    );
   });
 
-  document.getElementById('selectedSchemeName').textContent = scheme;
-  document.getElementById('appService').value = scheme;
+  $('selectedSchemeName').textContent = scheme;
 
-  document.getElementById('schemeDetails').classList.remove('hidden');
-  document.getElementById('applicationPanel').classList.add('hidden');
+  const details = {
+    'PM आवास योजना ग्रामीण': {
+      eligibility: 'ग्रामीण क्षेत्र के पात्र परिवार। अंतिम पात्रता सरकारी सूची और नियमों के अनुसार होगी।',
+      documents: 'आधार कार्ड, बैंक पासबुक, मोबाइल नंबर और आवश्यक आवास संबंधी जानकारी।',
+      benefit: 'सरकार द्वारा निर्धारित स्वीकृत सहायता राशि।'
+    },
+    'PM आवास योजना शहरी': {
+      eligibility: 'शहरी क्षेत्र के पात्र परिवार। सरकारी नियमों के अनुसार पात्रता जाँची जाएगी।',
+      documents: 'आधार कार्ड, आय संबंधी जानकारी, बैंक विवरण और निवास प्रमाण।',
+      benefit: 'योजना के लागू नियमों के अनुसार सहायता।'
+    },
+    'शादी अनुदान': {
+      eligibility: 'संबंधित विभाग की जाति, आय और अन्य पात्रता शर्तों के अनुसार।',
+      documents: 'आधार कार्ड, आय प्रमाण पत्र, जाति प्रमाण पत्र, बैंक पासबुक और विवाह संबंधी प्रमाण।',
+      benefit: 'विभाग द्वारा निर्धारित अनुदान राशि।'
+    },
+    'PM किसान सम्मान निधि': {
+      eligibility: 'योजना के नियमों के अनुसार पात्र किसान।',
+      documents: 'आधार कार्ड, बैंक खाता और भूमि संबंधी अभिलेख।',
+      benefit: 'सरकारी नियमों के अनुसार किस्तों में सहायता।'
+    },
+    'आय प्रमाण पत्र': {
+      eligibility: 'आवेदक की आय का सत्यापन आवश्यक होगा।',
+      documents: 'आधार कार्ड, फोटो और आय संबंधी जानकारी।',
+      benefit: 'सरकारी प्रमाण पत्र जारी होने की सेवा।'
+    },
+    'जाति प्रमाण पत्र': {
+      eligibility: 'संबंधित श्रेणी और सरकारी नियमों के अनुसार।',
+      documents: 'आधार कार्ड, परिवार/जाति संबंधी प्रमाण और अन्य आवश्यक अभिलेख।',
+      benefit: 'सरकारी प्रमाण पत्र जारी होने की सेवा।'
+    },
+    'निवास प्रमाण पत्र': {
+      eligibility: 'संबंधित राज्य के निवास नियमों के अनुसार।',
+      documents: 'आधार कार्ड, पता प्रमाण और अन्य आवश्यक दस्तावेज।',
+      benefit: 'सरकारी निवास प्रमाण पत्र जारी होने की सेवा।'
+    },
+    'अन्य सरकारी योजना': {
+      eligibility: 'चुनी गई योजना के अनुसार जाँच होगी।',
+      documents: 'योजना के अनुसार आवश्यक दस्तावेज।',
+      benefit: 'संबंधित विभाग के नियमों के अनुसार।'
+    }
+  };
 
-  document.getElementById('schemeDetails').scrollIntoView({
-    behavior:'smooth',
-    block:'start'
+  const info = details[scheme] || {
+    eligibility: 'संबंधित विभाग के नियमों के अनुसार।',
+    documents: 'योजना के अनुसार आवश्यक दस्तावेज।',
+    benefit: 'सरकारी स्वीकृति के अनुसार।'
+  };
+
+  $('schemeEligibility').textContent = info.eligibility;
+  $('schemeDocuments').textContent = info.documents;
+  $('schemeBenefit').textContent = info.benefit;
+
+  showPanel('schemeDetails');
+  hidePanel('applicationPanel');
+  hidePanel('submissionResult');
+
+  $('schemeDetails').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
   });
 }
 
 function openApplicationForm() {
   if (!selectedScheme) {
-    alert('पहले कोई योजना या सेवा चुनें।');
+    alert('पहले कोई योजना चुनें।');
     return;
   }
 
-  document.getElementById('appService').value = selectedScheme;
-  document.getElementById('applicationPanel').classList.remove('hidden');
+  $('appService').value = selectedScheme;
+  showPanel('applicationPanel');
 
-  document.getElementById('applicationPanel').scrollIntoView({
-    behavior:'smooth',
-    block:'start'
+  $('applicationPanel').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
   });
 }
 
 async function submitDirectApplication() {
   hideMessage('applicationMessage');
 
-  const name = document.getElementById('appName').value.trim();
-  const mobile = document.getElementById('appMobile').value.trim();
-  const service = document.getElementById('appService').value.trim();
-  const address = document.getElementById('appAddress').value.trim();
-  const message = document.getElementById('appMessage').value.trim();
+  const name = $('appName').value.trim();
+  const mobile = $('appMobile').value.trim();
+  const address = $('appAddress').value.trim();
+  const message = $('appMessage').value.trim();
+  const service = selectedScheme;
 
-  if (!name || !mobile || !service || !address) {
-    showMessage(
-      'applicationMessage',
-      'नाम, मोबाइल नंबर, योजना और पता भरना जरूरी है।',
-      'error'
-    );
+  if (!service) {
+    showMessage('applicationMessage', 'पहले योजना या सेवा चुनें।', 'error');
     return;
   }
 
-  if (!/^[0-9]{10}$/.test(mobile)) {
-    showMessage(
-      'applicationMessage',
-      'सही 10 अंकों का मोबाइल नंबर लिखें।',
-      'error'
-    );
+  if (!name || !mobile || !address) {
+    showMessage('applicationMessage', 'नाम, मोबाइल नंबर और पता भरना जरूरी है।', 'error');
     return;
   }
 
-  const btn = document.getElementById('submitApplicationBtn');
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
+    showMessage('applicationMessage', 'सही 10 अंकों का मोबाइल नंबर डालें।', 'error');
+    return;
+  }
+
+  const btn = $('submitApplicationBtn');
   btn.disabled = true;
   btn.textContent = 'आवेदन जमा हो रहा है...';
 
@@ -391,39 +390,58 @@ async function submitDirectApplication() {
 
     if (error) throw error;
 
-    if (!data || data.success !== true || !data.tracking_token) {
-      throw new Error('आवेदन जमा हुआ या नहीं, इसकी पुष्टि नहीं मिल सकी।');
+    let result = data;
+
+    if (Array.isArray(result)) {
+      result = result[0];
     }
 
-    latestTrackingToken = data.tracking_token;
+    if (typeof result === 'string') {
+      try {
+        result = JSON.parse(result);
+      } catch (_) {}
+    }
 
-    document.getElementById('newTrackingToken').textContent =
-      latestTrackingToken;
+    if (!result || result.success !== true || !result.tracking_token) {
+      throw new Error(
+        result?.message || 'आवेदन जमा नहीं हो पाया। कृपया दोबारा प्रयास करें।'
+      );
+    }
 
-    document.getElementById('submissionResultMessage').textContent =
-      'आवेदन संख्या: ' + data.application_number +
-      ' | वर्तमान स्थिति: ' + data.status;
+    latestTrackingToken = result.tracking_token;
 
-    document.getElementById('submissionResult').classList.remove('hidden');
+    $('newTrackingToken').textContent = latestTrackingToken;
+    $('trackingToken').value = latestTrackingToken;
+    $('uploadTrackingToken').value = latestTrackingToken;
 
-    document.getElementById('applicationPanel').classList.add('hidden');
+    $('submissionResultMessage').textContent =
+      'आपका आवेदन सफलतापूर्वक जमा हो गया है। आवेदन संख्या: ' +
+      (result.application_number || 'प्राप्त');
 
-    document.getElementById('appName').value = '';
-    document.getElementById('appMobile').value = '';
-    document.getElementById('appAddress').value = '';
-    document.getElementById('appMessage').value = '';
+    showPanel('submissionResult');
+    showPanel('customerUploadPanel');
 
-    document.getElementById('submissionResult').scrollIntoView({
-      behavior:'smooth',
-      block:'start'
+    hidePanel('applicationPanel');
+
+    $('appName').value = '';
+    $('appMobile').value = '';
+    $('appAddress').value = '';
+    $('appMessage').value = '';
+
+    $('submissionResult').scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
     });
 
   } catch (error) {
+    console.error('Application submission error:', error);
+
     showMessage(
       'applicationMessage',
-      'आवेदन जमा नहीं हुआ: ' + (error.message || 'कृपया दोबारा प्रयास करें।'),
+      error.message || 'आवेदन जमा करने में समस्या हुई।',
       'error'
     );
+
   } finally {
     btn.disabled = false;
     btn.textContent = 'आवेदन जमा करें';
@@ -431,49 +449,53 @@ async function submitDirectApplication() {
 }
 
 async function copyTrackingToken() {
-  if (!latestTrackingToken) return;
+  const token = latestTrackingToken || $('newTrackingToken').textContent;
+
+  if (!token) {
+    alert('Token उपलब्ध नहीं है।');
+    return;
+  }
 
   try {
-    await navigator.clipboard.writeText(latestTrackingToken);
-    alert('Tracking Token Copy हो गया। इसे सुरक्षित रखें।');
+    await navigator.clipboard.writeText(token);
+    alert('Secret Tracking Token कॉपी हो गया। इसे सुरक्षित रखें।');
   } catch (error) {
     const input = document.createElement('textarea');
-    input.value = latestTrackingToken;
+    input.value = token;
     document.body.appendChild(input);
     input.select();
     document.execCommand('copy');
     input.remove();
-    alert('Tracking Token Copy करने का प्रयास किया गया।');
+    alert('Token कॉपी करने का प्रयास किया गया।');
   }
 }
 
 function showTracking() {
-  document.getElementById('trackingPanel').scrollIntoView({
-    behavior:'smooth',
-    block:'start'
+  showPanel('trackingPanel');
+  $('trackingPanel').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
   });
-
-  if (latestTrackingToken) {
-    document.getElementById('trackingToken').value = latestTrackingToken;
-  }
 }
 
+/* PART 3/3 इसके नीचे जोड़ना है */
+ 
 async function trackApplication() {
   hideMessage('trackingMessage');
-  document.getElementById('trackingResult').classList.add('hidden');
+  hidePanel('trackingResult');
 
-  const token = document.getElementById('trackingToken').value.trim();
+  const token = $('trackingToken').value.trim();
 
-  if (!/^[a-f0-9]{64}$/i.test(token)) {
+  if (!/^[a-fA-F0-9]{64}$/.test(token)) {
     showMessage(
       'trackingMessage',
-      'कृपया सही Secret Tracking Token डालें।',
+      'कृपया सही 64-अक्षरों वाला Secret Tracking Token डालें।',
       'error'
     );
     return;
   }
 
-  const btn = document.getElementById('trackButton');
+  const btn = $('trackButton');
   btn.disabled = true;
   btn.textContent = 'जाँच हो रही है...';
 
@@ -485,66 +507,190 @@ async function trackApplication() {
 
     if (error) throw error;
 
-    if (!data || data.success !== true) {
-      showMessage(
-        'trackingMessage',
-        'आवेदन नहीं मिला। Token की जाँच करें।',
-        'error'
-      );
-      return;
+    let result = data;
+
+    if (Array.isArray(result)) result = result[0];
+
+    if (typeof result === 'string') {
+      try {
+        result = JSON.parse(result);
+      } catch (_) {}
     }
 
-    document.getElementById('trackApplicationNumber').textContent =
-      data.application_number || '-';
+    if (!result || result.success === false || !result.application_number) {
+      throw new Error('आवेदन नहीं मिला। Token दोबारा जाँचें।');
+    }
 
-    document.getElementById('trackService').textContent =
-      data.service || '-';
+    $('trackApplicationNumber').textContent = result.application_number;
+    $('trackService').textContent = result.service || '-';
+    $('trackStatus').textContent = result.status || 'Pending';
+    $('trackDate').textContent = result.created_at
+      ? new Date(result.created_at).toLocaleString('hi-IN')
+      : '-';
 
-    document.getElementById('trackStatus').textContent =
-      data.status || 'स्थिति उपलब्ध नहीं';
+    showPanel('trackingResult');
 
-    document.getElementById('trackDate').textContent =
-      data.created_at
-        ? new Date(data.created_at).toLocaleString('hi-IN')
-        : '-';
-
-    document.getElementById('trackingResult').classList.remove('hidden');
+    // उसी Token को दस्तावेज अपलोड में भी भरें
+    $('uploadTrackingToken').value = token;
 
     showMessage(
       'trackingMessage',
-      'आपके आवेदन की जानकारी मिल गई है।',
+      'आपका आवेदन मिल गया है। नीचे स्थिति देखें।',
       'success'
     );
 
   } catch (error) {
+    console.error('Tracking error:', error);
+
     showMessage(
       'trackingMessage',
-      'जाँच नहीं हो सकी: ' + (error.message || 'कृपया बाद में प्रयास करें।'),
+      error.message || 'आवेदन की स्थिति नहीं मिल सकी।',
       'error'
     );
+
   } finally {
     btn.disabled = false;
     btn.textContent = 'स्थिति देखें';
   }
 }
 
-async function initializePortal() {
-  if (!window.supabase || !window.supabase.createClient) {
+async function uploadCustomerDocument() {
+  hideMessage('uploadMessage');
+
+  const token = $('uploadTrackingToken').value.trim();
+  const file = $('customerDocumentFile').files[0];
+  const documentType = $('customerDocumentType').value;
+  const notes = $('customerDocumentNotes').value.trim();
+
+  if (!/^[a-fA-F0-9]{64}$/.test(token)) {
     showMessage(
-      'applicationMessage',
-      'Supabase Library लोड नहीं हुई। Internet Connection जाँचें।',
+      'uploadMessage',
+      'सही Secret Tracking Token डालें।',
       'error'
     );
     return;
   }
 
-  db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+  if (!file) {
+    showMessage(
+      'uploadMessage',
+      'पहले दस्तावेज की फाइल चुनें।',
+      'error'
+    );
+    return;
+  }
+
+  const allowedTypes = [
+    'application/pdf',
+    'image/jpeg',
+    'image/png'
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    showMessage(
+      'uploadMessage',
+      'केवल PDF, JPG और PNG फाइल स्वीकार हैं।',
+      'error'
+    );
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showMessage(
+      'uploadMessage',
+      'फाइल का आकार 5 MB से अधिक नहीं होना चाहिए।',
+      'error'
+    );
+    return;
+  }
+
+  const btn = $('uploadDocumentBtn');
+  btn.disabled = true;
+  btn.textContent = 'दस्तावेज अपलोड हो रहा है...';
+
+  try {
+    const formData = new FormData();
+
+    formData.append('token', token);
+    formData.append('file', file);
+    formData.append('document_type', documentType);
+    formData.append('notes', notes);
+
+    const response = await fetch(
+      SUPABASE_URL + '/functions/v1/customer-documents',
+      {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY
+        },
+        body: formData
+      }
+    );
+
+    let result;
+
+    try {
+      result = await response.json();
+    } catch (_) {
+      throw new Error('Server से सही जवाब नहीं मिला।');
+    }
+
+    if (!response.ok || result.success !== true) {
+      throw new Error(
+        result.message ||
+        result.error ||
+        'दस्तावेज अपलोड नहीं हो पाया।'
+      );
+    }
+
+    $('customerDocumentFile').value = '';
+    $('customerDocumentNotes').value = '';
+
+    showMessage(
+      'uploadMessage',
+      'दस्तावेज सफलतापूर्वक जमा हो गया है। आवेदन संख्या: ' +
+      (result.application_number || 'प्राप्त'),
+      'success'
+    );
+
+  } catch (error) {
+    console.error('Document upload error:', error);
+
+    showMessage(
+      'uploadMessage',
+      error.message || 'दस्तावेज अपलोड करते समय समस्या हुई।',
+      'error'
+    );
+
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'दस्तावेज अपलोड करें';
+  }
+}
+
+function initializePortal() {
+  console.log('SK Digital Cyber Cafe Customer Portal initialized');
+
+  const mobileInput = $('appMobile');
+
+  mobileInput.addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 10);
+  });
+
+  const tokenInput = $('trackingToken');
+  tokenInput.addEventListener('input', function () {
+    this.value = this.value.replace(/[^a-fA-F0-9]/g, '').slice(0, 64);
+  });
+
+  const uploadTokenInput = $('uploadTrackingToken');
+  uploadTokenInput.addEventListener('input', function () {
+    this.value = this.value.replace(/[^a-fA-F0-9]/g, '').slice(0, 64);
+  });
 }
 
 window.addEventListener('load', initializePortal);
- </script>
+
+</script>
 </body>
 </html>
