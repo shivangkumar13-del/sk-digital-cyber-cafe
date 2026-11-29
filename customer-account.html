@@ -53,6 +53,19 @@ a{color:var(--blue);text-decoration:none;font-weight:700}.btn,button{border:0;bo
 <section class="card"><h2>👨‍👩‍👧 Family Profiles</h2><div class="field"><label>सदस्य का नाम</label><input id="familyName" maxlength="100" placeholder="परिवार के सदस्य का नाम"></div><div class="field"><label>रिश्ता</label><input id="familyRelation" maxlength="50" placeholder="जैसे पिता / माता / पत्नी"></div><div class="field"><label>जन्म तारीख (वैकल्पिक)</label><input id="familyDob" type="date"></div><button onclick="addFamily()">सदस्य जोड़ें</button><div id="familyList" class="list" style="margin-top:12px"></div></section>
 <section class="card"><h2>📑 आपके आवेदन</h2><div id="applicationList" class="list"><p class="note">लोड हो रहा है...</p></div><a class="btn" style="display:inline-block;margin-top:12px" href="customer.html">नया आवेदन करें</a></section>
 <section class="card"><h2>🎉 Referral History</h2><div id="referralList" class="list"><p class="note">लोड हो रहा है...</p></div></section>
+<section class="card">
+<h2>🗂️ Secure Document Locker</h2>
+<p class="note">अपने जरूरी दस्तावेज सुरक्षित रखें। केवल आपका अकाउंट और अधिकृत Admin इन्हें देख सकते हैं। PDF/JPG/PNG, अधिकतम 5 MB प्रति फाइल।</p>
+<div class="field"><label>Document Type</label><select id="lockerType"><option>Aadhaar Card</option><option>PAN Card</option><option>Photo</option><option>Income Certificate</option><option>Caste Certificate</option><option>Residence Certificate</option><option>Ration Card</option><option>Bank Passbook</option><option>Other</option></select></div>
+<div class="field"><label>Camera / Gallery / PDF से दस्तावेज चुनें</label><input id="lockerFile" type="file" accept="application/pdf,image/jpeg,image/png" capture="environment"></div>
+<button id="lockerUploadBtn" onclick="uploadLockerDocument()">दस्तावेज सुरक्षित करें</button>
+<div id="lockerMessage" class="msg"></div>
+<div class="divider" style="height:1px;background:var(--line);margin:18px 0"></div>
+<h3>मेरे सुरक्षित दस्तावेज</h3><div id="lockerList" class="list"><p class="note">लोड हो रहा है...</p></div>
+<div class="divider" style="height:1px;background:var(--line);margin:18px 0"></div>
+<h3>पिछले आवेदनों के दस्तावेज</h3><p class="note">यहाँ केवल वे फाइलें दिखेंगी जिन्हें SK Digital Cyber Cafe ने आपके Customer Account के लिए उपलब्ध कराया है। इन्हें एक क्लिक में Locker में कॉपी कर सकते हैं।</p>
+<div id="previousDocsList" class="list"><p class="note">लोड हो रहा है...</p></div>
+</section>
 </div>
 </section>
 <footer class="note" style="text-align:center;padding:22px">© SK Digital Cyber Cafe • सुरक्षित Customer Portal</footer>
@@ -104,7 +117,7 @@ async function afterLogin(){
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
  el('customerNumber').textContent='Customer ID: '+profile.customer_number;
  el('myReferralCode').textContent=profile.referral_code;
- await Promise.all([loadBalances(),loadApplications(),loadFamily(),loadReferrals()]);
+ await Promise.all([loadBalances(),loadApplications(),loadFamily(),loadReferrals(),loadLockerDocuments(),loadPreviousDocuments()]);
 }
 async function loadBalances(){
  const {data}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins').eq('customer_user_id',currentUser.id).maybeSingle();
@@ -145,6 +158,99 @@ async function applyReferral(){
 }
 async function copyReferral(){try{await navigator.clipboard.writeText(profile.referral_code);alert('Referral Code Copy हो गया।')}catch(e){alert('आपका Referral Code: '+profile.referral_code)}}
 function shareReferral(){const text='SK Digital Cyber Cafe पर जुड़ें। मेरा Referral Code: '+profile.referral_code;const url='https://wa.me/?text='+encodeURIComponent(text);window.open(url,'_blank','noopener')}
+
+const LOCKER_BUCKET='customer-document-locker';
+const MAX_LOCKER_BYTES=5*1024*1024;
+const ALLOWED_LOCKER_TYPES=['application/pdf','image/jpeg','image/png'];
+function safeText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function makeFilePath(file){const ext=file.type==='application/pdf'?'pdf':file.type==='image/png'?'png':'jpg';return currentUser.id+'/'+crypto.randomUUID()+'.'+ext;}
+async function uploadLockerDocument(){
+ const file=el('lockerFile').files?.[0];
+ if(!file){message('lockerMessage','पहले कोई दस्तावेज चुनें।','error');return}
+ if(!ALLOWED_LOCKER_TYPES.includes(file.type)){message('lockerMessage','केवल PDF, JPG और PNG फाइल मान्य हैं।','error');return}
+ if(file.size<=0||file.size>MAX_LOCKER_BYTES){message('lockerMessage','फाइल 5 MB से छोटी होनी चाहिए।','error');return}
+ const path=makeFilePath(file),type=el('lockerType').value;
+ el('lockerUploadBtn').disabled=true;
+ try{
+  const uploaded=await db.storage.from(LOCKER_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  if(uploaded.error)throw uploaded.error;
+  const saved=await db.from('customer_document_locker').insert({customer_user_id:currentUser.id,file_name:file.name,file_path:path,mime_type:file.type,file_size:file.size,document_type:type});
+  if(saved.error){await db.storage.from(LOCKER_BUCKET).remove([path]);throw saved.error}
+  el('lockerFile').value='';
+  message('lockerMessage','दस्तावेज सुरक्षित रूप से Locker में सेव हो गया।','ok');
+  await loadLockerDocuments();
+ }catch(e){message('lockerMessage','Upload नहीं हुआ: '+(e.message||'कृपया दोबारा प्रयास करें।'),'error')}
+ finally{el('lockerUploadBtn').disabled=false}
+}
+async function loadLockerDocuments(){
+ const host=el('lockerList');if(!host)return;
+ const {data,error}=await db.from('customer_document_locker').select('id,file_name,file_path,mime_type,file_size,document_type,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false});
+ host.innerHTML='';
+ if(error){host.textContent='Locker लोड नहीं हुआ: '+error.message;return}
+ if(!data?.length){host.textContent='अभी कोई दस्तावेज सेव नहीं है।';return}
+ data.forEach(doc=>{
+  const box=document.createElement('div');box.className='item';
+  const title=document.createElement('b');title.textContent=doc.document_type+' — '+doc.file_name;
+  const meta=document.createElement('small');meta.textContent=' • '+(doc.file_size/1024).toFixed(0)+' KB • '+new Date(doc.created_at).toLocaleDateString('hi-IN');
+  const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';
+  const open=document.createElement('button');open.textContent='View / Download';open.onclick=()=>openLockerDocument(doc.file_path);
+  const del=document.createElement('button');del.className='secondary';del.textContent='Delete';del.onclick=()=>deleteLockerDocument(doc.id,doc.file_path);
+  actions.append(open,del);box.append(title,meta,actions);host.append(box);
+ });
+}
+async function openLockerDocument(path){
+ const {data,error}=await db.storage.from(LOCKER_BUCKET).createSignedUrl(path,60);
+ if(error){alert('फाइल नहीं खुली: '+error.message);return}
+ window.open(data.signedUrl,'_blank','noopener,noreferrer');
+}
+async function deleteLockerDocument(id,path){
+ if(!confirm('क्या इस दस्तावेज़ को Locker से हटाना चाहते हैं?'))return;
+ const removed=await db.storage.from(LOCKER_BUCKET).remove([path]);
+ if(removed.error){alert('फाइल हटाई नहीं जा सकी: '+removed.error.message);return}
+ const row=await db.from('customer_document_locker').delete().eq('id',id).eq('customer_user_id',currentUser.id);
+ if(row.error){alert('दस्तावेज रिकॉर्ड हटाने में समस्या: '+row.error.message);return}
+ await loadLockerDocuments();
+}
+async function loadPreviousDocuments(){
+ const host=el('previousDocsList');if(!host)return;
+ const {data,error}=await db.from('application_documents')
+ .select('id,application_id,file_name,file_path,mime_type,file_size,document_type,created_at,applications!inner(application_number,customer_user_id)')
+ .eq('applications.customer_user_id',currentUser.id).eq('visible_to_customer',true)
+ .order('created_at',{ascending:false}).limit(100);
+ host.innerHTML='';
+ if(error){host.textContent='पुराने दस्तावेज लोड नहीं हुए: '+error.message;return}
+ if(!data?.length){host.textContent='अभी कोई पुराना ग्राहक-दिखने वाला दस्तावेज उपलब्ध नहीं है।';return}
+ data.forEach(doc=>{
+  const box=document.createElement('div');box.className='item';
+  const title=document.createElement('b');title.textContent=(doc.document_type||'Document')+' — '+doc.file_name;
+  const meta=document.createElement('small');meta.textContent=' • आवेदन #'+doc.applications.application_number+' • '+new Date(doc.created_at).toLocaleDateString('hi-IN');
+  const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';
+  const view=document.createElement('button');view.className='secondary';view.textContent='पुराना दस्तावेज देखें';view.onclick=()=>openPreviousDocument(doc.file_path);
+  const copy=document.createElement('button');copy.textContent='Locker में कॉपी करें';copy.onclick=()=>copyPreviousDocument(doc);
+  actions.append(view,copy);box.append(title,meta,actions);host.append(box);
+ });
+}
+async function openPreviousDocument(path){
+ const {data,error}=await db.storage.from('application-documents').createSignedUrl(path,60);
+ if(error){alert('पुराना दस्तावेज नहीं खुला: '+error.message);return}
+ window.open(data.signedUrl,'_blank','noopener,noreferrer');
+}
+async function copyPreviousDocument(doc){
+ try{
+  const {data,error}=await db.storage.from('application-documents').download(doc.file_path);
+  if(error)throw error;
+  const mime=doc.mime_type||data.type;
+  if(!ALLOWED_LOCKER_TYPES.includes(mime))throw new Error('इस फाइल का प्रकार Locker में स्वीकार नहीं है।');
+  if(data.size>MAX_LOCKER_BYTES)throw new Error('फाइल 5 MB से बड़ी है।');
+  const path=currentUser.id+'/'+crypto.randomUUID()+(mime==='application/pdf'?'.pdf':mime==='image/png'?'.png':'.jpg');
+  const up=await db.storage.from(LOCKER_BUCKET).upload(path,data,{contentType:mime,upsert:false});
+  if(up.error)throw up.error;
+  const save=await db.from('customer_document_locker').insert({customer_user_id:currentUser.id,file_name:doc.file_name,file_path:path,mime_type:mime,file_size:data.size,document_type:doc.document_type||'Other',source_application_id:doc.application_id});
+  if(save.error){await db.storage.from(LOCKER_BUCKET).remove([path]);throw save.error}
+  alert('पुराना दस्तावेज आपके Locker में कॉपी हो गया।');await loadLockerDocuments();
+ }catch(e){alert('कॉपी नहीं हुआ: '+(e.message||'कृपया दोबारा प्रयास करें।'))}
+}
+
 async function signOut(){await db.auth.signOut();currentUser=null;profile=null;el('dashboard').classList.add('hidden');el('authArea').classList.remove('hidden');setMode('login')}
 (async()=>{const {data}=await db.auth.getSession();if(data.session){currentUser=data.session.user;try{await afterLogin()}catch(e){message('authMessage',e.message,'error')}}})();
 </script></body></html>
