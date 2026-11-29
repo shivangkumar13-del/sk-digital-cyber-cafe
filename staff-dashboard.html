@@ -260,6 +260,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  <button class="active" onclick="showTab('applications',this)">आवेदन</button>
  <button onclick="showTab('assigned',this)">Admin के Assigned काम</button>
  <button onclick="showTab('staffChat',this)">💬 Admin Chat</button>
+ <button onclick="showTab('customerSupportChat',this)">💬 Customer Chat</button>
  <button onclick="showTab('customers',this)">ग्राहक</button>
  <button onclick="showTab('work',this)">काम का हिसाब</button>
  <button onclick="showTab('payments',this)">भुगतान</button>
@@ -378,6 +379,27 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <p id="staffChatStatus" class="small" aria-live="polite"></p>
  </div>
 </section>
+
+<section id="customerSupportChat" class="section">
+ <div class="card">
+  <h3>💬 Customer Support Inbox</h3>
+  <p class="small">Admin द्वारा आपको Assign की गई Customer Chats यहाँ दिखाई देंगी। आप सीधे ग्राहक को जवाब दे सकते हैं।</p>
+  <button onclick="loadStaffCustomerChats()">↻ Refresh</button>
+  <div class="staff-customer-chat-layout" style="display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,2fr);gap:14px;margin-top:14px">
+   <div id="staffCustomerChatList" class="staff-chat-window" style="min-height:240px">Chats लोड हो रही हैं...</div>
+   <div>
+    <h4 id="staffCustomerChatHeading">Customer चुनें</h4>
+    <div id="staffCustomerChatThread" class="staff-chat-window" style="min-height:240px" aria-live="polite">बातचीत यहाँ दिखाई देगी।</div>
+    <div class="staff-chat-compose" style="margin-top:10px">
+     <textarea id="staffCustomerChatInput" maxlength="4000" placeholder="ग्राहक को जवाब लिखें..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendStaffCustomerChat()}"></textarea>
+     <button id="staffCustomerChatSend" onclick="sendStaffCustomerChat()">ग्राहक को जवाब भेजें</button>
+    </div>
+    <p id="staffCustomerChatStatus" class="small" aria-live="polite"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
 </main>
 
 <script>
@@ -412,6 +434,7 @@ function showTab(id,button){
  button.classList.add('active');
  if(id==='assigned')loadAssignedWork();
  if(id==='staffChat')loadStaffChat();
+ if(id==='customerSupportChat')loadStaffCustomerChats();
 }
 
 async function init(){
@@ -452,6 +475,72 @@ async function init(){
  await loadAssignedWork();
  await loadStaffChat();
  if(!window.staffChatPoll) window.staffChatPoll=setInterval(()=>{if(currentUser)loadStaffChat()},12000);
+ await loadStaffCustomerChats();
+ if(!window.staffCustomerChatPoll) window.staffCustomerChatPoll=setInterval(()=>{if(currentUser && el('customerSupportChat')?.classList.contains('active'))loadStaffCustomerChats()},10000);
+}
+
+
+/* CUSTOMER CHAT ASSIGNED BY ADMIN */
+let staffCustomerChatRows = [];
+let selectedStaffCustomerThread = null;
+async function loadStaffCustomerChats() {
+ const host=el('staffCustomerChatList');
+ if(!host || !currentUser)return;
+ const {data,error}=await db.from('customer_chat_threads')
+  .select('id,customer_name,customer_mobile,status,assigned_staff_id,created_at,last_message_at')
+  .eq('assigned_staff_id',currentUser.id)
+  .order('last_message_at',{ascending:false}).limit(100);
+ if(error){host.textContent='Customer Chats लोड नहीं हुईं: '+error.message;return;}
+ staffCustomerChatRows=data||[];
+ host.innerHTML='';
+ if(!staffCustomerChatRows.length){
+  host.textContent='अभी Admin ने आपको कोई Customer Chat Assign नहीं की है।';
+  el('staffCustomerChatThread').textContent='नई Assign हुई Chat यहाँ दिखाई देगी।';
+  return;
+ }
+ staffCustomerChatRows.forEach(row=>{
+  const btn=document.createElement('button');btn.type='button';
+  btn.style.cssText='display:block;width:100%;text-align:left;margin:6px 0;padding:11px;border-radius:10px;background:#1c2850;color:#fff;border:1px solid #5871a8';
+  const name=document.createElement('strong');name.textContent=row.customer_name;
+  const detail=document.createElement('small');detail.style.display='block';detail.textContent=row.customer_mobile+' · '+row.status;
+  btn.append(name,detail);btn.onclick=()=>openStaffCustomerThread(row.id);host.append(btn);
+ });
+ if(!selectedStaffCustomerThread || !staffCustomerChatRows.some(x=>x.id===selectedStaffCustomerThread))selectedStaffCustomerThread=staffCustomerChatRows[0].id;
+ await openStaffCustomerThread(selectedStaffCustomerThread);
+}
+async function openStaffCustomerThread(id){
+ selectedStaffCustomerThread=id;
+ const row=staffCustomerChatRows.find(x=>x.id===id);if(!row)return;
+ el('staffCustomerChatHeading').textContent=row.customer_name+' · '+row.customer_mobile+' · '+row.status;
+ el('staffCustomerChatSend').disabled=row.status!=='Open';
+ const {data,error}=await db.from('customer_chat_messages')
+  .select('id,sender_role,sender_name,message,created_at')
+  .eq('thread_id',id).order('created_at',{ascending:true}).limit(200);
+ const host=el('staffCustomerChatThread');
+ if(error){host.textContent='Messages नहीं लोड हुए: '+error.message;return;}
+ host.innerHTML='';
+ (data||[]).forEach(m=>{
+  const bubble=document.createElement('div');
+  bubble.style.cssText='padding:9px 11px;margin:8px 0;border-radius:11px;max-width:90%;background:'+(m.sender_role==='customer'?'#dcecff':'#e8e0ff')+';color:#18233b;overflow-wrap:anywhere';
+  const body=document.createElement('div');body.textContent=m.message;
+  const meta=document.createElement('small');meta.style.cssText='display:block;margin-top:5px;color:#5a6680';meta.textContent=(m.sender_role==='customer'?row.customer_name:'आप')+' · '+new Date(m.created_at).toLocaleString('hi-IN');
+  bubble.append(body,meta);host.append(bubble);
+ });
+ if(!(data||[]).length)host.textContent='ग्राहक ने अभी संदेश नहीं भेजा है।';
+ host.scrollTop=host.scrollHeight;
+}
+async function sendStaffCustomerChat(){
+ const input=el('staffCustomerChatInput'),textValue=input.value.trim();
+ if(!selectedStaffCustomerThread||!textValue){el('staffCustomerChatStatus').textContent='पहले Chat चुनें और जवाब लिखें।';return;}
+ el('staffCustomerChatSend').disabled=true;
+ const {error}=await db.from('customer_chat_messages').insert({
+  thread_id:selectedStaffCustomerThread,sender_role:'staff',
+  sender_user_id:currentUser.id,sender_name:el('staffHeaderName').textContent||'Staff',message:textValue
+ });
+ el('staffCustomerChatSend').disabled=false;
+ if(error){el('staffCustomerChatStatus').textContent='जवाब नहीं भेजा गया: '+error.message;return;}
+ input.value='';el('staffCustomerChatStatus').textContent='ग्राहक को जवाब भेज दिया गया।';
+ await openStaffCustomerThread(selectedStaffCustomerThread);
 }
 
 // STAFF PROFILE PHOTO — private storage, each staff member can manage only their own photo
