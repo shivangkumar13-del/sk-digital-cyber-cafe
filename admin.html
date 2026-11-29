@@ -634,31 +634,32 @@ th {
 </section>
 
 
-<!-- CHAT SECTION -->
+<!-- CUSTOMER SUPPORT CHAT -->
 <section id="chat" class="section">
-  <h2>Customer Chat</h2>
-
-  <div class="card">
-    <button onclick="loadChats()">Refresh Messages</button>
-    <div id="chatRows">Loading Messages...</div>
+ <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER SUPPORT</span><h2>💬 Customer Chat Inbox</h2><p class="small">Homepage से आने वाले ग्राहकों के संदेश यहाँ मिलेंगे। बातचीत Staff को Assign कर सकते हैं।</p></div><button class="light" onclick="loadCustomerChats()">↻ Refresh</button></div>
+ <div class="card staff-admin-chat">
+  <aside>
+   <h3>Customer Inbox</h3>
+   <div id="chatRows" class="staff-admin-list">Messages लोड हो रहे हैं...</div>
+  </aside>
+  <div>
+   <h3 id="customerChatHeading">ग्राहक चुनें</h3>
+   <p id="customerChatMeta" class="small">ग्राहक की बातचीत यहाँ दिखाई देगी।</p>
+   <label for="customerChatAssign">Staff को Assign करें</label>
+   <div class="staff-admin-compose">
+    <select id="customerChatAssign"><option value="">Admin Inbox (Unassigned)</option></select>
+    <button class="light" onclick="assignCustomerChatThread()">Assign</button>
+    <button class="orange" onclick="closeCustomerChatThread()">Close Chat</button>
+   </div>
+   <div id="customerChatThread" class="staff-admin-thread" aria-live="polite">ग्राहक चुनें।</div>
+   <div class="staff-admin-compose">
+    <textarea id="customerChatReply" maxlength="4000" placeholder="ग्राहक को जवाब लिखें..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendCustomerChatReply()}"></textarea>
+    <button id="customerChatSend" onclick="sendCustomerChatReply()">Send Reply</button>
+   </div>
+   <p id="customerChatStatus" class="small" aria-live="polite"></p>
   </div>
-
-  <div class="card">
-    <h3>Reply to Customer</h3>
-
-    <input type="hidden" id="chatCustomerId">
-
-    <label>Customer Name</label>
-    <input id="chatCustomerName" readonly>
-
-    <label>Message</label>
-    <textarea id="chatReply" placeholder="अपना जवाब लिखें"></textarea>
-
-    <button onclick="sendAdminReply()">Send Reply</button>
-  </div>
+ </div>
 </section>
-
-
 
 <!-- PRIVATE ADMIN TO STAFF CHAT -->
 <section id="staffChat" class="section">
@@ -809,7 +810,7 @@ function showSection(id, button) {
     loadStaff();
     loadPayments();
   }
-  if (id === 'chat') loadChats();
+  if (id === 'chat') loadCustomerChats();
   if (id === 'staffChat') loadStaffChat();
   if (id === 'settings') loadSettings();
 }
@@ -1763,73 +1764,107 @@ async function addStaffPayment() {
 
 /* CHAT */
 
-async function loadChats() {
+/* CUSTOMER ↔ ADMIN / STAFF SUPPORT CHAT */
+let selectedCustomerChatThread = null;
+let customerChatRows = [];
+async function loadCustomerChats() {
   const host = document.getElementById('chatRows');
-
-  const { data, error } = await db.from('chat_messages')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(100);
-
-  if (error) {
-    host.textContent = error.message;
+  if (!host) return;
+  if (!Array.isArray(allStaff) || !allStaff.length) await loadStaff();
+  const { data, error } = await db.from('customer_chat_threads')
+    .select('id,customer_name,customer_mobile,status,assigned_staff_id,created_at,last_message_at')
+    .order('last_message_at', { ascending: false }).limit(100);
+  if (error) { host.textContent = 'Chat Inbox लोड नहीं हुआ: ' + error.message; return; }
+  customerChatRows = data || [];
+  host.innerHTML = '';
+  if (!customerChatRows.length) {
+    host.textContent = 'अभी कोई Customer Chat नहीं आई है।';
+    document.getElementById('customerChatThread').textContent = 'नया संदेश आने पर यहाँ दिखेगा।';
     return;
   }
-
-  host.innerHTML = (data || []).map(m => `
-    <div class="item">
-      <b>${safe(m.customer_name || 'Customer')}</b>
-      <p class="small">
-        ${safe(m.customer_mobile || '')} |
-        ${formatDate(m.created_at)}
-      </p>
-      <p>${safe(m.message)}</p>
-      <p class="small">Sender: ${safe(m.sender_role || '')}</p>
-      <button onclick="selectChatCustomer('${safe(m.customer_id)}','${safe(m.customer_name || '')}')">
-        Reply
-      </button>
-    </div>
-  `).join('') || 'कोई Message नहीं है।';
-}
-
-function selectChatCustomer(id, name) {
-  document.getElementById('chatCustomerId').value = id;
-  document.getElementById('chatCustomerName').value = name;
-
-  document.getElementById('chatReply').focus();
-}
-
-async function sendAdminReply() {
-  const customerId =
-    document.getElementById('chatCustomerId').value;
-
-  const message =
-    document.getElementById('chatReply').value.trim();
-
-  if (!customerId || !message) {
-    alert('Customer चुनें और Message लिखें');
-    return;
-  }
-
-  const { error } = await db.from('chat_messages').insert({
-    customer_id: customerId,
-    customer_name: document.getElementById('chatCustomerName').value,
-    sender_role: 'admin',
-    sender_name: 'Admin',
-    message
+  customerChatRows.forEach(row => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'staff-admin-person' + (row.id === selectedCustomerChatThread ? ' active' : '');
+    const name = document.createElement('span');
+    name.textContent = row.customer_name + ' · ' + row.customer_mobile;
+    const detail = document.createElement('small');
+    const assigned = allStaff.find(x => x.user_id === row.assigned_staff_id);
+    detail.textContent = row.status + (assigned ? ' · ' + assigned.staff_name : ' · Admin Inbox');
+    item.append(name, detail);
+    item.onclick = () => openCustomerChatThread(row.id);
+    host.append(item);
   });
-
-  if (error) {
-    msg(error.message);
-    return;
+  if (!selectedCustomerChatThread || !customerChatRows.some(x => x.id === selectedCustomerChatThread)) {
+    selectedCustomerChatThread = customerChatRows[0].id;
   }
-
-  document.getElementById('chatReply').value = '';
-  msg('Reply Sent');
-  loadChats();
+  const staffSelect = document.getElementById('customerChatAssign');
+  staffSelect.innerHTML = '<option value="">Admin Inbox (Unassigned)</option>' +
+    allStaff.filter(x => x.active).map(x => '<option value="' + safe(x.user_id) + '">' + safe(x.staff_name || x.staff_code) + '</option>').join('');
+  await openCustomerChatThread(selectedCustomerChatThread);
+  if (!window.customerChatPoll) window.customerChatPoll = setInterval(() => {
+    if (document.getElementById('chat')?.classList.contains('active')) loadCustomerChats();
+  }, 10000);
 }
-
-
+async function openCustomerChatThread(id) {
+  selectedCustomerChatThread = id;
+  const row = customerChatRows.find(x => x.id === id);
+  if (!row) return;
+  document.getElementById('customerChatHeading').textContent = row.customer_name;
+  document.getElementById('customerChatMeta').textContent = row.customer_mobile + ' · ' + row.status + ' · ' + formatDate(row.created_at);
+  document.getElementById('customerChatAssign').value = row.assigned_staff_id || '';
+  document.getElementById('customerChatSend').disabled = row.status !== 'Open';
+  document.querySelectorAll('#chatRows .staff-admin-person').forEach((el, i) => el.classList.toggle('active', customerChatRows[i]?.id === id));
+  const host = document.getElementById('customerChatThread');
+  const { data, error } = await db.from('customer_chat_messages')
+    .select('id,sender_role,sender_name,message,created_at')
+    .eq('thread_id', id).order('created_at', { ascending: true }).limit(200);
+  if (error) { host.textContent = 'Messages लोड नहीं हुए: ' + error.message; return; }
+  host.innerHTML = '';
+  (data || []).forEach(m => {
+    const bubble = document.createElement('div');
+    bubble.className = 'staff-admin-bubble ' + (m.sender_role === 'customer' ? 'staff' : 'admin');
+    const body = document.createElement('div'); body.textContent = m.message;
+    const meta = document.createElement('div'); meta.className = 'staff-admin-meta';
+    meta.textContent = (m.sender_role === 'customer' ? row.customer_name : (m.sender_name || m.sender_role)) + ' · ' + new Date(m.created_at).toLocaleString('hi-IN');
+    bubble.append(body, meta); host.append(bubble);
+  });
+  if (!(data || []).length) host.textContent = 'ग्राहक ने अभी संदेश नहीं भेजा है।';
+  host.scrollTop = host.scrollHeight;
+}
+async function assignCustomerChatThread() {
+  if (!selectedCustomerChatThread) return;
+  const staffId = document.getElementById('customerChatAssign').value || null;
+  const { error } = await db.from('customer_chat_threads')
+    .update({ assigned_staff_id: staffId, updated_at: new Date().toISOString() })
+    .eq('id', selectedCustomerChatThread);
+  const status = document.getElementById('customerChatStatus');
+  if (error) { status.textContent = 'Assign नहीं हुआ: ' + error.message; return; }
+  status.textContent = staffId ? 'Chat Staff को Assign हो गई।' : 'Chat Admin Inbox में रखी गई।';
+  await loadCustomerChats();
+}
+async function sendCustomerChatReply() {
+  const input = document.getElementById('customerChatReply');
+  const messageText = input.value.trim();
+  const status = document.getElementById('customerChatStatus');
+  if (!selectedCustomerChatThread || !messageText) { status.textContent = 'पहले Chat चुनें और जवाब लिखें।'; return; }
+  const { error } = await db.from('customer_chat_messages').insert({
+    thread_id: selectedCustomerChatThread, sender_role: 'admin',
+    sender_user_id: currentAdmin.id, sender_name: 'Admin', message: messageText
+  });
+  if (error) { status.textContent = 'जवाब नहीं भेजा गया: ' + error.message; return; }
+  input.value = ''; status.textContent = 'जवाब भेज दिया गया।';
+  await openCustomerChatThread(selectedCustomerChatThread);
+}
+async function closeCustomerChatThread() {
+  if (!selectedCustomerChatThread || !confirm('इस Customer Chat को बंद करना है?')) return;
+  const { error } = await db.from('customer_chat_threads')
+    .update({ status: 'Closed', updated_at: new Date().toISOString() })
+    .eq('id', selectedCustomerChatThread);
+  if (error) { document.getElementById('customerChatStatus').textContent = error.message; return; }
+  document.getElementById('customerChatStatus').textContent = 'Chat बंद कर दी गई।';
+  await loadCustomerChats();
+}
 
 /* PRIVATE ADMIN ↔ STAFF CHAT */
 let selectedStaffChatId=null;
