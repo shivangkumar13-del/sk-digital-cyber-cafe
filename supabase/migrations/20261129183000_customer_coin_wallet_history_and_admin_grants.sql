@@ -10,6 +10,18 @@ create unique index if not exists customer_coin_ledger_admin_grant_once
 revoke all on public.customer_coin_ledger from anon, authenticated;
 grant select on public.customer_coin_ledger to authenticated;
 
+create index if not exists customer_coin_ledger_created_by_idx
+ on public.customer_coin_ledger(created_by);
+create index if not exists customer_payout_requests_method_idx
+ on public.customer_payout_requests(payout_method_id);
+create index if not exists customer_payout_requests_processed_by_idx
+ on public.customer_payout_requests(processed_by);
+
+drop policy if exists customer_coin_ledger_read_own_or_admin on public.customer_coin_ledger;
+create policy customer_coin_ledger_read_own_or_admin
+ on public.customer_coin_ledger for select to authenticated
+ using (customer_user_id = (select auth.uid()) or (select public.is_active_admin()));
+
 create or replace function public.admin_grant_customer_promotional_coins(
  p_customer_user_id uuid,
  p_amount integer,
