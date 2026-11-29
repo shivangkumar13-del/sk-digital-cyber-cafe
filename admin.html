@@ -274,11 +274,12 @@ th {
   }
 }
 </style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 
-<body>
+<body class="sk-admin-page">
 
-<div id="loginBox" class="card">
+<div id="loginBox" class="card sk-form-card">
   <h2>SK Digital Cyber Cafe</h2>
   <h3>Master Admin Login</h3>
 
@@ -297,7 +298,7 @@ th {
 
 <div id="adminApp">
 
-<header>
+<header class="sk-app-header">
   <div>
     <h2>SK Digital Cyber Cafe</h2>
     <p>Master Admin Dashboard</p>
@@ -309,7 +310,8 @@ th {
   </div>
 </header>
 
-<nav>
+<nav class="sk-app-nav">
+  <a href="index.html" class="sk-btn light">← Home</a>
   <button class="active" onclick="showSection('dashboard',this)">Dashboard</button>
   <button onclick="showSection('applications',this)">Applications</button>
   <button onclick="showSection('assignments',this)">Staff Work</button>
