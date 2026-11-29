@@ -408,11 +408,11 @@ async function submitDirectApplication() {
       );
     }
 
-    latestTrackingToken = result.tracking_token;
+   latestTrackingToken = result.tracking_token;
 
-    $('newTrackingToken').textContent = latestTrackingToken;
-    $('trackingToken').value = latestTrackingToken;
-    $('uploadTrackingToken').value = latestTrackingToken;
+$('newTrackingToken').textContent = result.tracking_code || '';
+$('trackingToken').value = '';
+$('uploadTrackingToken').value = latestTrackingToken;
 
     $('submissionResultMessage').textContent =
       'आपका आवेदन सफलतापूर्वक जमा हो गया है। आवेदन संख्या: ' +
