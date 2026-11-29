@@ -1075,7 +1075,10 @@ function renderApplicationRows(rows, hostId, emptyText) {
         </select>
       </td>
       <td>${formatDate(a.created_at)}</td>
-      <td><button onclick="updateApplicationStatus('${safe(a.id)}')">Save</button></td>
+      <td>
+        <button onclick="updateApplicationStatus('${safe(a.id)}')">Save</button>
+        <button class="danger" onclick="deleteApplication('${safe(a.id)}')">Delete</button>
+      </td>
     </tr>
   `).join('') || `<tr><td colspan="7">${safe(emptyText)}</td></tr>`;
 }
@@ -1123,6 +1126,37 @@ async function updateApplicationStatus(id) {
 
   msg('Application Status Updated');
   await loadApps();
+}
+
+async function deleteApplication(id) {
+  const application = allApplications.find(item => String(item.id) === String(id));
+  if (!application) {
+    msg('Application record नहीं मिला। List refresh करके दोबारा कोशिश करें।');
+    return;
+  }
+
+  const reference = application.application_number || id;
+  const confirmed = window.confirm(
+    'क्या आप आवेदन ' + reference + ' को स्थायी रूप से हटाना चाहते हैं?\\n\\n' +
+    'इससे इससे जुड़े application documents और staff assignments भी हटेंगे। ' +
+    'Customer Document Locker की फाइलें सुरक्षित रहेंगी। यह कार्रवाई वापस नहीं की जा सकती।'
+  );
+  if (!confirmed) return;
+
+  const { error } = await db.from('applications')
+    .delete()
+    .eq('id', id)
+    .select('id')
+    .maybeSingle();
+
+  if (error) {
+    msg('Application Delete नहीं हुआ: ' + error.message);
+    return;
+  }
+
+  msg('Application ' + reference + ' delete कर दिया गया।');
+  await loadApps();
+  if (typeof loadAssignments === 'function') await loadAssignments();
 }
 
 
