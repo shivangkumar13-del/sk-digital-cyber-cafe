@@ -62,3 +62,14 @@
 - Existing active Edge Functions include `customer-chat`, `customer-documents`, and `approve-staff-request`.
 - Security advisor currently reports one RLS-enabled table without policies (`chat_test`), several callable SECURITY DEFINER functions, and leaked-password protection disabled. Review these separately; do not change existing token RPC permissions blindly because some may be intentionally public and token-validated.
 - No production data reset or destructive change is authorized.
+
+## Work completed on feature/customer-referral-portal (2026-11-29)
+- Added additive Supabase migration for customer profiles, SKDC customer numbers, unique referral codes, family profiles, referral records, referral programme settings, and separate purchased/promotional coin ledger.
+- Added database-generated customer profiles only for Auth signups explicitly marked `account_type=customer`; invited Staff/Admin users are intentionally excluded.
+- Added own-profile/family/referral/ledger RLS, own-application read access, a balance view, one-time referral-code application RPC, and Admin-only referral verification/reward RPC.
+- Added `customer-account.html` with email/password registration/login, signup email OTP entry, customer ID, referral code, coin balances, application history, family profiles and referral history.
+- Added homepage and application-portal links to Customer Login.
+- Added Admin `Referrals & Coins` tab with reward settings and explicit Verify & Reward action.
+- Verification confirmed five new tables, customer profile trigger, scoped trigger condition, referral balance view and referral settings row.
+- Not deployed to production. Email OTP delivery still depends on Supabase Auth email template configuration; password + a second OTP on every login needs a separately configured MFA/email delivery flow. Existing token-only applications remain supported.
+- Security advisor still flags pre-existing public token RPCs, other SECURITY DEFINER RPCs, `chat_test` without policies, and disabled leaked-password protection. These require a separate careful review; public token RPCs were not revoked because they support the existing anonymous tracking workflow.
