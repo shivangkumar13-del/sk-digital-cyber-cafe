@@ -373,3 +373,18 @@ body{font-synthesis:none;-webkit-font-smoothing:antialiased}
 
 .service-price{display:inline-flex;align-items:center;margin-top:8px;padding:6px 10px;border:1px solid #cfe6dc;border-radius:999px;background:linear-gradient(135deg,#e8fbf3,#f4fff9);color:#13835e;font-size:12px;font-weight:900;letter-spacing:.1px}
 .sk-customer-page .scheme-card .service-price{box-shadow:0 2px 8px #219b7110}
+
+/* Admin service catalog editor */
+.service-admin-item{display:grid;grid-template-columns:1fr;gap:8px;padding:18px!important;margin:12px 0;border:1px solid #dce7f6;border-radius:16px;background:#fff}
+.service-admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.service-admin-head>b{font-size:16px;color:#294a78}
+.service-state{display:inline-flex;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:900}
+.service-state.active{background:#e7f8ef;color:#16845d}
+.service-state.inactive{background:#fff0f1;color:#c34c62}
+.service-admin-item label{font-size:12px;font-weight:800;color:#617796;margin:4px 0 0}
+.service-admin-item input:not([type=checkbox]),.service-admin-item textarea{width:100%;max-width:100%;padding:10px;border:1px solid #cfddf0;border-radius:10px;background:#fff;color:#294a78}
+.service-active-toggle{display:flex!important;align-items:center;gap:9px;padding:9px 11px;border:1px solid #dce7f6;border-radius:10px;background:#f6f9ff}
+.service-active-toggle input{width:18px;height:18px;accent-color:#3185df}
+.service-admin-actions{display:flex;gap:9px;flex-wrap:wrap}
+.service-admin-actions button{min-width:125px}
+@media(min-width:900px){.service-admin-item{grid-template-columns:1fr 1fr;align-items:end}.service-admin-head{grid-column:1/-1}.service-admin-item label[for^=serviceEditDescription],.service-admin-item textarea{grid-column:2}.service-active-toggle,.service-admin-actions{grid-column:1/-1}}
