@@ -342,6 +342,7 @@ th {
   <button onclick="showSection('cashWallet',this)">💰 Customer Wallet</button>
   <button onclick="showSection('documents',this)">Documents</button>
   <button onclick="showSection('services',this)">Services</button>
+  <button onclick="showSection('siteNotice',this)">🔔 Homepage Notice</button>
   <button onclick="showSection('payments',this)">Payments</button>
   <button onclick="showSection('staffWallet',this)">💰 Staff Wallet</button>
   <button onclick="showSection('customerPayouts',this)">Customer Payouts</button>
@@ -649,6 +650,20 @@ th {
 </section>
 
 
+<!-- HOMEPAGE NOTICE MANAGEMENT -->
+<section id="siteNotice" class="section">
+  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER COMMUNICATION</span><h2>🔔 Homepage Notice & Announcement</h2><p class="small">यह सूचना वेबसाइट के Homepage पर ग्राहकों को दिखाई देगी।</p></div></div>
+  <div class="card service-admin-item">
+    <label for="homepageNoticeTitle">Notice Heading</label>
+    <input id="homepageNoticeTitle" maxlength="100" placeholder="महत्वपूर्ण सूचना">
+    <label for="homepageNoticeBody">Notice Message</label>
+    <textarea id="homepageNoticeBody" rows="4" maxlength="1000" placeholder="ग्राहकों के लिए सूचना लिखें..."></textarea>
+    <label class="service-active-toggle"><input id="homepageNoticeActive" type="checkbox" checked> Homepage पर सूचना दिखाएँ</label>
+    <div class="service-admin-actions"><button onclick="saveHomepageNotice()">Save Homepage Notice</button><button class="light" onclick="loadHomepageNotice()">Refresh</button></div>
+    <p id="homepageNoticeMessage" class="small" aria-live="polite"></p>
+  </div>
+</section>
+
 <!-- PAYMENTS SECTION -->
 <section id="payments" class="section">
   <h2>Staff Payments</h2>
@@ -907,6 +922,7 @@ function showSection(id, button) {
   if (id === 'cashWallet') loadCashWalletAdmin();
   if (id === 'documents') loadDocuments();
   if (id === 'services') loadServices();
+  if (id === 'siteNotice') loadHomepageNotice();
   if (id === 'payments') {
     loadStaff();
     loadPayments();
@@ -1932,6 +1948,31 @@ async function deleteService(id) {
   loadServices();
 }
 
+
+async function loadHomepageNotice(){
+  const output=document.getElementById('homepageNoticeMessage');
+  if(output)output.textContent='Notice लोड हो रही है...';
+  const {data,error}=await db.from('site_settings').select('setting_value').eq('setting_key','homepage_notice').maybeSingle();
+  if(error){if(output)output.textContent='Notice लोड नहीं हुई: '+error.message;return;}
+  const value=data?.setting_value||{};
+  document.getElementById('homepageNoticeTitle').value=value.title||'महत्वपूर्ण सूचना';
+  document.getElementById('homepageNoticeBody').value=value.body||'';
+  document.getElementById('homepageNoticeActive').checked=value.active!==false;
+  if(output)output.textContent=data?'Saved notice लोड हो गई।':'अभी कोई custom notice सेव नहीं है।';
+}
+async function saveHomepageNotice(){
+  const title=document.getElementById('homepageNoticeTitle').value.trim();
+  const body=document.getElementById('homepageNoticeBody').value.trim();
+  const active=document.getElementById('homepageNoticeActive').checked;
+  const output=document.getElementById('homepageNoticeMessage');
+  if(!title||!body){if(output)output.textContent='Heading और Message दोनों भरें।';return;}
+  const {error}=await db.from('site_settings').upsert({
+    setting_key:'homepage_notice',
+    setting_value:{title,body,active}
+  },{onConflict:'setting_key'});
+  if(error){if(output)output.textContent='Save नहीं हुआ: '+error.message;return;}
+  if(output)output.textContent='Homepage Notice सफलतापूर्वक Save हो गई।';
+}
 
 /* PAYMENTS */
 
