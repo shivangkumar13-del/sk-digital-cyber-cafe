@@ -210,7 +210,7 @@ footer{text-align:center;padding:18px;color:#aaa0c7;font-size:12px}
 
 const SUPABASE_URL = 'https://vbanawzfmubiezizuntg.supabase.co';
 
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdWIiLCJyZWYiOiJ2YmFuYXd6Zm11YmllaWppeHVudGciLCJyb2xlIjoiYW5vbiIsImlhdCI6MTc5NTc5ODM3NSwiZXhwIjoyMTEzNzQzNzM1fQ.REPLACE_WITH_EXISTING_ANON_KEY';
+const SUPABASE_KEY = 'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -227,6 +227,11 @@ function toggleServices(){
 }
 
 function showMessage(id,message,type='info'){
+  if(arguments.length < 3){
+    type = message || 'info';
+    message = id;
+    id = 'applicationMessage';
+  }
   const el=$(id);
   if(!el)return;
   el.className='message '+type;
@@ -370,6 +375,7 @@ function showTracking(){
 }
 
 function validateSelectedFiles(files){
+  files = files || Array.from($('customerDocuments')?.files || []);
   const allowed=[
     'application/pdf',
     'image/jpeg',
@@ -430,10 +436,10 @@ let applicationSubmitting = false;
 
 function getApplicationValues() {
   return {
-    name: $('applicantName')?.value.trim() || '',
-    mobile: $('applicantMobile')?.value.trim() || '',
-    address: $('applicantAddress')?.value.trim() || '',
-    message: $('applicantMessage')?.value.trim() || '',
+    name: $('appName')?.value.trim() || '',
+    mobile: $('appMobile')?.value.trim() || '',
+    address: $('appAddress')?.value.trim() || '',
+    message: $('appMessage')?.value.trim() || '',
     files: Array.from($('customerDocuments')?.files || [])
   };
 }
@@ -452,7 +458,7 @@ function showSubmissionResult(message, code = '') {
   if (messageBox) messageBox.textContent = message;
   if ($('newTrackingToken')) $('newTrackingToken').textContent = code;
 
-  if (panel) panel.style.display = 'block';
+  if (panel) { panel.classList.remove('hidden'); panel.style.display = 'block'; }
 }
 
 async function uploadPendingCustomerFiles() {
@@ -530,8 +536,9 @@ async function submitDirectApplication() {
     return;
   }
 
-  if (typeof validateSelectedFiles === 'function' &&
-      !validateSelectedFiles()) {
+  const fileError = validateSelectedFiles(data.files);
+  if (fileError) {
+    showMessage(fileError, 'error');
     return;
   }
 
@@ -579,7 +586,12 @@ async function submitDirectApplication() {
 
       showMessage('आवेदन और दस्तावेज़ जमा हो गए।', 'success');
 
-      $('applicationForm')?.reset();
+      $('appName').value = '';
+      $('appMobile').value = '';
+      $('appAddress').value = '';
+      $('appMessage').value = '';
+      $('customerDocuments').value = '';
+      $('documentNotes').value = '';
 
     } else {
       showSubmissionResult(
@@ -733,7 +745,7 @@ async function trackApplication() {
   const token = $('trackingToken')?.value.trim() || '';
 
   if (!/^[a-fA-F0-9]{64}$/.test(token)) {
-    showMessage('कृपया सही 64-character सुरक्षित एक्सेस टोकन डालें।', 'error');
+    showMessage('trackingMessage', 'कृपया सही 64-character सुरक्षित एक्सेस टोकन डालें।', 'error');
     return;
   }
 
@@ -741,7 +753,7 @@ async function trackApplication() {
 
   if (output) output.textContent = 'आवेदन की स्थिति देखी जा रही है...';
 
-  const trackButton = $('trackApplicationBtn');
+  const trackButton = $('trackButton');
   if (trackButton) {
     trackButton.disabled = true;
     trackButton.textContent = 'जाँच हो रही है...';
@@ -764,6 +776,7 @@ async function trackApplication() {
     }
 
     if (output) {
+      output.classList.remove('hidden');
       output.innerHTML = '';
 
       const heading = document.createElement('h3');
@@ -789,7 +802,7 @@ async function trackApplication() {
       });
     }
 
-    showMessage('आवेदन की स्थिति मिल गई।', 'success');
+    showMessage('trackingMessage', 'आवेदन की स्थिति मिल गई।', 'success');
 
   } catch (error) {
     console.error('Tracking error:', error);
@@ -798,7 +811,7 @@ async function trackApplication() {
       output.textContent = error.message || 'आवेदन की जानकारी नहीं मिली।';
     }
 
-    showMessage(error.message || 'ट्रैकिंग में समस्या आई।', 'error');
+    showMessage('trackingMessage', error.message || 'ट्रैकिंग में समस्या आई।', 'error');
 
   } finally {
     if (trackButton) {
@@ -827,14 +840,7 @@ function setupFinalPortal() {
     });
   }
 
-  const trackingButton = $('trackApplicationBtn');
-
-  if (trackingButton) {
-    trackingButton.addEventListener('click', function (event) {
-      event.preventDefault();
-      trackApplication();
-    });
-  }
+  const trackingButton = $('trackButton');
 
   const trackingInput = $('trackingToken');
 
@@ -866,6 +872,12 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', setupFinalPortal);
 } else {
   setupFinalPortal();
+}
+
+const requestedService = new URLSearchParams(window.location.search).get('service');
+if (requestedService) {
+  selectScheme(requestedService);
+  openApplicationForm();
 }
 
 /* =====================================
