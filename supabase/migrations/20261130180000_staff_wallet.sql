@@ -131,6 +131,41 @@ begin
  return jsonb_build_object('success',true,'status',p_action);
 end;
 $$;
+
+alter table public.staff_wallet_transactions add column if not exists source_assignment_id uuid references public.work_assignments(id) on delete set null;
+create unique index if not exists staff_wallet_one_commission_per_assignment on public.staff_wallet_transactions(source_assignment_id) where transaction_type='commission' and source_assignment_id is not null;
+create or replace function public.staff_wallet_apply_assignment_commission()
+returns trigger language plpgsql security definer set search_path=''
+as $
+declare v_rate numeric(5,2); v_fee numeric(12,2); v_amount numeric(12,2); v_staff uuid; v_tx uuid;
+begin
+ if new.status='Completed' and old.status is distinct from 'Completed' then
+  select wa.staff_user_id,coalesce(sp.commission_rate,10),coalesce(s.charge,0)
+   into v_staff,v_rate,v_fee
+   from public.work_assignments wa
+   join public.staff_profiles sp on sp.user_id=wa.staff_user_id and sp.active=true
+   join public.applications a on a.id=wa.application_id
+   left join public.services s on lower(trim(s.name))=lower(trim(a.service)) and s.active=true
+   where wa.id=new.id;
+  if found and v_rate>0 and v_fee>0 then
+   v_amount=round(v_fee*v_rate/100,2);
+   if v_amount>0 then
+    insert into public.staff_wallet_transactions(staff_user_id,transaction_type,amount,direction,description,source_assignment_id)
+    values(v_staff,'commission',v_amount,'credit','Admin द्वारा Application Complete होने पर Commission ('||v_rate||'%)',new.id)
+    on conflict(source_assignment_id) where transaction_type='commission' and source_assignment_id is not null do nothing returning id into v_tx;
+    if v_tx is not null then
+     insert into public.staff_wallets(staff_user_id,balance,updated_at) values(v_staff,v_amount,now())
+     on conflict(staff_user_id) do update set balance=public.staff_wallets.balance+excluded.balance,updated_at=now();
+    end if;
+   end if;
+  end if;
+ end if;
+ return new;
+end;
+$;
+drop trigger if exists trg_staff_wallet_assignment_commission on public.work_assignments;
+create trigger trg_staff_wallet_assignment_commission after update of status on public.work_assignments for each row execute function public.staff_wallet_apply_assignment_commission();
+
 grant execute on function public.staff_wallet_admin_adjust(uuid,numeric,text,text) to authenticated;
 grant execute on function public.staff_wallet_request_withdrawal(numeric,text) to authenticated;
 grant execute on function public.staff_wallet_admin_process_withdrawal(uuid,text,text,text) to authenticated;
