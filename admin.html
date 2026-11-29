@@ -407,22 +407,31 @@ th {
   </div>
 
   <div class="card">
+    <h3>Pending Applications</h3>
+    <p class="small">Pending और Processing आवेदन यहाँ रहेंगे। Done आवेदन इस सूची से अलग रहेंगे।</p>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Application No.</th>
-            <th>Applicant</th>
-            <th>Mobile</th>
-            <th>Service</th>
-            <th>Status</th>
-            <th>Date</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="applicationRows">
-          <tr><td colspan="7">Loading...</td></tr>
-        </tbody>
+        <thead><tr><th>Application No.</th><th>Applicant</th><th>Mobile</th><th>Service</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+        <tbody id="pendingApplicationRows"><tr><td colspan="7">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Done Applications</h3>
+    <p class="small">Staff/Admin द्वारा पूरा किए गए आवेदन यहाँ दिखाई देंगे।</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Application No.</th><th>Applicant</th><th>Mobile</th><th>Service</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+        <tbody id="doneApplicationRows"><tr><td colspan="7">अभी कोई Done आवेदन नहीं है।</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Rejected Applications</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Application No.</th><th>Applicant</th><th>Mobile</th><th>Service</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+        <tbody id="rejectedApplicationRows"><tr><td colspan="7">अभी कोई Rejected आवेदन नहीं है।</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -1028,18 +1037,20 @@ async function loadDashboard() {
 /* APPLICATIONS */
 
 async function loadApps() {
-  const host = document.getElementById('applicationRows');
-
-  host.innerHTML =
-    '<tr><td colspan="7">Loading...</td></tr>';
+  ['pendingApplicationRows','doneApplicationRows','rejectedApplicationRows'].forEach(id => {
+    const host = document.getElementById(id);
+    if (host) host.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
+  });
 
   const { data, error } = await db.from('applications')
     .select('*')
     .order('created_at', { ascending: false });
 
   if (error) {
-    host.innerHTML =
-      `<tr><td colspan="7">${safe(error.message)}</td></tr>`;
+    ['pendingApplicationRows','doneApplicationRows','rejectedApplicationRows'].forEach(id => {
+      const host = document.getElementById(id);
+      if (host) host.innerHTML = `<tr><td colspan="7">${safe(error.message)}</td></tr>`;
+    });
     return;
   }
 
@@ -1047,9 +1058,9 @@ async function loadApps() {
   renderApplications(allApplications);
 }
 
-function renderApplications(rows) {
-  const host = document.getElementById('applicationRows');
-
+function renderApplicationRows(rows, hostId, emptyText) {
+  const host = document.getElementById(hostId);
+  if (!host) return;
   host.innerHTML = rows.map(a => `
     <tr>
       <td>${safe(a.application_number || '-')}</td>
@@ -1058,21 +1069,24 @@ function renderApplications(rows) {
       <td>${safe(a.service)}</td>
       <td>
         <select id="app-status-${safe(a.id)}">
-          ${['Pending','Processing','Done','Rejected'].map(s => `
-            <option value="${s}" ${a.status === s ? 'selected' : ''}>
-              ${s}
-            </option>
+          ${['Pending','Processing','Done','Rejected'].map(status => `
+            <option value="${status}" ${a.status === status ? 'selected' : ''}>${status}</option>
           `).join('')}
         </select>
       </td>
       <td>${formatDate(a.created_at)}</td>
-      <td>
-        <button onclick="updateApplicationStatus('${safe(a.id)}')">
-          Save
-        </button>
-      </td>
+      <td><button onclick="updateApplicationStatus('${safe(a.id)}')">Save</button></td>
     </tr>
-  `).join('') || '<tr><td colspan="7">No Applications</td></tr>';
+  `).join('') || `<tr><td colspan="7">${safe(emptyText)}</td></tr>`;
+}
+
+function renderApplications(rows) {
+  const pending = rows.filter(a => !['Done','Rejected'].includes(a.status));
+  const done = rows.filter(a => a.status === 'Done');
+  const rejected = rows.filter(a => a.status === 'Rejected');
+  renderApplicationRows(pending, 'pendingApplicationRows', 'कोई Pending आवेदन नहीं है।');
+  renderApplicationRows(done, 'doneApplicationRows', 'अभी कोई Done आवेदन नहीं है।');
+  renderApplicationRows(rejected, 'rejectedApplicationRows', 'अभी कोई Rejected आवेदन नहीं है।');
 }
 
 function filterApplications() {
