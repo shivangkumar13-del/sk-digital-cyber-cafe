@@ -852,6 +852,12 @@ async function adminLogin() {
     document.getElementById('adminInfo').textContent = 'Login: ' + (data.user.email || '') + ' | Admin ID: ' + data.user.id;
     msg('Admin Login Successful');
     await loadDashboard();
+    if (!window.staffAdminChatPoll) {
+      window.staffAdminChatPoll = setInterval(() => {
+        const panel = document.getElementById('staffChat');
+        if (currentAdmin && panel?.classList.contains('active')) loadStaffChat();
+      }, 12000);
+    }
   } catch (error) {
     output.textContent = 'Login नहीं हुआ: ' + (error?.message || 'कृपया दोबारा प्रयास करें।');
     button.disabled = false;
