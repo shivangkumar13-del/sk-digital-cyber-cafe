@@ -216,147 +216,107 @@ body.sk-admin-page,body.sk-staff-page,body.sk-report-page{background:var(--sk-bg
 }
 
 
-/* SK 3D NEON THEME — shared visual system for customer, admin, staff and login panels */
+
+/* BRIGHT 3D LIGHT THEME — shared customer, admin and staff visual system */
 :root{
- --sk-bg:#070d1d;--sk-card:#101d38;--sk-ink:#eef6ff;--sk-muted:#b6c6df;
- --sk-line:#31517e;--sk-blue:#087dff;--sk-blue2:#00d9ff;--sk-purple:#8b43ff;
- --sk-green:#00c981;--sk-gold:#ffc247;--sk-shadow:0 16px 34px #0008,0 0 20px #00bfff20;
+ --sk-bg:#f4f8ff;--sk-card:#ffffff;--sk-ink:#24385b;--sk-muted:#657894;
+ --sk-line:#dce7f6;--sk-blue:#3478ed;--sk-blue2:#29b7ed;--sk-purple:#8964e8;
+ --sk-green:#27b987;--sk-gold:#f2b94b;--sk-shadow:0 14px 32px rgba(56,94,151,.13);
 }
-html{background:#070d1d}
-body:not(.sk-customer-page){background:radial-gradient(ellipse at 8% 0%,#123b70 0%,transparent 36%),radial-gradient(ellipse at 95% 8%,#35145f 0%,transparent 34%),linear-gradient(145deg,#050a16,#0a1530 55%,#10102b)!important;color:#edf6ff!important}
-.sk-topbar{background:linear-gradient(90deg,#07142e,#111c45)!important;color:#eaf6ff!important;border-bottom:1px solid #00d9ff55}
-.sk-header{background:#09162ceF!important;border-bottom:1px solid #00cfff66!important;box-shadow:0 8px 28px #0008,0 0 24px #00bfff20!important}
-.sk-brand,.sk-links a{color:#f3f8ff!important}
-.sk-logo{background:linear-gradient(145deg,#00cfff,#1765ff 48%,#8d3cff)!important;box-shadow:0 7px 0 #063b91,0 0 25px #00cfff88!important}
-.sk-btn,.sk-app-nav button.active{background:linear-gradient(145deg,#00bfff,#1257ed 55%,#6033d8)!important;color:#fff!important;border:1px solid #72eaff!important;box-shadow:0 5px 0 #073b8e,0 10px 24px #006dff55,0 0 18px #00d9ff44!important}
-.sk-btn.green{background:linear-gradient(145deg,#00e6a0,#008b68)!important;box-shadow:0 5px 0 #00543e,0 10px 24px #00c98144!important}
-.sk-btn.light{background:linear-gradient(145deg,#1b3157,#142342)!important;color:#dff8ff!important;border:1px solid #4e82b8!important}
-.sk-hero-panel,.sk-page-head{background:radial-gradient(circle at 85% 10%,#173c72 0%,transparent 35%),linear-gradient(135deg,#0b1d3b,#171744 60%,#102d45)!important;border:1px solid #00cfff88!important;box-shadow:0 10px 0 #040b18,0 24px 48px #0009,0 0 35px #00bfff33!important;color:#f5f9ff!important}
-.sk-hero h1,.sk-section-title h2,.sk-page-head h1{color:#f5f9ff!important;text-shadow:0 3px 0 #152b5b,0 0 20px #00cfff55}
-.sk-hero p,.sk-section-title p,.sk-page-head p{color:#c5d8f3!important}
-.sk-gradient{background:linear-gradient(90deg,#fff,#4ceaff,#b58bff)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
-.sk-hero-art{background:linear-gradient(145deg,#193b6a,#111c3a)!important;border:1px solid #55dcff!important;box-shadow:0 8px 0 #071326,0 20px 38px #0009,0 0 25px #00cfff55!important}
-.sk-hero-art span{color:#55eaff!important;text-shadow:4px 6px 0 #0752a1,0 0 25px #00d9ff99!important}
-.sk-shortcut,.sk-feature,.sk-page-card,.sk-login-card,.sk-form-card{
- background:linear-gradient(145deg,#172a4b,#0c1932)!important;color:#eff7ff!important;
- border:1px solid #3973a7!important;border-radius:18px!important;
- box-shadow:0 7px 0 #050c1a,0 14px 28px #0008,0 0 18px #00bfff20!important;
+html,body{background:linear-gradient(145deg,#f7faff 0%,#edf4ff 55%,#f9f5ff 100%)!important;color:#24385b!important}
+body{font-family:'Hind Siliguri',Arial,sans-serif!important}
+.sk-topbar{background:linear-gradient(90deg,#eaf3ff,#f4edff)!important;color:#49658d!important;border-bottom:1px solid #dce7f6}
+.sk-header{background:rgba(255,255,255,.96)!important;border-bottom:1px solid #dce7f6!important;box-shadow:0 8px 25px #6686b21a!important}
+.sk-brand,.sk-links a{color:#28456f!important}
+.sk-logo{background:linear-gradient(145deg,#56b8ff,#7765ee 60%,#54d7bd)!important;box-shadow:0 5px 0 #d4e4ff,0 12px 22px #6688d833!important}
+.sk-btn,body button,.sk-admin-page button,.sk-staff-page button,.sk-form-card button,.box button{
+ background:linear-gradient(135deg,#4b9bf5,#7569ed 58%,#38bfd0)!important;color:#fff!important;
+ border:1px solid #b6d8ff!important;border-radius:12px!important;
+ box-shadow:0 4px 0 #d0e0fb,0 10px 20px #638bd52b!important;
 }
-.sk-shortcut:hover,.sk-feature:hover,.sk-page-card:hover,.sk-login-card:hover{transform:translateY(-4px)!important;border-color:#53e5ff!important;box-shadow:0 9px 0 #050c1a,0 20px 34px #0009,0 0 24px #00cfff55!important}
-.sk-shortcut i,.sk-login-card .ico{background:linear-gradient(145deg,#125e9e,#28205c)!important;color:#9bf1ff!important;box-shadow:inset 0 1px #ffffff55,0 5px 0 #07152d,0 0 16px #00cfff44}
-.sk-shortcut strong,.sk-feature h3,.sk-page-card h3,.sk-login-card h2{color:#f3f8ff!important}
-.sk-shortcut small,.sk-feature p,.sk-page-card p,.sk-login-card p{color:#b6c8e3!important}
-.sk-shortcut small,.sk-feature a,.sk-page-card .meta,.sk-login-card span{color:#65e8ff!important}
-.sk-notice{background:linear-gradient(120deg,#382d12,#201d25)!important;border:1px solid #e7b84c!important;color:#fff0c5!important;box-shadow:0 6px 0 #090d17,0 0 18px #ffc24722}
-.sk-notice b{background:#ffc247!important;color:#271900!important}
-.sk-section-title small{color:#70eaff!important}
-.sk-footer{background:linear-gradient(110deg,#050b18,#111b3a)!important;border-top:1px solid #286b9b!important}
-.sk-footer p,.sk-footer a{color:#c0d2ec!important}
-.sk-page-grid,.sk-feature-grid{color:#edf6ff}
-.sk-app-header{background:linear-gradient(105deg,#07152f,#123e80 55%,#402078)!important;border-bottom:1px solid #00d9ff77!important;box-shadow:0 8px 28px #0008,0 0 25px #00bfff22!important}
-.sk-app-nav{background:linear-gradient(145deg,#101f3b,#0a1429)!important;border:1px solid #2e5b87!important;box-shadow:0 8px 22px #0008!important}
-.sk-app-nav button,.sk-app-nav a{background:linear-gradient(145deg,#1a3154,#101d37)!important;color:#eaf6ff!important;border:1px solid #365d89!important;box-shadow:inset 0 1px #ffffff18,0 3px 0 #060e1d!important}
-.sk-app-card,.sk-admin-page .card,.sk-staff-page .card,.sk-admin-page #loginBox,.sk-staff-page .item,.sk-admin-page .item{
- background:linear-gradient(145deg,#172a49,#0d1a33)!important;color:#edf6ff!important;
- border:1px solid #365f8d!important;border-radius:17px!important;
- box-shadow:0 7px 0 #050c19,0 14px 28px #0008,0 0 18px #00bfff20!important;
+.sk-btn.light{background:linear-gradient(135deg,#fff,#edf4ff)!important;color:#3768bd!important;border:1px solid #d5e4fb!important;box-shadow:0 4px 0 #dce8f8!important}
+.sk-hero-panel,.sk-page-head{background:radial-gradient(circle at 86% 12%,#fff 0,transparent 31%),linear-gradient(125deg,#e3f2ff,#f1eaff 56%,#e5fbf4)!important;border:1px solid #fff!important;box-shadow:0 8px 0 #dbe8fa,0 22px 42px #6688b529!important;color:#263c60!important}
+.sk-hero h1,.sk-section-title h2,.sk-page-head h1{color:#2a4774!important;text-shadow:0 2px 0 #fff}
+.sk-hero p,.sk-section-title p,.sk-page-head p{color:#617796!important}
+.sk-gradient{background:linear-gradient(90deg,#367ce7,#9264df,#1cae9a)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.sk-hero-art{position:relative;background:linear-gradient(145deg,#fff,#e7f1ff)!important;border:1px solid #fff!important;box-shadow:0 8px 0 #d9e6fa,0 22px 38px #6488bd30!important;transform:rotate(2deg)}
+.sk-hero-art span{color:#5686e9!important;text-shadow:4px 5px 0 #d5e4ff,0 12px 22px #6688bd44!important}
+.sk-hero-orbit{width:78%;height:78%;display:grid;place-items:center;border-radius:30%;background:linear-gradient(145deg,#fefeff,#eaf2ff);box-shadow:inset 0 2px 4px #fff,0 8px 20px #718fc52b;border:1px solid #dce8fa}
+.sk-hero-float{position:absolute;padding:9px 13px;border-radius:12px;background:#fff;color:#486da8;font-size:12px;font-weight:800;box-shadow:0 5px 0 #dce8fa,0 10px 20px #6786b52b}
+.sk-float-one{left:-10px;top:18%}.sk-float-two{right:-8px;bottom:17%}
+.sk-shortcut,.sk-feature,.sk-page-card,.sk-login-card,.sk-form-card,.sk-person-card,.sk-notice-panel{
+ background:linear-gradient(145deg,#fff,#f5f8ff)!important;color:#2b456b!important;
+ border:1px solid #dce7f6!important;border-radius:20px!important;
+ box-shadow:0 5px 0 #dce7f6,0 13px 26px #6988b51c!important;
 }
-.sk-admin-page .stat,.sk-staff-page .stat,.sk-app-stat{background:linear-gradient(145deg,#183a64,#101e3c)!important;border:1px solid #3c83b1!important;color:#eaf6ff!important;box-shadow:0 5px 0 #071326,0 0 18px #00bfff24!important}
-.sk-admin-page .stat strong,.sk-staff-page .stat strong,.sk-app-stat strong,.sk-app-stat h2{color:#63eaff!important;text-shadow:0 0 16px #00cfff66}
-.sk-admin-page h2,.sk-admin-page h3,.sk-admin-page h4,.sk-staff-page h2,.sk-staff-page h3,.sk-staff-page h4{color:#f1f7ff!important}
-.sk-admin-page p,.sk-staff-page p,.sk-admin-page .small,.sk-staff-page .small{color:#b9cbe4!important}
-.sk-admin-page button,.sk-staff-page button,.sk-form-card button,.box button{
- background:linear-gradient(145deg,#00bfff,#1557e8 60%,#6236d4)!important;color:#fff!important;
- border:1px solid #67e7ff!important;border-radius:11px!important;
- box-shadow:0 4px 0 #073678,0 8px 16px #006dff44!important;
+.sk-shortcut:hover,.sk-feature:hover,.sk-page-card:hover,.sk-login-card:hover,.sk-person-card:hover{transform:translateY(-4px)!important;box-shadow:0 7px 0 #d7e5f8,0 18px 30px #6688b52b!important}
+.sk-shortcut i,.sk-login-card .ico,.sk-feature .ico{background:linear-gradient(145deg,#e8f3ff,#f1eaff)!important;color:#5d78d5!important;box-shadow:inset 0 1px #fff,0 4px 0 #dce8fa}
+.sk-shortcut strong,.sk-feature h3,.sk-page-card h3,.sk-login-card h2{color:#294a78!important}
+.sk-shortcut small,.sk-feature p,.sk-page-card p,.sk-login-card p{color:#687f9e!important}
+.sk-feature a,.sk-page-card .meta,.sk-login-card span{color:#3978dc!important}
+.sk-fee{font-size:12px;color:#159b76;font-weight:800;margin-bottom:10px}
+.sk-notice{background:linear-gradient(110deg,#fff8e7,#fff)!important;border:1px solid #f4dfae!important;color:#765b28!important;box-shadow:0 5px 0 #f4e7c9,0 10px 20px #b99c5a18}
+.sk-notice b{background:#ffedc4!important;color:#8b641f!important}
+.sk-section-title small,.sk-notice-label{color:#8068d9!important;letter-spacing:1.5px;font-weight:900}
+.sk-people-section{padding-bottom:12px}
+.sk-people-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:760px;margin:0 auto 34px}
+.sk-person-card{display:flex;align-items:center;gap:18px;padding:18px;min-width:0}
+.sk-person-photo{width:116px;height:116px;flex:0 0 116px;border-radius:22px;overflow:hidden;background:linear-gradient(145deg,#e4f1ff,#f2eaff);border:4px solid #fff;box-shadow:0 4px 0 #d9e6fa,0 8px 18px #6688b52b}
+.sk-person-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.sk-person-tag{font-size:10px;font-weight:900;letter-spacing:1px;color:#8068d9}
+.sk-person-info h3{margin:5px 0 2px;color:#294a78;font-size:19px}
+.sk-person-info p{margin:0;color:#68809e;font-size:13px}
+.sk-notices-section{padding-bottom:36px}
+.sk-notice-panel{display:flex;align-items:center;gap:17px;padding:20px 24px;margin-bottom:12px}
+.sk-notice-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#fff0c8,#fff8e9);font-size:24px;flex:0 0 52px}
+.sk-notice-panel h2{font-size:21px;margin:3px 0;color:#294a78}
+.sk-notice-panel p{font-size:13px;margin:0;color:#68809e}
+.sk-notice-panel .sk-btn{margin-left:auto;white-space:nowrap}
+.sk-footer{background:linear-gradient(110deg,#eaf3ff,#f1edff)!important;color:#38577e!important;border-top:1px solid #dce7f6}
+.sk-footer p,.sk-footer a{color:#58749a!important}
+.sk-app-header,.sk-customer-header{background:linear-gradient(110deg,#e8f3ff,#eeeaff 65%,#e5faf4)!important;color:#2b4b79!important;border-bottom:1px solid #d6e4f5!important;box-shadow:0 8px 22px #6988b51a!important}
+.sk-app-header h2,.sk-app-header h1{color:#294a78!important}
+.sk-app-nav,.tabs{background:linear-gradient(145deg,#fff,#f0f5fd)!important;border:1px solid #dce7f6!important;box-shadow:0 4px 0 #dce7f6,0 9px 18px #6688b51a!important;border-radius:15px!important}
+.sk-app-nav button,.sk-app-nav a,.tabs button{background:linear-gradient(145deg,#fff,#edf3fc)!important;color:#42618d!important;border:1px solid #d6e2f1!important;box-shadow:0 3px 0 #dce7f6!important}
+.sk-app-nav button.active,.tabs button.active{background:linear-gradient(135deg,#4b9bf5,#7569ed)!important;color:#fff!important}
+.sk-app-card,.sk-admin-page .card,.sk-staff-page .card,.sk-admin-page #loginBox,.sk-staff-page .item,.sk-admin-page .item,body .box{
+ background:linear-gradient(145deg,#fff,#f5f8ff)!important;color:#2b456b!important;border:1px solid #dce7f6!important;border-radius:17px!important;box-shadow:0 5px 0 #dce7f6,0 12px 24px #6688b51c!important
 }
-.sk-admin-page button.green,.sk-staff-page button.green{background:linear-gradient(145deg,#00e5a0,#00855f)!important;box-shadow:0 4px 0 #00533d,0 8px 16px #00c98133!important}
-.sk-admin-page button.red,.sk-staff-page button.red{background:linear-gradient(145deg,#ff5c80,#bd174d)!important;box-shadow:0 4px 0 #6b1231,0 8px 16px #ff245533!important}
-.sk-admin-page input,.sk-admin-page select,.sk-admin-page textarea,.sk-staff-page input,.sk-staff-page select,.sk-staff-page textarea,.sk-form-card input,.sk-form-card select,.sk-form-card textarea{
- background:#08162c!important;color:#f2f8ff!important;border:1px solid #3c709d!important;border-radius:11px!important;
+.sk-admin-page h1,.sk-admin-page h2,.sk-admin-page h3,.sk-admin-page h4,.sk-staff-page h1,.sk-staff-page h2,.sk-staff-page h3,.sk-staff-page h4{color:#294a78!important}
+.sk-admin-page p,.sk-staff-page p,.sk-admin-page label,.sk-staff-page label{color:#617796!important}
+.sk-admin-page input,.sk-admin-page select,.sk-admin-page textarea,.sk-staff-page input,.sk-staff-page select,.sk-staff-page textarea,.sk-form-card input,.sk-form-card select,.sk-form-card textarea,.sk-customer-page input,.sk-customer-page select,.sk-customer-page textarea{
+ background:#fff!important;color:#2b456b!important;border:1px solid #cfddf0!important;border-radius:10px!important;box-shadow:inset 0 2px 4px #6688b50b!important
 }
-.sk-admin-page input::placeholder,.sk-staff-page input::placeholder,.sk-form-card input::placeholder{color:#91a9c8!important}
-.sk-admin-page label,.sk-staff-page label{color:#d9eaff!important}
-.sk-admin-page table,.sk-staff-page table{color:#edf6ff!important}
-.sk-admin-page th,.sk-staff-page th{background:#17345a!important;color:#a8edff!important}
-.sk-admin-page td,.sk-staff-page td{border-color:#29496e!important}
-.sk-admin-page .tabs,.sk-staff-page .tabs{background:linear-gradient(145deg,#101f3b,#0a1429)!important;border:1px solid #315c86!important;box-shadow:0 7px 0 #050c19,0 12px 24px #0008!important}
-.sk-admin-page .tabs button.active,.sk-staff-page .tabs button.active{background:linear-gradient(145deg,#00cfff,#1557e8 60%,#6538d9)!important;color:#fff!important;box-shadow:0 4px 0 #073678,0 0 18px #00cfff55!important}
-.sk-customer-page{background:radial-gradient(ellipse at 10% 0%,#143e75,transparent 38%),linear-gradient(145deg,#070d1d,#10162f)!important;color:#eef6ff!important}
-.sk-customer-page .main-shell,.sk-customer-page .panel,.sk-customer-page .scheme-card,.sk-customer-page .detail,.sk-customer-page .services-list{background:linear-gradient(145deg,#172a49,#0c1932)!important;color:#eef6ff!important;border:1px solid #3b6c9a!important;box-shadow:0 7px 0 #050c19,0 14px 26px #0008,0 0 18px #00bfff22!important}
-.sk-customer-page .panel h2,.sk-customer-page .panel h3,.sk-customer-page .scheme-card strong,.sk-customer-page label,.sk-customer-page .hero h2{color:#f2f8ff!important}
-.sk-customer-page .small,.sk-customer-page .scheme-card p,.sk-customer-page .hero p{color:#b9cce6!important}
-.sk-customer-page .hero,.sk-customer-page .scheme-side-card{background:linear-gradient(145deg,#102b50,#1d2050)!important;border:1px solid #3e8db8!important;box-shadow:0 7px 0 #050c19,0 0 20px #00bfff30!important}
-.sk-customer-page input,.sk-customer-page select,.sk-customer-page textarea{background:#08162c!important;color:#fff!important;border-color:#3c709d!important}
-#skChatWidget{background:linear-gradient(145deg,#172a49,#0b1830)!important;border:1px solid #55dcff!important;box-shadow:0 10px 0 #050b17,0 25px 55px #000b,0 0 28px #00cfff55!important;color:#edf6ff!important}
-#skChatWidget .sk-chat-content{background:#0a1730!important}
-#skChatWidget label{color:#e5f4ff!important}
-#skChatWidget input,#skChatWidget textarea{background:#08162c!important;color:#fff!important;border-color:#3c709d!important}
-#skChatLauncher{background:linear-gradient(145deg,#00cfff,#1658ed 60%,#7836df)!important;border:1px solid #7ceaff!important;box-shadow:0 5px 0 #073678,0 12px 25px #0008,0 0 20px #00cfff66!important}
-body:not(.sk-customer-page) .box{background:linear-gradient(145deg,#172a49,#0b1830)!important;color:#edf6ff!important;border:1px solid #55dfff!important;box-shadow:0 8px 0 #050b17,0 22px 50px #0009,0 0 28px #00cfff30!important}
-body:not(.sk-customer-page) .box h2,body:not(.sk-customer-page) .box h3{color:#f0f8ff!important}
-body:not(.sk-customer-page) .box input{background:#08162c!important;color:#fff!important;border:1px solid #3c709d!important}
+.sk-admin-page th,.sk-staff-page th{background:#eaf2ff!important;color:#42618d!important}
+.sk-admin-page td,.sk-staff-page td{border-color:#e0e9f5!important}
+.sk-admin-page .stat,.sk-staff-page .stat,.sk-app-stat,.stat{background:linear-gradient(145deg,#fff,#edf4ff)!important;border:1px solid #dce7f6!important;color:#3b6092!important;box-shadow:0 4px 0 #dce7f6,0 9px 18px #6688b51a!important}
+.sk-admin-page .stat strong,.sk-staff-page .stat strong,.sk-app-stat strong,.sk-app-stat h2{color:#367ce7!important;text-shadow:none!important}
+.sk-admin-page button.green,.sk-staff-page button.green{background:linear-gradient(135deg,#36c998,#159d79)!important}
+.sk-admin-page button.red,.sk-staff-page button.red{background:linear-gradient(135deg,#ff8296,#e45e78)!important}
+.sk-customer-page{background:linear-gradient(145deg,#f5f9ff,#f1edff)!important;color:#2b456b!important}
+.sk-customer-page .main-shell,.sk-customer-page .panel,.sk-customer-page .scheme-card,.sk-customer-page .detail,.sk-customer-page .services-list{background:linear-gradient(145deg,#fff,#f5f8ff)!important;color:#2b456b!important;border:1px solid #dce7f6!important;box-shadow:0 5px 0 #dce7f6,0 13px 24px #6688b51c!important}
+.sk-customer-page .panel h2,.sk-customer-page .panel h3,.sk-customer-page .scheme-card strong,.sk-customer-page label,.sk-customer-page .hero h2{color:#294a78!important}
+.sk-customer-page .small,.sk-customer-page .scheme-card p,.sk-customer-page .hero p{color:#687f9e!important}
+.sk-customer-page .hero,.sk-customer-page .scheme-side-card{background:linear-gradient(135deg,#e4f2ff,#f0eaff)!important;color:#294a78!important;border:1px solid #d6e4f5!important;box-shadow:0 5px 0 #dce7f6,0 12px 24px #6688b51c!important}
+#skChatWidget{background:#fff!important;color:#2b456b!important;border:1px solid #dce7f6!important;box-shadow:0 8px 0 #dce7f6,0 18px 35px #6688b52b!important}
+#skChatWidget .sk-chat-head{background:linear-gradient(110deg,#e8f3ff,#eeeaff)!important;color:#345a91!important}
+#skChatWidget .sk-chat-head button{background:#fff!important;color:#42618d!important;border:1px solid #d6e2f1!important}
+#skChatWidget .sk-chat-content{background:#f7faff!important}
+#skChatWidget label{color:#34577f!important}
+#skChatWidget input,#skChatWidget textarea{background:#fff!important;color:#2b456b!important;border-color:#cfddf0!important}
+#skChatWidget .sk-chat-action,#skChatLauncher{background:linear-gradient(135deg,#4b9bf5,#7569ed 58%,#38bfd0)!important;color:#fff!important;border:1px solid #b6d8ff!important;box-shadow:0 4px 0 #d0e0fb,0 10px 20px #638bd52b!important}
+#skChatWidget .sk-chat-bubble{background:#fff!important;color:#2b456b!important;border:1px solid #e0e9f5}
+#skChatWidget .sk-chat-bubble.customer{background:#e6f2ff!important}
+@media(max-width:900px){.sk-people-grid{gap:14px}}
 @media(max-width:650px){
  .sk-hero-panel{padding:23px 17px!important}
  .sk-feature-grid,.sk-page-grid,.sk-login-grid{grid-template-columns:1fr!important}
  .sk-app-nav{overflow-x:auto;flex-wrap:nowrap!important}
  .sk-app-nav button,.sk-app-nav a{flex:0 0 auto!important}
+ .sk-people-grid{grid-template-columns:1fr!important}
+ .sk-person-card{padding:14px}
+ .sk-person-photo{width:92px;height:92px;flex-basis:92px}
+ .sk-notice-panel{align-items:flex-start;flex-wrap:wrap;padding:17px}
+ .sk-notice-panel .sk-btn{margin-left:0}
+ .sk-hero-art{max-width:230px;margin:15px auto 4px}
 }
-
-
-/* RESTORED REFERENCE DESIGN: ROYAL BLUE + SILVER GLASS */
-:root{--sk-navy:#12366f;--sk-blue:#2365b8;--sk-silver:#eef2f7;--sk-white:#fff;--sk-metal:#c7d1df;--sk-ink:#172b49}
-html body.sk-customer-page,html body.sk-admin-page,html body.sk-staff-page,html body{
- background:linear-gradient(145deg,#f7f9fc 0%,#e8edf4 52%,#f9fbff 100%)!important;
- color:var(--sk-ink)!important;
-}
-body.sk-customer-page .main-shell,body.sk-customer-page .panel,body.sk-customer-page .scheme-card,body.sk-customer-page .detail,body.sk-customer-page .services-list,
-body.sk-admin-page .card,body.sk-admin-page .item,body.sk-admin-page #loginBox,
-body.sk-staff-page .card,body.sk-staff-page .item,body.sk-staff-page #loginBox,
-body .box,body .sk-app-card,body .sk-form-card{
- background:linear-gradient(145deg,#fff 0%,#f2f5fa 100%)!important;
- color:#203653!important;border:1px solid #c9d5e5!important;border-radius:18px!important;
- box-shadow:0 2px 0 #fff inset,0 5px 0 #c4cedc,0 12px 26px rgba(31,55,91,.14)!important;
-}
-body .sk-app-header,body .sk-customer-header,body header{
- background:linear-gradient(110deg,#0d2856 0%,#174b91 58%,#2d65a8 100%)!important;
- color:#fff!important;border-bottom:2px solid #c5d1e1!important;
- box-shadow:0 7px 20px rgba(15,43,83,.22)!important;
-}
-body .sk-app-nav,body .tabs{
- background:linear-gradient(145deg,#f9fbfe,#e5ebf3)!important;border:1px solid #c7d2e0!important;
- box-shadow:0 4px 0 #c5cfdd,0 9px 18px rgba(25,48,79,.10)!important;border-radius:14px!important;
-}
-body .sk-app-nav button,body .sk-app-nav a,body .tabs button{
- background:linear-gradient(145deg,#fff,#e5ebf3)!important;color:#17447e!important;
- border:1px solid #b8c7da!important;box-shadow:0 3px 0 #b9c5d5,0 6px 12px rgba(22,52,91,.10)!important;
-}
-body button,body .sk-admin-page button,body .sk-staff-page button,body .sk-form-card button,body .box button{
- background:linear-gradient(145deg,#3479ca 0%,#174a91 65%,#10366e 100%)!important;color:#fff!important;
- border:1px solid #a9c3e2!important;border-radius:11px!important;
- box-shadow:0 4px 0 #0c2e60,0 8px 16px rgba(21,67,125,.22)!important;
-}
-body .sk-admin-page button.green,body .sk-staff-page button.green{background:linear-gradient(145deg,#31a879,#14734f)!important}
-body .sk-admin-page button.red,body .sk-staff-page button.red{background:linear-gradient(145deg,#e56b78,#b52f45)!important}
-body input,body select,body textarea{
- background:linear-gradient(180deg,#fff,#f1f4f8)!important;color:#1d3556!important;
- border:1px solid #b9c8da!important;border-radius:10px!important;box-shadow:inset 0 2px 4px rgba(28,54,88,.06)!important;
-}
-body h1,body h2,body h3,body h4,body label,body .sk-admin-page h2,body .sk-staff-page h2{color:#163b70!important}
-body p,body .small,body .sk-admin-page p,body .sk-staff-page p{color:#536782!important}
-body .stat,body .sk-app-stat{
- background:linear-gradient(145deg,#fff,#e8eef6)!important;color:#214878!important;
- border:1px solid #c3d0e0!important;box-shadow:0 4px 0 #c6d0dc,0 9px 18px rgba(25,48,79,.10)!important;
-}
-body .stat strong,body .sk-app-stat strong{color:#174f91!important;text-shadow:none!important}
-body .sk-customer-page .hero,body .sk-customer-page .scheme-side-card{
- background:linear-gradient(115deg,#12366f,#2d65a8)!important;color:#fff!important;
- border:1px solid #b6c9df!important;box-shadow:0 6px 0 #0b2d5f,0 13px 24px rgba(16,49,94,.20)!important;
-}
-body #skChatWidget{background:linear-gradient(145deg,#fff,#edf2f8)!important;color:#1d3556!important;border:1px solid #aebfd3!important;box-shadow:0 8px 0 #c5cfdd,0 18px 35px rgba(18,48,86,.20)!important}
-body #skChatWidget .sk-chat-content{background:#f4f7fb!important}
-body #skChatWidget label{color:#173c70!important}
-body #skChatWidget input,body #skChatWidget textarea{background:#fff!important;color:#1d3556!important;border-color:#b9c8da!important}
-body #skChatLauncher{background:linear-gradient(145deg,#3479ca,#123b78)!important;border:1px solid #d4e0ef!important;box-shadow:0 4px 0 #0c2e60,0 9px 18px rgba(20,57,104,.22)!important}
-body .sk-footer{background:#102c5c!important;color:#fff!important}
-@media(max-width:650px){body .sk-app-nav{overflow-x:auto;flex-wrap:nowrap!important}}
