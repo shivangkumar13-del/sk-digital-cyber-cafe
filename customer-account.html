@@ -320,7 +320,7 @@ async function savePayoutMethod(){
  const payload={customer_user_id:currentUser.id,method_type:type,account_holder_name:holder,is_default:true};
  if(type==='UPI'){payload.upi_id=el('payoutUpiId').value.trim().toLowerCase();if(!/^[a-z0-9._-]{2,256}@[a-z][a-z0-9.-]{1,63}$/i.test(payload.upi_id)){message('payoutMethodMessage','सही UPI ID भरें।','error');return}}
  else{payload.bank_name=el('payoutBankName').value.trim();payload.account_number=el('payoutAccountNumber').value.trim();payload.ifsc_code=el('payoutIfsc').value.trim().toUpperCase();if(payload.bank_name.length<2||!/^[0-9]{6,20}$/.test(payload.account_number)||!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(payload.ifsc_code)){message('payoutMethodMessage','Bank Name, Account Number और सही IFSC भरें।','error');return}}
- const {error}=await db.from('customer_payout_methods').insert(payload);
+ const {error:defaultError}=await db.from('customer_payout_methods').update({is_default:false}).eq('customer_user_id',currentUser.id);\n if(defaultError){message('payoutMethodMessage','पुराना Default Payment Method बदल नहीं पाया: '+defaultError.message,'error');return}\n const {error}=await db.from('customer_payout_methods').insert(payload);
  if(error){message('payoutMethodMessage','Details Save नहीं हुए: '+error.message,'error');return}
  ['payoutHolderName','payoutUpiId','payoutBankName','payoutAccountNumber','payoutIfsc'].forEach(id=>el(id).value='');
  message('payoutMethodMessage','Bank / UPI Details सुरक्षित रूप से सेव हो गए।','ok');await loadPayoutMethods();
