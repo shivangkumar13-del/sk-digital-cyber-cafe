@@ -92,3 +92,10 @@ create policy customer_payout_requests_admin_update on public.customer_payout_re
 
 grant select, insert, update, delete on public.customer_payout_methods to authenticated;
 grant select, insert, update on public.customer_payout_requests to authenticated;
+
+
+-- Supporting indexes for payout foreign-key lookups.
+create index if not exists customer_payout_requests_method_idx
+ on public.customer_payout_requests(payout_method_id);
+create index if not exists customer_payout_requests_processed_by_idx
+ on public.customer_payout_requests(processed_by);
