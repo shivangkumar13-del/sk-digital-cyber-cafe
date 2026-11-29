@@ -1122,7 +1122,7 @@ function renderApplicationRows(rows, hostId, emptyText) {
       <td>${formatDate(a.created_at)}</td>
       <td>
         <button onclick="updateApplicationStatus('${safe(a.id)}')">Save</button>
-        <button class="danger" onclick="deleteApplication('${safe(a.id)}')">Delete</button>
+        <button class="red" onclick="deleteApplication('${safe(a.id)}')">Delete</button>
       </td>
     </tr>
   `).join('') || `<tr><td colspan="7">${safe(emptyText)}</td></tr>`;
