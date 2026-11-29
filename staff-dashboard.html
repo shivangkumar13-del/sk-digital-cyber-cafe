@@ -260,6 +260,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <div class="tabs no-print sk-app-nav">
  <button class="active" onclick="showTab('applications',this)">आवेदन</button>
  <button onclick="showTab('assigned',this)">Admin के Assigned काम</button>
+ <button onclick="showTab('notifications',this)">🔔 Notifications</button>
  <button onclick="showTab('staffChat',this)">💬 Admin Chat</button>
  <button onclick="showTab('customerSupportChat',this)">💬 Customer Chat</button>
  <button onclick="showTab('customers',this)">ग्राहक</button>
@@ -283,6 +284,15 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <h3>आवेदन सूची</h3>
   <input id="aSearch" placeholder="नाम, मोबाइल या सेवा खोजें" oninput="renderApplications()">
   <div id="aList">लोड हो रहा है...</div>
+ </div>
+</section>
+
+<section id="notifications" class="section">
+ <div class="card">
+  <h3>🔔 आपकी Notifications</h3>
+  <p class="small">Admin द्वारा नया काम Assign करने और आपके काम की स्थिति से जुड़ी सूचनाएँ।</p>
+  <button onclick="loadUserNotifications()">↻ Refresh</button>
+  <div id="userNotifications" aria-live="polite">Notifications लोड हो रही हैं...</div>
  </div>
 </section>
 
@@ -434,6 +444,7 @@ function showTab(id,button){
  el(id).classList.add('active');
  button.classList.add('active');
  if(id==='assigned')loadAssignedWork();
+ if(id==='notifications')loadUserNotifications();
  if(id==='staffChat')loadStaffChat();
  if(id==='customerSupportChat')loadStaffCustomerChats();
 }
@@ -474,6 +485,7 @@ async function init(){
 
  await refreshAll();
  await loadAssignedWork();
+ await loadUserNotifications();
  await loadStaffChat();
  if(!window.staffChatPoll) window.staffChatPoll=setInterval(()=>{if(currentUser)loadStaffChat()},12000);
  await loadStaffCustomerChats();
@@ -1073,6 +1085,40 @@ function escapeHtml(value){
 }
 
 // ADMIN ASSIGNED WORK
+async function loadUserNotifications(){
+ const host=el('userNotifications');
+ if(!host||!currentUser)return;
+ host.textContent='Notifications लोड हो रही हैं...';
+ const {data,error}=await db.from('user_notifications')
+  .select('id,title,body,notification_type,read_at,created_at')
+  .eq('recipient_user_id',currentUser.id)
+  .order('created_at',{ascending:false})
+  .limit(50);
+ if(error){host.textContent='Notifications उपलब्ध नहीं: '+error.message;return;}
+ if(!data?.length){host.textContent='अभी कोई नई Notification नहीं है।';return;}
+ host.innerHTML='';
+ data.forEach(item=>{
+  const card=document.createElement('div');
+  card.className='item';
+  card.style.borderLeft=item.read_at?'4px solid #cbd5e1':'4px solid #087bd1';
+  const title=document.createElement('strong');title.textContent=item.title;
+  const body=document.createElement('p');body.textContent=item.body;
+  const time=document.createElement('small');time.textContent=new Date(item.created_at).toLocaleString('hi-IN');
+  card.append(title,body,time);
+  if(!item.read_at){
+   const button=document.createElement('button');button.textContent='पढ़ लिया';
+   button.onclick=async()=>{
+    button.disabled=true;
+    const {error:markError}=await db.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',item.id).eq('recipient_user_id',currentUser.id);
+    if(markError){button.disabled=false;alert('Read status सेव नहीं हुआ: '+markError.message);return;}
+    await loadUserNotifications();
+   };
+   card.appendChild(button);
+  }
+  host.appendChild(card);
+ });
+}
+
 async function loadAssignedWork(){
  const host=el('assignedList');
 
