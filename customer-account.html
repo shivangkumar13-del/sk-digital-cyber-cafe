@@ -129,7 +129,7 @@ async function loadApplications(){
  el('appCount').textContent=(data||[]).length;
  box.innerHTML='';
  if(!data?.length){box.textContent='अभी कोई Account-linked Application नहीं है।';return}
- data.forEach(a=>{const d=document.createElement('div');d.className='item';const b=document.createElement('b');b.textContent=a.service;const s=document.createElement('small');s.textContent='आवेदन: '+a.application_number+' • '+a.status+' • '+new Date(a.created_at).toLocaleDateString('hi-IN');d.append(b,document.createElement('br'),s);box.append(d)})
+ data.forEach(a=>{const d=document.createElement('div');d.className='item';const b=document.createElement('b');b.textContent=a.service;const s=document.createElement('small');s.textContent='आवेदन: '+a.application_number+' • '+a.status+' • '+new Date(a.created_at).toLocaleDateString('hi-IN');const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';const repeat=document.createElement('button');repeat.textContent='फिर से Apply करें';repeat.onclick=()=>{window.location.href='customer.html?service='+encodeURIComponent(a.service)};actions.append(repeat);d.append(b,document.createElement('br'),s,actions);box.append(d)})
 }
 async function loadFamily(){
  const {data,error}=await db.from('customer_family_profiles').select('id,full_name,relationship,date_of_birth').eq('customer_user_id',currentUser.id).order('created_at');
