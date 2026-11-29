@@ -1,0 +1,64 @@
+# SK Digital Cyber Cafe — Implementation Roadmap
+
+## Working rules
+- Preserve all existing production data, applications, tracking tokens, chat threads, documents, staff accounts, and working features.
+- Develop on `feature/customer-referral-portal`; do not deploy to production until the phase is tested.
+- Keep the current no-login application submission and secure 64-character tracking-token flow working while adding optional customer accounts.
+- Never expose Supabase service-role/secret keys in browser code.
+- Every exposed public table must have RLS and explicit least-privilege grants. Do not rely on default Data API exposure.
+- Do not treat purchased coins, promotional/referral coins, or rupees as interchangeable. No coin cash-out or cash conversion is enabled by default.
+
+## Approved product requirements
+
+### Customer-facing site
+- Modern premium Indian tricolour design: saffron, white, green with light-blue accents; readable Hindi/English; responsive mobile and desktop.
+- Header, 3D hero slider with five slides, visible Customer Login, service fees and apply links, schemes, offers, notices, tracking, contact, chat, director/operator profiles, and footer.
+- Services and schemes must be editable by Admin without code.
+
+### Customer accounts and dashboard
+- Email + password login with email OTP verification; easy registration with only necessary details.
+- Customer ID format: SKDC10001-style unique ID.
+- Hindi and English language selection.
+- Dashboard shows profile, applications, statuses, wallet balances, offers, notifications, support and referral details.
+- Application options: apply, view/copy previous applications, secure document locker, and separate family-member profiles.
+- Preserve token-based tracking for customers who do not create an account.
+- Uploaded documents: camera/gallery/PDF, safe reuse where permitted, private storage and scoped access.
+- Final files appear only after Admin approval and are delivered through secure dashboard access and configured notifications.
+
+### Referral programme
+- Each registered customer receives a unique referral code.
+- New customers may enter a referral code during registration.
+- Default reward trigger: referred customer submits their first application and Admin verifies it.
+- Admin controls reward amount, programme enable/disable, and terms.
+- One qualifying reward per new customer; prevent self-referrals, duplicate rewards, and code tampering.
+- Referral reward is promotional/free coin credit, separately ledgered from purchased coins and cash.
+- Customer and Admin can view referral status/history.
+
+### Wallet and payments
+- Maintain separate purchased-coin and promotional/free-coin balances and immutable transaction history.
+- Referral/festival/registration/offer bonuses are promotional coins.
+- No assumption that coins are cash-equivalent, transferable, or withdrawable.
+- Real payments and any bank payout process must use a compliant payment/payout provider, authoritative server-side verification, audit records and appropriate KYC/controls. Never credit a wallet from a payment screenshot alone.
+
+### Admin and Staff
+- Admin controls customers, staff, applications, Pending/Done work, services, fees, schemes, offers, notices, sliders, themes, reports, wallet ledgers and payout requests.
+- Staff accounts remain Admin-controlled; assigned work must appear in Staff dashboard.
+- Assignment alerts are in-dashboard immediately; WhatsApp and email alerts require configured Business/API and email integrations.
+- Staff dashboard includes profile/photo, assigned work, deadlines, commission, document upload, chat, attendance and performance.
+
+## Delivery phases
+1. **Repository and backend audit** — preserve existing flows, inspect RLS, functions, storage and deployment configuration.
+2. **Customer identity foundation** — customer Auth, verified-email flow, profile, unique customer ID, referral code; keep anonymous/token tracking.
+3. **Referral and coin ledger** — secure server-side reward qualification, admin settings, separate promotional and purchased balances, immutable ledger.
+4. **Customer dashboard** — applications, prior copies, family profiles, document locker, notifications, support and referral history.
+5. **Admin controls** — customer/referral management, reward settings, reports and audit history.
+6. **Homepage and design alignment** — apply approved Indian premium design and Admin-editable content.
+7. **QA and release** — RLS tests, authorization tests, mobile checks, regression checks, Supabase advisors, then controlled deployment.
+
+## Current audit snapshot (2026-11-29)
+- Supabase project `vbanawzfmubiezizuntg` is `ACTIVE_HEALTHY`, PostgreSQL 17.
+- Existing tables include applications, admin_users, staff_profiles, services, site_settings, payment settings/records, work assignments, application documents, customer chat, staff chat, and staff/customer work records.
+- Existing customer application page currently supports no-login application submission and secure token-based tracking; the portal chooser says customers do not need an account. The new account portal must be additive, not a replacement.
+- Existing active Edge Functions include `customer-chat`, `customer-documents`, and `approve-staff-request`.
+- Security advisor currently reports one RLS-enabled table without policies (`chat_test`), several callable SECURITY DEFINER functions, and leaked-password protection disabled. Review these separately; do not change existing token RPC permissions blindly because some may be intentionally public and token-validated.
+- No production data reset or destructive change is authorized.
