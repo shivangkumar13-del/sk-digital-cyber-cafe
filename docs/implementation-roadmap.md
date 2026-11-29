@@ -88,3 +88,8 @@
 - Added an Application Copy print/save-as-PDF receipt and a one-click re-apply action using the previous service. Personal details are not placed in the URL.
 - Tightened EXECUTE privileges for referral-code application and Admin referral reward RPCs: authenticated only, anon denied. Admin reward RPC still checks active Admin inside the function.
 - Verified privilege checks: anonymous cannot link old applications or apply referral codes; authenticated sessions can invoke the customer RPCs; token hash and mobile match are enforced.
+
+- Added Customer Bank / UPI payout details and payment request flow. Customers can save UPI or NEFT/IMPS bank details, submit a manual payout request, and see request status plus Admin transaction reference. Customer bank details and requests are protected by RLS: customers see only their own records; active Admin can review; Staff has no table access.
+- Added Admin Customer Payouts panel with masked bank account numbers, reveal-on-demand, Approve / Reject / Mark Paid actions, and mandatory real transaction reference before marking Paid. The site does not execute bank/UPI transfers automatically; Admin must send payment separately through their bank/provider.
+- Verified both payout tables have RLS enabled and authenticated-only table privileges; anon has no SELECT/INSERT access. Existing Purchased and Promotional Coins remain separate and are not cash-withdrawable.
+- Browser end-to-end tests and actual bank/UPI transfer integration remain pending. Payout request is a manual Admin workflow, not an automatic wallet cash-out or payment-provider integration.
