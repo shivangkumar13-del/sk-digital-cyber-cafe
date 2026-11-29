@@ -320,3 +320,53 @@ body{font-family:'Hind Siliguri',Arial,sans-serif!important}
  .sk-notice-panel .sk-btn{margin-left:0}
  .sk-hero-art{max-width:230px;margin:15px auto 4px}
 }
+
+/* SK DIGITAL — premium usability refresh (shared across customer, staff and admin) */
+:root{--sk-ink:#203b63;--sk-muted:#6c819f;--sk-line:#dce7f6;--sk-blue:#4b91ef;--sk-violet:#7866e8;--sk-card-shadow:0 8px 24px rgba(57,91,145,.10)}
+html{scroll-behavior:smooth}
+body{font-synthesis:none;-webkit-font-smoothing:antialiased}
+.sk-header{position:sticky;top:0;z-index:100;backdrop-filter:blur(14px)}
+.sk-nav{min-height:72px}
+.sk-links a{padding:10px 12px;border-radius:10px;transition:background .18s ease,color .18s ease}
+.sk-links a:hover{background:#edf4ff;color:#286bd0!important}
+.sk-btn,button,.sk-app-nav button,.customer-nav{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+.sk-btn:hover,button:hover{filter:brightness(1.035);transform:translateY(-1px)}
+.sk-btn:active,button:active{transform:translateY(1px);box-shadow:0 2px 0 #d0e0fb!important}
+.sk-wrap{width:min(1180px,94%);margin-inline:auto}
+.sk-feature,.sk-page-card,.sk-login-card,.sk-form-card,.sk-app-card,.sk-app-stat,.sk-admin-page .card,.sk-staff-page .card{border-radius:20px!important}
+.sk-feature,.sk-page-card,.sk-login-card{padding:22px!important}
+.sk-section-title{padding-top:18px}
+.sk-app-header{position:sticky;top:0;z-index:90}
+.sk-app-nav{padding:10px!important;gap:8px!important}
+.sk-app-nav button{border-radius:11px!important;padding:10px 14px!important}
+.sk-admin-page .table-wrap,.sk-staff-page .table-wrap{border:1px solid var(--sk-line);border-radius:15px;overflow:auto;background:#fff;box-shadow:var(--sk-card-shadow)}
+.sk-admin-page table,.sk-staff-page table{border-collapse:separate;border-spacing:0;min-width:680px}
+.sk-admin-page th,.sk-staff-page th{position:sticky;top:0;z-index:1}
+.sk-admin-page td,.sk-staff-page td{padding:12px 10px!important;vertical-align:middle}
+.sk-admin-page input:focus,.sk-admin-page select:focus,.sk-admin-page textarea:focus,.sk-staff-page input:focus,.sk-staff-page select:focus,.sk-staff-page textarea:focus,.sk-customer-page input:focus,.sk-customer-page select:focus,.sk-customer-page textarea:focus,.wrap input:focus,.wrap select:focus,.wrap textarea:focus{outline:3px solid #78aef533!important;border-color:#6ba5ef!important}
+.sk-customer-page .main-shell{max-width:1380px;border-radius:26px!important}
+.sk-customer-page .scheme-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.sk-customer-page .scheme-card{border-radius:17px!important;transition:transform .18s ease,box-shadow .18s ease}
+.sk-customer-page .scheme-card button{width:100%;margin-top:8px}
+.service-search{display:flex;align-items:center;gap:10px;margin:16px 0 14px;padding:12px 14px;border:1px solid #dce7f6;border-radius:15px;background:linear-gradient(145deg,#fff,#f2f7ff);box-shadow:0 4px 14px #6688b515}
+.service-search .search-icon{font-size:20px;flex:0 0 auto}
+.service-search input{margin:0!important;min-width:0;box-shadow:none!important;border-radius:11px!important}
+.service-search-count{font-size:12px;color:#6c819f;margin:0 0 12px}
+.service-empty{display:none;padding:22px;text-align:center;border:1px dashed #b8cbe7;border-radius:14px;color:#6c819f;background:#f7faff}
+.customer-sidebar{box-shadow:0 12px 28px #102b5018!important}
+.customer-nav{border-radius:11px!important}
+.customer-nav:hover{transform:translateX(2px)}
+.wrap{max-width:1240px!important}
+.head{border-radius:18px!important}
+.card{border-radius:18px!important}
+.item{border-radius:13px!important}
+@media(max-width:760px){
+ .sk-nav{gap:10px}
+ .sk-links.open{box-shadow:0 12px 28px #345b8b22}
+ .sk-admin-page .table-wrap,.sk-staff-page .table-wrap{border-radius:12px}
+ .sk-customer-page .scheme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .service-search{padding:9px 11px}
+}
+@media(max-width:420px){.sk-customer-page .scheme-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
