@@ -73,3 +73,13 @@
 - Verification confirmed five new tables, customer profile trigger, scoped trigger condition, referral balance view and referral settings row.
 - Not deployed to production. Email OTP delivery still depends on Supabase Auth email template configuration; password + a second OTP on every login needs a separately configured MFA/email delivery flow. Existing token-only applications remain supported.
 - Security advisor still flags pre-existing public token RPCs, other SECURITY DEFINER RPCs, `chat_test` without policies, and disabled leaked-password protection. These require a separate careful review; public token RPCs were not revoked because they support the existing anonymous tracking workflow.
+
+## Customer Document Locker and account-linked re-application (2026-11-29)
+- Created a private Supabase Storage bucket `customer-document-locker` (PDF/JPEG/PNG, maximum 5 MiB per file).
+- Created `customer_document_locker` with owner-only RLS, metadata validation, per-customer storage folder policies for upload/read/delete, and Admin read access.
+- Added Customer Dashboard UI for camera/gallery/PDF upload, private signed download, delete, and copy from previously customer-visible application documents into the Locker.
+- Added a "फिर से Apply करें" action to each account-linked application; it opens the existing application portal with the previous service preselected, without putting personal data in the URL.
+- Updated `submit_direct_application` so a signed-in user with a row in `customer_profiles` gets `customer_user_id=auth.uid()`. Anonymous token-based applications remain unlinked and keep their existing secure tracking-token flow; staff/admin are not linked as customers.
+- Verified: locker table exists with RLS enabled; three table policies and three Storage object policies exist; bucket is private with 5 MiB limit; application-document customer-read policy only returns customer-visible files for their own applications.
+- Security advisor still reports pre-existing issues: `chat_test` has RLS without policies, several existing SECURITY DEFINER RPCs are executable by anon/authenticated (including intentionally public tracking/submission functions and admin-guarded RPCs), and leaked-password protection is disabled. These are not silently changed because revoking existing token RPC access could break anonymous application tracking.
+- Not yet merged or deployed to the live site. End-to-end upload/download, Auth OTP delivery, and customer/staff/admin role testing still require browser testing.
