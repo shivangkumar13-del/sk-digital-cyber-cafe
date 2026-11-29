@@ -142,6 +142,78 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 .sk-staff-page .staff-photo-btn:hover{background:#ffffff30!important}
 @media(max-width:520px){.sk-staff-page .staff-avatar-wrap{width:44px;height:44px;flex-basis:44px}.sk-staff-page .staff-top-meta strong{max-width:105px}.sk-staff-page .staff-top-profile{gap:7px}.sk-staff-page .staff-photo-btn{padding:8px;font-size:11px}}
 
+
+/* 3D GAMING COMMAND CENTER — SK DIGITAL */
+.sk-staff-page{
+ background:radial-gradient(ellipse at 15% 0%,#173a70 0%,transparent 42%),radial-gradient(ellipse at 95% 15%,#321b67 0%,transparent 38%),linear-gradient(145deg,#070d1b,#0b1530 58%,#10152b)!important;
+ color:#eaf2ff!important;
+}
+.sk-staff-page:before{width:340px;height:340px;background:#00d5ff16;filter:blur(28px)}
+.sk-staff-page:after{width:300px;height:300px;background:#a855f718;filter:blur(32px)}
+.sk-staff-page .sk-app-header{
+ background:linear-gradient(115deg,#081327,#112c59 55%,#321c62)!important;
+ border-bottom:1px solid #56d9ff55;
+ box-shadow:0 12px 45px #00bfff22,0 2px 0 #b7f5ff22 inset!important;
+}
+.sk-staff-page .sk-app-header h2{letter-spacing:1.5px;text-shadow:0 0 18px #4deaff88}
+.sk-staff-page main{max-width:1320px}
+.sk-staff-page .card{
+ color:#e8f3ff!important;
+ background:linear-gradient(145deg,#142744ed,#0d1b34f2)!important;
+ border:1px solid #5bd9ff38!important;
+ border-radius:20px!important;
+ box-shadow:0 14px 0 #050b17,0 18px 32px #0008,0 0 22px #16bde51a,inset 0 1px #ffffff18!important;
+ transform:perspective(900px) translateZ(0);
+}
+.sk-staff-page .card:hover{transform:perspective(900px) translateY(-5px) rotateX(1deg);box-shadow:0 17px 0 #050b17,0 25px 42px #000a,0 0 28px #22d3ee35!important}
+.sk-staff-page h3{color:#73e7ff!important;text-shadow:0 0 14px #22d3ee35}
+.sk-staff-page .stat{
+ min-height:112px;padding:18px!important;
+ background:linear-gradient(145deg,#18365d,#101d38)!important;
+ border:1px solid #55dfff66!important;border-radius:17px!important;
+ box-shadow:0 7px 0 #071020,0 12px 22px #0007,inset 0 1px #ffffff1c!important;
+}
+.sk-staff-page .stat span{color:#a9c7e9!important;font-weight:700}
+.sk-staff-page .stat strong{color:#7df3ff!important;text-shadow:0 0 16px #00d9ff66;font-size:27px!important}
+.sk-staff-page .tabs{
+ background:#09162beF!important;border:1px solid #4adfff55!important;
+ box-shadow:0 10px 30px #0008,0 0 20px #0ea5e933!important;
+}
+.sk-staff-page .tabs button{background:linear-gradient(145deg,#1b3154,#101d36)!important;color:#c9e7ff!important;border:1px solid #4c8ec455!important}
+.sk-staff-page .tabs button.active{
+ background:linear-gradient(135deg,#087fa7,#4b36a8)!important;color:#fff!important;
+ box-shadow:0 5px 0 #07101e,0 0 22px #00d9ff66,inset 0 1px #ffffff55!important;
+}
+.sk-staff-page input,.sk-staff-page select,.sk-staff-page textarea{
+ color:#eef8ff!important;background:#09172c!important;border:1px solid #4b9abf88!important;
+}
+.sk-staff-page input::placeholder,.sk-staff-page textarea::placeholder{color:#7897b8!important}
+.sk-staff-page button:not(.logout){
+ color:#fff!important;background:linear-gradient(135deg,#087fa7,#4d3bb0)!important;
+ border:1px solid #70eaff66!important;border-radius:12px!important;
+ box-shadow:0 5px 0 #07101e,0 9px 18px #0007,0 0 15px #00cfff22!important;
+}
+.sk-staff-page button:not(.logout):active{transform:translateY(3px);box-shadow:0 2px 0 #07101e!important}
+.sk-staff-page .item{
+ color:#e5f2ff!important;background:linear-gradient(145deg,#142b49,#0d1b32)!important;
+ border:1px solid #3e91b866!important;box-shadow:0 6px 0 #07101e,0 10px 18px #0006!important;
+}
+.sk-staff-page .item strong,.sk-staff-page .item b{color:#79eaff!important}
+.sk-staff-page .small{color:#9bb9d8!important}
+.sk-staff-page .staff-avatar-wrap{box-shadow:0 0 0 2px #52e5ff66,0 0 24px #12cfff66!important}
+.sk-staff-page .staff-photo-btn{background:#ffffff18!important;border-color:#70eaff77!important}
+.sk-staff-page .staff-chat-window{background:linear-gradient(145deg,#08172b,#142846)!important;border-color:#43c9e966!important}
+.sk-staff-page .staff-chat-bubble.theirs{background:#1b3554!important;color:#e9f6ff!important;border-color:#4d92b966!important}
+.sk-staff-page .staff-chat-bubble.mine{background:linear-gradient(135deg,#087fa7,#4d3bb0)!important}
+.sk-staff-page .logout{background:#f4f8ff!important;color:#15315a!important}
+@media(prefers-reduced-motion:no-preference){
+ .sk-staff-page .stat{animation:skGlowIn .55s ease both}
+ .sk-staff-page .stat:nth-child(2){animation-delay:.06s}
+ .sk-staff-page .stat:nth-child(3){animation-delay:.12s}
+ .sk-staff-page .stat:nth-child(4){animation-delay:.18s}
+}
+@keyframes skGlowIn{from{opacity:.4;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
 </style>
 <link rel="stylesheet" href="assets/site.css">
 </head>
