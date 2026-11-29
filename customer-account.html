@@ -35,7 +35,7 @@ a{color:var(--blue);text-decoration:none;font-weight:700}.btn,button{border:0;bo
 <div id="refField" class="field hidden"><label>Referral Code (वैकल्पिक)</label><input id="referralInput" maxlength="24" placeholder="दोस्त का Referral Code"></div>
 <button id="authButton" type="button" onclick="submitAuth()">Login करें</button>
 <p class="note">Registration के बाद आपके Email पर verification OTP भेजा जाएगा। Email template में Supabase OTP token सेट होना जरूरी है।</p>
-<div id="otpArea" class="hidden"><div class="field"><label>Email OTP</label><input id="otp" inputmode="numeric" maxlength="8" placeholder="Email पर आया OTP"></div><button type="button" onclick="verifyEmailOtp()">OTP Verify करें</button></div>
+<div id="otpArea" class="hidden"><div class="field"><label>Email OTP</label><input id="otp" inputmode="numeric" maxlength="8" placeholder="Email पर आया OTP"></div><button type="button" onclick="verifyEmailOtp()">OTP Verify करें</button> <button class="secondary" type="button" onclick="resendEmailOtp()">OTP दोबारा भेजें</button></div>
 </section>
 <section class="card"><h2>Customer Account के फायदे</h2><div class="list">
 <div class="item">📄 <b>Application History</b><br><small>अपने सभी आवेदन और उनकी स्थिति देखें</small></div>
@@ -149,6 +149,15 @@ async function submitAuth(){
  }catch(e){message('authMessage',e.message||'कुछ गलत हुआ।','error')}
  finally{el('authButton').disabled=false}
 }
+async function resendEmailOtp(){
+ const email=(sessionStorage.getItem('skdc_pending_email')||el('email').value).trim().toLowerCase();
+ if(!email){message('authMessage','पहले Registration वाला Email भरें।','error');return}
+ const {error}=await db.auth.resend({type:'signup',email});
+ if(error){message('authMessage','OTP दोबारा नहीं भेजा गया: '+error.message,'error');return}
+ message('authMessage','यदि Email Confirmation बाकी है, तो नया OTP भेजने का अनुरोध स्वीकार हुआ। Inbox/Spam जाँचें।','ok');
+ el('otpArea').classList.remove('hidden');
+}
+
 async function verifyEmailOtp(){
  const email=sessionStorage.getItem('skdc_pending_email')||el('email').value.trim().toLowerCase(),token=el('otp').value.trim();
  if(!token){message('authMessage','Email OTP भरें।','error');return}
