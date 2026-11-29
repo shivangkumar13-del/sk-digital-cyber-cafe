@@ -7,9 +7,14 @@
   --sk-line:#c9d8eb;--sk-surface:#ffffff;--sk-soft:#edf5ff;
 }
 html{color-scheme:light}
-body{color:var(--sk-ink)!important;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+body:not(.sk-customer-page){color:var(--sk-ink)!important}
 p,small,.small,.note,.muted,label,.hint{color:var(--sk-muted)}
-h1,h2,h3,h4,.brand,.logo,.page-title{color:var(--sk-ink)}
+body:not(.sk-customer-page) h1,body:not(.sk-customer-page) h2,body:not(.sk-customer-page) h3,body:not(.sk-customer-page) h4,body:not(.sk-customer-page) .brand,body:not(.sk-customer-page) .logo,body:not(.sk-customer-page) .page-title{color:var(--sk-ink)}
+body.sk-customer-page{color:#f5f8ff!important}
+body.sk-customer-page h1,body.sk-customer-page h2,body.sk-customer-page h3,body.sk-customer-page h4{color:#fff!important;text-shadow:0 0 12px #00d9ff88!important}
+body.sk-customer-page p,body.sk-customer-page small,body.sk-customer-page label,body.sk-customer-page .muted{color:#e2ecff!important}
+body.sk-customer-page a{color:#7deaff!important}
 h1,.brand h1,.page-title{ text-shadow:0 1px 0 #fff,0 0 10px #55cfff55!important}
 a{color:#075eb5!important;text-decoration-thickness:1.5px}
 a:hover{color:#003f82!important;text-decoration:underline}
@@ -36,3 +41,6 @@ input::placeholder,textarea::placeholder{color:#5c6f89!important;opacity:1}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+/* Preserve the customer portal's dark background while keeping its text luminous and legible. */
+body.sk-customer-page .card,body.sk-customer-page .panel,body.sk-customer-page .box{border-color:#4c9bc8!important;box-shadow:0 8px 24px #00cfff20!important}
