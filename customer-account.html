@@ -59,7 +59,7 @@ a{color:var(--blue);text-decoration:none;font-weight:700}.btn,button{border:0;bo
 <button onclick="savePayoutMethod()">Bank / UPI Details Save करें</button><div id="payoutMethodMessage" class="msg"></div>
 <h3>मेरे Payment Details</h3><div id="payoutMethodsList" class="list">लोड हो रहा है...</div>
 <div class="divider" style="height:1px;background:var(--line);margin:18px 0"></div><h3>Payment Request</h3>
-<p class="note">यह अनुरोध केवल Admin को भेजेगा। भुगतान बैंक/UPI से अलग से भेजे जाने के बाद Admin transaction reference दर्ज करेगा।</p>
+<p class="note">यह केवल भुगतान का अनुरोध है। Admin पहले आपकी पात्र राशि और विवरण जाँचेगा। स्वीकृति के बाद भुगतान बैंक/UPI से अलग भेजा जाएगा और फिर वास्तविक transaction reference दर्ज होगा।</p>
 <div class="field"><label>किस खाते में भुगतान चाहिए?</label><select id="payoutRequestMethod"><option value="">पहले Bank / UPI Details जोड़ें</option></select></div>
 <div class="field"><label>राशि (₹)</label><input id="payoutRequestAmount" type="number" min="1" max="1000000" step="0.01" placeholder="राशि"></div>
 <div class="field"><label>कारण / जानकारी (वैकल्पिक)</label><textarea id="payoutRequestNote" maxlength="500" placeholder="Payment request का कारण"></textarea></div>
