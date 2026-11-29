@@ -1580,9 +1580,10 @@ async function loadServices() {
 
   host.innerHTML = (data || []).map(s => `
     <div class="item">
-      <b>${safe(s.service_name || s.name)}</b>
+      <b>${safe(s.name || 'Service')}</b>
       <p>${safe(s.description || '')}</p>
-      <p><b>Charge: ₹${safe(s.price || s.amount || 0)}</b></p>
+      <p><b>Charge: ₹${safe(s.charge || 0)}</b></p>
+      <p>Status: ${s.active === false ? 'Inactive' : 'Active'}</p>
       <button class="red" onclick="deleteService('${safe(s.id)}')">
         Delete
       </button>
@@ -1602,9 +1603,11 @@ async function addService() {
   }
 
   const { error } = await db.from('services').insert({
-    service_name: name,
-    price,
-    description
+    name,
+    charge: price,
+    description,
+    active: true,
+    sort_order: 0
   });
 
   if (error) {
@@ -1659,8 +1662,8 @@ async function loadPayments() {
       <tr>
         <td>${safe(staff?.staff_name || p.staff_user_id || '-')}</td>
         <td>₹${safe(p.amount || 0)}</td>
-        <td>${formatDate(p.payment_date || p.created_at)}</td>
-        <td>${safe(p.note || p.description || '-')}</td>
+        <td>${formatDate(p.created_at)}</td>
+        <td>${safe(p.payment_mode || 'Manual')} — ${safe(p.notes || '-')}</td>
       </tr>
     `;
   }).join('') || '<tr><td colspan="4">No Payments</td></tr>';
@@ -1680,8 +1683,11 @@ async function addStaffPayment() {
   const { error } = await db.from('staff_payments').insert({
     staff_user_id: staffId,
     amount,
-    payment_date: date || new Date().toISOString().slice(0, 10),
-    note
+    payment_mode: 'Manual',
+    notes: note,
+    created_at: date
+      ? new Date(date + 'T12:00:00').toISOString()
+      : new Date().toISOString()
   });
 
   if (error) {
