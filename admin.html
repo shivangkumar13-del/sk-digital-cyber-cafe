@@ -289,7 +289,7 @@ th {
   <label>Password</label>
   <input type="password" id="adminPassword" placeholder="Password">
 
-  <button onclick="adminLogin()" style="width:100%">
+  <button id="adminLoginBtn" onclick="adminLogin()" style="width:100%">
     Login
   </button>
 
@@ -776,67 +776,50 @@ function showSection(id, button) {
 /* ADMIN LOGIN */
 
 async function adminLogin() {
-  const email =
-    document.getElementById('adminEmail').value.trim();
-
-  const password =
-    document.getElementById('adminPassword').value;
-
+  const email = document.getElementById('adminEmail').value.trim().toLowerCase();
+  const password = document.getElementById('adminPassword').value;
   const output = document.getElementById('loginMessage');
+  const button = document.getElementById('adminLoginBtn');
 
   if (!email || !password) {
     output.textContent = 'Email और Password भरें।';
     return;
   }
 
-  output.textContent = 'Login हो रहा है...';
+  button.disabled = true;
+  button.textContent = 'Login हो रहा है...';
+  output.textContent = 'Admin Account की जाँच हो रही है...';
 
-  const { data, error } =
-    await db.auth.signInWithPassword({
-      email,
-      password
-    });
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    if (!data?.session || !data?.user) throw new Error('Login session नहीं मिला।');
 
-  if (error) {
-    output.textContent = error.message;
-    return;
-  }
-
-  const user = data.user;
-
-  const { data: admin, error: adminError } =
-    await db.from('admin_users')
-      .select('*')
-      .eq('user_id', user.id)
+    const { data: admin, error: adminError } = await db.from('admin_users')
+      .select('user_id,display_name,active')
+      .eq('user_id', data.user.id)
       .eq('active', true)
       .maybeSingle();
 
-  if (adminError || !admin) {
-    await db.auth.signOut();
+    if (adminError) throw adminError;
+    if (!admin) {
+      await db.auth.signOut();
+      throw new Error('यह Account Admin के रूप में Approved नहीं है।');
+    }
 
-    output.textContent =
-      'यह Account Admin के रूप में Approved नहीं है।';
-
-    return;
+    currentAdmin = data.user;
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('adminApp').style.display = 'block';
+    document.getElementById('adminName').textContent = admin.display_name || data.user.email || 'Admin';
+    document.getElementById('adminInfo').textContent = 'Login: ' + (data.user.email || '') + ' | Admin ID: ' + data.user.id;
+    msg('Admin Login Successful');
+    await loadDashboard();
+  } catch (error) {
+    output.textContent = 'Login नहीं हुआ: ' + (error?.message || 'कृपया दोबारा प्रयास करें।');
+    button.disabled = false;
+    button.textContent = 'Login';
   }
-
-  currentAdmin = user;
-
-  document.getElementById('loginBox').style.display = 'none';
-  document.getElementById('adminApp').style.display = 'block';
-
-  document.getElementById('adminName').textContent =
-    admin.display_name || user.email || 'Admin';
-
-  document.getElementById('adminInfo').textContent =
-    'Login: ' + (user.email || '') +
-    ' | Admin ID: ' + user.id;
-
-  msg('Admin Login Successful');
-
-  await loadDashboard();
 }
-
 async function adminLogout() {
   await db.auth.signOut();
   currentAdmin = null;
