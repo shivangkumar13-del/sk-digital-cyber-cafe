@@ -15,6 +15,15 @@ input,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #bbb;border
 button{width:100%;padding:14px;background:#0756a5;color:white;border:0;border-radius:8px;font-size:16px;cursor:pointer}
 #msg{text-align:center;font-weight:bold}
 a{color:#0756a5}
+
+/* SK Digital animated premium layer */
+body{background-size:220% 220%;animation:skBackground 24s ease infinite;}
+@keyframes skBackground{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.card,.panel,.box,.stat,.stat-card,.scheme,.item{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;}
+.card:hover,.panel:hover,.box:hover,.stat:hover,.stat-card:hover,.scheme:hover,.item:hover{transform:translateY(-2px);box-shadow:0 12px 28px #16365b20;}
+button{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;}
+button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px 20px #087bd133;}
+@media(prefers-reduced-motion:reduce){body{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -32,7 +41,7 @@ a{color:#0756a5}
 </form>
 
 <p id="msg"></p>
-<p style="text-align:center">Request भेजने के बाद Admin की मंजूरी का इंतजार करें।</p>
+<p style="text-align:center">Request भेजने के बाद Admin आपकी जानकारी verify करके account approve करेगा। Approval से पहले Staff Login नहीं होगा।</p>
 <p style="text-align:center"><a href="staff.html">Staff Login</a> | <a href="index.html">मुख्य पेज</a></p>
 </div>
 

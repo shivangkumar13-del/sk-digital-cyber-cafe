@@ -98,6 +98,15 @@ footer{text-align:center;padding:18px;color:#766b7b;font-size:12px}
  header h2{font-size:19px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* SK Digital animated premium layer */
+body{background-size:220% 220%;animation:skBackground 24s ease infinite;}
+@keyframes skBackground{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.card,.panel,.box,.stat,.stat-card,.scheme,.item{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;}
+.card:hover,.panel:hover,.box:hover,.stat:hover,.stat-card:hover,.scheme:hover,.item:hover{transform:translateY(-2px);box-shadow:0 12px 28px #16365b20;}
+button{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;}
+button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px 20px #087bd133;}
+@media(prefers-reduced-motion:reduce){body{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 
@@ -206,9 +215,8 @@ footer{text-align:center;padding:18px;color:#766b7b;font-size:12px}
 
  <!-- STATUS -->
  <div id="statusSection" class="panel section hidden">
-  <h3>📋 आवेदन की स्थिति</h3>
-  <p>आपके आवेदन की स्थिति देखने की सुविधा जल्द ही आपके आवेदन रिकॉर्ड से जोड़ी जाएगी।</p>
-  <p class="note">अभी आवेदन की लाइव स्थिति इस पेज से उपलब्ध नहीं है। कार्यालय से संपर्क करके जानकारी प्राप्त करें।</p>
+  <h3>📋 मेरे आवेदन और लाइव स्थिति</h3>
+  <div id="myApplications">लोड हो रहा है...</div>
  </div>
 
  <!-- PAYMENT -->
@@ -220,9 +228,14 @@ footer{text-align:center;padding:18px;color:#766b7b;font-size:12px}
 
  <!-- DOCUMENTS -->
  <div id="documentSection" class="panel section hidden">
-  <h3>📂 दस्तावेज जमा करें</h3>
-  <p>अपने आवेदन से संबंधित दस्तावेज कार्यालय में जमा करें।</p>
-  <p class="note">ऑनलाइन दस्तावेज अपलोड की सुविधा अभी Supabase Storage से कनेक्ट नहीं है।</p>
+  <h3>📂 दस्तावेज जमा करें / Final File डाउनलोड करें</h3>
+  <label>आवेदन चुनें</label><select id="docApplication" onchange="loadCustomerDocs()"><option value="">पहले आवेदन चुनें</option></select>
+  <label>दस्तावेज का प्रकार</label><input id="customerDocType" placeholder="जैसे Aadhaar, Photo, प्रमाण पत्र">
+  <input id="customerDocFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp">
+  <button class="btn-green" onclick="uploadCustomerDocument()">Document Upload करें</button>
+  <div id="customerDocMsg" class="msg"></div>
+  <h3 style="margin-top:20px">मेरे दस्तावेज</h3><div id="customerDocs">आवेदन चुनें।</div>
+  <p class="note">केवल Admin द्वारा Approved Final File ही डाउनलोड के लिए उपलब्ध होगी।</p>
  </div>
 
  <!-- SCHEMES -->
@@ -278,6 +291,8 @@ footer{text-align:center;padding:18px;color:#766b7b;font-size:12px}
 <script>
 const SUPABASE_URL = 'https://vbanawzfmubiezizuntg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
+const DOC_BUCKET='sk-application-documents';
+let customerApplications=[];
 
 let db = null;
 let currentUser = null;
@@ -322,10 +337,13 @@ function openDashboard(user){
  document.getElementById('authArea').classList.add('hidden');
  document.getElementById('dashboard').classList.remove('hidden');
  getProfile();
+ loadCustomerApplications(true);
 }
 function showSection(id){
  document.querySelectorAll('.section').forEach(x=>x.classList.add('hidden'));
  document.getElementById(id).classList.remove('hidden');
+ if(id==='statusSection')loadCustomerApplications();
+ if(id==='documentSection')loadCustomerApplications(true);
  document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function signup(){
@@ -385,7 +403,7 @@ async function submitApplication(){
   return showMsg('applicationMsg','सही 10 अंकों का मोबाइल नंबर लिखें।');
  }
  setLoading('appSubmitBtn',true,'आवेदन भेजें');
- const {error}=await db.rpc('submit_application',{
+ const {data:applicationId,error}=await db.rpc('submit_customer_application',{ 
   p_applicant_name:name,
   p_mobile:mobile,
   p_service:service,
@@ -398,7 +416,53 @@ async function submitApplication(){
  }
  showMsg('applicationMsg','आपका आवेदन सफलतापूर्वक भेज दिया गया है।','success');
  document.getElementById('appMessage').value='';
+ await loadCustomerApplications(true);
 }
+
+const rupee=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+function escapeText(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadCustomerApplications(forDocs=false){
+ if(!currentUser)return;
+ const host=document.getElementById('myApplications');
+ if(host)host.textContent='आवेदन लोड हो रहे हैं...';
+ const {data,error}=await db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false});
+ if(error){if(host)host.textContent='Error: '+error.message;return;}
+ customerApplications=data||[];
+ const sel=document.getElementById('docApplication');
+ if(sel){const previous=sel.value;sel.innerHTML='<option value="">आवेदन चुनें</option>';customerApplications.forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=(a.application_number||a.id.slice(0,8))+' · '+a.service+' · '+a.status;sel.appendChild(o)});if(customerApplications.some(a=>a.id===previous))sel.value=previous;else if(customerApplications.length)sel.value=customerApplications[0].id;}
+ if(host){host.innerHTML='';if(!customerApplications.length){host.textContent='अभी कोई आवेदन नहीं है।';}else for(const a of customerApplications){
+  const box=document.createElement('div');box.className='scheme';
+  const h=document.createElement('strong');h.textContent=(a.application_number||'Application')+' · '+a.service;box.appendChild(h);
+  const p=document.createElement('p');p.textContent='आवेदक: '+a.applicant_name+' | स्थिति: '+a.status+' | तारीख: '+new Date(a.created_at).toLocaleDateString('hi-IN');box.appendChild(p);
+  const b=document.createElement('button');b.className='btn-light';b.textContent='इस आवेदन के दस्तावेज';b.onclick=()=>{showSection('documentSection');document.getElementById('docApplication').value=a.id;loadCustomerDocs()};box.appendChild(b);host.appendChild(box);
+ }}
+ if(forDocs&&sel?.value)await loadCustomerDocs();
+}
+async function uploadCustomerDocument(){
+ const appId=document.getElementById('docApplication').value;
+ const file=document.getElementById('customerDocFile').files?.[0];
+ const type=document.getElementById('customerDocType').value.trim()||'Customer Document';
+ const msg=document.getElementById('customerDocMsg');
+ if(!appId||!file){showMsg('customerDocMsg','आवेदन और फाइल चुनें।');return;}
+ if(file.size>10*1024*1024){showMsg('customerDocMsg','फाइल 10 MB से छोटी होनी चाहिए।');return;}
+ const path=appId+'/'+crypto.randomUUID()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ const up=await db.storage.from(DOC_BUCKET).upload(path,file,{upsert:false,contentType:file.type});
+ if(up.error){showMsg('customerDocMsg','Upload Error: '+up.error.message);return;}
+ const {error}=await db.from('application_documents').insert({application_id:appId,customer_user_id:currentUser.id,uploaded_by:currentUser.id,uploader_role:'customer',document_type:type,file_name:file.name,storage_path:path});
+ if(error){await db.storage.from(DOC_BUCKET).remove([path]);showMsg('customerDocMsg','Save Error: '+error.message);return;}
+ document.getElementById('customerDocFile').value='';showMsg('customerDocMsg','दस्तावेज सफलतापूर्वक जमा हो गया।','success');await loadCustomerDocs();
+}
+async function loadCustomerDocs(){
+ const appId=document.getElementById('docApplication')?.value;const host=document.getElementById('customerDocs');if(!host)return;
+ if(!appId){host.textContent='पहले आवेदन चुनें।';return;}
+ host.textContent='Documents लोड हो रहे हैं...';
+ const {data,error}=await db.from('application_documents').select('*').eq('application_id',appId).order('created_at',{ascending:false});
+ if(error){host.textContent='Error: '+error.message;return;}
+ host.innerHTML='';if(!data?.length){host.textContent='अभी कोई document नहीं है।';return;}
+ data.forEach(d=>{const box=document.createElement('div');box.className='scheme';const title=document.createElement('strong');title.textContent=d.document_type+' · '+d.file_name;box.appendChild(title);const p=document.createElement('p');p.textContent='स्थिति: '+d.review_status+(d.is_final?' · Admin Approved Final':'');box.appendChild(p);if(d.is_final&&d.review_status==='Approved'){const b=document.createElement('button');b.className='btn-green';b.textContent='Final File डाउनलोड करें';b.onclick=()=>downloadCustomerDoc(d);box.appendChild(b)}host.appendChild(box)});
+}
+async function downloadCustomerDoc(d){const {data,error}=await db.storage.from(DOC_BUCKET).createSignedUrl(d.storage_path,90,{download:d.file_name||true});if(error){showMsg('customerDocMsg','Download Error: '+error.message);return;}window.open(data.signedUrl,'_blank','noopener')}
+
 function applyScheme(scheme){
  document.getElementById('appService').value='';
  const select=document.getElementById('appService');

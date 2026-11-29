@@ -16,6 +16,15 @@ button{width:100%;padding:13px;margin-top:10px;background:#0756a5;color:white;bo
 a{color:#0756a5}
 #msg{font-weight:bold;overflow-wrap:anywhere}
 .hidden{display:none}
+
+/* SK Digital animated premium layer */
+body{background-size:220% 220%;animation:skBackground 24s ease infinite;}
+@keyframes skBackground{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.card,.panel,.box,.stat,.stat-card,.scheme,.item{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;}
+.card:hover,.panel:hover,.box:hover,.stat:hover,.stat-card:hover,.scheme:hover,.item:hover{transform:translateY(-2px);box-shadow:0 12px 28px #16365b20;}
+button{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;}
+button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px 20px #087bd133;}
+@media(prefers-reduced-motion:reduce){body{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -38,7 +47,8 @@ a{color:#0756a5}
 </div>
 
 <p id="msg"></p>
-<p>केवल अधिकृत स्टाफ के लिए</p>
+<p>केवल Admin द्वारा Approved Staff के लिए</p>
+<p><a href="staff-register.html">नया Staff Registration</a></p>
 <a href="index.html">मुख्य पेज पर जाएँ</a>
 </div>
 
@@ -91,6 +101,8 @@ async function login(){
     return;
   }
 
+  const {data:profile,error:profileError}=await db.from('staff_profiles').select('active,staff_code').eq('user_id',data.user.id).maybeSingle();
+  if(profileError||!profile||profile.active!==true){await db.auth.signOut();showMessage('आपका Staff Account अभी Approved / Active नहीं है। Admin की मंजूरी के बाद Login करें।');return;}
   showMessage('Login सफल! Dashboard खुल रहा है...','green');
   window.location.href='staff-dashboard.html';
 }

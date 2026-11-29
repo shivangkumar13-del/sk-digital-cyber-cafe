@@ -39,6 +39,15 @@ button:disabled{opacity:.5}
  .section{display:block!important}
  .card{box-shadow:none}
 }
+
+/* SK Digital animated premium layer */
+body{background-size:220% 220%;animation:skBackground 24s ease infinite;}
+@keyframes skBackground{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.card,.panel,.box,.stat,.stat-card,.scheme,.item{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;}
+.card:hover,.panel:hover,.box:hover,.stat:hover,.stat-card:hover,.scheme:hover,.item:hover{transform:translateY(-2px);box-shadow:0 12px 28px #16365b20;}
+button{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;}
+button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px 20px #087bd133;}
+@media(prefers-reduced-motion:reduce){body{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -71,6 +80,7 @@ button:disabled{opacity:.5}
 
 <div class="tabs no-print">
  <button class="active" onclick="showTab('applications',this)">आवेदन</button>
+ <button onclick="showTab('assigned',this)">Admin के Assigned काम</button>
  <button onclick="showTab('customers',this)">ग्राहक</button>
  <button onclick="showTab('work',this)">काम का हिसाब</button>
  <button onclick="showTab('payments',this)">भुगतान</button>
@@ -94,6 +104,11 @@ button:disabled{opacity:.5}
   <input id="aSearch" placeholder="नाम, मोबाइल या सेवा खोजें" oninput="renderApplications()">
   <div id="aList">लोड हो रहा है...</div>
  </div>
+</section>
+
+
+<section id="assigned" class="section">
+ <div class="card"><h3>📁 Admin द्वारा दिए गए Customer Applications</h3><p class="small">यहाँ केवल आपके नाम Assign किए गए आवेदन और उनके दस्तावेज दिखाई देंगे।</p><button onclick="loadAssignedWork()">Refresh</button><div id="assignedList">लोड हो रहा है...</div></div>
 </section>
 
 <!-- CUSTOMERS -->
@@ -204,6 +219,7 @@ function showTab(id,button){
  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
  el(id).classList.add('active');
  button.classList.add('active');
+ if(id==='assigned')loadAssignedWork();
 }
 
 async function init(){
@@ -221,14 +237,15 @@ async function init(){
   .from('staff_profiles').select('*')
   .eq('user_id',currentUser.id).maybeSingle();
 
- if(profileError){
-  message('mainMsg','Profile: '+profileError.message);
+ if(profileError || (!isAdmin && (!profile || profile.active!==true))){
+  message('mainMsg','आपका Staff Account Active नहीं है। Admin से संपर्क करें।');
+  await db.auth.signOut();setTimeout(()=>location.replace('staff.html'),1200);return;
  }else{
-  el('staffName').textContent=profile?.full_name||profile?.staff_name||profile?.name||'Staff';
-  el('staffCode').textContent=profile?.staff_code||'Staff';
+  el('staffName').textContent=profile?.full_name||profile?.staff_name||profile?.name||'Admin';
+  el('staffCode').textContent=profile?.staff_code|| (isAdmin?'ADMIN':'Staff');
  }
-
  await refreshAll();
+ await loadAssignedWork();
 }
 
 function ownerFilter(query){
@@ -482,6 +499,44 @@ function escapeHtml(value){
  return String(value??'').replace(/[&<>"']/g,c=>({
  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
  }[c]));
+}
+
+
+const DOC_BUCKET='sk-application-documents';
+async function loadAssignedWork(){
+ const host=el('assignedList');if(!host||!currentUser)return;host.textContent='Assigned काम लोड हो रहे हैं...';
+ const {data:assignments,error}=await db.from('application_assignments').select('*').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false});
+ if(error){host.textContent='Error: '+error.message;return;}
+ if(!assignments?.length){host.textContent='Admin ने अभी कोई काम assign नहीं किया है।';return;}
+ const ids=assignments.map(x=>x.application_id);
+ const [ar,dr]=await Promise.all([db.from('applications').select('*').in('id',ids),db.from('application_documents').select('*').in('application_id',ids).order('created_at',{ascending:false})]);
+ if(ar.error||dr.error){host.textContent='Error: '+(ar.error||dr.error).message;return;}
+ const apps=ar.data||[],docs=dr.data||[];host.innerHTML='';
+ assignments.forEach(x=>{const a=apps.find(v=>v.id===x.application_id);if(!a)return;
+  const box=document.createElement('div');box.className='item';const h=document.createElement('strong');h.textContent=(a.application_number||'Application')+' · '+a.applicant_name;box.appendChild(h);
+  const info=document.createElement('p');info.textContent='मोबाइल: '+a.mobile+' | सेवा: '+a.service+' | Assignment: '+x.status+'\nनिर्देश: '+(x.instructions||'—')+'\nDeadline: '+(x.due_date||'—');box.appendChild(info);
+  const status=document.createElement('select');['Accepted','Processing','Submitted','Correction'].forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;if(x.status===s)o.selected=true;status.appendChild(o)});box.appendChild(status);
+  const note=document.createElement('textarea');note.placeholder='काम की जानकारी / Admin के लिए नोट';note.value=x.staff_note||'';box.appendChild(note);
+  const save=document.createElement('button');save.textContent='Progress Update';save.onclick=async()=>{const {error}=await db.from('application_assignments').update({status:status.value,staff_note:note.value,updated_at:new Date().toISOString()}).eq('id',x.id);if(error)alert(error.message);else{alert('Progress Admin को भेज दिया गया।');loadAssignedWork()}};box.appendChild(save);
+  const docsHere=docs.filter(d=>d.application_id===a.id);const dh=document.createElement('h4');dh.textContent='Customer / Admin Documents';box.appendChild(dh);
+  if(!docsHere.length){const p=document.createElement('p');p.textContent='अभी document नहीं है।';box.appendChild(p)}
+  docsHere.forEach(d=>{const row=document.createElement('div');row.className='small';row.textContent=d.file_name+' · '+d.uploader_role+' · '+d.review_status;const b=document.createElement('button');b.textContent='Download';b.onclick=()=>openStaffDoc(d);row.appendChild(b);box.appendChild(row)});
+  const label=document.createElement('label');label.textContent='काम पूरा होने पर Final File / Receipt Upload करें';box.appendChild(label);
+  const file=document.createElement('input');file.type='file';file.accept='.pdf,.jpg,.jpeg,.png,.webp';file.id='final-'+a.id;box.appendChild(file);
+  const upload=document.createElement('button');upload.textContent='Final File Admin को Submit करें';upload.onclick=()=>submitStaffFinal(a,x);box.appendChild(upload);
+  host.appendChild(box);
+ });
+}
+async function openStaffDoc(d){const {data,error}=await db.storage.from(DOC_BUCKET).createSignedUrl(d.storage_path,90,{download:d.file_name||true});if(error){alert(error.message);return;}window.open(data.signedUrl,'_blank','noopener')}
+async function submitStaffFinal(a,assignment){
+ const file=el('final-'+a.id).files?.[0];if(!file){alert('Final file चुनें');return;}if(file.size>10*1024*1024){alert('File 10 MB से छोटी होनी चाहिए');return;}
+ const path=a.id+'/'+crypto.randomUUID()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ const up=await db.storage.from(DOC_BUCKET).upload(path,file,{upsert:false,contentType:file.type});if(up.error){alert('Upload Error: '+up.error.message);return;}
+ const {error}=await db.from('application_documents').insert({application_id:a.id,customer_user_id:a.customer_user_id||null,uploaded_by:currentUser.id,uploader_role:'staff',document_type:'Final File',file_name:file.name,storage_path:path,review_status:'Pending',is_final:false,notes:assignment.staff_note||''});
+ if(error){await db.storage.from(DOC_BUCKET).remove([path]);alert('Record Error: '+error.message);return;}
+ const upd=await db.from('application_assignments').update({status:'Submitted',updated_at:new Date().toISOString()}).eq('id',assignment.id);
+ if(upd.error){alert('File जमा हुई लेकिन status update नहीं हुआ: '+upd.error.message);return;}
+ alert('Final file Admin को review के लिए भेज दी गई। Approval के बाद Customer download कर सकेगा।');await loadAssignedWork();
 }
 
 async function refreshAll(){

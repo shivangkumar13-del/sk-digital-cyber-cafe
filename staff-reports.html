@@ -31,6 +31,15 @@ th{background:#edf4fc;color:#123d70}
 .muted{color:#718096;font-size:13px}
 .error{color:#b42318}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr}.container{padding:10px}.stat h2{font-size:19px}}
+
+/* SK Digital animated premium layer */
+body{background-size:220% 220%;animation:skBackground 24s ease infinite;}
+@keyframes skBackground{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.card,.panel,.box,.stat,.stat-card,.scheme,.item{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;}
+.card:hover,.panel:hover,.box:hover,.stat:hover,.stat-card:hover,.scheme:hover,.item:hover{transform:translateY(-2px);box-shadow:0 12px 28px #16365b20;}
+button{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;}
+button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px 20px #087bd133;}
+@media(prefers-reduced-motion:reduce){body{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -105,7 +114,7 @@ function dateFilter(rows){
  return rows.filter(r=>{
   const d=(r.created_at||"").slice(0,10);
   const now=new Date();
-  const today=now.toISOString().slice(0,10);
+  const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
   const month=today.slice(0,7);
   if(period==="today" && d!==today)return false;
   if(period==="month" && !d.startsWith(month))return false;
