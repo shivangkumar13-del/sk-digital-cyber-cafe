@@ -1006,7 +1006,9 @@ async function createDemoAccounts() {
     if (!data?.success) throw new Error(data?.error || 'Demo setup पूरा नहीं हुआ।');
     status.textContent = 'सफल! Customer और Staff accounts तैयार हैं। Staff Wallet ₹0 से तैयार है।';
     msg('Demo Customer और Staff Accounts तैयार हो गए।');
-    await loadStaff();
+    // Account creation is complete; keep it independent from optional Staff-list refresh.
+    const staffHost = document.getElementById('staffRows');
+    if (staffHost) staffHost.innerHTML = '<tr><td colspan="6">Demo Staff account तैयार है। Staff सूची देखने के लिए Refresh Staff दबाएँ।</td></tr>';
   } catch (error) {
     status.textContent = 'Setup असफल: ' + (error?.message || 'कृपया दोबारा प्रयास करें।');
     msg('Demo Account Setup Error: ' + (error?.message || 'Unknown error'));
