@@ -112,3 +112,9 @@
 - Static JavaScript syntax checks passed for the updated Customer Account and Admin HTML. Browser end-to-end payment submission and approval remain untested because a real Customer/Admin login and real payment reference are required.
 - Added an index on the Admin verifier foreign key for coin purchase requests after the Supabase performance advisor identified it; the supporting migration is committed as `20261129174754_customer_coin_purchase_verified_by_index.sql`.
 - At final verification time there were no active customer payment destinations configured in `payment_settings`. Customer purchase submission is intentionally disabled until Admin saves a valid UPI ID or bank destination in Admin → Settings; no payment details were invented or seeded.
+
+- Expanded Admin → Website Settings → Payment Settings to configure both UPI and Bank Transfer (NEFT/IMPS). Admin can save UPI ID + optional QR path, or bank name, account holder, account number and IFSC; input validation prevents incomplete/invalid destinations. The settings page loads existing UPI and BANK rows and reports active methods.
+- Customer payment requests already read active UPI/Bank destinations; this Admin form now configures the same `payment_settings` rows so the customer purchase button can become enabled after a valid destination is saved. Empty/invalid methods are saved inactive rather than displayed.
+- Updated Admin HTML JavaScript syntax check passed; Customer Account syntax check also passed. Duplicate Admin element IDs check passed.
+- Live Worker site was inspected and still serves the older deployed Admin Settings UI. The new UPI/Bank setup exists on the feature branch only; PR #6 remains unmerged and no deployment was performed.
+- No real UPI ID, QR, bank account or IFSC was entered because those are private business payment details that only the owner can provide through the Admin Settings page.
