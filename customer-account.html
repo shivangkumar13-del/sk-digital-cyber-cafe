@@ -211,6 +211,10 @@ function setupCustomerPages(){
  pages.bonus.append(promo);
  const services=document.createElement('section');services.className='card';services.innerHTML='<h2>🏛️ सरकारी योजनाएँ और सेवाएँ</h2><p class="note">हर सेवा का अलग पेज खोलें। वहाँ उपलब्ध आवेदन, शुल्क और दस्तावेज की जानकारी देखें।</p><div class="list"><a class="item" href="schemes.html">सरकारी योजनाएँ खोलें →</a><a class="item" href="services.html">सभी सेवाएँ खोलें →</a><a class="item" href="customer.html">नया आवेदन करें →</a></div>';
  pages.services.append(services);
+ const workCard=document.createElement('section');workCard.className='card';
+ workCard.innerHTML='<h2>➕ ग्राहक के रूप में नया काम दें</h2><p class="note">यहाँ से कोई भी सेवा या योजना चुनें, अपनी जानकारी भरें और जरूरी दस्तावेज अपलोड करके आवेदन जमा करें। Login चालू रहने पर आवेदन अपने Customer Account से जुड़ जाएगा और Admin के Pending Applications में दिखाई देगा।</p><a class="btn" href="customer.html?from=customer-account">अभी नया काम दें / आवेदन करें →</a>';
+ pages.services.append(workCard);
+ const newWorkNav=document.createElement('button');newWorkNav.type='button';newWorkNav.className='customer-nav';newWorkNav.textContent='➕ नया काम दें';newWorkNav.onclick=()=>{window.location.href='customer.html?from=customer-account'};side.append(newWorkNav);
  const tx=pages.transactions.querySelector('#coinHistoryList');if(tx){const label=document.createElement('p');label.className='note';label.textContent='Coin transaction history (Purchased और Promotional Coins अलग-अलग दर्ज)';tx.before(label)}
  const walletBalance=el('cashWalletBalance');if(walletBalance){const note=document.createElement('p');note.className='note';note.textContent='Main Wallet — रुपये में उपलब्ध बैलेंस';walletBalance.closest('.stats')?.before(note)}
  const oldGrid=dash.querySelector(':scope > .grid');if(oldGrid&&!oldGrid.children.length)oldGrid.remove();
