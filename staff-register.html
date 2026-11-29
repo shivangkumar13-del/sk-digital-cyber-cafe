@@ -34,11 +34,11 @@ button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px
 <h3 style="text-align:center">Staff Registration</h3>
 
 <form id="staffForm">
-<input id="name" placeholder="पूरा नाम" required>
-<input id="mobile" placeholder="मोबाइल नंबर" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
-<input id="email" type="email" placeholder="Email Address" required>
-<textarea id="address" placeholder="पूरा पता" required></textarea>
-<textarea id="message" placeholder="अपने बारे में जानकारी (वैकल्पिक)"></textarea>
+<input id="name" placeholder="पूरा नाम" autocomplete="name" maxlength="100" required>
+<input id="mobile" type="tel" autocomplete="tel" placeholder="मोबाइल नंबर" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
+<input id="email" type="email" autocomplete="email" maxlength="254" placeholder="Email Address" required>
+<textarea id="address" maxlength="500" placeholder="पूरा पता" required></textarea>
+<textarea id="message" maxlength="1000" placeholder="अपने बारे में जानकारी (वैकल्पिक)"></textarea>
 <button type="submit" id="submitBtn">Registration Request भेजें</button>
 </form>
 
@@ -57,14 +57,14 @@ const msg=document.getElementById('msg');
 function showRegistrationMessage(text,color='red'){msg.style.color=color;msg.textContent=text;}
 form.addEventListener('submit',async function(e){
  e.preventDefault();
- const full_name=document.getElementById('name').value.trim().replace(/\\s+/g,' ');
- const mobile=document.getElementById('mobile').value.replace(/\\D/g,'');
+ const full_name=document.getElementById('name').value.trim().replace(/\s+/g,' ');
+ const mobile=document.getElementById('mobile').value.replace(/\D/g,'');
  const email=document.getElementById('email').value.trim().toLowerCase();
  const address=document.getElementById('address').value.trim();
  const message=document.getElementById('message').value.trim();
  if(full_name.length<2||full_name.length>100){showRegistrationMessage('पूरा नाम 2 से 100 अक्षरों के बीच लिखें।');return;}
  if(!/^[6-9]\\d{9}$/.test(mobile)){showRegistrationMessage('सही 10 अंकों का भारतीय मोबाइल नंबर भरें।');return;}
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){showRegistrationMessage('सही Email Address भरें।');return;}
+ if(!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)){showRegistrationMessage('सही Email Address भरें।');return;}
  if(address.length<5||address.length>500){showRegistrationMessage('पूरा पता कम से कम 5 और अधिकतम 500 अक्षरों में लिखें।');return;}
  if(message.length>1000){showRegistrationMessage('अतिरिक्त जानकारी 1000 अक्षरों से कम रखें।');return;}
  submitBtn.disabled=true;submitBtn.textContent='Request भेजी जा रही है...';
