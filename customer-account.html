@@ -75,7 +75,7 @@ async function submitAuth(){
    if(full_name.length<2){throw new Error('पूरा नाम भरें।')}
    if(!/^[6-9][0-9]{9}$/.test(mobile)){throw new Error('सही 10 अंकों का मोबाइल नंबर भरें।')}
    if(password.length<8){throw new Error('Password कम से कम 8 अक्षर का रखें।')}
-   const referralCode=el('referralInput').value.trim().toUpperCase();\n   if(referralCode)sessionStorage.setItem('skdc_pending_referral',referralCode);\n   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,mobile},emailRedirectTo:location.origin+'/customer-account.html'}});
+   const referralCode=el('referralInput').value.trim().toUpperCase();\n   if(referralCode)sessionStorage.setItem('skdc_pending_referral',referralCode);\n   const {data,error}=await db.auth.signUp({email,password,options:{data:{account_type:'customer',full_name,mobile},emailRedirectTo:location.origin+'/customer-account.html'}});
    if(error)throw error;
    if(data.session){currentUser=data.user;await afterLogin();return}
    message('authMessage','Registration शुरू हो गया। Email पर आया OTP डालकर Verify करें।','ok');
