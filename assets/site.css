@@ -370,3 +370,6 @@ body{font-synthesis:none;-webkit-font-smoothing:antialiased}
 @media(max-width:420px){.sk-customer-page .scheme-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 
+
+.service-price{display:inline-flex;align-items:center;margin-top:8px;padding:6px 10px;border:1px solid #cfe6dc;border-radius:999px;background:linear-gradient(135deg,#e8fbf3,#f4fff9);color:#13835e;font-size:12px;font-weight:900;letter-spacing:.1px}
+.sk-customer-page .scheme-card .service-price{box-shadow:0 2px 8px #219b7110}
