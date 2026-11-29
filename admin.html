@@ -289,7 +289,7 @@ th {
   <label>Password</label>
   <input type="password" id="adminPassword" placeholder="Password">
 
-  <button onclick="adminLogin()" style="width:100%">
+  <button id="adminLoginBtn" onclick="adminLogin()" style="width:100%">
     Login
   </button>
 
@@ -310,7 +310,7 @@ th {
   </div>
 </header>
 
-<nav class="sk-app-nav">
+<nav class="sk-app-nav" aria-label="Admin Dashboard Navigation">
   
   <button class="active" onclick="showSection('dashboard',this)">Dashboard</button><a href="staff-reports.html" class="sk-btn light">Reports</a>
   <button onclick="showSection('applications',this)">Applications</button>
@@ -329,7 +329,7 @@ th {
 <!-- PART 2 इसी जगह से आगे जुड़ेगा -->
 
 <section id="dashboard" class="section active">
-  <h2>Dashboard Overview</h2>
+  <div class="sk-page-intro"><div><span class="sk-eyebrow">ADMIN WORKSPACE</span><h2>Dashboard Overview</h2><p class="small">आज के आवेदन, काम और केंद्र की गतिविधियों का सार।</p></div><button class="light" onclick="loadDashboard()">↻ Refresh</button></div>
 
   <div class="grid">
     <div class="stat">
@@ -361,7 +361,7 @@ th {
 
 <!-- APPLICATIONS SECTION -->
 <section id="applications" class="section">
-  <h2>All Applications</h2>
+  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER MANAGEMENT</span><h2>All Applications</h2><p class="small">आवेदन खोजें, स्थिति देखें और काम Assign करें।</p></div></div>
 
   <div class="card">
     <input
@@ -426,7 +426,7 @@ th {
 
 <!-- STAFF SECTION -->
 <section id="staff" class="section">
-  <h2>Staff Management</h2>
+  <div class="sk-page-intro"><div><span class="sk-eyebrow">TEAM & ACCESS</span><h2>Staff Management</h2><p class="small">नई Registration Requests की जाँच और Staff Accounts प्रबंधित करें।</p></div></div>
 
   <div class="card">
     <h3>Staff Requests</h3>
@@ -776,67 +776,50 @@ function showSection(id, button) {
 /* ADMIN LOGIN */
 
 async function adminLogin() {
-  const email =
-    document.getElementById('adminEmail').value.trim();
-
-  const password =
-    document.getElementById('adminPassword').value;
-
+  const email = document.getElementById('adminEmail').value.trim().toLowerCase();
+  const password = document.getElementById('adminPassword').value;
   const output = document.getElementById('loginMessage');
+  const button = document.getElementById('adminLoginBtn');
 
   if (!email || !password) {
     output.textContent = 'Email और Password भरें।';
     return;
   }
 
-  output.textContent = 'Login हो रहा है...';
+  button.disabled = true;
+  button.textContent = 'Login हो रहा है...';
+  output.textContent = 'Admin Account की जाँच हो रही है...';
 
-  const { data, error } =
-    await db.auth.signInWithPassword({
-      email,
-      password
-    });
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    if (!data?.session || !data?.user) throw new Error('Login session नहीं मिला।');
 
-  if (error) {
-    output.textContent = error.message;
-    return;
-  }
-
-  const user = data.user;
-
-  const { data: admin, error: adminError } =
-    await db.from('admin_users')
-      .select('*')
-      .eq('user_id', user.id)
+    const { data: admin, error: adminError } = await db.from('admin_users')
+      .select('user_id,display_name,active')
+      .eq('user_id', data.user.id)
       .eq('active', true)
       .maybeSingle();
 
-  if (adminError || !admin) {
-    await db.auth.signOut();
+    if (adminError) throw adminError;
+    if (!admin) {
+      await db.auth.signOut();
+      throw new Error('यह Account Admin के रूप में Approved नहीं है।');
+    }
 
-    output.textContent =
-      'यह Account Admin के रूप में Approved नहीं है।';
-
-    return;
+    currentAdmin = data.user;
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('adminApp').style.display = 'block';
+    document.getElementById('adminName').textContent = admin.display_name || data.user.email || 'Admin';
+    document.getElementById('adminInfo').textContent = 'Login: ' + (data.user.email || '') + ' | Admin ID: ' + data.user.id;
+    msg('Admin Login Successful');
+    await loadDashboard();
+  } catch (error) {
+    output.textContent = 'Login नहीं हुआ: ' + (error?.message || 'कृपया दोबारा प्रयास करें।');
+    button.disabled = false;
+    button.textContent = 'Login';
   }
-
-  currentAdmin = user;
-
-  document.getElementById('loginBox').style.display = 'none';
-  document.getElementById('adminApp').style.display = 'block';
-
-  document.getElementById('adminName').textContent =
-    admin.display_name || user.email || 'Admin';
-
-  document.getElementById('adminInfo').textContent =
-    'Login: ' + (user.email || '') +
-    ' | Admin ID: ' + user.id;
-
-  msg('Admin Login Successful');
-
-  await loadDashboard();
 }
-
 async function adminLogout() {
   await db.auth.signOut();
   currentAdmin = null;
@@ -1491,35 +1474,54 @@ async function loadStaffRequests() {
     return;
   }
 
+  window.staffRequestCache = data || [];
   host.innerHTML = (data || []).map(r => `
-    <div class="item">
-      <b>${safe(r.full_name || r.staff_name || 'Staff Request')}</b>
-      <p class="small">
-        ${safe(r.mobile || '')} |
-        ${safe(r.status || 'Pending')}
-      </p>
-      <button class="green" onclick="reviewStaffRequest('${safe(r.id)}','Approved')">
-        Approve
-      </button>
-      <button class="red" onclick="reviewStaffRequest('${safe(r.id)}','Rejected')">
-        Reject
-      </button>
+    <div class="item sk-staff-request" data-staff-request="${safe(r.id)}">
+      <div class="sk-request-head"><b>${safe(r.full_name || 'Staff Request')}</b><span class="badge">${safe(r.status || 'Pending')}</span></div>
+      <p class="small"><b>मोबाइल:</b> ${safe(r.mobile || '-')} · <b>Email:</b> ${safe(r.email || '-')}</p>
+      <p class="small"><b>पता:</b> ${safe(r.address || '-')}</p>
+      ${r.message ? `<p class="small"><b>जानकारी:</b> ${safe(r.message)}</p>` : ''}
+      <p class="small">Request: ${formatDate(r.created_at)}</p>
+      ${r.status === 'Pending' ? `<div class="sk-request-actions"><button class="green" onclick="reviewStaffRequest('${safe(r.id)}','Approved')">✓ Approve & Invite</button><button class="red" onclick="reviewStaffRequest('${safe(r.id)}','Rejected')">Reject</button></div>` : ''}
     </div>
-  `).join('') || 'कोई Request नहीं है।';
+  `).join('') || 'कोई Registration Request नहीं है।';
 }
 
 async function reviewStaffRequest(id, status) {
-  const { error } = await db.from('staff_requests')
-    .update({ status })
-    .eq('id', id);
-
-  if (error) {
-    msg(error.message);
+  if (!currentAdmin?.id) {
+    msg('Admin session नहीं मिला। दोबारा Login करें।');
     return;
   }
+  const request = (window.staffRequestCache || []).find(r => r.id === id);
+  const label = request?.full_name || 'इस Staff Request';
+  if (!confirm(status === 'Approved'
+    ? label + ' को Approve करके Invitation Email भेजें?'
+    : label + ' की Registration Reject करें?')) return;
 
-  msg('Request Status Updated');
-  loadStaffRequests();
+  const buttons = document.querySelectorAll('[data-staff-request="' + id + '"] button');
+  buttons.forEach(button => button.disabled = true);
+  try {
+    if (status === 'Approved') {
+      const { data, error } = await db.functions.invoke('approve-staff-request', {
+        body: { request_id: id }
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || 'Staff Approval सफल नहीं हुआ।');
+      msg('Staff Approved. Invitation Email भेज दिया गया। Staff Code: ' + (data.staff_code || '-'));
+    } else {
+      const { error } = await db.from('staff_requests')
+        .update({ status: 'Rejected', reviewed_at: new Date().toISOString(), reviewed_by: currentAdmin.id })
+        .eq('id', id).eq('status', 'Pending');
+      if (error) throw error;
+      msg('Registration Request Reject कर दी गई।');
+    }
+    await loadStaffRequests();
+    await loadStaff();
+  } catch (error) {
+    msg('कार्रवाई पूरी नहीं हुई: ' + (error?.message || 'कृपया दोबारा प्रयास करें।'));
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+  }
 }
  
 /* CUSTOMERS */
