@@ -20,6 +20,20 @@ a{color:var(--blue);text-decoration:none;font-weight:700}.btn,button{border:0;bo
 .hidden{display:none!important}.dash-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stat{background:#f5f9ff;border:1px solid var(--line);border-radius:13px;padding:14px}.stat span{display:block;font-size:12px;color:var(--muted)}.stat b{font-size:23px;color:var(--blue)}
 .code{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--green);word-break:break-word}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:150px}.list{display:grid;gap:9px}.item{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fbfdff}.item small{color:var(--muted)}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.wrap{width:96%}.card{padding:15px}}
+
+/* Customer portal refresh: clean blue background + page navigation */
+body{background:#eaf1fb!important;color:#172b4d}
+.wrap{width:min(1240px,96%)}
+.head,.hero,.card{background:#fff}
+.hero{background:linear-gradient(120deg,#e8f1ff,#f5f8ff)!important}
+.customer-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+.customer-sidebar{position:sticky;top:12px;background:#102b50;border-radius:18px;padding:12px;display:grid;gap:7px;box-shadow:0 10px 28px #102b5020}
+.customer-sidebar .nav-title{color:#dceaff;font-weight:900;padding:8px 10px;font-size:14px}
+.customer-nav{width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#eaf2ff;padding:11px 12px;border-radius:11px;font-weight:750}
+.customer-nav:hover,.customer-nav.active{background:#fff;color:#17345a}
+.customer-pages{min-width:0}.customer-page{display:none}.customer-page.active{display:block}.customer-page>.card,.customer-page>.grid{margin:0 0 14px}
+.customer-page .grid{margin-top:0!important}
+@media(max-width:760px){.customer-layout{grid-template-columns:1fr}.customer-sidebar{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.customer-sidebar .nav-title{grid-column:1/-1}.customer-nav{font-size:12px;padding:10px 8px}.wrap{width:96%}}
 </style>
 <link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"></head>
 <body><div class="topstripe"></div><div class="wrap">
@@ -170,13 +184,48 @@ async function verifyEmailOtp(){
  if(!token){message('authMessage','Email OTP भरें।','error');return}
  try{const {data,error}=await db.auth.verifyOtp({email,token,type:'signup'});if(error)throw error;sessionStorage.removeItem('skdc_pending_email');currentUser=data.user;await afterLogin()}catch(e){message('authMessage',e.message||'OTP Verify नहीं हुआ।','error')}
 }
+function setupCustomerPages(){
+ const dash=el('dashboard');if(dash.dataset.pagesReady==='1')return;dash.dataset.pagesReady='1';
+ const summary=dash.firstElementChild;
+ const layout=document.createElement('div');layout.className='customer-layout';
+ const side=document.createElement('nav');side.className='customer-sidebar';side.innerHTML='<div class="nav-title">CUSTOMER MENU</div>';
+ const main=document.createElement('div');main.className='customer-pages';layout.append(side,main);
+ const defs=[['home','🏠 Dashboard'],['wallet','💰 Customer Wallet'],['bonus','⭐ Bonus Wallet'],['transactions','📜 Transaction History'],['services','🏛️ योजनाएँ / Services'],['applications','📋 My Applications'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','🎁 Referral & Rewards']];
+ const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;pages[key]=p;main.append(p)});
+ pages.home.classList.add('active');pages.home.append(summary);
+ const navButtons={};defs.forEach(([key,label],i)=>{const b=document.createElement('button');b.type='button';b.className='customer-nav'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));};navButtons[key]=b;side.append(b)});
+ const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
+ const move=(card,key)=>{if(card)pages[key].append(card)};
+ cards.forEach(card=>{const h=(card.querySelector('h2')?.textContent||'').toLowerCase();
+  if(h.includes('रुपये वाला wallet'))move(card,'wallet');
+  else if(h.includes('coin transaction'))move(card,'transactions');
+  else if(h.includes('purchased coins'))move(card,'wallet');
+  else if(h.includes('bank / upi'))move(card,'wallet');
+  else if(h.includes('referral code'))move(card,'rewards');
+  else if(h.includes('family profiles'))move(card,'family');
+  else if(h.includes('आपके आवेदन'))move(card,'applications');
+  else if(h.includes('secure document locker'))move(card,'documents');
+  else if(h.includes('referral history'))move(card,'rewards');
+ });
+ const promo=document.createElement('section');promo.className='card';promo.innerHTML='<h2>⭐ Bonus Wallet</h2><p class="note">यह आपके Free / Promotional Coins का अलग सारांश है। ये रुपये नहीं हैं और इन्हें Main Wallet के Cash Balance में नहीं जोड़ा जाता।</p><div class="stats"><div class="stat"><span>Bonus Coins</span><b id="bonusWalletCoins">0</b></div></div><p class="note">Bonus Wallet का Credit / Debit विवरण Transaction History में देखें।</p>';
+ pages.bonus.append(promo);
+ const services=document.createElement('section');services.className='card';services.innerHTML='<h2>🏛️ सरकारी योजनाएँ और सेवाएँ</h2><p class="note">हर सेवा का अलग पेज खोलें। वहाँ उपलब्ध आवेदन, शुल्क और दस्तावेज की जानकारी देखें।</p><div class="list"><a class="item" href="schemes.html">सरकारी योजनाएँ खोलें →</a><a class="item" href="services.html">सभी सेवाएँ खोलें →</a><a class="item" href="customer.html">नया आवेदन करें →</a></div>';
+ pages.services.append(services);
+ const tx=pages.transactions.querySelector('#coinHistoryList');if(tx){const label=document.createElement('p');label.className='note';label.textContent='Coin transaction history (Purchased और Promotional Coins अलग-अलग दर्ज)';tx.before(label)}
+ const walletBalance=el('cashWalletBalance');if(walletBalance){const note=document.createElement('p');note.className='note';note.textContent='Main Wallet — रुपये में उपलब्ध बैलेंस';walletBalance.closest('.stats')?.before(note)}
+ const oldGrid=dash.querySelector(':scope > .grid');if(oldGrid&&!oldGrid.children.length)oldGrid.remove();
+ dash.append(layout);
+ const goHome=()=>navButtons.home.click();
+ const logout=dash.querySelector('button[onclick="signOut()"]');if(logout)logout.addEventListener('click',goHome);
+ const bonus=el('promoCoins');if(bonus)el('bonusWalletCoins').textContent=bonus.textContent;
+}
 async function afterLogin(){
  if(!currentUser){const {data}=await db.auth.getUser();currentUser=data.user}
  if(!currentUser)return;
  const {data,error}=await db.from('customer_profiles').select('user_id,customer_number,full_name,mobile,referral_code,referred_by_user_id').eq('user_id',currentUser.id).single();
  if(error)throw new Error('Customer Profile नहीं मिला। कृपया थोड़ी देर बाद दोबारा Login करें।');
  profile=data;
- el('authArea').classList.add('hidden');el('dashboard').classList.remove('hidden');
+ el('authArea').classList.add('hidden');el('dashboard').classList.remove('hidden');setupCustomerPages();
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
  el('customerNumber').textContent='Customer ID: '+profile.customer_number;
  el('myReferralCode').textContent=profile.referral_code;
