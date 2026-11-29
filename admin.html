@@ -273,6 +273,21 @@ th {
     padding:12px;
   }
 }
+
+/* Admin ↔ Staff private messenger */
+.staff-admin-chat{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px}
+.staff-admin-list{border:1px solid #dce5f4;border-radius:14px;padding:10px;background:#f7f9ff;max-height:480px;overflow:auto}
+.staff-admin-person{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:#fff;color:#1c3154;border:1px solid #e1e8f5;border-radius:11px;padding:12px;margin:4px 0}
+.staff-admin-person.active{background:#e8efff;border-color:#7895e8;color:#1746a2}
+.staff-admin-thread{height:390px;overflow:auto;padding:14px;border:1px solid #dce5f4;border-radius:14px;background:linear-gradient(145deg,#f1f5ff,#fbfcff)}
+.staff-admin-bubble{max-width:82%;padding:11px 14px;margin:9px 0;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 12px #172f5b12}
+.staff-admin-bubble.admin{margin-left:auto;background:linear-gradient(135deg,#1746a2,#526bd8);color:#fff;border-bottom-right-radius:5px}
+.staff-admin-bubble.staff{background:#fff;border:1px solid #e0e7f2;color:#172033;border-bottom-left-radius:5px}
+.staff-admin-meta{font-size:11px;opacity:.72;margin-top:5px}
+.staff-admin-compose{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:12px}
+.staff-admin-compose textarea{margin:0;min-height:50px}
+@media(max-width:700px){.staff-admin-chat{grid-template-columns:1fr}.staff-admin-list{max-height:180px}.staff-admin-thread{height:52vh;min-height:280px}.staff-admin-compose{grid-template-columns:1fr}}
+
 </style>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -320,7 +335,8 @@ th {
   <button onclick="showSection('documents',this)">Documents</button>
   <button onclick="showSection('services',this)">Services</button>
   <button onclick="showSection('payments',this)">Payments</button>
-  <button onclick="showSection('chat',this)">Chat</button>
+  <button onclick="showSection('chat',this)">Customer Chat</button>
+  <button onclick="showSection('staffChat',this)">💬 Staff Chat</button>
   <button onclick="showSection('settings',this)">Settings</button>
 </nav>
 
@@ -639,6 +655,27 @@ th {
 </section>
 
 
+
+<!-- PRIVATE ADMIN TO STAFF CHAT -->
+<section id="staffChat" class="section">
+ <div class="sk-page-intro"><div><span class="sk-eyebrow">TEAM COMMUNICATION</span><h2>Admin ↔ Staff Chat</h2><p class="small">Staff को चुनें और निजी संदेश भेजें।</p></div><button class="light" onclick="loadStaffChat()">↻ Refresh</button></div>
+ <div class="card staff-admin-chat">
+  <aside>
+   <h3>Active Staff</h3>
+   <div id="staffChatPeople" class="staff-admin-list">Staff list loading...</div>
+  </aside>
+  <div>
+   <h3 id="staffChatHeading">Staff चुनें</h3>
+   <div id="staffAdminThread" class="staff-admin-thread" aria-live="polite">बातचीत देखने के लिए Staff चुनें।</div>
+   <div class="staff-admin-compose">
+    <textarea id="staffAdminInput" maxlength="4000" placeholder="Staff को संदेश लिखें..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendStaffAdminMessage()}"></textarea>
+    <button id="staffAdminSend" onclick="sendStaffAdminMessage()" disabled>Send</button>
+   </div>
+   <p id="staffAdminStatus" class="small" aria-live="polite"></p>
+  </div>
+ </div>
+</section>
+
 <!-- SETTINGS SECTION -->
 <section id="settings" class="section">
   <h2>Website Settings</h2>
@@ -769,6 +806,7 @@ function showSection(id, button) {
     loadPayments();
   }
   if (id === 'chat') loadChats();
+  if (id === 'staffChat') loadStaffChat();
   if (id === 'settings') loadSettings();
 }
 
@@ -1776,6 +1814,81 @@ async function sendAdminReply() {
   loadChats();
 }
 
+
+
+/* PRIVATE ADMIN ↔ STAFF CHAT */
+let selectedStaffChatId=null;
+async function loadStaffChat(){
+ const people=document.getElementById('staffChatPeople');
+ if(!allStaff.length) await loadStaff();
+ const active=(allStaff||[]).filter(s=>s.active);
+ people.innerHTML='';
+ if(!active.length){people.textContent='कोई Active Staff नहीं मिला।';return;}
+ active.forEach(s=>{
+  const id=s.user_id;
+  const btn=document.createElement('button');
+  btn.className='staff-admin-person'+(id===selectedStaffChatId?' active':'');
+  const name=document.createElement('span');
+  name.textContent=s.staff_name||s.staff_code||'Staff';
+  const code=document.createElement('small');
+  code.textContent=s.staff_code||'';
+  btn.append(name,code);
+  btn.onclick=()=>openStaffConversation(id);
+  people.appendChild(btn);
+ });
+ if(!selectedStaffChatId || !active.some(s=>s.user_id===selectedStaffChatId)){
+  selectedStaffChatId=active[0].user_id;
+ }
+ await openStaffConversation(selectedStaffChatId);
+}
+async function openStaffConversation(staffId){
+ selectedStaffChatId=staffId;
+ const staff=(allStaff||[]).find(s=>s.user_id===staffId);
+ document.getElementById('staffChatHeading').textContent=
+  (staff?.staff_name||staff?.staff_code||'Staff')+' की बातचीत';
+ document.getElementById('staffAdminSend').disabled=false;
+ document.querySelectorAll('.staff-admin-person').forEach((b,i)=>{
+  const p=(allStaff||[]).filter(s=>s.active)[i];
+  b.classList.toggle('active',p?.user_id===staffId);
+ });
+ const host=document.getElementById('staffAdminThread');
+ const {data,error}=await db.from('staff_chat_messages')
+  .select('id,staff_user_id,sender_user_id,sender_role,message,created_at')
+  .eq('staff_user_id',staffId)
+  .order('created_at',{ascending:true})
+  .limit(200);
+ if(error){host.textContent='Chat load नहीं हुआ: '+error.message;return;}
+ host.innerHTML='';
+ const rows=data||[];
+ if(!rows.length){host.textContent='इस Staff के साथ अभी कोई बातचीत नहीं हुई है।';return;}
+ rows.forEach(m=>{
+  const bubble=document.createElement('div');
+  bubble.className='staff-admin-bubble '+(m.sender_role==='admin'?'admin':'staff');
+  const body=document.createElement('div');body.textContent=m.message;
+  const meta=document.createElement('div');meta.className='staff-admin-meta';
+  meta.textContent=(m.sender_role==='admin'?'आप (Admin)':'Staff')+' · '+new Date(m.created_at).toLocaleString('hi-IN');
+  bubble.append(body,meta);host.appendChild(bubble);
+ });
+ host.scrollTop=host.scrollHeight;
+}
+async function sendStaffAdminMessage(){
+ const input=document.getElementById('staffAdminInput');
+ const button=document.getElementById('staffAdminSend');
+ const message=input.value.trim();
+ if(!selectedStaffChatId){msg('पहले Staff चुनें।');return;}
+ if(!message){document.getElementById('staffAdminStatus').textContent='पहले संदेश लिखें।';return;}
+ button.disabled=true;
+ const {error}=await db.from('staff_chat_messages').insert({
+  staff_user_id:selectedStaffChatId,
+  sender_user_id:currentAdmin.id,
+  sender_role:'admin',
+  message
+ });
+ button.disabled=false;
+ if(error){document.getElementById('staffAdminStatus').textContent='Message नहीं भेजा गया: '+error.message;return;}
+ input.value='';document.getElementById('staffAdminStatus').textContent='Message भेज दिया गया।';
+ await openStaffConversation(selectedStaffChatId);
+}
 
 /* SETTINGS */
 
