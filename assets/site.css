@@ -388,3 +388,40 @@ body{font-synthesis:none;-webkit-font-smoothing:antialiased}
 .service-admin-actions{display:flex;gap:9px;flex-wrap:wrap}
 .service-admin-actions button{min-width:125px}
 @media(min-width:900px){.service-admin-item{grid-template-columns:1fr 1fr;align-items:end}.service-admin-head{grid-column:1/-1}.service-admin-item label[for^=serviceEditDescription],.service-admin-item textarea{grid-column:2}.service-active-toggle,.service-admin-actions{grid-column:1/-1}}
+
+
+/* 2026-11-30 unified premium panel system */
+:root{--panel-blue:#1746a2;--panel-blue2:#2867d9;--panel-ink:#172b4d;--panel-muted:#66758d;--panel-line:#dfe7f2;--panel-bg:#f4f7fc;--panel-shadow:0 12px 30px rgba(24,58,112,.09)}
+body{background:var(--panel-bg)!important;color:var(--panel-ink)!important;font-family:'Hind Siliguri',Arial,sans-serif!important}
+body:before,body:after{animation:none!important}
+.main-shell{width:min(1240px,94%)!important;margin:20px auto!important;padding:clamp(14px,2.2vw,28px)!important;border:1px solid var(--panel-line)!important;border-radius:24px!important;background:#f4f7fc!important;box-shadow:var(--panel-shadow)!important;animation:none!important}
+.main-shell:before{display:none!important}
+.brand{background:linear-gradient(115deg,#12336f,#2563bd)!important;border-radius:20px!important;padding:24px 16px!important;margin-bottom:18px!important;color:#fff!important}
+.brand h1{color:#fff!important;text-shadow:none!important;transform:none!important;letter-spacing:0!important}
+.brand p{color:#dceaff!important}
+.top-services{background:linear-gradient(110deg,#1746a2,#3476e5)!important;border:0!important;border-radius:12px!important;box-shadow:0 8px 18px #1746a233!important}
+.services-list,.panel,.scheme-side-card{background:#fff!important;color:var(--panel-ink)!important;border:1px solid var(--panel-line)!important;box-shadow:var(--panel-shadow)!important}
+.services-list{border-radius:18px!important}
+.service-items span{background:#f2f6ff!important;color:#24446f!important;border:1px solid #dce7fb!important}
+.hero{background:linear-gradient(120deg,#eaf1ff,#f5f1ff 58%,#eaf8f1)!important;border:1px solid #dce7f6!important;box-shadow:var(--panel-shadow)!important;color:var(--panel-ink)!important}
+.hero p,.scheme-side-card p{color:var(--panel-muted)!important}
+.hero h2,.panel h2,.panel h3,.scheme-side-card strong{color:var(--panel-blue)!important}
+.portal-grid{gap:16px!important}
+.scheme-side-card{border-radius:17px!important;animation:none!important}
+.card,.box,.panel,.item,.stat,.scheme-card,.contact-card,.service-card,.sk-app-card{border-radius:17px!important}
+.item{background:#f7faff!important;border:1px solid var(--panel-line)!important;color:var(--panel-ink)!important}
+input,select,textarea{border:1px solid #d5dfed!important;border-radius:11px!important;background:#fff!important;color:#1c3152!important;box-shadow:none!important}
+button,.btn{border-radius:11px!important;background:linear-gradient(110deg,#1746a2,#3476df)!important;color:#fff!important;box-shadow:0 6px 15px #1746a21b!important}
+button.secondary,.btn.secondary,button.light{background:#edf3ff!important;color:#1746a2!important;border:1px solid #d9e5fa!important;box-shadow:none!important}
+button.red,.btn.red{background:#c93645!important;color:#fff!important}
+button.green,.btn.green{background:linear-gradient(110deg,#08794e,#19a66d)!important;color:#fff!important}
+.stat{background:linear-gradient(145deg,#fff,#f2f6ff)!important;border:1px solid var(--panel-line)!important;box-shadow:0 7px 20px #183b700b!important}
+.stat span,.small{color:var(--panel-muted)!important}
+.stat strong{color:var(--panel-blue)!important}
+#loginBox,.box{background:#fff!important;border:1px solid var(--panel-line)!important;border-radius:22px!important;box-shadow:0 8px 0 #e4ebf5,0 20px 44px #173b7017!important}
+.sk-app-header,header{box-shadow:0 5px 20px #173b7010}
+table{border-collapse:separate!important;border-spacing:0!important;width:100%}
+th{background:#edf3ff!important;color:#24446f!important}
+td,th{border-bottom:1px solid #e5ebf4!important;padding:11px!important}
+@media(max-width:850px){.portal-grid{grid-template-columns:1fr!important}.side-column{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.main-shell{width:96%!important;margin:10px auto!important}.brand{padding:20px 12px!important}}
+@media(max-width:560px){.side-column{grid-template-columns:1fr 1fr!important}.panel{padding:15px!important}.brand h1{font-size:28px!important}.portal-grid{display:block!important}}
