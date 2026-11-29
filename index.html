@@ -135,6 +135,17 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
     if(error)throw error;
     const clean=value=>String(value||'').normalize('NFKC').replaceAll(' ','').toLocaleLowerCase('hi-IN');
     const catalog=new Map((data||[]).map(item=>[clean(item.name),item]));
+    const {data:noticeRow,error:noticeError}=await client.from('site_settings').select('setting_value').eq('setting_key','homepage_notice').maybeSingle();
+    if(!noticeError&&noticeRow){
+      const notice=noticeRow.setting_value||{};
+      const box=document.querySelector('.sk-notice');
+      if(box&&notice.active===false)box.hidden=true;
+      else if(box){
+        const heading=box.querySelector('b'),message=box.querySelector('span');
+        if(heading&&notice.title)heading.textContent=notice.title;
+        if(message&&notice.body)message.textContent=notice.body;
+      }
+    }
     document.querySelectorAll('.sk-feature[data-service-keys]').forEach(card=>{
       const keys=card.dataset.serviceKeys.split('|');
       const entries=keys.map(key=>catalog.get(clean(key))).filter(Boolean);
