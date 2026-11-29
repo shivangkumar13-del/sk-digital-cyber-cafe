@@ -302,3 +302,61 @@ body:not(.sk-customer-page) .box input{background:#08162c!important;color:#fff!i
  .sk-app-nav{overflow-x:auto;flex-wrap:nowrap!important}
  .sk-app-nav button,.sk-app-nav a{flex:0 0 auto!important}
 }
+
+
+/* RESTORED REFERENCE DESIGN: ROYAL BLUE + SILVER GLASS */
+:root{--sk-navy:#12366f;--sk-blue:#2365b8;--sk-silver:#eef2f7;--sk-white:#fff;--sk-metal:#c7d1df;--sk-ink:#172b49}
+html body.sk-customer-page,html body.sk-admin-page,html body.sk-staff-page,html body{
+ background:linear-gradient(145deg,#f7f9fc 0%,#e8edf4 52%,#f9fbff 100%)!important;
+ color:var(--sk-ink)!important;
+}
+body.sk-customer-page .main-shell,body.sk-customer-page .panel,body.sk-customer-page .scheme-card,body.sk-customer-page .detail,body.sk-customer-page .services-list,
+body.sk-admin-page .card,body.sk-admin-page .item,body.sk-admin-page #loginBox,
+body.sk-staff-page .card,body.sk-staff-page .item,body.sk-staff-page #loginBox,
+body .box,body .sk-app-card,body .sk-form-card{
+ background:linear-gradient(145deg,#fff 0%,#f2f5fa 100%)!important;
+ color:#203653!important;border:1px solid #c9d5e5!important;border-radius:18px!important;
+ box-shadow:0 2px 0 #fff inset,0 5px 0 #c4cedc,0 12px 26px rgba(31,55,91,.14)!important;
+}
+body .sk-app-header,body .sk-customer-header,body header{
+ background:linear-gradient(110deg,#0d2856 0%,#174b91 58%,#2d65a8 100%)!important;
+ color:#fff!important;border-bottom:2px solid #c5d1e1!important;
+ box-shadow:0 7px 20px rgba(15,43,83,.22)!important;
+}
+body .sk-app-nav,body .tabs{
+ background:linear-gradient(145deg,#f9fbfe,#e5ebf3)!important;border:1px solid #c7d2e0!important;
+ box-shadow:0 4px 0 #c5cfdd,0 9px 18px rgba(25,48,79,.10)!important;border-radius:14px!important;
+}
+body .sk-app-nav button,body .sk-app-nav a,body .tabs button{
+ background:linear-gradient(145deg,#fff,#e5ebf3)!important;color:#17447e!important;
+ border:1px solid #b8c7da!important;box-shadow:0 3px 0 #b9c5d5,0 6px 12px rgba(22,52,91,.10)!important;
+}
+body button,body .sk-admin-page button,body .sk-staff-page button,body .sk-form-card button,body .box button{
+ background:linear-gradient(145deg,#3479ca 0%,#174a91 65%,#10366e 100%)!important;color:#fff!important;
+ border:1px solid #a9c3e2!important;border-radius:11px!important;
+ box-shadow:0 4px 0 #0c2e60,0 8px 16px rgba(21,67,125,.22)!important;
+}
+body .sk-admin-page button.green,body .sk-staff-page button.green{background:linear-gradient(145deg,#31a879,#14734f)!important}
+body .sk-admin-page button.red,body .sk-staff-page button.red{background:linear-gradient(145deg,#e56b78,#b52f45)!important}
+body input,body select,body textarea{
+ background:linear-gradient(180deg,#fff,#f1f4f8)!important;color:#1d3556!important;
+ border:1px solid #b9c8da!important;border-radius:10px!important;box-shadow:inset 0 2px 4px rgba(28,54,88,.06)!important;
+}
+body h1,body h2,body h3,body h4,body label,body .sk-admin-page h2,body .sk-staff-page h2{color:#163b70!important}
+body p,body .small,body .sk-admin-page p,body .sk-staff-page p{color:#536782!important}
+body .stat,body .sk-app-stat{
+ background:linear-gradient(145deg,#fff,#e8eef6)!important;color:#214878!important;
+ border:1px solid #c3d0e0!important;box-shadow:0 4px 0 #c6d0dc,0 9px 18px rgba(25,48,79,.10)!important;
+}
+body .stat strong,body .sk-app-stat strong{color:#174f91!important;text-shadow:none!important}
+body .sk-customer-page .hero,body .sk-customer-page .scheme-side-card{
+ background:linear-gradient(115deg,#12366f,#2d65a8)!important;color:#fff!important;
+ border:1px solid #b6c9df!important;box-shadow:0 6px 0 #0b2d5f,0 13px 24px rgba(16,49,94,.20)!important;
+}
+body #skChatWidget{background:linear-gradient(145deg,#fff,#edf2f8)!important;color:#1d3556!important;border:1px solid #aebfd3!important;box-shadow:0 8px 0 #c5cfdd,0 18px 35px rgba(18,48,86,.20)!important}
+body #skChatWidget .sk-chat-content{background:#f4f7fb!important}
+body #skChatWidget label{color:#173c70!important}
+body #skChatWidget input,body #skChatWidget textarea{background:#fff!important;color:#1d3556!important;border-color:#b9c8da!important}
+body #skChatLauncher{background:linear-gradient(145deg,#3479ca,#123b78)!important;border:1px solid #d4e0ef!important;box-shadow:0 4px 0 #0c2e60,0 9px 18px rgba(20,57,104,.22)!important}
+body .sk-footer{background:#102c5c!important;color:#fff!important}
+@media(max-width:650px){body .sk-app-nav{overflow-x:auto;flex-wrap:nowrap!important}}
