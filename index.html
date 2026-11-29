@@ -6,6 +6,29 @@
 <title>SK Digital Cyber Cafe | Sahson, Prayagraj</title>
 <meta name="description" content="SK Digital Cyber Cafe — सरकारी योजनाएं, प्रमाण पत्र, ऑनलाइन आवेदन और डिजिटल सेवाएं।">
 <link rel="stylesheet" href="assets/site.css">
+
+<style>
+#skChatLauncher{position:fixed;right:20px;bottom:20px;z-index:9998;border:0;border-radius:999px;padding:15px 20px;background:linear-gradient(110deg,#087eae,#7429c4);color:#fff;font-weight:800;box-shadow:0 10px 30px #071b4c55;cursor:pointer}
+#skChatWidget{position:fixed;right:20px;bottom:88px;z-index:9999;width:min(370px,calc(100vw - 24px));height:min(590px,calc(100vh - 120px));display:none;flex-direction:column;background:#fff;border:1px solid #cbd5e1;border-radius:18px;box-shadow:0 18px 60px #071b4c44;overflow:hidden;font-family:Arial,sans-serif}
+#skChatWidget.open{display:flex}
+#skChatWidget .sk-chat-head{background:linear-gradient(110deg,#123d8a,#5927a5);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+#skChatWidget .sk-chat-head strong{font-size:16px}
+#skChatWidget .sk-chat-head button{background:#ffffff22;color:white;border:1px solid #ffffff55;border-radius:8px;padding:6px 10px}
+#skChatWidget .sk-chat-content{padding:14px;overflow:auto;flex:1;background:#f5f7fc}
+#skChatWidget label{display:block;font-size:13px;font-weight:700;color:#24324b;margin:10px 0 5px}
+#skChatWidget input,#skChatWidget textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff;color:#172033}
+#skChatWidget .sk-chat-action{width:100%;margin-top:12px;padding:11px;border:0;border-radius:9px;background:#1746a2;color:white;font-weight:700}
+#skChatWidget .sk-chat-note{font-size:12px;color:#58677e;line-height:1.5}
+#skChatWidget .sk-chat-code{padding:10px;border:1px dashed #1746a2;border-radius:8px;background:#edf4ff;word-break:break-all;font-size:11px;color:#123d8a}
+#skChatWidget .sk-chat-bubble{max-width:88%;padding:9px 11px;margin:8px 0;border-radius:12px;background:white;color:#1d2939;box-shadow:0 1px 4px #0000000d;overflow-wrap:anywhere;font-size:13px}
+#skChatWidget .sk-chat-bubble.customer{margin-left:auto;background:#dcecff}
+#skChatWidget .sk-chat-meta{font-size:10px;color:#667085;margin-top:4px}
+#skChatWidget .sk-chat-compose{padding:10px;border-top:1px solid #e2e8f0;background:#fff}
+#skChatWidget .sk-chat-error{font-size:12px;color:#b42318;margin-top:8px}
+#skChatWidget .sk-chat-row{display:flex;gap:8px;align-items:center}
+#skChatWidget .sk-chat-row button{white-space:nowrap}
+@media(max-width:480px){#skChatLauncher{right:12px;bottom:12px}#skChatWidget{right:12px;bottom:75px;height:min(620px,calc(100vh - 95px))}}
+</style>
 </head>
 <body>
 <div class="sk-topbar"><div class="sk-topbar-inner"><span>📍 Sahson, Prayagraj, Uttar Pradesh</span><span>📞 9305907819 · 💬 WhatsApp सहायता</span></div></div>
@@ -38,4 +61,55 @@
 </main>
 <footer class="sk-footer"><div class="sk-wrap sk-footer-inner"><div><strong>SK Digital Cyber Cafe</strong><p>आपकी डिजिटल सेवाओं का भरोसेमंद केंद्र।</p><p>Sahson, Prayagraj, Uttar Pradesh, India</p></div><div><a href="services.html">सेवाएँ</a><a href="schemes.html">योजनाएँ</a><a href="portal.html">Admin / Staff</a><a href="contact.html">संपर्क</a><p>© <span id="year"></span> SK Digital Cyber Cafe</p></div></div></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+
+<button id="skChatLauncher" type="button" onclick="skChatToggle(true)">💬 ग्राहक सहायता</button>
+<section id="skChatWidget" aria-label="Customer support chat" aria-live="polite">
+ <div class="sk-chat-head"><div><strong>SK Customer Support</strong><div style="font-size:11px;opacity:.85">Admin / Staff से सीधी बातचीत</div></div><button type="button" onclick="skChatToggle(false)" aria-label="Close chat">✕</button></div>
+ <div class="sk-chat-content" id="skChatContent">
+  <div id="skChatStart">
+   <p style="margin-top:0;color:#24324b">नमस्ते! सहायता पाने के लिए अपना नाम और मोबाइल नंबर भरें।</p>
+   <label for="skChatName">आपका नाम</label><input id="skChatName" maxlength="100" placeholder="पूरा नाम">
+   <label for="skChatMobile">मोबाइल नंबर</label><input id="skChatMobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+   <button class="sk-chat-action" type="button" onclick="skChatStart()">Chat शुरू करें</button>
+   <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+   <p class="sk-chat-note">पहले से Chat है? अपना सुरक्षित Chat Access Code डालकर बातचीत फिर खोलें।</p>
+   <label for="skChatResumeCode">Chat Access Code</label><input id="skChatResumeCode" maxlength="64" placeholder="64 अक्षरों का सुरक्षित Code">
+   <button class="sk-chat-action" type="button" onclick="skChatResume()">पुरानी Chat खोलें</button>
+   <p class="sk-chat-note">आपको Login या Account बनाने की जरूरत नहीं है।</p>
+  </div>
+  <div id="skChatRoom" style="display:none">
+   <div class="sk-chat-note">आपका सुरक्षित Chat Access Code — इसे संभालकर रखें। साझा कंप्यूटर पर Chat खत्म होने पर “इस डिवाइस से हटाएँ” दबाएँ।</div>
+   <div class="sk-chat-row" style="margin:8px 0"><div id="skChatCode" class="sk-chat-code" style="flex:1"></div><button type="button" onclick="skChatCopyCode()">Copy</button></div>
+   <div id="skChatMessages"></div>
+   <p id="skChatClosed" class="sk-chat-note" style="display:none;color:#b42318">यह बातचीत बंद कर दी गई है।</p>
+  </div>
+  <p id="skChatError" class="sk-chat-error" role="status"></p>
+ </div>
+ <div id="skChatComposer" class="sk-chat-compose" style="display:none">
+  <textarea id="skChatMessage" rows="2" maxlength="4000" placeholder="अपना संदेश लिखें..."></textarea>
+  <div class="sk-chat-row"><button class="sk-chat-action" style="flex:1" type="button" onclick="skChatSend()">संदेश भेजें</button><button type="button" style="margin-top:12px;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#344054" onclick="skChatEnd()">इस डिवाइस से हटाएँ</button></div>
+ </div>
+</section>
+<script>
+const SK_CHAT_API='https://vbanawzfmubiezizuntg.supabase.co/functions/v1/customer-chat';
+const SK_CHAT_KEY='sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
+const SK_CHAT_SESSION='sk_customer_chat_session_v1';
+let skChatToken='',skChatThread=null,skChatPoll=null;
+const skChatEl=id=>document.getElementById(id);
+function skChatToggle(open){skChatEl('skChatWidget').classList.toggle('open',open);if(open){skChatRestore();}}
+function skChatError(text){skChatEl('skChatError').textContent=text||'';}
+function skChatEscape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function skChatMakeToken(){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);return Array.from(bytes).map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function skChatApi(action,payload={}){const response=await fetch(SK_CHAT_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SK_CHAT_KEY,'Authorization':'Bearer '+SK_CHAT_KEY},body:JSON.stringify({action,...payload})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||'Chat सेवा अभी उपलब्ध नहीं है।');return data;}
+function skChatRestore(){if(skChatToken)return;try{const saved=sessionStorage.getItem(SK_CHAT_SESSION);if(saved){skChatToken=saved;skChatLoad();}}catch(e){}}
+async function skChatStart(){skChatError('');const name=skChatEl('skChatName').value.trim(),mobile=skChatEl('skChatMobile').value.replace(/\D/g,'').slice(0,10);if(name.length<2){skChatError('अपना नाम लिखें।');return;}if(!/^[6-9]\d{9}$/.test(mobile)){skChatError('सही 10 अंकों का मोबाइल नंबर लिखें।');return;}const token=skChatMakeToken();try{const data=await skChatApi('start',{name,mobile,token});skChatToken=token;skChatThread=data.thread;sessionStorage.setItem(SK_CHAT_SESSION,token);skChatShowRoom([]);skChatError('');}catch(e){skChatError(e.message);}}
+async function skChatResume(){skChatError('');const token=skChatEl('skChatResumeCode').value.trim();if(!/^[a-f0-9]{64}$/i.test(token)){skChatError('पूरा 64-अक्षरों वाला Access Code डालें।');return;}skChatToken=token;try{sessionStorage.setItem(SK_CHAT_SESSION,token);await skChatLoad();}catch(e){skChatToken='';sessionStorage.removeItem(SK_CHAT_SESSION);skChatError(e.message);}}
+function skChatShowRoom(messages){skChatEl('skChatStart').style.display='none';skChatEl('skChatRoom').style.display='block';skChatEl('skChatComposer').style.display='block';skChatEl('skChatCode').textContent=skChatToken;skChatRender(messages);if(skChatThread?.status==='Closed'){skChatEl('skChatClosed').style.display='block';skChatEl('skChatComposer').style.display='none';}if(skChatPoll)clearInterval(skChatPoll);skChatPoll=setInterval(()=>{if(skChatToken&&skChatEl('skChatWidget').classList.contains('open'))skChatLoad(true);},7000);}
+function skChatRender(messages){const host=skChatEl('skChatMessages');host.innerHTML=(messages||[]).map(m=>'<div class="sk-chat-bubble '+(m.sender_role==='customer'?'customer':'')+'">'+skChatEscape(m.message)+'<div class="sk-chat-meta">'+skChatEscape(m.sender_role==='customer'?'आप':m.sender_name||'SK Support')+' · '+new Date(m.created_at).toLocaleString('hi-IN')+'</div></div>').join('')||'<p class="sk-chat-note">आपका संदेश यहाँ दिखाई देगा। हमारी टीम जल्द जवाब देगी।</p>';host.scrollTop=host.scrollHeight;}
+async function skChatLoad(quiet=false){try{const data=await skChatApi('read',{token:skChatToken});skChatThread=data.thread;skChatShowRoom(data.messages||[]);if(data.thread.status==='Closed')skChatError('');}catch(e){if(!quiet)skChatError(e.message);}}
+async function skChatSend(){skChatError('');const box=skChatEl('skChatMessage'),message=box.value.trim();if(!message){skChatError('पहले संदेश लिखें।');return;}try{await skChatApi('send',{token:skChatToken,message});box.value='';await skChatLoad(true);}catch(e){skChatError(e.message);}}
+async function skChatCopyCode(){try{await navigator.clipboard.writeText(skChatToken);skChatError('Access Code कॉपी हो गया।');}catch(e){skChatError('Code को दबाकर Copy करें।');}}
+function skChatEnd(){if(!confirm('इस डिवाइस से Chat Access Code हटाना है? Code सेव नहीं किया तो पुरानी Chat फिर नहीं खुलेगी।'))return;sessionStorage.removeItem(SK_CHAT_SESSION);skChatToken='';skChatThread=null;if(skChatPoll)clearInterval(skChatPoll);skChatEl('skChatStart').style.display='block';skChatEl('skChatRoom').style.display='none';skChatEl('skChatComposer').style.display='none';skChatEl('skChatResumeCode').value='';skChatEl('skChatMessage').value='';skChatError('इस डिवाइस से Chat Code हटा दिया गया।');}
+skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,10);});
+</script>
 </body></html>
