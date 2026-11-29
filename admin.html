@@ -533,7 +533,8 @@ th {
     <button class="green" onclick="saveReferralSettings()">Settings Save करें</button></div>
   <div class="card"><h3>🪙 Customer Coin Wallet</h3>
 <p class="small">यहाँ से केवल Free / Promotional Coins दिए जा सकते हैं। Purchased Coins सिर्फ verified payment के बाद payment workflow से credit होंगे। Coins को रुपये में बदलने या withdraw करने की सुविधा नहीं है।</p>
-<label>Customer चुनें</label><select id="coinGrantCustomer"><option value="">Customer चुनें</option></select>
+<label>Customer चुनें</label><select id="coinGrantCustomer" onchange="loadSelectedCoinBalance()"><option value="">Customer चुनें</option></select>
+<div id="coinSelectedBalance" class="small" style="margin:8px 0">Customer का Wallet Balance यहाँ दिखेगा।</div>
 <label>Promotional Coins</label><input id="coinGrantAmount" type="number" min="1" max="100000" step="1" placeholder="जैसे 50">
 <label>कारण</label><input id="coinGrantReason" maxlength="200" placeholder="जैसे Festival Bonus / Service Offer">
 <button class="green" onclick="adminGrantPromotionalCoins()">Free Coins दें</button>
@@ -2129,6 +2130,14 @@ async function loadCoinAdmin(){
  const host=document.getElementById('coinLedgerAdminRows');
  if(ledger.error){host.innerHTML='<tr><td colspan="5">'+safe(ledger.error.message)+'</td></tr>';return}
  host.innerHTML=(ledger.data||[]).map(r=>'<tr><td>'+safe((r.customer_profiles?.full_name||'Customer')+' / '+(r.customer_profiles?.customer_number||''))+'</td><td>'+safe(r.coin_type)+'</td><td>'+Number(r.amount)+'</td><td>'+safe(r.reason)+'</td><td>'+safe(formatDate(r.created_at))+'</td></tr>').join('')||'<tr><td colspan="5">अभी कोई Coin Transaction नहीं है।</td></tr>';
+}
+async function loadSelectedCoinBalance(){
+ const customer=document.getElementById('coinGrantCustomer').value;
+ const host=document.getElementById('coinSelectedBalance');
+ if(!customer){host.textContent='Customer का Wallet Balance यहाँ दिखेगा।';return}
+ const {data,error}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins').eq('customer_user_id',customer).maybeSingle();
+ if(error){host.textContent='Balance लोड नहीं हुआ: '+error.message;return}
+ host.textContent='Purchased: '+(data?.purchased_coins??0)+' Coins  |  Free / Promotional: '+(data?.promotional_coins??0)+' Coins';
 }
 async function adminGrantPromotionalCoins(){
  const customer=document.getElementById('coinGrantCustomer').value;
