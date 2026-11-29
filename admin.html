@@ -1938,6 +1938,7 @@ async function addStaffPayment() {
 
 
 async function loadStaffWalletAdmin(){
+ if(!allStaff.length) await loadStaff();
  const [wallets,ledger,withdrawals]=await Promise.all([
   db.from('staff_wallets').select('staff_user_id,balance'),
   db.from('staff_wallet_transactions').select('staff_user_id,transaction_type,amount,direction,description,created_at').order('created_at',{ascending:false}).limit(150),
