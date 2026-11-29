@@ -142,7 +142,7 @@ async function loadReports(){
   const staffMap={};
   profiles0.forEach(p=>{
    const id=p.user_id;
-   staffMap[id]={id,name:p.full_name||p.name||p.email||"Staff",apps:0,customers:0,works:0,fee:0,paid:0,due:0,expense:0};
+   staffMap[id]={id,name:p.staff_name||p.full_name||p.name||p.email||"Staff",apps:0,customers:0,works:0,fee:0,paid:0,due:0,expense:0};
   });
   function getStaff(id){
    if(!staffMap[id])staffMap[id]={id,name:"Staff",apps:0,customers:0,works:0,fee:0,paid:0,due:0,expense:0};
