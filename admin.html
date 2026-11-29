@@ -2194,6 +2194,7 @@ async function adminGrantPromotionalCoins(){
 /* CUSTOMER REFERRAL ADMIN */
 async function loadReferralAdmin() {
   await loadCoinAdmin();
+  await loadCoinPurchaseRequests();
   const host = document.getElementById('referralAdminRows');
   host.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
   const [settingsResult, referralsResult] = await Promise.all([
