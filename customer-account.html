@@ -123,13 +123,31 @@ async function loadBalances(){
  const {data}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins').eq('customer_user_id',currentUser.id).maybeSingle();
  el('purchasedCoins').textContent=data?.purchased_coins??0;el('promoCoins').textContent=data?.promotional_coins??0;
 }
+
+function printApplicationCopy(app){
+ const w=window.open('','_blank','width=760,height=850');
+ if(!w){alert('Application Copy खोलने के लिए browser में Pop-ups allow करें।');return}
+ const rows=[
+  ['आवेदन संख्या',app.application_number],
+  ['आवेदक का नाम',app.applicant_name],
+  ['मोबाइल नंबर',app.mobile],
+  ['सेवा / योजना',app.service],
+  ['पता',app.address],
+  ['वर्तमान स्थिति',app.status],
+  ['आवेदन की तारीख',new Date(app.created_at).toLocaleString('hi-IN')]
+ ];
+ const html=rows.map(([k,v])=>'<tr><th>'+safeText(k)+'</th><td>'+safeText(v||'—')+'</td></tr>').join('');
+ w.document.write('<!doctype html><html lang="hi"><meta charset="utf-8"><title>Application Copy</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#17345a}.head{text-align:center;border-bottom:3px solid #16834b;padding-bottom:16px}.flag{height:7px;background:linear-gradient(90deg,#f28c28 0 33%,#fff 33% 66%,#16834b 66%)}h1{margin:12px 0 4px;font-size:23px}table{width:100%;border-collapse:collapse;margin-top:25px}th,td{border:1px solid #ccd7e4;padding:12px;text-align:left;vertical-align:top}th{width:35%;background:#f4f8fc}.foot{margin-top:25px;font-size:12px;color:#61738a}@media print{button{display:none}}</style><div class="flag"></div><div class="head"><h1>SK Digital Cyber Cafe</h1><div>आवेदन की प्रति / Application Copy</div></div><table>'+html+'</table><p class="foot">यह Customer Dashboard से निकाली गई आवेदन प्रति है। सरकारी स्वीकृति/प्रमाणपत्र नहीं।</p><button onclick="window.print()">Print / Save as PDF</button></html>');
+ w.document.close();
+}
+
 async function loadApplications(){
- const {data,error}=await db.from('applications').select('application_number,service,status,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
+ const {data,error}=await db.from('applications').select('application_number,applicant_name,mobile,address,service,status,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
  const box=el('applicationList');if(error){box.textContent='आवेदन लोड नहीं हो सके।';return}
  el('appCount').textContent=(data||[]).length;
  box.innerHTML='';
  if(!data?.length){box.textContent='अभी कोई Account-linked Application नहीं है।';return}
- data.forEach(a=>{const d=document.createElement('div');d.className='item';const b=document.createElement('b');b.textContent=a.service;const s=document.createElement('small');s.textContent='आवेदन: '+a.application_number+' • '+a.status+' • '+new Date(a.created_at).toLocaleDateString('hi-IN');const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';const repeat=document.createElement('button');repeat.textContent='फिर से Apply करें';repeat.onclick=()=>{window.location.href='customer.html?service='+encodeURIComponent(a.service)};actions.append(repeat);d.append(b,document.createElement('br'),s,actions);box.append(d)})
+ data.forEach(a=>{const d=document.createElement('div');d.className='item';const b=document.createElement('b');b.textContent=a.service;const s=document.createElement('small');s.textContent='आवेदन: '+a.application_number+' • '+a.status+' • '+new Date(a.created_at).toLocaleDateString('hi-IN');const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';const copy=document.createElement('button');copy.className='secondary';copy.textContent='Application Copy';copy.onclick=()=>printApplicationCopy(a);const repeat=document.createElement('button');repeat.textContent='फिर से Apply करें';repeat.onclick=()=>{window.location.href='customer.html?service='+encodeURIComponent(a.service)};actions.append(copy,repeat);d.append(b,document.createElement('br'),s,actions);box.append(d)})
 }
 async function loadFamily(){
  const {data,error}=await db.from('customer_family_profiles').select('id,full_name,relationship,date_of_birth').eq('customer_user_id',currentUser.id).order('created_at');
