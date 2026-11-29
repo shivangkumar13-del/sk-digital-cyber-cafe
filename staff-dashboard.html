@@ -52,6 +52,83 @@ button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* Premium 4D workspace theme */
+body.sk-staff-page{
+ background:radial-gradient(circle at 8% 4%,#dceaff 0,transparent 27%),radial-gradient(circle at 95% 18%,#e8ddff 0,transparent 25%),linear-gradient(145deg,#f4f8ff,#eef2ff 55%,#f8fbff);
+ color:#172b4d;
+ min-height:100vh;
+}
+body.sk-staff-page:before,body.sk-staff-page:after{
+ content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(2px);pointer-events:none;
+}
+body.sk-staff-page:before{width:240px;height:240px;right:-95px;top:28%;background:linear-gradient(135deg,#8ab7ff55,#a78bfa33)}
+body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;background:linear-gradient(135deg,#34d39933,#60a5fa33)}
+.sk-staff-page .sk-app-header{
+ background:linear-gradient(120deg,#101d46 0%,#1746a2 52%,#5366d9 100%);
+ box-shadow:0 14px 36px #173c8b35;position:relative;overflow:hidden;
+}
+.sk-staff-page .sk-app-header:after{
+ content:"";position:absolute;width:260px;height:260px;right:7%;top:-190px;border:1px solid #ffffff35;border-radius:50%;
+ box-shadow:0 0 0 24px #ffffff0b,0 0 0 48px #ffffff08;
+}
+.sk-staff-page main{max-width:1240px;position:relative}
+.sk-staff-page .card{
+ border:1px solid #ffffffc9;border-radius:20px;background:linear-gradient(145deg,#ffffff,#f8faff);
+ box-shadow:0 12px 28px #203d7412,0 3px 8px #203d7409;position:relative;
+}
+.sk-staff-page .card:hover{transform:translateY(-3px);box-shadow:0 20px 38px #203d7420,0 6px 14px #203d7410}
+.sk-staff-page h3{color:#173d91;font-weight:800;letter-spacing:-.2px}
+.sk-staff-page .stat{
+ border:1px solid #dce7ff;border-radius:16px;
+ background:linear-gradient(145deg,#fff 0%,#eef4ff 100%);
+ box-shadow:inset 0 1px #fff,0 8px 18px #2d56a414;
+}
+.sk-staff-page .stat strong{color:#1949ad;font-size:25px}
+.sk-staff-page .tabs{
+ position:sticky;top:8px;z-index:20;padding:8px;border:1px solid #ffffffd9;
+ border-radius:18px;background:#f8faffdd;backdrop-filter:blur(16px);
+ box-shadow:0 12px 28px #1e3a8a18;
+}
+.sk-staff-page .tabs button{
+ border-radius:12px;background:#eaf0ff;color:#24447f;font-weight:700;
+ box-shadow:none;margin:0;min-height:43px;
+}
+.sk-staff-page .tabs button.active{
+ background:linear-gradient(135deg,#153b91,#4367d7);color:white;
+ box-shadow:0 7px 16px #3159b744,inset 0 1px #ffffff45;
+}
+.sk-staff-page input,.sk-staff-page select,.sk-staff-page textarea{
+ border:1px solid #d6e0f2;border-radius:12px;background:#fbfdff;
+ box-shadow:inset 0 2px 4px #1b376b08;outline:none;
+}
+.sk-staff-page input:focus,.sk-staff-page select:focus,.sk-staff-page textarea:focus{
+ border-color:#6689e8;box-shadow:0 0 0 4px #6689e81c;
+}
+.sk-staff-page button:not(.logout){
+ background:linear-gradient(135deg,#1746a2,#4f65d5);
+ border-radius:11px;font-weight:700;box-shadow:0 6px 14px #3159b72a;
+}
+.sk-staff-page .item{
+ border:1px solid #dce7fb;border-radius:15px;background:linear-gradient(145deg,#fff,#f5f8ff);
+ box-shadow:0 7px 18px #24447c0d;
+}
+.staff-chat-shell{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.staff-chat-window{height:360px;overflow:auto;padding:14px;border-radius:16px;background:linear-gradient(145deg,#edf3ff,#f8faff);border:1px solid #dce6fa}
+.staff-chat-bubble{max-width:84%;padding:11px 14px;border-radius:16px;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 5px 12px #18366b12}
+.staff-chat-bubble.mine{margin-left:auto;background:linear-gradient(135deg,#1746a2,#536bdc);color:#fff;border-bottom-right-radius:5px}
+.staff-chat-bubble.theirs{margin-right:auto;background:#fff;color:#203452;border:1px solid #e0e8f7;border-bottom-left-radius:5px}
+.staff-chat-meta{font-size:11px;opacity:.72;margin-top:5px}
+.staff-chat-compose{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.staff-chat-compose textarea{min-height:48px;margin:0}
+.staff-chat-compose button{min-height:48px;white-space:nowrap}
+@media(max-width:600px){
+ .sk-staff-page .tabs{position:static}
+ .staff-chat-window{height:55vh;min-height:280px}
+ .staff-chat-compose{grid-template-columns:1fr}
+ .staff-chat-compose button{width:100%}
+}
+
 </style>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -85,6 +162,7 @@ button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px
 <div class="tabs no-print sk-app-nav">
  <button class="active" onclick="showTab('applications',this)">आवेदन</button>
  <button onclick="showTab('assigned',this)">Admin के Assigned काम</button>
+ <button onclick="showTab('staffChat',this)">💬 Admin Chat</button>
  <button onclick="showTab('customers',this)">ग्राहक</button>
  <button onclick="showTab('work',this)">काम का हिसाब</button>
  <button onclick="showTab('payments',this)">भुगतान</button>
@@ -190,6 +268,19 @@ button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px
   <button onclick="refreshAll()">रिपोर्ट Refresh करें</button>
  </div>
 </section>
+
+<section id="staffChat" class="section">
+ <div class="card">
+  <h3>💬 Admin से सीधी बातचीत</h3>
+  <p class="small">यह निजी चैट केवल आपके और Admin के बीच है। संदेश अपने आप refresh होते रहेंगे।</p>
+  <div id="staffChatMessages" class="staff-chat-window" aria-live="polite">Messages लोड हो रहे हैं...</div>
+  <div class="staff-chat-compose" style="margin-top:12px">
+   <textarea id="staffChatInput" maxlength="4000" placeholder="Admin को संदेश लिखें..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendStaffChatMessage()}"></textarea>
+   <button id="staffChatSend" onclick="sendStaffChatMessage()">Send Message</button>
+  </div>
+  <p id="staffChatStatus" class="small" aria-live="polite"></p>
+ </div>
+</section>
 </main>
 
 <script>
@@ -223,6 +314,7 @@ function showTab(id,button){
  el(id).classList.add('active');
  button.classList.add('active');
  if(id==='assigned')loadAssignedWork();
+ if(id==='staffChat')loadStaffChat();
 }
 
 async function init(){
@@ -255,6 +347,8 @@ async function init(){
 
  await refreshAll();
  await loadAssignedWork();
+ await loadStaffChat();
+ if(!window.staffChatPoll) window.staffChatPoll=setInterval(()=>{if(currentUser)loadStaffChat()},12000);
 }
 
 function ownerFilter(query){
@@ -1055,6 +1149,50 @@ async function logout(){
  }
 
  location.replace('staff.html');
+}
+
+
+/* ADMIN ↔ STAFF PRIVATE CHAT */
+async function loadStaffChat(){
+ if(!currentUser || isAdmin)return;
+ const host=el('staffChatMessages');
+ const {data,error}=await db.from('staff_chat_messages')
+  .select('id,staff_user_id,sender_user_id,sender_role,message,created_at')
+  .eq('staff_user_id',currentUser.id)
+  .order('created_at',{ascending:true})
+  .limit(200);
+ if(error){host.textContent='Chat load नहीं हुआ: '+error.message;return;}
+ host.innerHTML='';
+ const rows=data||[];
+ if(!rows.length){host.textContent='अभी कोई संदेश नहीं है। Admin को पहला संदेश भेजें।';return;}
+ rows.forEach(m=>{
+  const bubble=document.createElement('div');
+  bubble.className='staff-chat-bubble '+(m.sender_role==='staff'?'mine':'theirs');
+  const body=document.createElement('div');
+  body.textContent=m.message;
+  const meta=document.createElement('div');
+  meta.className='staff-chat-meta';
+  meta.textContent=(m.sender_role==='staff'?'आप':'Admin')+' · '+new Date(m.created_at).toLocaleString('hi-IN');
+  bubble.append(body,meta);host.appendChild(bubble);
+ });
+ host.scrollTop=host.scrollHeight;
+}
+async function sendStaffChatMessage(){
+ const input=el('staffChatInput'),button=el('staffChatSend');
+ const text=input.value.trim();
+ if(!text){el('staffChatStatus').textContent='पहले संदेश लिखें।';return;}
+ if(text.length>4000){el('staffChatStatus').textContent='संदेश 4000 अक्षरों से छोटा रखें।';return;}
+ button.disabled=true;
+ const {error}=await db.from('staff_chat_messages').insert({
+  staff_user_id:currentUser.id,
+  sender_user_id:currentUser.id,
+  sender_role:'staff',
+  message:text
+ });
+ button.disabled=false;
+ if(error){el('staffChatStatus').textContent='Message नहीं भेजा गया: '+error.message;return;}
+ input.value='';el('staffChatStatus').textContent='Message भेज दिया गया।';
+ await loadStaffChat();
 }
 
 // DASHBOARD START
