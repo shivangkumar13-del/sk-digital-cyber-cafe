@@ -97,27 +97,22 @@ async function login(){
 }
 
 async function forgotPassword(){
-  const resetButton=document.querySelector('#loginBox a[onclick]');
-  if(resetButton) resetButton.style.pointerEvents='none';
   const email=document.getElementById('email').value.trim().toLowerCase();
-
-  if(!email){
-    showMessage('पहले Staff Email भरें');
-    return;
-  }
-
+  const resetLink=document.querySelector('#loginBox a[onclick]');
+  if(!email){showMessage('पहले Staff Email भरें');return;}
+  if(resetLink) resetLink.style.pointerEvents='none';
   showMessage('Reset लिंक भेजा जा रहा है...','blue');
-
-  const {error}=await db.auth.resetPasswordForEmail(email,{
-    redirectTo:window.location.origin+'/staff.html'
-  });
-
-  if(error){
-    showMessage('Reset लिंक नहीं भेजा गया: '+error.message);
-  }else{
+  try{
+    const {error}=await db.auth.resetPasswordForEmail(email,{
+      redirectTo:window.location.origin+'/staff.html'
+    });
+    if(error) throw error;
     showMessage('यदि यह Email Registered है, तो Password Reset लिंक भेज दिया गया है।','green');
+  }catch(error){
+    showMessage('Reset लिंक नहीं भेजा गया: '+(error?.message||'कृपया दोबारा प्रयास करें।'));
+  }finally{
+    if(resetLink) resetLink.style.pointerEvents='auto';
   }
-  if(resetButton) resetButton.style.pointerEvents='auto';
 }
 
 async function updatePassword(){
