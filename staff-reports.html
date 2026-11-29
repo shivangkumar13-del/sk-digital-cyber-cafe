@@ -41,16 +41,17 @@ button{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;}
 button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px 20px #087bd133;}
 @media(prefers-reduced-motion:reduce){body{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
-<header>
+<body class="sk-report-page">
+<header class="sk-app-header">
 <h2>SK DIGITAL CYBER CAFE</h2>
 <p>Premium Admin Panel · Staff Reports</p>
 </header>
 <div class="container">
 <div class="card">
 <div class="actions">
-<button class="dark" onclick="location.href='admin.html'">← Admin Panel</button>
+<button class="dark" onclick="location.href='admin.html'">← Admin Panel</button><button onclick="location.href='index.html'">Home</button>
 <button class="gold" onclick="loadReports()">Refresh Report</button>
 <button onclick="downloadCSV()">Download Excel CSV</button>
 </div>

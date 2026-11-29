@@ -53,15 +53,16 @@ button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px
  *,*::before,*::after{transition:none!important;animation:none!important}
 }
 </style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
+<body class="sk-staff-page">
 
-<header>
+<header class="sk-app-header">
  <div>
   <h2>SK DIGITAL CYBER CAFE</h2>
   <div>Staff Management Panel</div>
  </div>
- <button class="logout" onclick="logout()">Logout</button>
+ <div style="display:flex;gap:8px;align-items:center"><a href="index.html" style="color:white;text-decoration:none;font-weight:700">Home</a><button class="logout" onclick="logout()">Logout</button></div>
 </header>
 
 <main>
@@ -81,7 +82,7 @@ button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px
  </div>
 </div>
 
-<div class="tabs no-print">
+<div class="tabs no-print sk-app-nav">
  <button class="active" onclick="showTab('applications',this)">आवेदन</button>
  <button onclick="showTab('assigned',this)">Admin के Assigned काम</button>
  <button onclick="showTab('customers',this)">ग्राहक</button>
