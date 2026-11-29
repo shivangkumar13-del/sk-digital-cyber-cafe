@@ -27,7 +27,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;back
 <h3>Staff Login</h3>
 <input id="email" type="email" placeholder="Staff Email">
 <input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
+<button id="loginBtn" type="button" onclick="login()">Login करें</button>
 <p><a href="#" onclick="forgotPassword();return false">Forgot Password?</a></p>
 </div>
 
@@ -73,50 +73,45 @@ function showResetPage(){
 async function login(){
   const email=document.getElementById('email').value.trim().toLowerCase();
   const password=document.getElementById('password').value;
-
-  if(!email || !password){
-    showMessage('Email और Password भरें');
-    return;
+  const button=document.getElementById('loginBtn');
+  if(!email || !password){showMessage('Email और Password भरें');return;}
+  button.disabled=true;button.textContent='Login हो रहा है...';
+  showMessage('आपकी जानकारी जाँची जा रही है...','blue');
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    if(!data.session || !data.user) throw new Error('Login session नहीं मिला। दोबारा प्रयास करें।');
+    const {data:profile,error:profileError}=await db.from('staff_profiles')
+      .select('active,staff_code,staff_name').eq('user_id',data.user.id).maybeSingle();
+    if(profileError) throw new Error('Staff Profile जाँची नहीं जा सकी: '+profileError.message);
+    if(!profile || profile.active!==true){
+      await db.auth.signOut();
+      throw new Error('आपका Staff Account अभी Approved / Active नहीं है। Admin की मंजूरी के बाद Login करें।');
+    }
+    showMessage('Login सफल! Dashboard खुल रहा है...','green');
+    window.location.replace('staff-dashboard.html');
+  }catch(error){
+    showMessage('Login नहीं हुआ: '+(error?.message||'कृपया दोबारा प्रयास करें।'));
+    button.disabled=false;button.textContent='Login करें';
   }
-
-  showMessage('Login हो रहा है...','blue');
-
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-
-  if(error){
-    showMessage('Login नहीं हुआ: '+error.message);
-    return;
-  }
-
-  if(!data.session){
-    showMessage('Login session नहीं मिला। दोबारा प्रयास करें।');
-    return;
-  }
-
-  const {data:profile,error:profileError}=await db.from('staff_profiles').select('active,staff_code').eq('user_id',data.user.id).maybeSingle();
-  if(profileError||!profile||profile.active!==true){await db.auth.signOut();showMessage('आपका Staff Account अभी Approved / Active नहीं है। Admin की मंजूरी के बाद Login करें।');return;}
-  showMessage('Login सफल! Dashboard खुल रहा है...','green');
-  window.location.href='staff-dashboard.html';
 }
 
 async function forgotPassword(){
   const email=document.getElementById('email').value.trim().toLowerCase();
-
-  if(!email){
-    showMessage('पहले Staff Email भरें');
-    return;
-  }
-
+  const resetLink=document.querySelector('#loginBox a[onclick]');
+  if(!email){showMessage('पहले Staff Email भरें');return;}
+  if(resetLink) resetLink.style.pointerEvents='none';
   showMessage('Reset लिंक भेजा जा रहा है...','blue');
-
-  const {error}=await db.auth.resetPasswordForEmail(email,{
-    redirectTo:window.location.origin+'/staff.html'
-  });
-
-  if(error){
-    showMessage('Error: '+error.message);
-  }else{
-    showMessage('Reset लिंक Email पर भेज दिया गया है।','green');
+  try{
+    const {error}=await db.auth.resetPasswordForEmail(email,{
+      redirectTo:window.location.origin+'/staff.html'
+    });
+    if(error) throw error;
+    showMessage('यदि यह Email Registered है, तो Password Reset लिंक भेज दिया गया है।','green');
+  }catch(error){
+    showMessage('Reset लिंक नहीं भेजा गया: '+(error?.message||'कृपया दोबारा प्रयास करें।'));
+  }finally{
+    if(resetLink) resetLink.style.pointerEvents='auto';
   }
 }
 
