@@ -51,7 +51,7 @@ a{color:var(--blue);text-decoration:none;font-weight:700}.btn,button{border:0;bo
 <div class="grid" style="margin-top:16px">
 <section class="card"><h2>🎁 आपका Referral Code</h2><div class="code" id="myReferralCode">—</div><div class="row" style="margin-top:12px"><button onclick="copyReferral()">Code Copy करें</button><button class="secondary" onclick="shareReferral()">Share करें</button></div><p class="note">आपका दोस्त Registration में यह कोड डालेगा। उसके पहले Application जमा करने और Admin द्वारा Verify होने पर आपको Free Coins मिलेंगे।</p><div class="field"><label>किसी दोस्त का Referral Code (यदि Registration में नहीं डाला)</label><input id="applyReferralCode" maxlength="24" placeholder="Referral Code"><button style="margin-top:8px" onclick="applyReferral()">Apply Referral Code</button></div><div id="referralMessage" class="msg"></div></section>
 <section class="card"><h2>👨‍👩‍👧 Family Profiles</h2><div class="field"><label>सदस्य का नाम</label><input id="familyName" maxlength="100" placeholder="परिवार के सदस्य का नाम"></div><div class="field"><label>रिश्ता</label><input id="familyRelation" maxlength="50" placeholder="जैसे पिता / माता / पत्नी"></div><div class="field"><label>जन्म तारीख (वैकल्पिक)</label><input id="familyDob" type="date"></div><button onclick="addFamily()">सदस्य जोड़ें</button><div id="familyList" class="list" style="margin-top:12px"></div></section>
-<section class="card"><h2>📑 आपके आवेदन</h2><div id="applicationList" class="list"><p class="note">लोड हो रहा है...</p></div><a class="btn" style="display:inline-block;margin-top:12px" href="customer.html">नया आवेदन करें</a></section>
+<section class="card"><h2>📑 आपके आवेदन</h2><div class="field"><label>पुराने आवेदन का Secure Tracking Token जोड़ें</label><input id="linkTrackingToken" maxlength="64" placeholder="64 अक्षरों वाला Tracking Token" autocomplete="off"><button style="margin-top:8px" onclick="linkOldApplication()">पुराना Application जोड़ें</button><p class="note">सुरक्षा के लिए Tracking Token के साथ आपके Customer Account का मोबाइल नंबर भी मिलाया जाएगा। केवल मोबाइल नंबर से कोई आवेदन नहीं खुलेगा।</p></div><div id="linkApplicationMessage" class="msg"></div><div id="applicationList" class="list"><p class="note">लोड हो रहा है...</p></div><a class="btn" style="display:inline-block;margin-top:12px" href="customer.html">नया आवेदन करें</a></section>
 <section class="card"><h2>🎉 Referral History</h2><div id="referralList" class="list"><p class="note">लोड हो रहा है...</p></div></section>
 <section class="card">
 <h2>🗂️ Secure Document Locker</h2>
@@ -122,6 +122,17 @@ async function afterLogin(){
 async function loadBalances(){
  const {data}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins').eq('customer_user_id',currentUser.id).maybeSingle();
  el('purchasedCoins').textContent=data?.purchased_coins??0;el('promoCoins').textContent=data?.promotional_coins??0;
+}
+
+
+async function linkOldApplication(){
+ const token=el('linkTrackingToken').value.trim();
+ if(!/^[a-fA-F0-9]{64}$/.test(token)){message('linkApplicationMessage','पूरा 64 अक्षरों वाला Secure Tracking Token भरें।','error');return}
+ const {data,error}=await db.rpc('link_existing_application_to_customer',{p_tracking_token:token});
+ if(error){message('linkApplicationMessage',error.message||'Application link नहीं हुआ।','error');return}
+ el('linkTrackingToken').value='';
+ message('linkApplicationMessage','Application #'+data.application_number+' आपके Account से जुड़ गया।','ok');
+ await Promise.all([loadApplications(),loadPreviousDocuments()]);
 }
 
 function printApplicationCopy(app){
