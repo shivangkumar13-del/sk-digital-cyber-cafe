@@ -895,6 +895,12 @@ async function checkAdminSession() {
     ' | Admin ID: ' + user.id;
 
   await loadDashboard();
+  if (!window.staffAdminChatPoll) {
+    window.staffAdminChatPoll = setInterval(() => {
+      const panel = document.getElementById('staffChat');
+      if (currentAdmin && panel?.classList.contains('active')) loadStaffChat();
+    }, 12000);
+  }
 }
 </script>
 
