@@ -83,3 +83,8 @@
 - Verified: locker table exists with RLS enabled; three table policies and three Storage object policies exist; bucket is private with 5 MiB limit; application-document customer-read policy only returns customer-visible files for their own applications.
 - Security advisor still reports pre-existing issues: `chat_test` has RLS without policies, several existing SECURITY DEFINER RPCs are executable by anon/authenticated (including intentionally public tracking/submission functions and admin-guarded RPCs), and leaked-password protection is disabled. These are not silently changed because revoking existing token RPC access could break anonymous application tracking.
 - Not yet merged or deployed to the live site. End-to-end upload/download, Auth OTP delivery, and customer/staff/admin role testing still require browser testing.
+
+- Added secure linking of older anonymous/token-tracked applications to a Customer Account. Customer must provide the original 64-character secret tracking token and the mobile number on their profile must match the application mobile; the database stores only the token hash. The RPC is executable by authenticated users only, not anon.
+- Added an Application Copy print/save-as-PDF receipt and a one-click re-apply action using the previous service. Personal details are not placed in the URL.
+- Tightened EXECUTE privileges for referral-code application and Admin referral reward RPCs: authenticated only, anon denied. Admin reward RPC still checks active Admin inside the function.
+- Verified privilege checks: anonymous cannot link old applications or apply referral codes; authenticated sessions can invoke the customer RPCs; token hash and mobile match are enforced.
