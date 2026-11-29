@@ -63,8 +63,8 @@ form.addEventListener('submit',async function(e){
  const address=document.getElementById('address').value.trim();
  const message=document.getElementById('message').value.trim();
  if(full_name.length<2||full_name.length>100){showRegistrationMessage('पूरा नाम 2 से 100 अक्षरों के बीच लिखें।');return;}
- if(!/^[6-9]\\d{9}$/.test(mobile)){showRegistrationMessage('सही 10 अंकों का भारतीय मोबाइल नंबर भरें।');return;}
- if(!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)){showRegistrationMessage('सही Email Address भरें।');return;}
+ if(!/^[6-9]\d{9}$/.test(mobile)){showRegistrationMessage('सही 10 अंकों का भारतीय मोबाइल नंबर भरें।');return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showRegistrationMessage('सही Email Address भरें।');return;}
  if(address.length<5||address.length>500){showRegistrationMessage('पूरा पता कम से कम 5 और अधिकतम 500 अक्षरों में लिखें।');return;}
  if(message.length>1000){showRegistrationMessage('अतिरिक्त जानकारी 1000 अक्षरों से कम रखें।');return;}
  submitBtn.disabled=true;submitBtn.textContent='Request भेजी जा रही है...';
