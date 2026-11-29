@@ -338,6 +338,7 @@ th {
   <button onclick="showSection('assignments',this)">Staff Work</button>
   <button onclick="showSection('staff',this)">Staff</button>
   <button onclick="showSection('customers',this)">Customers</button>
+  <button onclick="showSection('referrals',this)">🎁 Referrals & Coins</button>
   <button onclick="showSection('documents',this)">Documents</button>
   <button onclick="showSection('services',this)">Services</button>
   <button onclick="showSection('payments',this)">Payments</button>
@@ -520,6 +521,17 @@ th {
 </section>
 
 
+<!-- CUSTOMER REFERRAL & COIN MANAGEMENT -->
+<section id="referrals" class="section">
+  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REWARDS</span><h2>🎁 Referral & Coin Management</h2><p class="small">Referral Code, verified rewards और promotional coin settings प्रबंधित करें।</p></div><button class="light" onclick="loadReferralAdmin()">↻ Refresh</button></div>
+  <div class="card"><h3>Referral Programme Settings</h3>
+    <label><input id="refProgramEnabled" type="checkbox" style="width:auto"> Referral Programme चालू रखें</label>
+    <label>हर सफल Referral पर Free Coins</label><input id="refRewardCoins" type="number" min="0" max="100000" step="1" value="10">
+    <label>Terms</label><textarea id="refRewardTerms" maxlength="1000"></textarea>
+    <p class="small">Reward तभी मिलेगा जब नया Customer अपना पहला Application जमा करे और Admin उसे Verify करे। Coins Promotional हैं; रुपये या Withdrawable Cash नहीं हैं।</p>
+    <button class="green" onclick="saveReferralSettings()">Settings Save करें</button></div>
+  <div class="card"><h3>Customer Referral History</h3><div class="table-wrap"><table><thead><tr><th>Referrer</th><th>New Customer</th><th>Referral Code</th><th>Application</th><th>Status</th><th>Reward</th><th>Action</th></tr></thead><tbody id="referralAdminRows"><tr><td colspan="7">Loading...</td></tr></tbody></table></div></div>
+</section>
 <!-- DOCUMENTS SECTION -->
 <section id="documents" class="section">
   <h2>Application Documents</h2>
@@ -810,6 +822,7 @@ function showSection(id, button) {
     loadStaffRequests();
   }
   if (id === 'customers') loadCustomers();
+  if (id === 'referrals') loadReferralAdmin();
   if (id === 'documents') loadDocuments();
   if (id === 'services') loadServices();
   if (id === 'payments') {
@@ -2053,6 +2066,54 @@ async function savePaymentSettings() {
 document.addEventListener('DOMContentLoaded', () => {
   checkAdminSession();
 });
+
+/* CUSTOMER REFERRAL ADMIN */
+async function loadReferralAdmin() {
+  const host = document.getElementById('referralAdminRows');
+  host.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
+  const [settingsResult, referralsResult] = await Promise.all([
+    db.from('referral_program_settings').select('enabled,reward_coins,terms').eq('id',1).maybeSingle(),
+    db.from('customer_referrals').select('id,referrer_user_id,referred_user_id,referral_code,status,reward_coins,created_at,referrer:customer_profiles!customer_referrals_referrer_user_id_fkey(customer_number,full_name),referred:customer_profiles!customer_referrals_referred_user_id_fkey(customer_number,full_name)').order('created_at',{ascending:false}).limit(200)
+  ]);
+  if (settingsResult.error) msg('Referral Settings: '+settingsResult.error.message);
+  if (settingsResult.data) {
+    document.getElementById('refProgramEnabled').checked = settingsResult.data.enabled;
+    document.getElementById('refRewardCoins').value = settingsResult.data.reward_coins;
+    document.getElementById('refRewardTerms').value = settingsResult.data.terms || '';
+  }
+  if (referralsResult.error) { host.innerHTML='<tr><td colspan="7">'+safe(referralsResult.error.message)+'</td></tr>'; return; }
+  const rows = referralsResult.data || [];
+  const ids = [...new Set(rows.map(r=>r.referred_user_id))];
+  let apps = [];
+  if (ids.length) {
+    const result = await db.from('applications').select('id,customer_user_id,application_number,service,status,created_at').in('customer_user_id',ids).order('created_at',{ascending:true});
+    if (result.error) msg('Applications: '+result.error.message);
+    else apps = result.data || [];
+  }
+  host.innerHTML = rows.map(r => {
+    const first = apps.find(a=>a.customer_user_id===r.referred_user_id);
+    const eligible = first && ['submitted','done','completed','approved'].includes(String(first.status||'').toLowerCase()) && r.status !== 'rewarded' && r.status !== 'rejected';
+    const appText = first ? '#'+first.application_number+' • '+first.status : 'अभी आवेदन नहीं';
+    const action = eligible ? '<button class="green" onclick="verifyReferralReward(\''+r.id+'\',\''+first.id+'\')">Verify & Reward</button>' : '-';
+    return '<tr><td>'+safe((r.referrer?.full_name||'Customer')+' / '+(r.referrer?.customer_number||''))+'</td><td>'+safe((r.referred?.full_name||'Customer')+' / '+(r.referred?.customer_number||''))+'</td><td>'+safe(r.referral_code)+'</td><td>'+safe(appText)+'</td><td><span class="badge">'+safe(r.status)+'</span></td><td>'+safe(r.reward_coins||0)+'</td><td>'+action+'</td></tr>';
+  }).join('') || '<tr><td colspan="7">अभी कोई Referral नहीं है।</td></tr>';
+}
+async function saveReferralSettings() {
+  const enabled = document.getElementById('refProgramEnabled').checked;
+  const reward = Number(document.getElementById('refRewardCoins').value);
+  const terms = document.getElementById('refRewardTerms').value.trim();
+  if (!Number.isInteger(reward) || reward < 0 || reward > 100000) { msg('Coin reward 0 से 100000 के बीच पूर्ण संख्या होनी चाहिए।'); return; }
+  const {error} = await db.from('referral_program_settings').update({enabled,reward_coins:reward,terms,updated_at:new Date().toISOString(),updated_by:currentAdmin.id}).eq('id',1);
+  if (error) { msg('Settings Save नहीं हुई: '+error.message); return; }
+  msg('Referral Settings Save हो गईं।');
+}
+async function verifyReferralReward(referralId, applicationId) {
+  if (!confirm('क्या इस पहले Application को Admin द्वारा Verify करके Referral Coins जारी करें?')) return;
+  const {data,error} = await db.rpc('admin_verify_referral_application',{p_application_id:applicationId});
+  if (error) { msg('Referral Verify नहीं हुआ: '+error.message); return; }
+  msg(data?.rewarded ? data.coins+' Free Coins सफलतापूर्वक दिए गए।' : (data?.message || 'Referral की स्थिति अपडेट हुई।'));
+  await loadReferralAdmin();
+}
 </script>
 
 </body>
