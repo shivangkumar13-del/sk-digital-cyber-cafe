@@ -55,6 +55,18 @@ a{color:var(--blue);text-decoration:none;font-weight:700}.btn,button{border:0;bo
 <div id="coinHistoryList" class="list">लोड हो रहा है...</div>
 </section>
 <section class="card">
+<h2>💳 Purchased Coins खरीदें</h2>
+<p class="note">Admin द्वारा सेट किए गए UPI/Bank विवरण पर भुगतान करें। फिर UTR/Transaction ID जमा करें। Admin अपने बैंक/UPI रिकॉर्ड में भुगतान मिलाने के बाद ही Purchased Coins जारी करेगा। Screenshot अकेले भुगतान का प्रमाण नहीं है।</p>
+<div id="coinPaymentDestination" class="list">Payment Details लोड हो रहे हैं...</div>
+<div class="field"><label>आपने कितना भुगतान किया? (₹)</label><input id="coinPurchaseAmount" type="number" min="1" max="1000000" step="0.01" placeholder="जैसे 100"></div>
+<div class="field"><label>कितने Coins चाहिए?</label><input id="coinPurchaseRequestedCoins" type="number" min="1" max="1000000" step="1" placeholder="जैसे 100"></div>
+<div class="field"><label>UPI UTR / Transaction ID</label><input id="coinPurchaseUtr" maxlength="100" placeholder="Payment के बाद मिला UTR / Ref No."></div>
+<div class="field"><label>नोट (वैकल्पिक)</label><textarea id="coinPurchaseNote" maxlength="500" placeholder="यदि कोई जानकारी देनी हो"></textarea></div>
+<button onclick="submitCoinPurchaseRequest()">Payment Verification Request भेजें</button>
+<div id="coinPurchaseMessage" class="msg"></div>
+<h3>मेरी Coin Purchase Requests</h3><div id="coinPurchaseHistory" class="list">लोड हो रहा है...</div>
+</section>
+<section class="card">
 <h2>🏦 Bank / UPI Details & Payout</h2>
 <p class="note">अपना सही बैंक खाता या UPI ID जोड़ें। Admin द्वारा जाँच के बाद ही भुगतान भेजा जाएगा। यह सुविधा Coins को रुपये में बदलने या Coins withdrawal करने के लिए नहीं है।</p>
 <div class="field"><label>भुगतान का तरीका</label><select id="payoutMethodType" onchange="togglePayoutMethodFields()"><option value="UPI">UPI</option><option value="BANK">Bank NEFT / IMPS</option></select></div>
@@ -141,8 +153,50 @@ async function afterLogin(){
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
  el('customerNumber').textContent='Customer ID: '+profile.customer_number;
  el('myReferralCode').textContent=profile.referral_code;
- await Promise.all([loadBalances(),loadCoinHistory(),loadApplications(),loadFamily(),loadReferrals(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
+ await Promise.all([loadBalances(),loadCoinHistory(),loadCoinPurchasePaymentDetails(),loadCoinPurchaseRequests(),loadApplications(),loadFamily(),loadReferrals(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
 }
+async function loadCoinPurchasePaymentDetails(){
+ const host=el('coinPaymentDestination');host.innerHTML='';
+ const {data,error}=await db.from('payment_settings').select('method,display_name,upi_id,bank_name,account_name,account_number,ifsc').eq('active',true).order('method').limit(5);
+ if(error){host.textContent='Payment Details लोड नहीं हुए: '+error.message;return}
+ if(!data?.length){host.textContent='अभी Admin ने Payment Details चालू नहीं किए हैं। कृपया बाद में देखें।';return}
+ data.forEach(p=>{
+  const item=document.createElement('div');item.className='item';
+  const title=document.createElement('b');title.textContent=p.display_name||p.method||'Payment';
+  const details=document.createElement('div');
+  details.textContent=p.upi_id?'UPI ID: '+p.upi_id:[p.bank_name,p.account_name?'Account Name: '+p.account_name:'',p.account_number?'Account No.: '+p.account_number:'',p.ifsc?'IFSC: '+p.ifsc:''].filter(Boolean).join(' • ')||'Payment Details उपलब्ध नहीं हैं।';
+  item.append(title,document.createElement('br'),details);host.append(item);
+ });
+}
+async function submitCoinPurchaseRequest(){
+ const amount=Number(el('coinPurchaseAmount').value),coins=Number(el('coinPurchaseRequestedCoins').value);
+ const utr=el('coinPurchaseUtr').value.trim(),note=el('coinPurchaseNote').value.trim();
+ if(!Number.isFinite(amount)||amount<1||amount>1000000||!Number.isInteger(coins)||coins<1||coins>1000000||utr.length<6||utr.length>100){
+  message('coinPurchaseMessage','सही भुगतान राशि, Coins की संख्या और UTR/Transaction ID भरें।','error');return;
+ }
+ if(!confirm('क्या आपने ₹'+amount.toFixed(2)+' का भुगतान किया है और UTR सही है?'))return;
+ const {error}=await db.from('customer_coin_purchase_requests').insert({customer_user_id:currentUser.id,amount_inr:amount,requested_coins:coins,utr,customer_note:note||null});
+ if(error){message('coinPurchaseMessage','Request जमा नहीं हुई: '+error.message,'error');return}
+ ['coinPurchaseAmount','coinPurchaseRequestedCoins','coinPurchaseUtr','coinPurchaseNote'].forEach(id=>el(id).value='');
+ message('coinPurchaseMessage','Request जमा हो गई। बैंक/UPI भुगतान Verify होने के बाद Admin Coins जारी करेगा।','ok');
+ await loadCoinPurchaseRequests();
+}
+async function loadCoinPurchaseRequests(){
+ const host=el('coinPurchaseHistory');host.innerHTML='';
+ const {data,error}=await db.from('customer_coin_purchase_requests').select('id,amount_inr,requested_coins,utr,status,approved_coins,admin_note,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+ if(error){host.textContent='Purchase History लोड नहीं हुई: '+error.message;return}
+ if(!data?.length){host.textContent='अभी कोई Coin Purchase Request नहीं है।';return}
+ data.forEach(r=>{
+  const item=document.createElement('div');item.className='item';
+  const title=document.createElement('b');title.textContent='₹'+Number(r.amount_inr).toFixed(2)+' • '+r.status.toUpperCase();
+  const detail=document.createElement('div');detail.textContent='माँगे गए Coins: '+r.requested_coins+' • UTR: '+r.utr;
+  item.append(title,document.createElement('br'),detail);
+  if(r.approved_coins){const approved=document.createElement('div');approved.textContent='जारी Coins: '+r.approved_coins;item.append(approved)}
+  if(r.admin_note){const note=document.createElement('small');note.textContent='Admin Note: '+r.admin_note;item.append(document.createElement('br'),note)}
+  const date=document.createElement('small');date.textContent=new Date(r.created_at).toLocaleString('hi-IN');item.append(document.createElement('br'),date);host.append(item);
+ });
+}
+
 async function loadCoinHistory(){
  const host=el('coinHistoryList');
  const {data,error}=await db.from('customer_coin_ledger').select('id,coin_type,amount,reason,reference_type,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
