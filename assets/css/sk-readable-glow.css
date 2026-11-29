@@ -1,0 +1,46 @@
+/* SK Digital Cyber Cafe — high-contrast readable glow theme
+   Bright accents are reserved for headings, focus states and actions.
+   Body text remains dark for comfortable long-session reading. */
+:root{
+  --sk-ink:#142b4d;--sk-muted:#425a78;--sk-blue:#1769c2;
+  --sk-cyan:#00a9c7;--sk-gold:#c77b00;--sk-green:#087a45;
+  --sk-line:#c9d8eb;--sk-surface:#ffffff;--sk-soft:#edf5ff;
+}
+html{color-scheme:light}
+body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+body:not(.sk-customer-page){color:var(--sk-ink)!important}
+p,small,.small,.note,.muted,label,.hint{color:var(--sk-muted)}
+body:not(.sk-customer-page) h1,body:not(.sk-customer-page) h2,body:not(.sk-customer-page) h3,body:not(.sk-customer-page) h4,body:not(.sk-customer-page) .brand,body:not(.sk-customer-page) .logo,body:not(.sk-customer-page) .page-title{color:var(--sk-ink)}
+body.sk-customer-page{color:#f5f8ff!important}
+body.sk-customer-page h1,body.sk-customer-page h2,body.sk-customer-page h3,body.sk-customer-page h4{color:#fff!important;text-shadow:0 0 12px #00d9ff88!important}
+body.sk-customer-page p,body.sk-customer-page small,body.sk-customer-page label,body.sk-customer-page .muted{color:#e2ecff!important}
+body.sk-customer-page a{color:#7deaff!important}
+h1,.brand h1,.page-title{ text-shadow:0 1px 0 #fff,0 0 10px #55cfff55!important}
+a{color:#075eb5!important;text-decoration-thickness:1.5px}
+a:hover{color:#003f82!important;text-decoration:underline}
+button,.btn,[role=button],input[type=submit]{font-weight:800!important;letter-spacing:.1px}
+button:not(:disabled),.btn:not(:disabled),input[type=submit]:not(:disabled){
+ background:linear-gradient(115deg,#075db8,#315fce 58%,#087e91)!important;
+ color:#fff!important;border:1px solid #8bc9ff!important;
+ box-shadow:0 3px 0 #c3d9f2,0 7px 18px #1769c226!important;
+ text-shadow:0 1px 1px #163c70!important;
+}
+button:hover,.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:3px solid #00a9c7!important;outline-offset:2px!important
+}
+input,select,textarea{color:#142b4d!important;background:#fff!important;border:1px solid #9eb5d1!important}
+input::placeholder,textarea::placeholder{color:#5c6f89!important;opacity:1}
+.card,.panel,.box,.item,.stat,.scheme-card,.detail,.hero,.head,.main-shell,.tracking-panel{
+ border-color:var(--sk-line)!important;
+}
+.card,.panel,.box,.item,.stat,.scheme-card,.detail,.head{
+ box-shadow:0 5px 0 #dce8f5,0 12px 26px #193c6817!important;
+}
+.status-pill,.badge{font-weight:800}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
+/* Preserve the customer portal's dark background while keeping its text luminous and legible. */
+body.sk-customer-page .card,body.sk-customer-page .panel,body.sk-customer-page .box{border-color:#4c9bc8!important;box-shadow:0 8px 24px #00cfff20!important}

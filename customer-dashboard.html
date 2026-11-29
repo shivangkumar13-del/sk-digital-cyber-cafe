@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="refresh" content="0; url=customer-account.html">
+  <title>Customer Dashboard | SK Digital Cyber Cafe</title>
+  <script>
+    // The authenticated dashboard is rendered inside customer-account.html.
+    // Redirecting here preserves the same-origin Supabase session and avoids
+    // maintaining a second copy of the private dashboard UI.
+    window.location.replace(new URL('customer-account.html', window.location.href).toString());
+  </script>
+</head>
+<body>
+  <p>Customer Dashboard खोल रहे हैं…</p>
+  <p><a href="customer-account.html">आगे बढ़ने के लिए यहाँ क्लिक करें</a></p>
+</body>
+</html>
