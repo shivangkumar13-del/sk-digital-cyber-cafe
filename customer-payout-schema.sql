@@ -52,21 +52,27 @@ create index if not exists customer_payout_requests_status_idx
 alter table public.customer_payout_methods enable row level security;
 alter table public.customer_payout_requests enable row level security;
 
+drop policy if exists customer_payout_methods_owner_select on public.customer_payout_methods;
 create policy customer_payout_methods_owner_select on public.customer_payout_methods
  for select to authenticated using (customer_user_id = (select auth.uid()) or public.is_active_admin());
+drop policy if exists customer_payout_methods_owner_insert on public.customer_payout_methods;
 create policy customer_payout_methods_owner_insert on public.customer_payout_methods
  for insert to authenticated with check (
    customer_user_id = (select auth.uid())
    and exists (select 1 from public.customer_profiles cp where cp.user_id = (select auth.uid()))
  );
+drop policy if exists customer_payout_methods_owner_update on public.customer_payout_methods;
 create policy customer_payout_methods_owner_update on public.customer_payout_methods
  for update to authenticated using (customer_user_id = (select auth.uid()) or public.is_active_admin())
  with check (customer_user_id = (select auth.uid()) or public.is_active_admin());
+drop policy if exists customer_payout_methods_owner_delete on public.customer_payout_methods;
 create policy customer_payout_methods_owner_delete on public.customer_payout_methods
  for delete to authenticated using (customer_user_id = (select auth.uid()) or public.is_active_admin());
 
+drop policy if exists customer_payout_requests_owner_select on public.customer_payout_requests;
 create policy customer_payout_requests_owner_select on public.customer_payout_requests
  for select to authenticated using (customer_user_id = (select auth.uid()) or public.is_active_admin());
+drop policy if exists customer_payout_requests_owner_insert on public.customer_payout_requests;
 create policy customer_payout_requests_owner_insert on public.customer_payout_requests
  for insert to authenticated with check (
    customer_user_id = (select auth.uid())
@@ -79,6 +85,7 @@ create policy customer_payout_requests_owner_insert on public.customer_payout_re
      where pm.id = payout_method_id and pm.customer_user_id = (select auth.uid())
    )
  );
+drop policy if exists customer_payout_requests_admin_update on public.customer_payout_requests;
 create policy customer_payout_requests_admin_update on public.customer_payout_requests
  for update to authenticated using (public.is_active_admin())
  with check (public.is_active_admin());
