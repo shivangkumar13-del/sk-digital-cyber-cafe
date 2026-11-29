@@ -378,6 +378,13 @@ th {
   </div>
 
   <div class="card" style="margin-top:16px">
+    <h3>🔔 Staff Notifications</h3>
+    <p class="small">Staff द्वारा काम की स्थिति अपडेट करने पर यहाँ सूचना मिलेगी।</p>
+    <button onclick="loadAdminNotifications()">Refresh Notifications</button>
+    <div id="adminNotifications" aria-live="polite">Notifications लोड हो रही हैं...</div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
     <h3>Recent Applications</h3>
     <div id="recentApplications">Loading...</div>
   </div>
@@ -979,6 +986,41 @@ async function checkAdminSession() {
  
     
 <script>
+async function loadAdminNotifications() {
+  const host = document.getElementById('adminNotifications');
+  if (!host || !currentAdmin) return;
+  host.textContent = 'Notifications लोड हो रही हैं...';
+  const { data, error } = await db.from('user_notifications')
+    .select('id,title,body,read_at,created_at')
+    .eq('recipient_user_id', currentAdmin.id)
+    .order('created_at', { ascending: false })
+    .limit(30);
+  if (error) { host.textContent = 'Notifications उपलब्ध नहीं: ' + error.message; return; }
+  if (!data?.length) { host.textContent = 'अभी कोई Staff Notification नहीं है।'; return; }
+  host.innerHTML = '';
+  data.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'item';
+    const heading = document.createElement('b'); heading.textContent = item.title;
+    const body = document.createElement('p'); body.textContent = item.body;
+    const time = document.createElement('small'); time.textContent = new Date(item.created_at).toLocaleString('hi-IN');
+    row.append(heading, body, time);
+    if (!item.read_at) {
+      const button = document.createElement('button'); button.textContent = 'Mark Read';
+      button.onclick = async () => {
+        button.disabled = true;
+        const { error: updateError } = await db.from('user_notifications')
+          .update({ read_at: new Date().toISOString() })
+          .eq('id', item.id).eq('recipient_user_id', currentAdmin.id);
+        if (updateError) { button.disabled = false; msg(updateError.message); return; }
+        await loadAdminNotifications();
+      };
+      row.appendChild(button);
+    }
+    host.appendChild(row);
+  });
+}
+
 /* DASHBOARD */
 
 async function loadDashboard() {
@@ -1031,6 +1073,9 @@ async function loadDashboard() {
       </p>
     </div>
   `).join('') || 'कोई Application नहीं है।';
+
+
+  await loadAdminNotifications();
 }
 
 
