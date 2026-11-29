@@ -3,859 +3,1867 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff5e8">
-<title>SK Digital Cyber Cafe - Master Admin</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
-onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SK Digital Cyber Cafe - Admin Panel</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box}
-:root{
- --orange:#f07825;
- --orange2:#ff9b42;
- --green:#168653;
- --dark:#29352d;
- --cream:#fff8ef;
- --light:#fffdf9;
- --border:#f0dfcc;
- --muted:#788078;
-}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:radial-gradient(circle at 10% 0%,#ffe2c3,transparent 35%),
- linear-gradient(135deg,#fff8ef,#f8f2e8,#fffdf9);
- color:var(--dark);min-height:100vh;
-}
-header{
- background:linear-gradient(120deg,#bd501b,#f07825,#ffad58);
- color:white;padding:23px 14px;text-align:center;
- box-shadow:0 7px 22px #71350d33;
- border-bottom:4px solid #f5c36d;
-}
-header h2{margin:0;font-size:24px;letter-spacing:1px;text-shadow:0 2px 5px #71350d66}
-header p{margin:8px 0 0;color:#fff0d7;letter-spacing:2px;font-size:12px}
-.container{max-width:1250px;margin:22px auto;padding:12px}
-.card{
- background:linear-gradient(145deg,#fff,#fff8ef);
- padding:20px;border-radius:18px;margin-bottom:18px;
- border:1px solid #fff;box-shadow:7px 8px 20px #9b704022;
-}
-input,textarea,select{
- width:100%;padding:12px;margin:7px 0 13px;
- border:1px solid var(--border);border-radius:10px;
- font-size:15px;background:#fffdf9;color:var(--dark);outline:none;
-}
-input:focus,textarea:focus,select:focus{
- border-color:var(--orange);box-shadow:0 0 0 3px #f0782520;
-}
-button{
- background:linear-gradient(145deg,#ff9845,#e86b1e);
- color:white;border:0;padding:12px 17px;border-radius:10px;
- cursor:pointer;margin:4px;font-weight:bold;
- box-shadow:3px 5px 10px #8d481f2c;transition:.2s;
-}
-button:hover{transform:translateY(-2px);filter:brightness(1.04)}
-button:active{transform:translateY(1px)}
-button.green{background:linear-gradient(145deg,#27a66b,#117346)}
-button.red{background:linear-gradient(145deg,#ed6260,#b92e2b)}
-button.dark{background:linear-gradient(145deg,#59665c,#303c33)}
-button:disabled{opacity:.55;cursor:not-allowed;transform:none}
-.tabs{
- display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;
- padding:12px;border-radius:15px;
- background:linear-gradient(135deg,#35443a,#202d25);
- box-shadow:0 6px 16px #26372c33;
-}
-.tabs button{flex:1;min-width:115px}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{padding:12px;border-bottom:1px solid #eee2d4;text-align:left}
-th{background:#f07825;color:white}
-tr:hover td{background:#fff4e7}
-.tablebox{overflow-x:auto;border-radius:11px}
-.hidden{display:none!important}
-.msg{padding:11px;background:#e7f7ed;border-radius:8px;margin:10px 0;color:#17613b}
-.small{color:var(--muted);font-size:13px}
-h3{color:#b9571d}
-.section-heading{border-bottom:2px solid #f2dfca;padding-bottom:10px}
-hr{border:0;border-top:1px solid #eadbca;margin:22px 0}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;margin:18px 0}
-.stat-card{
- padding:22px 13px;text-align:center;border-radius:16px;color:white;
- background:linear-gradient(145deg,#f28a37,#d95e1c);
- box-shadow:5px 7px 15px #9d541f33;
-}
-.stat-card:nth-child(even){background:linear-gradient(145deg,#269b68,#11623e)}
-.stat-card span{display:block;font-size:13px;color:#fff4e7}
-.stat-card strong{display:block;font-size:30px;margin-top:10px;color:#fff}
-.welcome-card{
- background:linear-gradient(120deg,#34443a,#536b4d,#e17a2b);
- color:white;border:0;box-shadow:0 9px 23px #394d3633;
-}
-.welcome-card b{font-size:19px;color:#ffe2a8}
-.welcome-card p{color:#fff3df}
-.staff-report-btn{
- display:block;margin:18px auto 5px;max-width:360px;padding:15px;
- text-align:center;text-decoration:none;color:#59351b;font-size:17px;
- font-weight:bold;border-radius:13px;
- background:linear-gradient(120deg,#ffe7a5,#f5bd59);
- box-shadow:0 6px 14px #54391e33;
-}
-.chat-layout{display:grid;grid-template-columns:310px 1fr;gap:14px;min-height:470px}
-.chat-list{border:1px solid var(--border);border-radius:12px;overflow:auto;max-height:560px;background:#fff}
-.chat-person{padding:13px;border-bottom:1px solid #f0e4d8;cursor:pointer}
-.chat-person:hover,.chat-person.active{background:#fff0df}
-.chat-person b{display:block;color:#a94f1c;margin-bottom:5px}
-.chat-person small{color:var(--muted)}
-.chat-window{border:1px solid var(--border);border-radius:12px;background:#fffdf9;display:flex;flex-direction:column;min-height:470px}
-.chat-head{padding:13px;background:#fff0df;border-radius:12px 12px 0 0;font-weight:bold}
-.chat-messages{padding:14px;flex:1;overflow:auto;max-height:430px}
-.bubble{max-width:82%;padding:11px 13px;margin:9px 0;border-radius:13px;overflow-wrap:anywhere}
-.bubble.customer{background:#f0eee8;margin-right:auto}
-.bubble.operator{background:#e0f4e7;margin-left:auto}
-.bubble small{display:block;margin-top:6px;color:#788078;font-size:11px}
-.chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border)}
-.chat-compose textarea{margin:0;min-height:48px;resize:vertical}
-.chat-compose button{min-width:90px}
-@media(max-width:700px){
- header h2{font-size:20px}.container{padding:8px}.card{padding:14px}
- .tabs button{min-width:42%;font-size:12px;padding:11px 5px}
- .stat-card{padding:17px 8px}.stat-card strong{font-size:25px}
- .chat-layout{grid-template-columns:1fr}
- .chat-list{max-height:220px}
- .chat-window{min-height:400px}
- .chat-compose{flex-direction:column}
+:root {
+  --bg:#f3f6fb;
+  --card:#ffffff;
+  --primary:#1746a2;
+  --secondary:#2563eb;
+  --text:#172033;
+  --muted:#64748b;
+  --border:#e2e8f0;
+  --green:#15803d;
+  --red:#dc2626;
+  --orange:#d97706;
 }
 
-/* SK Digital animated premium layer */
-body{background-size:220% 220%;animation:skBackground 24s ease infinite;}
-@keyframes skBackground{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.card,.panel,.box,.stat,.stat-card,.scheme,.item{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;}
-.card:hover,.panel:hover,.box:hover,.stat:hover,.stat-card:hover,.scheme:hover,.item:hover{transform:translateY(-2px);box-shadow:0 12px 28px #16365b20;}
-button{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;}
-button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px 20px #087bd133;}
-@media(prefers-reduced-motion:reduce){body{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+header {
+  background:linear-gradient(120deg,#102d69,#2563eb);
+  color:white;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+header h2 {
+  margin:0;
+  font-size:21px;
+}
+
+header p {
+  margin:5px 0 0;
+  font-size:13px;
+  opacity:.85;
+}
+
+button {
+  border:0;
+  border-radius:8px;
+  padding:10px 14px;
+  cursor:pointer;
+  font-weight:600;
+  background:var(--primary);
+  color:white;
+  margin:4px 3px;
+}
+
+button:hover {
+  opacity:.88;
+}
+
+button.green {
+  background:var(--green);
+}
+
+button.red {
+  background:var(--red);
+}
+
+button.orange {
+  background:var(--orange);
+}
+
+button.light {
+  background:#e8efff;
+  color:#1746a2;
+}
+
+input, select, textarea {
+  width:100%;
+  padding:11px;
+  margin:7px 0;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:white;
+  color:var(--text);
+  font-size:14px;
+}
+
+textarea {
+  min-height:75px;
+  resize:vertical;
+}
+
+label {
+  display:block;
+  font-weight:600;
+  font-size:13px;
+  margin-top:10px;
+}
+
+.container {
+  max-width:1250px;
+  margin:auto;
+  padding:16px;
+}
+
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:16px;
+  margin-bottom:15px;
+  box-shadow:0 3px 12px rgba(15,23,42,.04);
+}
+
+.card h3 {
+  margin-top:0;
+}
+
+.small {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:13px;
+}
+
+.stat {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:17px;
+}
+
+.stat span {
+  display:block;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.stat strong {
+  display:block;
+  font-size:25px;
+  margin-top:8px;
+}
+
+nav {
+  background:white;
+  padding:10px;
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  border-bottom:1px solid var(--border);
+}
+
+nav button {
+  background:#e8efff;
+  color:#1746a2;
+}
+
+nav button.active {
+  background:var(--primary);
+  color:white;
+}
+
+.section {
+  display:none;
+}
+
+.section.active {
+  display:block;
+}
+
+.item {
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  margin:9px 0;
+  background:#fff;
+}
+
+.table-wrap {
+  overflow-x:auto;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:600px;
+}
+
+th, td {
+  border-bottom:1px solid var(--border);
+  padding:11px;
+  text-align:left;
+  font-size:13px;
+}
+
+th {
+  background:#edf2ff;
+}
+
+.badge {
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#e8efff;
+  color:#1746a2;
+  font-size:12px;
+  font-weight:bold;
+}
+
+#loginBox {
+  max-width:420px;
+  margin:55px auto;
+  padding:22px;
+}
+
+#adminApp {
+  display:none;
+}
+
+#messageBox {
+  position:fixed;
+  bottom:15px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#172033;
+  color:white;
+  padding:12px 18px;
+  border-radius:9px;
+  display:none;
+  z-index:9999;
+  max-width:90%;
+  text-align:center;
+}
+
+@media(max-width:600px) {
+  header {
+    align-items:flex-start;
+  }
+
+  header h2 {
+    font-size:18px;
+  }
+
+  .container {
+    padding:10px;
+  }
+
+  nav button {
+    flex:1 1 42%;
+    font-size:12px;
+  }
+
+  .card {
+    padding:12px;
+  }
+}
 </style>
 </head>
+
 <body>
 
+<div id="loginBox" class="card">
+  <h2>SK Digital Cyber Cafe</h2>
+  <h3>Master Admin Login</h3>
+
+  <label>Email</label>
+  <input type="email" id="adminEmail" placeholder="Admin Email">
+
+  <label>Password</label>
+  <input type="password" id="adminPassword" placeholder="Password">
+
+  <button onclick="adminLogin()" style="width:100%">
+    Login
+  </button>
+
+  <p id="loginMessage" class="small"></p>
+</div>
+
+<div id="adminApp">
+
 <header>
-<h2>SK DIGITAL CYBER CAFE</h2>
-<p>✦ MASTER ADMIN DASHBOARD ✦</p>
+  <div>
+    <h2>SK Digital Cyber Cafe</h2>
+    <p>Master Admin Dashboard</p>
+  </div>
+
+  <div>
+    <span id="adminName">Admin</span>
+    <button class="red" onclick="adminLogout()">Logout</button>
+  </div>
 </header>
 
+<nav>
+  <button class="active" onclick="showSection('dashboard',this)">Dashboard</button>
+  <button onclick="showSection('applications',this)">Applications</button>
+  <button onclick="showSection('assignments',this)">Staff Work</button>
+  <button onclick="showSection('staff',this)">Staff</button>
+  <button onclick="showSection('customers',this)">Customers</button>
+  <button onclick="showSection('documents',this)">Documents</button>
+  <button onclick="showSection('services',this)">Services</button>
+  <button onclick="showSection('payments',this)">Payments</button>
+  <button onclick="showSection('chat',this)">Chat</button>
+  <button onclick="showSection('settings',this)">Settings</button>
+</nav>
+
 <div class="container">
-<div class="card" id="loginBox">
-<h3>🔐 Master Admin Login</h3>
-<label>Email</label>
-<input type="email" id="email" value="officelinepro.3@gmail.com">
-<label>Password</label>
-<input type="password" id="password" placeholder="Admin Password">
-<button onclick="login()">Login करें ➜</button>
-<p id="loginMsg"></p>
+
+<!-- PART 2 इसी जगह से आगे जुड़ेगा -->
+
+<section id="dashboard" class="section active">
+  <h2>Dashboard Overview</h2>
+
+  <div class="grid">
+    <div class="stat">
+      <span>Total Applications</span>
+      <strong id="totalApplications">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>Pending Applications</span>
+      <strong id="pendingApplications">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>Active Staff</span>
+      <strong id="totalStaff">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>Total Customers</span>
+      <strong id="totalCustomers">0</strong>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Recent Applications</h3>
+    <div id="recentApplications">Loading...</div>
+  </div>
+</section>
+
+<!-- APPLICATIONS SECTION -->
+<section id="applications" class="section">
+  <h2>All Applications</h2>
+
+  <div class="card">
+    <input
+      type="search"
+      id="applicationSearch"
+      placeholder="नाम, मोबाइल या Application Number से खोजें..."
+      oninput="filterApplications()"
+    >
+
+    <select id="applicationStatusFilter" onchange="filterApplications()">
+      <option value="">सभी Status</option>
+      <option value="Pending">Pending</option>
+      <option value="Processing">Processing</option>
+      <option value="Done">Done</option>
+      <option value="Rejected">Rejected</option>
+    </select>
+
+    <button onclick="loadApps()">Refresh Applications</button>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Application No.</th>
+            <th>Applicant</th>
+            <th>Mobile</th>
+            <th>Service</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="applicationRows">
+          <tr><td colspan="7">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<!-- STAFF WORK / ASSIGNMENT SECTION -->
+<section id="assignments" class="section">
+  <h2>Staff Work Management</h2>
+
+  <div class="card">
+    <p class="small">
+      यहाँ Customer Applications को Staff को Assign करें।
+      Instructions और Deadline भी दे सकते हैं।
+    </p>
+
+    <button onclick="loadAssignments()">Refresh Staff Work</button>
+
+    <div id="assignmentRows">
+      Loading Assignments...
+    </div>
+  </div>
+</section>
+
+
+<!-- STAFF SECTION -->
+<section id="staff" class="section">
+  <h2>Staff Management</h2>
+
+  <div class="card">
+    <h3>Staff Requests</h3>
+    <button onclick="loadStaffRequests()">Refresh Requests</button>
+    <div id="staffRequestRows">Loading...</div>
+  </div>
+
+  <div class="card">
+    <h3>Active Staff Members</h3>
+    <button onclick="loadStaff()">Refresh Staff</button>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Staff Name</th>
+            <th>Staff Code</th>
+            <th>Mobile</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="staffRows">
+          <tr><td colspan="5">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<!-- CUSTOMERS SECTION -->
+<section id="customers" class="section">
+  <h2>Customer Management</h2>
+
+  <div class="card">
+    <input
+      type="search"
+      id="customerSearch"
+      placeholder="Customer Name या Mobile Search करें"
+      oninput="filterCustomers()"
+    >
+
+    <button onclick="loadCustomers()">Refresh Customers</button>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Mobile</th>
+            <th>Email</th>
+            <th>Joined</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="customerRows">
+          <tr><td colspan="5">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<!-- DOCUMENTS SECTION -->
+<section id="documents" class="section">
+  <h2>Application Documents</h2>
+
+  <div class="card">
+    <p class="small">
+      Customer द्वारा Upload किए गए Documents और Staff द्वारा
+      जमा किए गए Final Documents यहाँ देखे जा सकते हैं।
+      केवल Admin द्वारा Approved Final Documents Customer को दिखाई देंगे।
+    </p>
+
+    <button onclick="loadDocuments()">Refresh Documents</button>
+  </div>
+
+  <div class="card">
+    <input
+      type="search"
+      id="documentSearch"
+      placeholder="Applicant या File Name Search करें"
+      oninput="filterDocuments()"
+    >
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Applicant</th>
+            <th>File Name</th>
+            <th>Uploaded By</th>
+            <th>Document Type</th>
+            <th>Status</th>
+            <th>Customer Visible</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="documentRows">
+          <tr><td colspan="7">Loading Documents...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- PART 3 इसी जगह से आगे जुड़ेगा -->
+ 
+<!-- SERVICES SECTION -->
+<section id="services" class="section">
+  <h2>Service Management</h2>
+
+  <div class="card">
+    <h3>Add New Service</h3>
+
+    <label>Service Name</label>
+    <input id="serviceName" placeholder="Service का नाम">
+
+    <label>Service Charge (₹)</label>
+    <input id="servicePrice" type="number" min="0" placeholder="Charge">
+
+    <label>Service Description</label>
+    <textarea id="serviceDescription" placeholder="Service की जानकारी"></textarea>
+
+    <button onclick="addService()">Add Service</button>
+  </div>
+
+  <div class="card">
+    <h3>Available Services</h3>
+    <button onclick="loadServices()">Refresh Services</button>
+    <div id="serviceRows">Loading...</div>
+  </div>
+</section>
+
+
+<!-- PAYMENTS SECTION -->
+<section id="payments" class="section">
+  <h2>Staff Payments</h2>
+
+  <div class="card">
+    <h3>Add Staff Payment</h3>
+
+    <label>Staff</label>
+    <select id="paymentStaff">
+      <option value="">Staff चुनें</option>
+    </select>
+
+    <label>Amount (₹)</label>
+    <input type="number" id="paymentAmount" min="1" placeholder="Amount">
+
+    <label>Payment Date</label>
+    <input type="date" id="paymentDate">
+
+    <label>Payment Details</label>
+    <textarea id="paymentNote" placeholder="Payment Details"></textarea>
+
+    <button onclick="addStaffPayment()">Save Payment</button>
+  </div>
+
+  <div class="card">
+    <h3>Payment History</h3>
+
+    <button onclick="loadPayments()">Refresh Payments</button>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Staff</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="paymentRows">
+          <tr><td colspan="4">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<!-- CHAT SECTION -->
+<section id="chat" class="section">
+  <h2>Customer Chat</h2>
+
+  <div class="card">
+    <button onclick="loadChats()">Refresh Messages</button>
+    <div id="chatRows">Loading Messages...</div>
+  </div>
+
+  <div class="card">
+    <h3>Reply to Customer</h3>
+
+    <input type="hidden" id="chatCustomerId">
+
+    <label>Customer Name</label>
+    <input id="chatCustomerName" readonly>
+
+    <label>Message</label>
+    <textarea id="chatReply" placeholder="अपना जवाब लिखें"></textarea>
+
+    <button onclick="sendAdminReply()">Send Reply</button>
+  </div>
+</section>
+
+
+<!-- SETTINGS SECTION -->
+<section id="settings" class="section">
+  <h2>Website Settings</h2>
+
+  <div class="card">
+    <h3>General Settings</h3>
+
+    <label>Website / Shop Name</label>
+    <input id="settingShopName" placeholder="SK Digital Cyber Cafe">
+
+    <label>Contact Mobile</label>
+    <input id="settingMobile" placeholder="Mobile Number">
+
+    <label>Address</label>
+    <textarea id="settingAddress" placeholder="Shop Address"></textarea>
+
+    <button onclick="saveSiteSettings()">Save Settings</button>
+  </div>
+
+  <div class="card">
+    <h3>Payment Settings</h3>
+
+    <label>UPI ID</label>
+    <input id="settingUpi" placeholder="example@upi">
+
+    <label>Payment QR Image URL</label>
+    <input id="settingQr" placeholder="QR Image URL">
+
+    <label>Payment Instructions</label>
+    <textarea id="settingPaymentNote" placeholder="Payment Instructions"></textarea>
+
+    <button onclick="savePaymentSettings()">Save Payment Settings</button>
+  </div>
+
+  <div class="card">
+    <h3>Admin Information</h3>
+    <p id="adminInfo" class="small">Admin details</p>
+  </div>
+</section>
+
+</div>
 </div>
 
-<div id="dashboard" class="hidden">
-<div class="card welcome-card">
-<b id="welcome">Welcome Admin</b>
-<button class="red" style="float:right" onclick="logout()">Logout</button>
-<p>SK Digital Cyber Cafe Online - Management System</p>
-<a href="staff-reports.html" class="staff-report-btn">📊 STAFF REPORTS</a>
-</div>
-
-<div class="tabs">
-<button onclick="showTab('home')">🏠 Dashboard</button>
-<button onclick="showTab('apps')">📋 Applications</button>
-<button onclick="showTab('assignments')">📁 Assign Work & Documents</button>
-<button onclick="showTab('chat')">💬 Live Chat <span id="chatCount"></span></button>
-<button onclick="showTab('services')">🛠 Services</button>
-<button onclick="showTab('staff')">👥 Staff</button>
-<button onclick="showTab('settings')">⚙ Settings</button>
-<button onclick="showTab('payments')">💳 Payments</button>
-</div>
-
-<div id="home" class="tab card">
-<h3>📊 Admin Dashboard</h3>
-<p>आपका Master Admin Panel तैयार है।</p>
-<div id="stats">डेटा लोड हो रहा है...</div>
-<button onclick="loadAll()">🔄 Refresh Dashboard</button>
-</div>
-
-<div id="apps" class="tab card hidden">
-<h3>📋 Online Applications</h3>
-<button onclick="loadApps()">Refresh</button>
-<div class="tablebox">
-<table>
-<thead><tr>
-<th>Application No.</th><th>नाम</th><th>मोबाइल</th>
-<th>Service</th><th>Status</th><th>Action</th>
-</tr></thead>
-<tbody id="appRows"></tbody>
-</table>
-</div>
-</div>
-
-<div id="assignments" class="tab card hidden">
-<h3>📁 Customer → Staff Work & Document Center</h3>
-<p class="small">ग्राहक के आवेदन को Staff को assign करें। ग्राहक के documents Staff को दिखेंगे। Staff की final file यहाँ review करके approve करें।</p>
-<div class="actions"><button onclick="loadAssignments()">Refresh</button></div>
-<div id="assignmentRows">Loading...</div>
-</div>
-
-<div id="chat" class="tab card hidden">
-<h3>💬 Customer Live Chat</h3>
-<p class="small">Customer के मैसेज यहाँ देखें और जवाब दें।</p>
-<div class="chat-layout">
-<div>
-<button onclick="loadChats()">🔄 Refresh Chats</button>
-<div class="chat-list" id="chatList">
-<div class="chat-person">Chats लोड हो रहे हैं...</div>
-</div>
-</div>
-<div class="chat-window">
-<div class="chat-head" id="chatTitle">पहले Customer चुनें</div>
-<div class="chat-messages" id="chatMessages">
-<p class="small">Customer की बातचीत यहाँ दिखाई देगी।</p>
-</div>
-<div class="chat-compose">
-<textarea id="adminReply" placeholder="अपना जवाब लिखें..."></textarea>
-<button onclick="sendAdminReply()">भेजें ➤</button>
-</div>
-</div>
-</div>
-</div>
-
-<div id="services" class="tab card hidden">
-<h3>🛠 Services और Charges</h3>
-<input id="serviceId" type="hidden">
-<label>Service का नाम</label>
-<input id="serviceName" placeholder="जैसे आय प्रमाण पत्र">
-<label>Description</label>
-<input id="serviceDesc" placeholder="Service की जानकारी">
-<label>Charge (₹)</label>
-<input id="serviceCharge" type="number" min="0" placeholder="200">
-<label>स्थिति</label>
-<select id="serviceActive">
-<option value="true">Active</option>
-<option value="false">Inactive</option>
-</select>
-<button onclick="saveService()">Save Service</button>
-<button class="dark" onclick="clearService()">Clear</button>
-<div class="tablebox">
-<table><thead><tr><th>Service</th><th>Charge</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="serviceRows"></tbody></table>
-</div>
-</div>
-
-<div id="staff" class="tab card hidden">
-<h3>👥 Staff Management</h3>
-<h3 class="section-heading">नए Staff Registration Requests</h3>
-<button onclick="loadStaffRequests()">Refresh Requests</button>
-<div class="tablebox">
-<table><thead><tr>
-<th>नाम</th><th>मोबाइल</th><th>Email</th><th>पता</th><th>Status</th><th>Action</th>
-</tr></thead><tbody id="staffRequestRows"></tbody></table>
-</div>
-<hr>
-<h3 class="section-heading">Approved Staff List</h3>
-<label>Staff का Auth User UID</label>
-<input id="staffUid" placeholder="Supabase Authentication UID">
-<label>Staff Name</label>
-<input id="staffName" placeholder="Staff का नाम">
-<label>Staff Code</label>
-<input id="staffCode" placeholder="जैसे STAFF001">
-<label>स्थिति</label>
-<select id="staffActive"><option value="true">Active</option><option value="false">Blocked</option></select>
-<button onclick="saveStaff()">Staff Profile Save करें</button>
-<div class="tablebox">
-<table><thead><tr><th>नाम</th><th>Code</th><th>स्थिति</th><th>Action</th></tr></thead>
-<tbody id="staffRows"></tbody></table>
-</div>
-</div>
-
-<div id="settings" class="tab card hidden">
-<h3>⚙ Website Settings</h3>
-<label>Website Name</label><input id="siteName">
-<label>Mobile Number</label><input id="siteMobile">
-<label>Address</label><textarea id="siteAddress"></textarea>
-<label>Logo URL</label><input id="siteLogo">
-<label>Banner URL</label><input id="siteBanner">
-<label>Primary Colour</label><input id="siteColor" type="color" value="#f07825">
-<button onclick="saveSettings()">Website Settings Save करें</button>
-</div>
-
-<div id="payments" class="tab card hidden">
-<h3>💳 Payment Settings</h3>
-<label>Payment Method</label>
-<select id="payMethod"><option value="UPI">UPI</option><option value="Bank">Bank Transfer</option><option value="Other">Other</option></select>
-<label>Display Name</label><input id="payDisplay" placeholder="जैसे SK Digital Cyber Cafe">
-<label>UPI ID</label><input id="upiId" placeholder="example@upi">
-<label>QR Image Path / URL</label><input id="qrPath" placeholder="QR image URL">
-<label>Bank Name</label><input id="bankName">
-<label>Account Holder Name</label><input id="accountName">
-<label>Account Number</label><input id="accountNumber">
-<label>IFSC Code</label><input id="ifsc">
-<button onclick="savePayment()">Payment Details Save करें</button>
-<p class="small">QR Upload की सुविधा Storage सेटअप के बाद जोड़ी जा सकती है।</p>
-<div class="tablebox">
-<table><thead><tr><th>Method</th><th>Name</th><th>UPI ID</th><th>Status</th></tr></thead>
-<tbody id="paymentRows"></tbody></table>
-</div>
-</div>
-
-<p id="message"></p>
-</div>
-</div>
+<div id="messageBox"></div>
 
 <script>
-const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co';
-const SUPABASE_KEY='sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentAdmin=null;
-let selectedCustomer=null;
-let chatChannel=null;
+/* SUPABASE CONNECTION */
+
+const SUPABASE_URL =
+  'https://vbanawzfmubiezizuntg.supabase.co';
+
+const SUPABASE_KEY =
+  'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentAdmin = null;
+let allApplications = [];
+let allCustomers = [];
+let allDocuments = [];
+let allStaff = [];
+
+const DOC_BUCKET = 'application-documents';
+
+
+/* COMMON HELPERS */
+
+function msg(message) {
+  const box = document.getElementById('messageBox');
+  box.textContent = message;
+  box.style.display = 'block';
+
+  setTimeout(() => {
+    box.style.display = 'none';
+  }, 3500);
+}
+
+function safe(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[ch]);
+}
+
+function formatDate(value) {
+  if (!value) return '-';
+
+  const d = new Date(value);
+
+  if (Number.isNaN(d.getTime())) return '-';
+
+  return d.toLocaleDateString('en-IN');
+}
+
+function showSection(id, button) {
+  document.querySelectorAll('.section').forEach(section => {
+    section.classList.remove('active');
+  });
+
+  const selected = document.getElementById(id);
+
+  if (selected) selected.classList.add('active');
+
+  document.querySelectorAll('nav button').forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  if (button) button.classList.add('active');
+
+  if (id === 'dashboard') loadDashboard();
+  if (id === 'applications') loadApps();
+  if (id === 'assignments') loadAssignments();
+  if (id === 'staff') {
+    loadStaff();
+    loadStaffRequests();
+  }
+  if (id === 'customers') loadCustomers();
+  if (id === 'documents') loadDocuments();
+  if (id === 'services') loadServices();
+  if (id === 'payments') {
+    loadStaff();
+    loadPayments();
+  }
+  if (id === 'chat') loadChats();
+  if (id === 'settings') loadSettings();
+}
+
+
+/* ADMIN LOGIN */
+
+async function adminLogin() {
+  const email =
+    document.getElementById('adminEmail').value.trim();
+
+  const password =
+    document.getElementById('adminPassword').value;
+
+  const output = document.getElementById('loginMessage');
+
+  if (!email || !password) {
+    output.textContent = 'Email और Password भरें।';
+    return;
+  }
+
+  output.textContent = 'Login हो रहा है...';
+
+  const { data, error } =
+    await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+  if (error) {
+    output.textContent = error.message;
+    return;
+  }
+
+  const user = data.user;
+
+  const { data: admin, error: adminError } =
+    await db.from('admin_users')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('active', true)
+      .maybeSingle();
+
+  if (adminError || !admin) {
+    await db.auth.signOut();
+
+    output.textContent =
+      'यह Account Admin के रूप में Approved नहीं है।';
+
+    return;
+  }
+
+  currentAdmin = user;
+
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('adminApp').style.display = 'block';
+
+  document.getElementById('adminName').textContent =
+    admin.display_name || user.email || 'Admin';
+
+  document.getElementById('adminInfo').textContent =
+    'Login: ' + (user.email || '') +
+    ' | Admin ID: ' + user.id;
+
+  msg('Admin Login Successful');
+
+  await loadDashboard();
+}
+
+async function adminLogout() {
+  await db.auth.signOut();
+  currentAdmin = null;
+  location.reload();
+}
+
+
+/* SESSION CHECK */
+
+async function checkAdminSession() {
+  const { data } = await db.auth.getSession();
+
+  if (!data.session) return;
+
+  const user = data.session.user;
+
+  const { data: admin, error } = await db.from('admin_users')
+    .select('*')
+    .eq('user_id', user.id)
+    .eq('active', true)
+    .maybeSingle();
+
+  if (error || !admin) return;
+
+  currentAdmin = user;
+
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('adminApp').style.display = 'block';
+
+  document.getElementById('adminName').textContent =
+    admin.display_name || user.email || 'Admin';
+
+  document.getElementById('adminInfo').textContent =
+    'Login: ' + (user.email || '') +
+    ' | Admin ID: ' + user.id;
+
+  await loadDashboard();
+}
+</script>
+
+<!-- PART 4 इसी जगह से आगे जुड़ेगा -->
  
-function msg(text){
- document.getElementById('message').textContent=text;
-}
-function safe(value){
- return String(value??'').replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- })[c]);
-}
+    
+<script>
+/* DASHBOARD */
 
-async function login(){
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
- document.getElementById('loginMsg').textContent='Login हो रहा है...';
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){
-  document.getElementById('loginMsg').textContent=error.message;
-  return;
- }
- await checkAdmin(data.user);
-}
+async function loadDashboard() {
+  const [a, s, c] = await Promise.all([
+    db.from('applications').select('id,status'),
+    db.from('staff_profiles').select('user_id').eq('active', true),
+    db.from('customers').select('id')
+  ]);
 
-async function checkAdmin(user){
- if(!user){
-  document.getElementById('loginBox').classList.remove('hidden');
-  document.getElementById('dashboard').classList.add('hidden');
-  return;
- }
- const {data,error}=await db.from('admin_users')
-  .select('user_id,display_name,active')
-  .eq('user_id',user.id).maybeSingle();
- if(error){
-  document.getElementById('loginMsg').textContent='Admin Check Error: '+error.message;
-  return;
- }
- if(!data||data.active!==true){
-  document.getElementById('loginMsg').textContent='Admin record नहीं मिला या inactive है।';
-  return;
- }
- currentAdmin=user;
- document.getElementById('loginBox').classList.add('hidden');
- document.getElementById('dashboard').classList.remove('hidden');
- document.getElementById('welcome').textContent='Welcome: '+(data.display_name||user.email);
- await loadAll();
- await loadChats();
- startChatRealtime();
-}
-
-async function logout(){
- if(chatChannel)await db.removeChannel(chatChannel);
- await db.auth.signOut();
- currentAdmin=null;
- location.reload();
-}
-
-function showTab(id){
- document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
- if(id==='apps')loadApps();
- if(id==='assignments')loadAssignments();
- if(id==='chat')loadChats();
- if(id==='services')loadServices();
- if(id==='staff'){loadStaff();loadStaffRequests();}
- if(id==='settings')loadSettings();
- if(id==='payments')loadPayments();
-}
-
-async function loadAll(){
- await loadApps();
- await loadAssignments();
- await loadServices();
- await loadStaff();
- await loadSettings();
- await loadPayments();
-}
-
-async function loadApps(){
- const {data,error}=await db.from('applications')
-  .select('*').order('created_at',{ascending:false});
- if(error){msg(error.message);return;}
- const apps=data||[];
- const total=apps.length;
- const pending=apps.filter(a=>a.status==='Pending').length;
- const done=apps.filter(a=>a.status==='Done').length;
- const rejected=apps.filter(a=>a.status==='Rejected').length;
- document.getElementById('stats').innerHTML=`
- <div class="stats-grid">
-  <div class="stat-card"><span>📋 कुल Applications</span><strong>${total}</strong></div>
-  <div class="stat-card"><span>⏳ Pending</span><strong>${pending}</strong></div>
-  <div class="stat-card"><span>✅ Completed</span><strong>${done}</strong></div>
-  <div class="stat-card"><span>❌ Rejected</span><strong>${rejected}</strong></div>
- </div>`;
- document.getElementById('appRows').innerHTML=apps.map(a=>`
- <tr>
- <td>${safe(a.application_number)}</td>
- <td>${safe(a.applicant_name)}</td>
- <td>${safe(a.mobile)}</td>
- <td>${safe(a.service)}</td>
- <td>${safe(a.status)}</td>
- <td>
- <select id="status-${safe(a.id)}">
- <option ${a.status==='Pending'?'selected':''}>Pending</option>
- <option ${a.status==='Done'?'selected':''}>Done</option>
- <option ${a.status==='Rejected'?'selected':''}>Rejected</option>
- </select>
- <button onclick="updateApp('${safe(a.id)}')">Update</button>
- </td>
- </tr>`).join('')||'<tr><td colspan="6">कोई Application नहीं मिली।</td></tr>';
-}
-
-async function updateApp(id){
- const status=document.getElementById('status-'+id).value;
- const {error}=await db.from('applications').update({status}).eq('id',id);
- msg(error?error.message:'Application Status Updated');
- if(!error)loadApps();
-}
-
-async function loadServices(){
- const {data,error}=await db.from('services').select('*').order('sort_order');
- if(error){msg(error.message);return;}
- document.getElementById('serviceRows').innerHTML=(data||[]).map(s=>`
- <tr><td>${safe(s.name)}</td><td>₹${safe(s.charge)}</td>
- <td>${s.active?'Active':'Inactive'}</td><td>
- <button onclick="editService('${s.id}')">Edit</button>
- <button class="red" onclick="deleteService('${s.id}')">Delete</button>
- </td></tr>`).join('')||'<tr><td colspan="4">कोई Service नहीं है।</td></tr>';
-}
-
-async function saveService(){
- const id=document.getElementById('serviceId').value;
- const item={
-  name:document.getElementById('serviceName').value.trim(),
-  description:document.getElementById('serviceDesc').value.trim(),
-  charge:Number(document.getElementById('serviceCharge').value),
-  active:document.getElementById('serviceActive').value==='true'
- };
- if(!item.name){msg('Service का नाम भरें');return;}
- if(!Number.isFinite(item.charge)||item.charge<0){msg('सही Charge भरें');return;}
- const result=id
-  ?await db.from('services').update(item).eq('id',id)
-  :await db.from('services').insert(item);
- msg(result.error?result.error.message:'Service Save हो गई');
- if(!result.error){clearService();loadServices();}
-}
-
-async function editService(id){
- const {data,error}=await db.from('services').select('*').eq('id',id).single();
- if(error){msg(error.message);return;}
- document.getElementById('serviceId').value=data.id;
- document.getElementById('serviceName').value=data.name;
- document.getElementById('serviceDesc').value=data.description||'';
- document.getElementById('serviceCharge').value=data.charge;
- document.getElementById('serviceActive').value=String(data.active);
- showTab('services');
-}
-
-function clearService(){
- ['serviceId','serviceName','serviceDesc','serviceCharge'].forEach(id=>{
-  document.getElementById(id).value='';
- });
- document.getElementById('serviceActive').value='true';
-}
-
-async function deleteService(id){
- if(!confirm('क्या यह Service हटानी है?'))return;
- const {error}=await db.from('services').delete().eq('id',id);
- msg(error?error.message:'Service हट गई');
- if(!error)loadServices();
-}
-
-async function loadStaffRequests(){
- const tbody=document.getElementById('staffRequestRows');
- tbody.innerHTML='<tr><td colspan="6">लोड हो रहा है...</td></tr>';
- const {data,error}=await db.from('staff_requests')
-  .select('*').order('created_at',{ascending:false});
- if(error){
-  tbody.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';
-  return;
- }
- if(!data||!data.length){
-  tbody.innerHTML='<tr><td colspan="6">कोई Registration Request नहीं है।</td></tr>';
-  return;
- }
- tbody.innerHTML=data.map(r=>`
- <tr><td>${safe(r.full_name)}</td><td>${safe(r.mobile)}</td>
- <td>${safe(r.email)}</td><td>${safe(r.address)}</td><td>${safe(r.status)}</td><td>
- ${r.status==='Pending'?`
- <button class="green" onclick="approveStaff('${r.id}')">Approve</button>
- <button class="red" onclick="rejectStaff('${r.id}')">Reject</button>`:'-'}
- </td></tr>`).join('');
-}
-
-async function approveStaff(id){
- if(!confirm('इस Staff को मंजूरी देनी है?'))return;
- msg('Staff Approval हो रहा है...');
- const {data:{session}}=await db.auth.getSession();
- const {data,error}=await db.functions.invoke('approve-staff-request',{
-  body:{request_id:id},
-  headers:{Authorization:'Bearer '+session.access_token}
- });
- if(error){
-  let detail=error.message;
-  try{detail=JSON.stringify(await error.context.json());}catch(e){}
-  msg('Approval Error: '+detail);
-  return;
- }
- if(data?.error){msg('Approval Error: '+data.error);return;}
- msg('Staff Approved! Staff Code: '+data.staff_code);
- await loadStaffRequests();
- await loadStaff();
-}
-
-async function rejectStaff(id){
- if(!confirm('इस Registration को Reject करना है?'))return;
- const {error}=await db.from('staff_requests').update({
-  status:'Rejected',reviewed_at:new Date().toISOString()
- }).eq('id',id).eq('status','Pending');
- msg(error?'Reject Error: '+error.message:'Registration Rejected');
- if(!error)loadStaffRequests();
-}
-
-async function loadStaff(){
- const {data,error}=await db.from('staff_profiles').select('*');
- if(error){msg(error.message);return;}
- document.getElementById('staffRows').innerHTML=(data||[]).map(s=>`
- <tr><td>${safe(s.staff_name)}</td><td>${safe(s.staff_code)}</td>
- <td>${s.active?'Active':'Blocked'}</td><td>
- <button onclick="toggleStaff('${s.user_id}',${!s.active})">${s.active?'Block':'Unblock'}</button>
- </td></tr>`).join('')||'<tr><td colspan="4">कोई Staff नहीं है।</td></tr>';
-}
-
-async function saveStaff(){
- const user_id=document.getElementById('staffUid').value.trim();
- const staff_name=document.getElementById('staffName').value.trim();
- const staff_code=document.getElementById('staffCode').value.trim();
- const active=document.getElementById('staffActive').value==='true';
- if(!user_id||!staff_name||!staff_code){msg('सभी Staff Details भरें');return;}
- const {error}=await db.from('staff_profiles').upsert({user_id,staff_name,staff_code,active});
- msg(error?error.message:'Staff Profile Save हो गई');
- if(!error)loadStaff();
-}
-
-async function toggleStaff(id,active){
- const {error}=await db.from('staff_profiles').update({active}).eq('user_id',id);
- msg(error?error.message:'Staff Status Updated');
- if(!error)loadStaff();
+  if (a.error) {
+    msg('Applications: ' + a.error.message);
+    return;
   }
+
+  const apps = a.data || [];
+
+  document.getElementById('totalApplications').textContent =
+    apps.length;
+
+  document.getElementById('pendingApplications').textContent =
+    apps.filter(x =>
+      !['Done','Rejected'].includes(x.status)
+    ).length;
+
+  document.getElementById('totalStaff').textContent =
+    s.data?.length || 0;
+
+  document.getElementById('totalCustomers').textContent =
+    c.data?.length || 0;
+
+  const recent = await db.from('applications')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(8);
+
+  const host = document.getElementById('recentApplications');
+
+  if (recent.error) {
+    host.textContent = recent.error.message;
+    return;
+  }
+
+  host.innerHTML = (recent.data || []).map(x => `
+    <div class="item">
+      <b>${safe(x.applicant_name)}</b>
+      <p class="small">
+        ${safe(x.application_number || x.id)} |
+        ${safe(x.service)} |
+        ${safe(x.status)}
+      </p>
+    </div>
+  `).join('') || 'कोई Application नहीं है।';
+}
+
+
+/* APPLICATIONS */
+
+async function loadApps() {
+  const host = document.getElementById('applicationRows');
+
+  host.innerHTML =
+    '<tr><td colspan="7">Loading...</td></tr>';
+
+  const { data, error } = await db.from('applications')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    host.innerHTML =
+      `<tr><td colspan="7">${safe(error.message)}</td></tr>`;
+    return;
+  }
+
+  allApplications = data || [];
+  renderApplications(allApplications);
+}
+
+function renderApplications(rows) {
+  const host = document.getElementById('applicationRows');
+
+  host.innerHTML = rows.map(a => `
+    <tr>
+      <td>${safe(a.application_number || '-')}</td>
+      <td>${safe(a.applicant_name)}</td>
+      <td>${safe(a.mobile)}</td>
+      <td>${safe(a.service)}</td>
+      <td>
+        <select id="app-status-${safe(a.id)}">
+          ${['Pending','Processing','Done','Rejected'].map(s => `
+            <option value="${s}" ${a.status === s ? 'selected' : ''}>
+              ${s}
+            </option>
+          `).join('')}
+        </select>
+      </td>
+      <td>${formatDate(a.created_at)}</td>
+      <td>
+        <button onclick="updateApplicationStatus('${safe(a.id)}')">
+          Save
+        </button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="7">No Applications</td></tr>';
+}
+
+function filterApplications() {
+  const q = document.getElementById('applicationSearch')
+    .value.toLowerCase();
+
+  const status = document.getElementById('applicationStatusFilter')
+    .value;
+
+  const filtered = allApplications.filter(a => {
+    const match =
+      String(a.applicant_name || '').toLowerCase().includes(q) ||
+      String(a.mobile || '').toLowerCase().includes(q) ||
+      String(a.application_number || '').toLowerCase().includes(q);
+
+    return match && (!status || a.status === status);
+  });
+
+  renderApplications(filtered);
+}
+
+async function updateApplicationStatus(id) {
+  const status =
+    document.getElementById('app-status-' + id).value;
+
+  const { error } = await db.from('applications')
+    .update({ status })
+    .eq('id', id);
+
+  if (error) {
+    msg(error.message);
+    return;
+  }
+
+  msg('Application Status Updated');
+  await loadApps();
+}
+
+
+/* ASSIGNMENTS AND DOCUMENTS */
+
+async function loadAssignments() {
+  const host = document.getElementById('assignmentRows');
+  host.textContent = 'Loading...';
+
+  const [ar, sr, xr, dr] = await Promise.all([
+    db.from('applications').select('*')
+      .order('created_at', { ascending: false }),
+    db.from('staff_profiles').select('*').eq('active', true),
+    db.from('work_assignments').select('*'),
+    db.from('application_documents').select('*')
+      .order('created_at', { ascending: false })
+  ]);
+
+  const error = ar.error || sr.error || xr.error || dr.error;
+
+  if (error) {
+    host.textContent = error.message;
+    return;
+  }
+
+  const staff = sr.data || [];
+  const assignments = xr.data || [];
+  const docs = dr.data || [];
+
+  host.innerHTML = '';
+
+  (ar.data || []).forEach(a => {
+    const as = assignments.find(x => x.application_id === a.id);
+
+    const box = document.createElement('div');
+    box.className = 'card';
+
+    const heading = document.createElement('h3');
+    heading.textContent =
+      (a.application_number || 'Application') +
+      ' - ' + (a.applicant_name || '');
+    box.appendChild(heading);
+
+    const detail = document.createElement('p');
+    detail.className = 'small';
+    detail.textContent =
+      'Mobile: ' + (a.mobile || '-') +
+      ' | Service: ' + (a.service || '-') +
+      ' | Status: ' + (a.status || '-');
+    box.appendChild(detail);
+
+    const select = document.createElement('select');
+    select.id = 'as-staff-' + a.id;
+
+    const first = document.createElement('option');
+    first.value = '';
+    first.textContent = 'Staff चुनें';
+    select.appendChild(first);
+
+    staff.forEach(s => {
+      const option = document.createElement('option');
+      option.value = s.user_id;
+      option.textContent =
+        (s.staff_name || s.full_name || s.name || 'Staff') +
+        ' - ' + (s.staff_code || '');
+
+      if (as?.staff_user_id === s.user_id) {
+        option.selected = true;
+      }
+
+      select.appendChild(option);
+    });
+
+    box.appendChild(select);
+
+    const instructions = document.createElement('textarea');
+    instructions.id = 'as-instr-' + a.id;
+    instructions.placeholder = 'काम के निर्देश';
+    instructions.value = as?.instructions || '';
+    box.appendChild(instructions);
+
+    const deadline = document.createElement('input');
+    deadline.type = 'date';
+    deadline.id = 'as-due-' + a.id;
+    deadline.value = as?.deadline || '';
+    box.appendChild(deadline);
+
+    const btn = document.createElement('button');
+    btn.textContent = 'Assign / Update Staff';
+    btn.onclick = () => assignApplication(a.id);
+    box.appendChild(btn);
+
+    const status = document.createElement('p');
+    status.className = 'small';
+    status.textContent =
+      'Assignment Status: ' + (as?.status || 'Not Assigned');
+    box.appendChild(status);
+
+    const fileLabel = document.createElement('label');
+    fileLabel.textContent = 'Admin Document Staff को भेजें';
+    box.appendChild(fileLabel);
+
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.id = 'admin-file-' + a.id;
+    box.appendChild(file);
+
+    const upload = document.createElement('button');
+    upload.textContent = 'Upload Document';
+    upload.onclick = () => uploadAdminDocument(a);
+    box.appendChild(upload);
+
+    const list = document.createElement('div');
+
+    docs.filter(d => d.application_id === a.id).forEach(d => {
+      const row = document.createElement('div');
+      row.className = 'item';
+
+      const name = document.createElement('p');
+      name.textContent =
+        (d.file_name || 'Document') +
+        ' | ' + (d.uploader_role || '-') +
+        ' | ' + (d.status || 'Pending');
+      row.appendChild(name);
+
+      const view = document.createElement('button');
+      view.textContent = 'View Document';
+      view.onclick = () => openPrivateDocument(d.file_path, d.file_name);
+      row.appendChild(view);
+
+      if (d.uploader_role === 'staff' && d.status !== 'Approved') {
+        const approve = document.createElement('button');
+        approve.className = 'green';
+        approve.textContent = 'Approve';
+        approve.onclick = () => reviewDocument(d, 'Approved');
+        row.appendChild(approve);
+
+        const correction = document.createElement('button');
+        correction.className = 'red';
+        correction.textContent = 'Correction';
+        correction.onclick = () => reviewDocument(d, 'Correction');
+        row.appendChild(correction);
+      }
+
+      list.appendChild(row);
+    });
+
+    box.appendChild(list);
+    host.appendChild(box);
+  });
+
+  if (!(ar.data || []).length) {
+    host.textContent = 'कोई Application नहीं है।';
+  }
+}
+
+async function assignApplication(id) {
+  const staffId = document.getElementById('as-staff-' + id).value;
+
+  if (!staffId) {
+    alert('Staff चुनें');
+    return;
+  }
+
+  const instructions =
+    document.getElementById('as-instr-' + id).value.trim();
+
+  const deadline =
+    document.getElementById('as-due-' + id).value || null;
+
+  const existing = await db.from('work_assignments')
+    .select('id')
+    .eq('application_id', id)
+    .maybeSingle();
+
+  if (existing.error) {
+    msg(existing.error.message);
+    return;
+  }
+
+  const values = {
+    application_id: id,
+    staff_user_id: staffId,
+    assigned_by: currentAdmin.id,
+    instructions,
+    deadline,
+    status: 'Assigned',
+    updated_at: new Date().toISOString()
+  };
+
+  let result;
+
+  if (existing.data) {
+    result = await db.from('work_assignments')
+      .update(values)
+      .eq('id', existing.data.id);
+  } else {
+    result = await db.from('work_assignments').insert(values);
+  }
+
+  if (result.error) {
+    msg(result.error.message);
+    return;
+  }
+
+  msg('Staff को काम Assign हो गया');
+  loadAssignments();
+}
+</script>
+
+async function uploadAdminDocument(app) {
+  const file = document.getElementById('admin-file-' + app.id)
+    .files?.[0];
+
+  if (!file) {
+    alert('File चुनें');
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert('File 10 MB से छोटी होनी चाहिए');
+    return;
+  }
+
+  const assignment = await db.from('work_assignments')
+    .select('id')
+    .eq('application_id', app.id)
+    .maybeSingle();
+
+  if (assignment.error || !assignment.data) {
+    msg(assignment.error?.message || 'पहले Staff को Assign करें');
+    return;
+  }
+
+  const path = app.id + '/' + crypto.randomUUID() + '_' +
+    file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+  const up = await db.storage.from(DOC_BUCKET)
+    .upload(path, file, {
+      contentType: file.type,
+      upsert: false
+    });
+
+  if (up.error) {
+    msg(up.error.message);
+    return;
+  }
+
+  const { error } = await db.from('application_documents').insert({
+    application_id: app.id,
+    assignment_id: assignment.data.id,
+    uploaded_by: currentAdmin.id,
+    uploader_role: 'admin',
+    file_name: file.name,
+    file_path: path,
+    mime_type: file.type || null,
+    file_size: file.size,
+    document_type: 'Admin Document',
+    notes: 'Admin shared document',
+    status: 'Pending',
+    visible_to_customer: false
+  });
+
+  if (error) {
+    await db.storage.from(DOC_BUCKET).remove([path]);
+    msg(error.message);
+    return;
+  }
+
+  msg('Document Upload हो गया');
+  loadAssignments();
+}
+
+async function openPrivateDocument(path, name) {
+  if (!path) {
+    msg('File Path नहीं मिला');
+    return;
+  }
+
+  const { data, error } = await db.storage.from(DOC_BUCKET)
+    .createSignedUrl(path, 90, { download: name || true });
+
+  if (error) {
+    msg(error.message);
+    return;
+  }
+
+  window.open(data.signedUrl, '_blank', 'noopener');
+}
+
+async function reviewDocument(doc, status) {
+  const approved = status === 'Approved';
+
+  const { error } = await db.from('application_documents')
+    .update({
+      status,
+      visible_to_customer: approved,
+      reviewed_by: currentAdmin.id,
+      reviewed_at: new Date().toISOString()
+    })
+    .eq('id', doc.id);
+
+  if (error) {
+    msg(error.message);
+    return;
+  }
+
+  if (approved) {
+    const result = await db.from('work_assignments')
+      .update({
+        status: 'Completed',
+        updated_at: new Date().toISOString()
+      })
+      .eq('application_id', doc.application_id);
+
+    if (result.error) {
+      msg('Document Approved, Assignment Error: ' + result.error.message);
+      return;
+    }
+
+    await db.from('applications')
+      .update({ status: 'Done' })
+      .eq('id', doc.application_id);
+
+    msg('Document Approved');
+  } else {
+    await db.from('work_assignments')
+      .update({
+        status: 'Correction',
+        updated_at: new Date().toISOString()
+      })
+      .eq('application_id', doc.application_id);
+
+    await db.from('applications')
+      .update({ status: 'Processing' })
+      .eq('id', doc.application_id);
+
+    msg('Correction के लिए भेज दिया गया');
+  }
+
+  loadAssignments();
+  loadDocuments();
+}
+
+
+/* DOCUMENTS */
+
+async function loadDocuments() {
+  const host = document.getElementById('documentRows');
+  host.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
+
+  const [dr, ar] = await Promise.all([
+    db.from('application_documents').select('*')
+      .order('created_at', { ascending: false }),
+    db.from('applications').select('id,applicant_name,application_number')
+  ]);
+
+  if (dr.error || ar.error) {
+    host.innerHTML =
+      `<tr><td colspan="7">${safe(dr.error?.message || ar.error?.message)}</td></tr>`;
+    return;
+  }
+
+  allDocuments = (dr.data || []).map(d => ({
+    ...d,
+    application: (ar.data || []).find(a => a.id === d.application_id)
+  }));
+
+  renderDocuments(allDocuments);
+}
+
+function renderDocuments(rows) {
+  const host = document.getElementById('documentRows');
+
+  host.innerHTML = rows.map(d => `
+    <tr>
+      <td>${safe(d.application?.applicant_name || '-')}</td>
+      <td>${safe(d.file_name)}</td>
+      <td>${safe(d.uploader_role)}</td>
+      <td>${safe(d.document_type)}</td>
+      <td>${safe(d.status)}</td>
+      <td>${d.visible_to_customer ? 'Yes' : 'No'}</td>
+      <td>
+        <button onclick="openPrivateDocument('${safe(d.file_path)}','${safe(d.file_name)}')">
+          View
+        </button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="7">No Documents</td></tr>';
+}
+
+function filterDocuments() {
+  const q = document.getElementById('documentSearch')
+    .value.toLowerCase();
+
+  renderDocuments(allDocuments.filter(d =>
+    String(d.file_name || '').toLowerCase().includes(q) ||
+    String(d.application?.applicant_name || '').toLowerCase().includes(q)
+  ));
+}
+
+
+/* STAFF */
+
+async function loadStaff() {
+  const host = document.getElementById('staffRows');
+  const select = document.getElementById('paymentStaff');
+
+  const { data, error } = await db.from('staff_profiles')
+    .select('*')
+    .order('staff_name');
+
+  if (error) {
+    host.innerHTML =
+      `<tr><td colspan="5">${safe(error.message)}</td></tr>`;
+    return;
+  }
+
+  allStaff = data || [];
+
+  host.innerHTML = allStaff.map(s => `
+    <tr>
+      <td>${safe(s.staff_name || s.full_name || '-')}</td>
+      <td>${safe(s.staff_code || '-')}</td>
+      <td>${safe(s.mobile || '-')}</td>
+      <td>${s.active ? 'Active' : 'Inactive'}</td>
+      <td>
+        <button class="orange" onclick="toggleStaff('${safe(s.user_id)}',${!!s.active})">
+          ${s.active ? 'Deactivate' : 'Activate'}
+        </button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="5">No Staff</td></tr>';
+
+  if (select) {
+    select.innerHTML = '<option value="">Staff चुनें</option>' +
+      allStaff.filter(s => s.active).map(s =>
+        `<option value="${safe(s.user_id)}">${safe(s.staff_name || s.staff_code || 'Staff')}</option>`
+      ).join('');
+  }
+}
+
+async function toggleStaff(id, active) {
+  const { error } = await db.from('staff_profiles')
+    .update({ active: !active })
+    .eq('user_id', id);
+
+  if (error) {
+    msg(error.message);
+    return;
+  }
+
+  msg('Staff Status Updated');
+  loadStaff();
+}
+
+async function loadStaffRequests() {
+  const host = document.getElementById('staffRequestRows');
+
+  const { data, error } = await db.from('staff_requests')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    host.textContent = error.message;
+    return;
+  }
+
+  host.innerHTML = (data || []).map(r => `
+    <div class="item">
+      <b>${safe(r.full_name || r.staff_name || 'Staff Request')}</b>
+      <p class="small">
+        ${safe(r.mobile || '')} |
+        ${safe(r.status || 'Pending')}
+      </p>
+      <button class="green" onclick="reviewStaffRequest('${safe(r.id)}','Approved')">
+        Approve
+      </button>
+      <button class="red" onclick="reviewStaffRequest('${safe(r.id)}','Rejected')">
+        Reject
+      </button>
+    </div>
+  `).join('') || 'कोई Request नहीं है।';
+}
+
+async function reviewStaffRequest(id, status) {
+  const { error } = await db.from('staff_requests')
+    .update({ status })
+    .eq('id', id);
+
+  if (error) {
+    msg(error.message);
+    return;
+  }
+
+  msg('Request Status Updated');
+  loadStaffRequests();
+}
  
-async function loadSettings(){
- const {data,error}=await db.from('site_settings')
-  .select('*').eq('setting_key','website').maybeSingle();
- if(error){msg(error.message);return;}
- const v=data?.setting_value||{};
- document.getElementById('siteName').value=v.site_name||'';
- document.getElementById('siteMobile').value=v.mobile||'';
- document.getElementById('siteAddress').value=v.address||'';
- document.getElementById('siteLogo').value=v.logo_url||'';
- document.getElementById('siteBanner').value=v.banner_url||'';
- document.getElementById('siteColor').value=v.primary_color||'#f07825';
-}
+/* CUSTOMERS */
 
-async function saveSettings(){
- const setting_value={
-  site_name:document.getElementById('siteName').value.trim(),
-  mobile:document.getElementById('siteMobile').value.trim(),
-  address:document.getElementById('siteAddress').value.trim(),
-  logo_url:document.getElementById('siteLogo').value.trim(),
-  banner_url:document.getElementById('siteBanner').value.trim(),
-  primary_color:document.getElementById('siteColor').value
- };
- const {error}=await db.from('site_settings').upsert({
-  setting_key:'website',setting_value,
-  updated_at:new Date().toISOString()
- });
- msg(error?error.message:'Website Settings Save हो गईं');
-}
+async function loadCustomers() {
+  const host = document.getElementById('customerRows');
 
-async function loadPayments(){
- const {data,error}=await db.from('payment_settings')
-  .select('*').order('updated_at',{ascending:false});
- if(error){msg(error.message);return;}
- document.getElementById('paymentRows').innerHTML=(data||[]).map(p=>`
- <tr><td>${safe(p.method)}</td><td>${safe(p.display_name)}</td>
- <td>${safe(p.upi_id)}</td><td>${p.active?'Active':'Inactive'}</td></tr>
- `).join('')||'<tr><td colspan="4">कोई Payment Setting नहीं है।</td></tr>';
-}
+  const { data, error } = await db.from('customers')
+    .select('*')
+    .order('created_at', { ascending: false });
 
-async function savePayment(){
- const item={
-  method:document.getElementById('payMethod').value,
-  display_name:document.getElementById('payDisplay').value.trim(),
-  upi_id:document.getElementById('upiId').value.trim()||null,
-  qr_image_path:document.getElementById('qrPath').value.trim()||null,
-  bank_name:document.getElementById('bankName').value.trim()||null,
-  account_name:document.getElementById('accountName').value.trim()||null,
-  account_number:document.getElementById('accountNumber').value.trim()||null,
-  ifsc:document.getElementById('ifsc').value.trim()||null,
-  active:true
- };
- const {error}=await db.from('payment_settings').insert(item);
- msg(error?error.message:'Payment Settings Save हो गईं');
- if(!error)loadPayments();
-}
-
-
-/* ASSIGNMENTS + PRIVATE DOCUMENT WORKFLOW */
-const DOC_BUCKET='sk-application-documents';
-const moneyAdmin=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
-async function loadAssignments(){
- const host=document.getElementById('assignmentRows'); if(!host)return;
- host.textContent='Applications और Staff लोड हो रहे हैं...';
- const [ar,sr,xr,dr]=await Promise.all([
-  db.from('applications').select('*').order('created_at',{ascending:false}),
-  db.from('staff_profiles').select('*').eq('active',true),
-  db.from('application_assignments').select('*'),
-  db.from('application_documents').select('*').order('created_at',{ascending:false})
- ]);
- const err=ar.error||sr.error||xr.error||dr.error;
- if(err){host.textContent='Error: '+err.message;return;}
- const apps=ar.data||[],staff=sr.data||[],assignments=xr.data||[],docs=dr.data||[];
- if(!apps.length){host.textContent='अभी कोई आवेदन नहीं है।';return;}
- host.innerHTML='';
- for(const a of apps){
-  const as=assignments.find(x=>x.application_id===a.id);
-  const box=document.createElement('div');box.className='card';
-  const h=document.createElement('h3');h.textContent=(a.application_number||'Application')+' · '+(a.applicant_name||'Customer');box.appendChild(h);
-  const info=document.createElement('p');info.className='small';info.textContent='मोबाइल: '+(a.mobile||'-')+' | सेवा: '+(a.service||'-')+' | स्थिति: '+(a.status||'-');box.appendChild(info);
-  const sel=document.createElement('select');sel.id='as-staff-'+a.id;
-  const empty=document.createElement('option');empty.value='';empty.textContent='Staff चुनें';sel.appendChild(empty);
-  staff.forEach(s=>{const o=document.createElement('option');o.value=s.user_id;o.textContent=(s.staff_name||s.full_name||s.name||'Staff')+' · '+(s.staff_code||'');if(as&&as.staff_user_id===s.user_id)o.selected=true;sel.appendChild(o)});
-  box.appendChild(sel);
-  const instr=document.createElement('textarea');instr.id='as-instr-'+a.id;instr.placeholder='Staff के लिए काम / निर्देश';instr.value=as?.instructions||'';box.appendChild(instr);
-  const due=document.createElement('input');due.type='date';due.id='as-due-'+a.id;due.value=as?.due_date||'';box.appendChild(due);
-  const assign=document.createElement('button');assign.textContent=as?'Reassign / Update':'Staff को काम दें';assign.onclick=()=>assignApplication(a.id);box.appendChild(assign);
-  const state=document.createElement('span');state.className='small';state.textContent=' Assignment: '+(as?.status||'Not Assigned');box.appendChild(state);
-  const uploadLabel=document.createElement('label');uploadLabel.textContent='Admin से Staff को document भेजें';box.appendChild(uploadLabel);
-  const file=document.createElement('input');file.type='file';file.id='admin-file-'+a.id;file.accept='.pdf,.jpg,.jpeg,.png,.webp';box.appendChild(file);
-  const send=document.createElement('button');send.textContent='Document Upload & Share';send.onclick=()=>uploadAdminDocument(a);box.appendChild(send);
-  const docTitle=document.createElement('h4');docTitle.textContent='Customer / Staff Documents';box.appendChild(docTitle);
-  const docList=document.createElement('div');
-  const these=docs.filter(d=>d.application_id===a.id);
-  if(!these.length)docList.textContent='अभी कोई document नहीं है।';
-  for(const d of these){
-   const line=document.createElement('div');line.className='item';
-   const name=document.createElement('b');name.textContent=d.file_name+' · '+d.uploader_role+' · '+d.review_status+(d.is_final?' · FINAL':'');line.appendChild(name);
-   const open=document.createElement('button');open.textContent='View / Download';open.onclick=()=>openPrivateDocument(d.storage_path,d.file_name);line.appendChild(open);
-   if(d.uploader_role==='staff' && !d.is_final){
-    const ok=document.createElement('button');ok.className='green';ok.textContent='Approve Final';ok.onclick=()=>reviewDocument(d,'Approved');line.appendChild(ok);
-    const fix=document.createElement('button');fix.className='red';fix.textContent='Correction';fix.onclick=()=>reviewDocument(d,'Correction');line.appendChild(fix);
-   }
-   docList.appendChild(line);
+  if (error) {
+    host.innerHTML =
+      `<tr><td colspan="5">${safe(error.message)}</td></tr>`;
+    return;
   }
-  box.appendChild(docList);host.appendChild(box);
- }
-}
-async function assignApplication(applicationId){
- const staffId=document.getElementById('as-staff-'+applicationId).value;
- if(!staffId){alert('पहले Staff चुनें');return;}
- const {error}=await db.from('application_assignments').upsert({
-  application_id:applicationId,staff_user_id:staffId,assigned_by:currentAdmin.id,
-  instructions:document.getElementById('as-instr-'+applicationId).value.trim(),
-  due_date:document.getElementById('as-due-'+applicationId).value||null,
-  status:'Assigned',updated_at:new Date().toISOString()
- },{onConflict:'application_id'});
- if(error){msg('Assignment Error: '+error.message);return;}
- msg('काम Staff को assign हो गया।');await loadAssignments();
-}
-async function uploadAdminDocument(app){
- const input=document.getElementById('admin-file-'+app.id),file=input.files?.[0];
- if(!file){alert('पहले document चुनें');return;}
- if(file.size>10*1024*1024){alert('File 10 MB से छोटी होनी चाहिए');return;}
- const path=app.id+'/'+crypto.randomUUID()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
- const up=await db.storage.from(DOC_BUCKET).upload(path,file,{upsert:false,contentType:file.type});
- if(up.error){msg('Upload Error: '+up.error.message);return;}
- const {error}=await db.from('application_documents').insert({application_id:app.id,customer_user_id:app.customer_user_id||null,uploaded_by:currentAdmin.id,uploader_role:'admin',document_type:'Admin Document',file_name:file.name,storage_path:path,notes:'Admin shared with assigned staff'});
- if(error){await db.storage.from(DOC_BUCKET).remove([path]);msg('Document Record Error: '+error.message);return;}
- msg('Document Staff के साथ share कर दिया गया।');await loadAssignments();
-}
-async function openPrivateDocument(path,name){
- const {data,error}=await db.storage.from(DOC_BUCKET).createSignedUrl(path,90,{download:name||true});
- if(error){msg('Document Open Error: '+error.message);return;}
- window.open(data.signedUrl,'_blank','noopener');
-}
-async function reviewDocument(doc,status){
- const isFinal=status==='Approved';
- const {error}=await db.from('application_documents').update({review_status:status,is_final:isFinal,reviewed_at:new Date().toISOString(),reviewed_by:currentAdmin.id}).eq('id',doc.id);
- if(error){msg('Review Error: '+error.message);return;}
- if(isFinal){
-  await db.from('application_assignments').update({status:'Completed',updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
-  await db.from('applications').update({status:'Done'}).eq('id',doc.application_id);
-  msg('Final document approve हो गया। Customer Panel में दिखाई देगा।');
- }else{
-  await db.from('application_assignments').update({status:'Correction',updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
-  msg('Correction के लिए वापस भेज दिया गया।');
- }
- await loadAssignments();await loadApps();
+
+  allCustomers = data || [];
+  renderCustomers(allCustomers);
 }
 
-/* ADMIN LIVE CHAT */
+function renderCustomers(rows) {
+  const host = document.getElementById('customerRows');
 
-async function loadChats(){
- const list=document.getElementById('chatList');
- list.innerHTML='<div class="chat-person">Chats लोड हो रहे हैं...</div>';
+  host.innerHTML = rows.map(c => `
+    <tr>
+      <td>${safe(c.full_name || c.name || '-')}</td>
+      <td>${safe(c.mobile || '-')}</td>
+      <td>${safe(c.email || '-')}</td>
+      <td>${formatDate(c.created_at)}</td>
+      <td>${safe(c.id || '-')}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="5">No Customers</td></tr>';
+}
 
- const {data,error}=await db.from('chat_messages')
-  .select('*').order('created_at',{ascending:false});
+function filterCustomers() {
+  const q = document.getElementById('customerSearch')
+    .value.toLowerCase();
 
- if(error){
-  list.innerHTML='<div class="chat-person">Error: '+safe(error.message)+'</div>';
-  msg('Chat Error: '+error.message);
-  return;
- }
+  renderCustomers(allCustomers.filter(c =>
+    String(c.full_name || c.name || '').toLowerCase().includes(q) ||
+    String(c.mobile || '').toLowerCase().includes(q)
+  ));
+}
 
- const messages=data||[];
- const customers={};
 
- messages.forEach(m=>{
-  if(!customers[m.customer_id]){
-   customers[m.customer_id]={
-    id:m.customer_id,
-    name:m.customer_name,
-    mobile:m.customer_mobile,
-    last:m
-   };
+/* SERVICES */
+
+async function loadServices() {
+  const host = document.getElementById('serviceRows');
+
+  const { data, error } = await db.from('services')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    host.textContent = error.message;
+    return;
   }
- });
 
- const people=Object.values(customers);
- document.getElementById('chatCount').textContent=people.length?'('+people.length+')':'';
-
- if(!people.length){
-  list.innerHTML='<div class="chat-person">अभी कोई Customer Message नहीं है।</div>';
-  document.getElementById('chatTitle').textContent='पहले Customer चुनें';
-  document.getElementById('chatMessages').innerHTML='<p class="small">अभी कोई बातचीत नहीं है।</p>';
-  selectedCustomer=null;
-  return;
- }
-
- list.innerHTML=people.map(p=>`
- <div class="chat-person ${selectedCustomer===p.id?'active':''}"
- onclick="selectChat('${p.id}')">
- <b>${safe(p.name||'Customer')}</b>
- <small>${safe(p.mobile||'मोबाइल उपलब्ध नहीं')}</small>
- <div class="small">${safe(p.last.message).slice(0,55)}</div>
- </div>`).join('');
-
- if(selectedCustomer){
-  const exists=people.some(p=>p.id===selectedCustomer);
-  if(!exists)selectedCustomer=null;
- }
- if(!selectedCustomer)selectedCustomer=people[0].id;
-
- renderSelectedChat(messages);
+  host.innerHTML = (data || []).map(s => `
+    <div class="item">
+      <b>${safe(s.service_name || s.name)}</b>
+      <p>${safe(s.description || '')}</p>
+      <p><b>Charge: ₹${safe(s.price || s.amount || 0)}</b></p>
+      <button class="red" onclick="deleteService('${safe(s.id)}')">
+        Delete
+      </button>
+    </div>
+  `).join('') || 'कोई Service नहीं है।';
 }
 
-async function selectChat(customerId){
- selectedCustomer=customerId;
- await loadChats();
+async function addService() {
+  const name = document.getElementById('serviceName').value.trim();
+  const price = Number(document.getElementById('servicePrice').value);
+  const description =
+    document.getElementById('serviceDescription').value.trim();
+
+  if (!name || !Number.isFinite(price) || price < 0) {
+    alert('Service Name और सही Charge भरें');
+    return;
+  }
+
+  const { error } = await db.from('services').insert({
+    service_name: name,
+    price,
+    description
+  });
+
+  if (error) {
+    msg(error.message);
+    return;
+  }
+
+  msg('Service Added');
+  document.getElementById('serviceName').value = '';
+  document.getElementById('servicePrice').value = '';
+  document.getElementById('serviceDescription').value = '';
+
+  loadServices();
 }
 
-async function renderSelectedChat(messages){
- const {data,error}=await db.from('chat_messages')
-  .select('*').eq('customer_id',selectedCustomer)
-  .order('created_at',{ascending:true});
+async function deleteService(id) {
+  if (!confirm('क्या आप यह Service Delete करना चाहते हैं?')) return;
 
- if(error){
-  msg('Messages Error: '+error.message);
-  return;
- }
+  const { error } = await db.from('services')
+    .delete()
+    .eq('id', id);
 
- const person=(data||[])[0];
- if(!person)return;
+  if (error) {
+    msg(error.message);
+    return;
+  }
 
- document.getElementById('chatTitle').textContent=
-  (person.customer_name||'Customer')+' • '+(person.customer_mobile||'');
-
- document.getElementById('chatMessages').innerHTML=(data||[]).map(m=>{
-  const operator=m.sender_role==='admin'||m.sender_role==='staff';
-  const time=new Date(m.created_at).toLocaleString('hi-IN');
-  return `<div class="bubble ${operator?'operator':'customer'}">
-   <b>${operator?safe(m.sender_name||'Admin'):safe(m.customer_name||'Customer')}</b>
-   <div>${safe(m.message)}</div>
-   <small>${safe(time)}</small>
-  </div>`;
- }).join('');
-
- const box=document.getElementById('chatMessages');
- box.scrollTop=box.scrollHeight;
+  msg('Service Deleted');
+  loadServices();
 }
 
-async function sendAdminReply(){
- if(!selectedCustomer){
-  msg('पहले कोई Customer चुनें।');
-  return;
- }
- const input=document.getElementById('adminReply');
- const message=input.value.trim();
- if(!message)return;
 
- const button=document.querySelector('.chat-compose button');
- button.disabled=true;
+/* PAYMENTS */
 
- const {error}=await db.from('chat_messages').insert({
-  customer_id:selectedCustomer,
-  customer_name:document.getElementById('chatTitle').textContent.split(' • ')[0],
-  customer_mobile:'',
-  sender_role:'admin',
-  sender_name:currentAdmin?.email||'Admin',
-  message
- });
+async function loadPayments() {
+  const host = document.getElementById('paymentRows');
 
- button.disabled=false;
+  const { data, error } = await db.from('staff_payments')
+    .select('*')
+    .order('created_at', { ascending: false });
 
- if(error){
-  msg('Reply Error: '+error.message);
-  return;
- }
+  if (error) {
+    host.innerHTML =
+      `<tr><td colspan="4">${safe(error.message)}</td></tr>`;
+    return;
+  }
 
- input.value='';
- await loadChats();
- msg('आपका जवाब Customer को भेज दिया गया।');
+  host.innerHTML = (data || []).map(p => {
+    const staff = allStaff.find(s => s.user_id === p.staff_user_id);
+
+    return `
+      <tr>
+        <td>${safe(staff?.staff_name || p.staff_user_id || '-')}</td>
+        <td>₹${safe(p.amount || 0)}</td>
+        <td>${formatDate(p.payment_date || p.created_at)}</td>
+        <td>${safe(p.note || p.description || '-')}</td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="4">No Payments</td></tr>';
 }
 
-function startChatRealtime(){
- if(chatChannel)db.removeChannel(chatChannel);
+async function addStaffPayment() {
+  const staffId = document.getElementById('paymentStaff').value;
+  const amount = Number(document.getElementById('paymentAmount').value);
+  const date = document.getElementById('paymentDate').value;
+  const note = document.getElementById('paymentNote').value.trim();
 
- chatChannel=db.channel('admin-chat-live')
-  .on('postgres_changes',{
-   event:'INSERT',
-   schema:'public',
-   table:'chat_messages'
-  },()=>{
-   loadChats();
-  })
-  .subscribe();
+  if (!staffId || !Number.isFinite(amount) || amount <= 0) {
+    alert('Staff और सही Amount भरें');
+    return;
+  }
+
+  const { error } = await db.from('staff_payments').insert({
+    staff_user_id: staffId,
+    amount,
+    payment_date: date || new Date().toISOString().slice(0, 10),
+    note
+  });
+
+  if (error) {
+    msg(error.message);
+    return;
+  }
+
+  msg('Payment Saved');
+
+  document.getElementById('paymentAmount').value = '';
+  document.getElementById('paymentNote').value = '';
+
+  loadPayments();
 }
 
-(async()=>{
- const {data}=await db.auth.getSession();
- await checkAdmin(data.session?.user||null);
-})();
+
+/* CHAT */
+
+async function loadChats() {
+  const host = document.getElementById('chatRows');
+
+  const { data, error } = await db.from('chat_messages')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(100);
+
+  if (error) {
+    host.textContent = error.message;
+    return;
+  }
+
+  host.innerHTML = (data || []).map(m => `
+    <div class="item">
+      <b>${safe(m.customer_name || 'Customer')}</b>
+      <p class="small">
+        ${safe(m.customer_mobile || '')} |
+        ${formatDate(m.created_at)}
+      </p>
+      <p>${safe(m.message)}</p>
+      <p class="small">Sender: ${safe(m.sender_role || '')}</p>
+      <button onclick="selectChatCustomer('${safe(m.customer_id)}','${safe(m.customer_name || '')}')">
+        Reply
+      </button>
+    </div>
+  `).join('') || 'कोई Message नहीं है।';
+}
+
+function selectChatCustomer(id, name) {
+  document.getElementById('chatCustomerId').value = id;
+  document.getElementById('chatCustomerName').value = name;
+
+  document.getElementById('chatReply').focus();
+}
+
+async function sendAdminReply() {
+  const customerId =
+    document.getElementById('chatCustomerId').value;
+
+  const message =
+    document.getElementById('chatReply').value.trim();
+
+  if (!customerId || !message) {
+    alert('Customer चुनें और Message लिखें');
+    return;
+  }
+
+  const { error } = await db.from('chat_messages').insert({
+    customer_id: customerId,
+    customer_name: document.getElementById('chatCustomerName').value,
+    sender_role: 'admin',
+    sender_name: 'Admin',
+    message
+  });
+
+  if (error) {
+    msg(error.message);
+    return;
+  }
+
+  document.getElementById('chatReply').value = '';
+  msg('Reply Sent');
+  loadChats();
+}
+
+
+/* SETTINGS */
+
+async function loadSettings() {
+  const [site, pay] = await Promise.all([
+    db.from('site_settings').select('*').limit(1).maybeSingle(),
+    db.from('payment_settings').select('*').limit(1).maybeSingle()
+  ]);
+
+  if (site.data) {
+    document.getElementById('settingShopName').value =
+      site.data.shop_name || '';
+
+    document.getElementById('settingMobile').value =
+      site.data.mobile || '';
+
+    document.getElementById('settingAddress').value =
+      site.data.address || '';
+  }
+
+  if (pay.data) {
+    document.getElementById('settingUpi').value =
+      pay.data.upi_id || '';
+
+    document.getElementById('settingQr').value =
+      pay.data.qr_url || '';
+
+    document.getElementById('settingPaymentNote').value =
+      pay.data.instructions || '';
+  }
+
+  if (site.error) msg('Site Settings: ' + site.error.message);
+  if (pay.error) msg('Payment Settings: ' + pay.error.message);
+}
+
+async function saveSiteSettings() {
+  const values = {
+    shop_name: document.getElementById('settingShopName').value.trim(),
+    mobile: document.getElementById('settingMobile').value.trim(),
+    address: document.getElementById('settingAddress').value.trim()
+  };
+
+  const existing = await db.from('site_settings')
+    .select('id')
+    .limit(1)
+    .maybeSingle();
+
+  if (existing.error) {
+    msg(existing.error.message);
+    return;
+  }
+
+  const result = existing.data
+    ? await db.from('site_settings').update(values).eq('id', existing.data.id)
+    : await db.from('site_settings').insert(values);
+
+  if (result.error) {
+    msg(result.error.message);
+    return;
+  }
+
+  msg('Site Settings Saved');
+}
+
+async function savePaymentSettings() {
+  const values = {
+    upi_id: document.getElementById('settingUpi').value.trim(),
+    qr_url: document.getElementById('settingQr').value.trim(),
+    instructions: document.getElementById('settingPaymentNote').value.trim()
+  };
+
+  const existing = await db.from('payment_settings')
+    .select('id')
+    .limit(1)
+    .maybeSingle();
+
+  if (existing.error) {
+    msg(existing.error.message);
+    return;
+  }
+
+  const result = existing.data
+    ? await db.from('payment_settings').update(values).eq('id', existing.data.id)
+    : await db.from('payment_settings').insert(values);
+
+  if (result.error) {
+    msg(result.error.message);
+    return;
+  }
+
+  msg('Payment Settings Saved');
+}
+
+
+/* INITIALIZATION */
+
+document.addEventListener('DOMContentLoaded', () => {
+  checkAdminSession();
+});
 </script>
 
 </body>
-</html>
+  </html>
+   
