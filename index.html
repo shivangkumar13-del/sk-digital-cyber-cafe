@@ -53,11 +53,11 @@
 <section class="sk-wrap">
 <div class="sk-section-title"><small>POPULAR SERVICES & SCHEMES</small><h2>लोकप्रिय सेवाएँ और योजनाएँ</h2><p>फीस और आवेदन विकल्प देखें; पूरी सूची अलग पेज पर उपलब्ध है</p></div>
 <div class="sk-feature-grid">
-<article class="sk-feature"><div class="ico">📄</div><h3>आय, जाति और निवास प्रमाण पत्र</h3><p>आय, जाति और निवास प्रमाण पत्र के लिए आवेदन सहायता।</p><div class="sk-fee">केंद्र सेवा शुल्क: ₹200</div><a href="customer.html?service=आय%20जाति%20निवास">आवेदन करें →</a></article>
-<article class="sk-feature"><div class="ico">🗂️</div><h3>खतौनी संशोधन</h3><p>खतौनी में नाम, विवरण और संशोधन संबंधी सहायता।</p><div class="sk-fee">शुल्क: काम के अनुसार</div><a href="customer.html?service=खतौनी%20संशोधन">आवेदन करें →</a></article>
-<article class="sk-feature"><div class="ico">🍚</div><h3>राशन कार्ड</h3><p>नया राशन कार्ड और संशोधन संबंधी सहायता।</p><div class="sk-fee">शुल्क: काम के अनुसार</div><a href="customer.html?service=राशन%20कार्ड">आवेदन करें →</a></article>
-<article class="sk-feature"><div class="ico">🌾</div><h3>Farmer ID</h3><p>किसान पहचान और संबंधित सेवाओं में सहायता।</p><div class="sk-fee">शुल्क: काम के अनुसार</div><a href="customer.html?service=Farmer%20ID">आवेदन करें →</a></article>
-<article class="sk-feature"><div class="ico">🪪</div><h3>आधार Address Correction</h3><p>आधार में पता अपडेट करने की प्रक्रिया में सहायता।</p><div class="sk-fee">शुल्क: सेवा के अनुसार</div><a href="customer.html?service=आधार%20Address%20Correction">आवेदन करें →</a></article>
+<article class="sk-feature" data-service-keys="आय प्रमाण पत्र|जाति प्रमाण पत्र|निवास प्रमाण पत्र"><div class="ico">📄</div><h3>आय, जाति और निवास प्रमाण पत्र</h3><p>आय, जाति और निवास प्रमाण पत्र के लिए आवेदन सहायता।</p><div class="sk-fee">केंद्र सेवा शुल्क: ₹200</div><a href="customer.html?service=आय%20जाति%20निवास">आवेदन करें →</a></article>
+<article class="sk-feature" data-service-keys="खतौनी संशोधन"><div class="ico">🗂️</div><h3>खतौनी संशोधन</h3><p>खतौनी में नाम, विवरण और संशोधन संबंधी सहायता।</p><div class="sk-fee">केंद्र सेवा शुल्क: ₹200</div><a href="customer.html?service=खतौनी%20संशोधन">आवेदन करें →</a></article>
+<article class="sk-feature" data-service-keys="राशन कार्ड"><div class="ico">🍚</div><h3>राशन कार्ड</h3><p>नया राशन कार्ड और संशोधन संबंधी सहायता।</p><div class="sk-fee">केंद्र सेवा शुल्क: ₹100</div><a href="customer.html?service=राशन%20कार्ड">आवेदन करें →</a></article>
+<article class="sk-feature" data-service-keys="फार्मर आईडी"><div class="ico">🌾</div><h3>Farmer ID</h3><p>किसान पहचान और संबंधित सेवाओं में सहायता।</p><div class="sk-fee">केंद्र सेवा शुल्क: ₹100</div><a href="customer.html?service=Farmer%20ID">आवेदन करें →</a></article>
+<article class="sk-feature" data-service-keys="आधार एड्रेस करेक्शन"><div class="ico">🪪</div><h3>आधार Address Correction</h3><p>आधार में पता अपडेट करने की प्रक्रिया में सहायता।</p><div class="sk-fee">केंद्र सेवा शुल्क: ₹100</div><a href="customer.html?service=आधार%20Address%20Correction">आवेदन करें →</a></article>
 <article class="sk-feature"><div class="ico">👷</div><h3>श्रमिक विभाग सेवाएँ</h3><p>श्रमिक कार्ड और संबंधित योजनाओं की सहायता।</p><div class="sk-fee">शुल्क: योजना के अनुसार</div><a href="schemes.html#labour">जानकारी देखें →</a></article>
 </div>
 </section>
@@ -124,5 +124,29 @@ async function skChatSend(){skChatError('');const box=skChatEl('skChatMessage'),
 async function skChatCopyCode(){try{await navigator.clipboard.writeText(skChatToken);skChatError('Access Code कॉपी हो गया।');}catch(e){skChatError('Code को दबाकर Copy करें।');}}
 function skChatEnd(){if(!confirm('इस डिवाइस से Chat Access Code हटाना है? Code सेव नहीं किया तो पुरानी Chat फिर नहीं खुलेगी।'))return;sessionStorage.removeItem(SK_CHAT_SESSION);skChatToken='';skChatThread=null;if(skChatPoll)clearInterval(skChatPoll);skChatEl('skChatStart').style.display='block';skChatEl('skChatRoom').style.display='none';skChatEl('skChatComposer').style.display='none';skChatEl('skChatResumeCode').value='';skChatEl('skChatMessage').value='';skChatError('इस डिवाइस से Chat Code हटा दिया गया।');}
 skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,10);});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function loadHomepageServiceFees(){
+  try{
+    const client=window.supabase.createClient('https://vbanawzfmubiezizuntg.supabase.co','sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9');
+    const {data,error}=await client.from('services').select('name,charge,active,sort_order').order('sort_order',{ascending:true});
+    if(error)throw error;
+    const clean=value=>String(value||'').normalize('NFKC').replaceAll(' ','').toLocaleLowerCase('hi-IN');
+    const catalog=new Map((data||[]).map(item=>[clean(item.name),item]));
+    document.querySelectorAll('.sk-feature[data-service-keys]').forEach(card=>{
+      const keys=card.dataset.serviceKeys.split('|');
+      const entries=keys.map(key=>catalog.get(clean(key))).filter(Boolean);
+      if(!entries.length)return;
+      if(entries.every(item=>item.active===false)){card.hidden=true;return;}
+      const active=entries.filter(item=>item.active!==false);
+      const fee=card.querySelector('.sk-fee');
+      if(!fee)return;
+      fee.textContent=active.map(item=>item.name+': '+(Number(item.charge)>0?'₹'+Number(item.charge).toLocaleString('en-IN'):'शुल्क पुष्टि करें')).join(' • ');
+      fee.setAttribute('aria-label','Admin द्वारा निर्धारित केंद्र सेवा शुल्क');
+    });
+  }catch(error){console.warn('Homepage service fees could not be refreshed:',error.message);}
+})();
 </script>
 </body></html>
