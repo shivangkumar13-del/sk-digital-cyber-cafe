@@ -1,3 +1,7 @@
 README-HINDI.txt
 *.build.log.txt
 wrangler.toml
+node_modules/
+.git/
+.github/
+.wrangler/
