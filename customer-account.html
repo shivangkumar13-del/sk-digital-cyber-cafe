@@ -49,6 +49,23 @@ a{color:var(--blue);text-decoration:none;font-weight:700}.btn,button{border:0;bo
 <div class="stats"><div class="stat"><span>Purchased Coins</span><b id="purchasedCoins">0</b></div><div class="stat"><span>Free / Promotional Coins</span><b id="promoCoins">0</b></div><div class="stat"><span>Total Applications</span><b id="appCount">0</b></div></div>
 </div>
 <div class="grid" style="margin-top:16px">
+<section class="card">
+<h2>🏦 Bank / UPI Details & Payout</h2>
+<p class="note">अपना सही बैंक खाता या UPI ID जोड़ें। Admin द्वारा जाँच के बाद ही भुगतान भेजा जाएगा। यह सुविधा Coins को रुपये में बदलने या Coins withdrawal करने के लिए नहीं है।</p>
+<div class="field"><label>भुगतान का तरीका</label><select id="payoutMethodType" onchange="togglePayoutMethodFields()"><option value="UPI">UPI</option><option value="BANK">Bank NEFT / IMPS</option></select></div>
+<div class="field"><label>Account Holder का नाम</label><input id="payoutHolderName" maxlength="120" placeholder="बैंक खाते में दर्ज नाम"></div>
+<div id="payoutUpiFields"><div class="field"><label>UPI ID</label><input id="payoutUpiId" maxlength="256" placeholder="name@upi"></div></div>
+<div id="payoutBankFields" class="hidden"><div class="field"><label>Bank Name</label><input id="payoutBankName" maxlength="120" placeholder="बैंक का नाम"></div><div class="field"><label>Account Number</label><input id="payoutAccountNumber" inputmode="numeric" maxlength="20" placeholder="बैंक खाता संख्या"></div><div class="field"><label>IFSC Code</label><input id="payoutIfsc" maxlength="11" placeholder="जैसे SBIN0001234"></div></div>
+<button onclick="savePayoutMethod()">Bank / UPI Details Save करें</button><div id="payoutMethodMessage" class="msg"></div>
+<h3>मेरे Payment Details</h3><div id="payoutMethodsList" class="list">लोड हो रहा है...</div>
+<div class="divider" style="height:1px;background:var(--line);margin:18px 0"></div><h3>Payment Request</h3>
+<p class="note">यह अनुरोध केवल Admin को भेजेगा। भुगतान बैंक/UPI से अलग से भेजे जाने के बाद Admin transaction reference दर्ज करेगा।</p>
+<div class="field"><label>किस खाते में भुगतान चाहिए?</label><select id="payoutRequestMethod"><option value="">पहले Bank / UPI Details जोड़ें</option></select></div>
+<div class="field"><label>राशि (₹)</label><input id="payoutRequestAmount" type="number" min="1" max="1000000" step="0.01" placeholder="राशि"></div>
+<div class="field"><label>कारण / जानकारी (वैकल्पिक)</label><textarea id="payoutRequestNote" maxlength="500" placeholder="Payment request का कारण"></textarea></div>
+<button onclick="submitCustomerPayoutRequest()">Payment Request भेजें</button><div id="payoutRequestMessage" class="msg"></div>
+<h3>Payment Request History</h3><div id="payoutRequestHistory" class="list">लोड हो रहा है...</div>
+</section>
 <section class="card"><h2>🎁 आपका Referral Code</h2><div class="code" id="myReferralCode">—</div><div class="row" style="margin-top:12px"><button onclick="copyReferral()">Code Copy करें</button><button class="secondary" onclick="shareReferral()">Share करें</button></div><p class="note">आपका दोस्त Registration में यह कोड डालेगा। उसके पहले Application जमा करने और Admin द्वारा Verify होने पर आपको Free Coins मिलेंगे।</p><div class="field"><label>किसी दोस्त का Referral Code (यदि Registration में नहीं डाला)</label><input id="applyReferralCode" maxlength="24" placeholder="Referral Code"><button style="margin-top:8px" onclick="applyReferral()">Apply Referral Code</button></div><div id="referralMessage" class="msg"></div></section>
 <section class="card"><h2>👨‍👩‍👧 Family Profiles</h2><div class="field"><label>सदस्य का नाम</label><input id="familyName" maxlength="100" placeholder="परिवार के सदस्य का नाम"></div><div class="field"><label>रिश्ता</label><input id="familyRelation" maxlength="50" placeholder="जैसे पिता / माता / पत्नी"></div><div class="field"><label>जन्म तारीख (वैकल्पिक)</label><input id="familyDob" type="date"></div><button onclick="addFamily()">सदस्य जोड़ें</button><div id="familyList" class="list" style="margin-top:12px"></div></section>
 <section class="card"><h2>📑 आपके आवेदन</h2><div class="field"><label>पुराने आवेदन का Secure Tracking Token जोड़ें</label><input id="linkTrackingToken" maxlength="64" placeholder="64 अक्षरों वाला Tracking Token" autocomplete="off"><button style="margin-top:8px" onclick="linkOldApplication()">पुराना Application जोड़ें</button><p class="note">सुरक्षा के लिए Tracking Token के साथ आपके Customer Account का मोबाइल नंबर भी मिलाया जाएगा। केवल मोबाइल नंबर से कोई आवेदन नहीं खुलेगा।</p></div><div id="linkApplicationMessage" class="msg"></div><div id="applicationList" class="list"><p class="note">लोड हो रहा है...</p></div><a class="btn" style="display:inline-block;margin-top:12px" href="customer.html">नया आवेदन करें</a></section>
@@ -117,7 +134,7 @@ async function afterLogin(){
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
  el('customerNumber').textContent='Customer ID: '+profile.customer_number;
  el('myReferralCode').textContent=profile.referral_code;
- await Promise.all([loadBalances(),loadApplications(),loadFamily(),loadReferrals(),loadLockerDocuments(),loadPreviousDocuments()]);
+ await Promise.all([loadBalances(),loadApplications(),loadFamily(),loadReferrals(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
 }
 async function loadBalances(){
  const {data}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins').eq('customer_user_id',currentUser.id).maybeSingle();
@@ -278,6 +295,49 @@ async function copyPreviousDocument(doc){
   if(save.error){await db.storage.from(LOCKER_BUCKET).remove([path]);throw save.error}
   alert('पुराना दस्तावेज आपके Locker में कॉपी हो गया।');await loadLockerDocuments();
  }catch(e){alert('कॉपी नहीं हुआ: '+(e.message||'कृपया दोबारा प्रयास करें।'))}
+}
+
+
+function togglePayoutMethodFields(){
+ const isBank=el('payoutMethodType').value==='BANK';
+ el('payoutBankFields').classList.toggle('hidden',!isBank);
+ el('payoutUpiFields').classList.toggle('hidden',isBank);
+}
+async function loadPayoutMethods(){
+ const {data,error}=await db.from('customer_payout_methods').select('id,method_type,account_holder_name,upi_id,bank_name,account_number,ifsc_code,is_default,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false});
+ const host=el('payoutMethodsList'),select=el('payoutRequestMethod');host.innerHTML='';select.innerHTML='<option value="">खाता चुनें</option>';
+ if(error){host.textContent='Payment details लोड नहीं हुए: '+error.message;return}
+ if(!data?.length){host.textContent='अभी कोई Bank / UPI Details सेव नहीं हैं।';return}
+ data.forEach(m=>{
+  const label=m.method_type==='UPI'?'UPI: '+m.upi_id:'Bank: '+m.bank_name+' • A/C ****'+String(m.account_number).slice(-4);
+  const option=document.createElement('option');option.value=m.id;option.textContent=label+(m.is_default?' (Default)':'');select.append(option);
+  const item=document.createElement('div');item.className='item';const title=document.createElement('b');title.textContent=m.account_holder_name+' — '+label;const meta=document.createElement('small');meta.textContent=m.method_type==='BANK'?' • IFSC: '+m.ifsc_code:' • UPI Payment';item.append(title,document.createElement('br'),meta);host.append(item);
+ });
+}
+async function savePayoutMethod(){
+ const type=el('payoutMethodType').value,holder=el('payoutHolderName').value.trim();
+ if(holder.length<2){message('payoutMethodMessage','Account Holder का सही नाम भरें।','error');return}
+ const payload={customer_user_id:currentUser.id,method_type:type,account_holder_name:holder,is_default:true};
+ if(type==='UPI'){payload.upi_id=el('payoutUpiId').value.trim().toLowerCase();if(!/^[a-z0-9._-]{2,256}@[a-z][a-z0-9.-]{1,63}$/i.test(payload.upi_id)){message('payoutMethodMessage','सही UPI ID भरें।','error');return}}
+ else{payload.bank_name=el('payoutBankName').value.trim();payload.account_number=el('payoutAccountNumber').value.trim();payload.ifsc_code=el('payoutIfsc').value.trim().toUpperCase();if(payload.bank_name.length<2||!/^[0-9]{6,20}$/.test(payload.account_number)||!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(payload.ifsc_code)){message('payoutMethodMessage','Bank Name, Account Number और सही IFSC भरें।','error');return}}
+ const {error}=await db.from('customer_payout_methods').insert(payload);
+ if(error){message('payoutMethodMessage','Details Save नहीं हुए: '+error.message,'error');return}
+ ['payoutHolderName','payoutUpiId','payoutBankName','payoutAccountNumber','payoutIfsc'].forEach(id=>el(id).value='');
+ message('payoutMethodMessage','Bank / UPI Details सुरक्षित रूप से सेव हो गए।','ok');await loadPayoutMethods();
+}
+async function submitCustomerPayoutRequest(){
+ const methodId=el('payoutRequestMethod').value,amount=Number(el('payoutRequestAmount').value);
+ if(!methodId||!Number.isFinite(amount)||amount<=0){message('payoutRequestMessage','Payment Method और सही राशि चुनें।','error');return}
+ const {error}=await db.from('customer_payout_requests').insert({customer_user_id:currentUser.id,payout_method_id:methodId,amount,customer_note:el('payoutRequestNote').value.trim()||null});
+ if(error){message('payoutRequestMessage','Request नहीं भेजी गई: '+error.message,'error');return}
+ el('payoutRequestAmount').value='';el('payoutRequestNote').value='';message('payoutRequestMessage','आपकी Payment Request Admin को भेज दी गई है।','ok');await loadPayoutRequests();
+}
+async function loadPayoutRequests(){
+ const {data,error}=await db.from('customer_payout_requests').select('id,amount,status,customer_note,admin_note,transaction_reference,created_at,processed_at,customer_payout_methods(method_type,upi_id,bank_name,account_number)').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+ const host=el('payoutRequestHistory');host.innerHTML='';
+ if(error){host.textContent='History लोड नहीं हुई: '+error.message;return}
+ if(!data?.length){host.textContent='अभी कोई Payment Request नहीं है।';return}
+ data.forEach(r=>{const box=document.createElement('div');box.className='item';const method=r.customer_payout_methods||{};const label=method.method_type==='UPI'?method.upi_id:(method.bank_name+' • A/C ****'+String(method.account_number||'').slice(-4));const title=document.createElement('b');title.textContent='₹'+Number(r.amount).toFixed(2)+' — '+r.status;const meta=document.createElement('small');meta.textContent=' • '+(label||'Payment Method')+' • '+new Date(r.created_at).toLocaleString('hi-IN');box.append(title,document.createElement('br'),meta);if(r.transaction_reference){const ref=document.createElement('div');ref.className='note';ref.textContent='Transaction Ref: '+r.transaction_reference;box.append(ref)}if(r.admin_note){const note=document.createElement('div');note.className='note';note.textContent='Admin Note: '+r.admin_note;box.append(note)}host.append(box)});
 }
 
 async function signOut(){await db.auth.signOut();currentUser=null;profile=null;el('dashboard').classList.add('hidden');el('authArea').classList.remove('hidden');setMode('login')}
