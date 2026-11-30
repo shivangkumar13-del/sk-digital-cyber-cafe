@@ -628,3 +628,8 @@ html body:has(> .sk-topbar) .sk-hero-panel h1 .sk-gradient{background:none!impor
   .sk-actions{gap:6px!important}
   .sk-actions .sk-btn{padding:9px 10px;font-size:11px;white-space:nowrap}
 }
+
+/* Official portal marks — sourced from the respective government portals; never imitate restricted Aadhaar artwork */
+.sk-real-logo img{object-fit:contain!important;max-width:100%!important;max-height:100%!important;width:100%!important;height:100%!important;padding:5px!important;background:#fff!important}
+.sk-real-logo .sk-portal-wordmark{min-width:0;word-break:break-word}
+.sk-real-logo .sk-portal-wordmark b{font-size:14px!important}
