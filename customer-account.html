@@ -445,9 +445,9 @@ function shareHomepageOffer(){
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
 }
 async function startCustomerReferralChat(){
- const name=el('referredCustomerName').value.trim(),mobile=el('referredCustomerMobile').value.replace(/\\D/g,'');
+ const name=el('referredCustomerName').value.trim(),mobile=el('referredCustomerMobile').value.replace(/\D/g,'');
  if(name.length<2){message('referralMessage','नए Customer का पूरा नाम भरें।','error');return}
- if(!/^[6-9]\\d{9}$/.test(mobile)){message('referralMessage','सही 10 अंकों का मोबाइल नंबर भरें।','error');return}
+ if(!/^[6-9]\d{9}$/.test(mobile)){message('referralMessage','सही 10 अंकों का मोबाइल नंबर भरें।','error');return}
  const btn=el('customerReferralRequestBtn');btn.disabled=true;
  const {data,error}=await db.functions.invoke('customer-chat',{body:{action:'customer_start',referred_name:name,referred_mobile:mobile}});
  btn.disabled=false;
