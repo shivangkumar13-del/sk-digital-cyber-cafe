@@ -50,7 +50,43 @@
 @keyframes skWhatsAppShine{0%,45%{transform:translateX(-75%) rotate(8deg)}75%,100%{transform:translateX(75%) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){.sk-header-tagline.sk-whatsapp-3d,.sk-header-tagline.sk-whatsapp-3d:before{animation:none}}
 @media(max-width:900px){.sk-header-tagline.sk-whatsapp-3d{font-size:10px;padding:8px}.sk-header-tagline.sk-whatsapp-3d:after{font-size:9px}}
-.sk-nav{gap:8px}.sk-actions{flex:1 1 auto;min-width:0}.sk-login-stack{width:100%;min-width:0}.sk-login-buttons{flex-wrap:nowrap;gap:6px;min-width:0}.sk-header-contact-actions{display:contents}.sk-login-buttons>.sk-btn,.sk-header-contact-actions a,.sk-header-contact-actions button{flex:1 1 auto;min-width:0;white-space:nowrap}.sk-login-buttons .sk-home-quick{background:linear-gradient(145deg,#f6c84c,#e99a16)!important;color:#553000!important;border:1px solid #ffdf82!important;box-shadow:0 4px 0 #a96308,0 7px 13px #9a641c35!important;padding:9px 12px}.sk-coin-brand{flex:0 0 auto;margin-left:4px}.sk-coin-brand .sk-logo{position:relative;width:48px;height:48px;border-radius:50%;font:950 19px Outfit,Arial,sans-serif;letter-spacing:-1px;color:#75420a!important;background:radial-gradient(circle at 32% 24%,#fff8c9 0 8%,#f8dc78 20%,#e8ae35 48%,#b87312 72%,#f6d36a 100%)!important;border:3px solid #ffe9a0;outline:1px solid #b77817;box-shadow:inset 0 3px 5px #fff9c7,inset 0 -5px 7px #8b4c0c99,0 4px 0 #8b510c,0 8px 14px #603b1766!important;text-shadow:0 1px 0 #fff1a6,0 2px 2px #75420a66;transform:perspective(180px) rotateY(-12deg)}.sk-coin-brand .sk-logo:after{content:'';position:absolute;inset:4px;border:1px dashed #9d671d;border-radius:50%;pointer-events:none}@media(max-width:900px){.sk-nav{gap:5px}.sk-actions{flex:1 1 auto;min-width:0}.sk-login-stack{max-width:none;width:100%}.sk-login-buttons{gap:4px}.sk-login-buttons .sk-btn,.sk-header-contact-actions a,.sk-header-contact-actions button{padding:7px 6px;font-size:10px}.sk-coin-brand{margin-left:2px}.sk-coin-brand .sk-logo{width:39px;height:39px;font-size:16px}}@media(max-width:380px){.sk-login-buttons{gap:3px}.sk-login-buttons .sk-btn,.sk-header-contact-actions a,.sk-header-contact-actions button{padding:6px 4px;font-size:9px}.sk-coin-brand .sk-logo{width:34px;height:34px;font-size:14px;border-width:2px}}</style>
+.sk-nav{gap:8px}.sk-actions{flex:1 1 auto;min-width:0}.sk-login-stack{width:100%;min-width:0}.sk-login-buttons{flex-wrap:nowrap;gap:6px;min-width:0}.sk-header-contact-actions{display:contents}.sk-login-buttons>.sk-btn,.sk-header-contact-actions a,.sk-header-contact-actions button{flex:1 1 auto;min-width:0;white-space:nowrap}.sk-login-buttons .sk-home-quick{background:linear-gradient(145deg,#f6c84c,#e99a16)!important;color:#553000!important;border:1px solid #ffdf82!important;box-shadow:0 4px 0 #a96308,0 7px 13px #9a641c35!important;padding:9px 12px}.sk-coin-brand{flex:0 0 auto;margin-left:4px}.sk-coin-brand .sk-logo{position:relative;width:48px;height:48px;border-radius:50%;font:950 19px Outfit,Arial,sans-serif;letter-spacing:-1px;color:#75420a!important;background:radial-gradient(circle at 32% 24%,#fff8c9 0 8%,#f8dc78 20%,#e8ae35 48%,#b87312 72%,#f6d36a 100%)!important;border:3px solid #ffe9a0;outline:1px solid #b77817;box-shadow:inset 0 3px 5px #fff9c7,inset 0 -5px 7px #8b4c0c99,0 4px 0 #8b510c,0 8px 14px #603b1766!important;text-shadow:0 1px 0 #fff1a6,0 2px 2px #75420a66;transform:perspective(180px) rotateY(-12deg)}.sk-coin-brand .sk-logo:after{content:'';position:absolute;inset:4px;border:1px dashed #9d671d;border-radius:50%;pointer-events:none}@media(max-width:900px){.sk-nav{gap:5px}.sk-actions{flex:1 1 auto;min-width:0}.sk-login-stack{max-width:none;width:100%}.sk-login-buttons{gap:4px}.sk-login-buttons .sk-btn,.sk-header-contact-actions a,.sk-header-contact-actions button{padding:7px 6px;font-size:10px}.sk-coin-brand{margin-left:2px}.sk-coin-brand .sk-logo{width:39px;height:39px;font-size:16px}}@media(max-width:380px){.sk-login-buttons{gap:3px}.sk-login-buttons .sk-btn,.sk-header-contact-actions a,.sk-header-contact-actions button{padding:6px 4px;font-size:9px}.sk-coin-brand .sk-logo{width:34px;height:34px;font-size:14px;border-width:2px}}
+/* Header control alignment: consistent button sizing and original SK logo footprint */
+.sk-header .sk-nav{align-items:center;gap:10px}
+.sk-header .sk-actions{flex:1 1 0;min-width:0}
+.sk-header .sk-login-stack{width:100%;min-width:0}
+.sk-header .sk-login-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:6px;width:100%;min-width:0}
+.sk-header .sk-header-contact-actions{display:contents}
+.sk-header .sk-login-buttons>.sk-btn,
+.sk-header .sk-login-buttons>.sk-header-contact-actions a,
+.sk-header .sk-login-buttons>.sk-header-contact-actions button,
+.sk-header .sk-header-contact-actions a,
+.sk-header .sk-header-contact-actions button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:40px;min-height:40px;max-height:40px;padding:5px 6px;border-radius:9px;font-size:11px;font-weight:800;line-height:1.1;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.sk-header .sk-coin-brand{flex:0 0 46px;width:46px;height:46px;margin-left:2px;display:flex;align-items:center;justify-content:center}
+.sk-header .sk-coin-brand .sk-logo{box-sizing:border-box;width:46px;height:46px;min-width:46px;min-height:46px;font-size:18px;border-radius:50%;border-width:3px}
+.sk-header .sk-coin-brand .sk-logo:after{inset:4px}
+@media(max-width:900px){
+ .sk-header .sk-nav{width:96%;gap:5px;min-height:66px}
+ .sk-header .sk-actions{flex:0 0 calc(100% - 94px);width:calc(100% - 94px);max-width:none}
+ .sk-header .sk-login-buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .sk-header .sk-login-buttons>.sk-btn,
+ .sk-header .sk-header-contact-actions a,
+ .sk-header .sk-header-contact-actions button{height:38px;min-height:38px;max-height:38px;padding:4px 5px;font-size:10px;line-height:1.05}
+ .sk-header .sk-menu{flex:0 0 38px;width:38px;height:38px;margin:0;border-radius:10px}
+ .sk-header .sk-coin-brand{flex-basis:41px;width:41px;height:41px;margin-left:0}
+ .sk-header .sk-coin-brand .sk-logo{width:41px;height:41px;min-width:41px;min-height:41px;font-size:16px}
+}
+@media(max-width:380px){
+ .sk-header .sk-nav{width:98%;gap:3px}
+ .sk-header .sk-actions{flex-basis:calc(100% - 86px);width:calc(100% - 86px)}
+ .sk-header .sk-login-buttons{gap:4px}
+ .sk-header .sk-login-buttons>.sk-btn,
+ .sk-header .sk-header-contact-actions a,
+ .sk-header .sk-header-contact-actions button{height:36px;min-height:36px;max-height:36px;padding:3px 3px;font-size:9px}
+ .sk-header .sk-menu{flex-basis:36px;width:36px;height:36px}
+ .sk-header .sk-coin-brand,.sk-header .sk-coin-brand .sk-logo{flex-basis:39px;width:39px;height:39px;min-width:39px;min-height:39px}
+}
+</style>
 <link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"></head>
 <body>
 <div class="sk-coin-rate-banner" style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
