@@ -312,6 +312,14 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 </section>
 
 <section id="customers" class="section">
+ <div class="card" style="border:2px solid #e8b94e;background:linear-gradient(145deg,#fffdf4,#f4fff8)">
+  <h3>🎁 Customer Referral ID Requests</h3>
+  <p class="small">Customer Login के Chat Box से भेजी गई नई ID Requests यहाँ दिखेंगी। Request चुनकर Customer का Login ID बनाएँ।</p>
+  <button type="button" onclick="loadCustomerIdRequests()">↻ Refresh Requests</button>
+  <div id="customerIdRequestRows" class="list" style="margin-top:10px">Requests लोड हो रही हैं...</div>
+  <input id="loginCustomerChatThreadId" type="hidden">
+  <p id="customerIdRequestSelected" class="small" aria-live="polite"></p>
+ </div>
  <div class="card" style="border:1px solid #43c9e9">
   <h3>🔐 नया Customer Login ID–Password बनाएँ</h3>
   <p class="small">Customer का नाम और मोबाइल भरें। Password आप स्वयं लिख सकते हैं या Generate कर सकते हैं। खाता बनते ही Login ID दिखाई जाएगी।</p>
@@ -804,6 +812,33 @@ function customerWhatsAppLink(mobile,text){
  if(!/^[6-9]\d{9}$/.test(phone))return '';
  return 'https://wa.me/91'+phone+'?text='+encodeURIComponent(text);
 }
+let customerIdRequestRows=[];
+async function loadCustomerIdRequests(){
+ const host=el('customerIdRequestRows');if(!host||!currentUser)return;
+ const {data,error}=await db.from('customer_chat_threads')
+  .select('id,customer_name,customer_mobile,referred_customer_name,referred_customer_mobile,created_customer_user_id,status,created_at')
+  .eq('assigned_staff_id',currentUser.id).not('referred_customer_name','is',null)
+  .is('created_customer_user_id',null).eq('status','Open')
+  .order('last_message_at',{ascending:false}).limit(100);
+ if(error){host.textContent='Requests लोड नहीं हुईं: '+error.message;return;}
+ customerIdRequestRows=data||[];host.innerHTML='';
+ if(!customerIdRequestRows.length){host.textContent='अभी कोई नई Customer ID Request नहीं है।';return;}
+ customerIdRequestRows.forEach(row=>{
+  const box=document.createElement('div');box.className='item';
+  const title=document.createElement('b');title.textContent=row.referred_customer_name+' · '+row.referred_customer_mobile;
+  const detail=document.createElement('small');detail.style.display='block';detail.textContent='Request भेजने वाले: '+row.customer_name+' · '+row.customer_mobile;
+  const pick=document.createElement('button');pick.type='button';pick.textContent='इस Request से ID बनाएँ';pick.style.marginTop='8px';
+  pick.onclick=()=>selectCustomerIdRequest(row.id);box.append(title,detail,pick);host.append(box);
+ });
+}
+function selectCustomerIdRequest(id){
+ const row=customerIdRequestRows.find(x=>x.id===id);if(!row)return;
+ el('loginCustomerName').value=row.referred_customer_name;
+ el('loginCustomerMobile').value=row.referred_customer_mobile;
+ el('loginCustomerChatThreadId').value=row.id;
+ el('customerIdRequestSelected').textContent='चयनित Request: '+row.referred_customer_name+' | Referrer: '+row.customer_name+' ('+row.customer_mobile+'). नया Account बनने और पहली Login पर Referrer को ₹20 Bonus Coins मिलेंगे।';
+ el('loginCustomerName').scrollIntoView({behavior:'smooth',block:'center'});
+}
 async function createCustomerLogin(){
  const name=val('loginCustomerName').trim(),mobile=val('loginCustomerMobile').replace(/\D/g,''),password=val('loginCustomerPassword');
  if(name.length<2){setCustomerAccountMessage('customerLoginCreateMessage','Customer का पूरा नाम भरें।',true);return;}
@@ -812,17 +847,20 @@ async function createCustomerLogin(){
  const button=el('createCustomerLoginBtn');button.disabled=true;
  setCustomerAccountMessage('customerLoginCreateMessage','Customer Account बनाया जा रहा है...');
  try{
-  const {data,error}=await db.functions.invoke('staff-customer-accounts',{body:{action:'create',full_name:name,mobile,password}});
+  const chatThreadId=val('loginCustomerChatThreadId');
+  const {data,error}=await db.functions.invoke('staff-customer-accounts',{body:{action:'create',full_name:name,mobile,password,...(chatThreadId?{chat_thread_id:chatThreadId}:{})}});
   if(error)throw error;
   if(!data?.success)throw new Error(data?.error||'Customer Account नहीं बना।');
   const result=el('customerLoginCreated');result.hidden=false;
-  result.textContent='Customer: '+data.full_name+'\nLogin ID: '+data.login_id+'\nPassword: '+password+'\nमोबाइल: '+mobile+(data.reused_existing_account?'\nमौजूदा Customer Account अपडेट किया गया।':'\nनया Customer Account बनाया गया।');
+  result.textContent='Customer: '+data.full_name+'\nLogin ID: '+data.login_id+'\nPassword: '+password+'\nमोबाइल: '+mobile+(data.reused_existing_account?'\nमौजूदा Customer Account अपडेट किया गया।':'\nनया Customer Account बनाया गया।')+(data.referral_message?'\n'+data.referral_message:'');
   const message='नमस्ते '+data.full_name+' जी, आपका SK Digital Cyber Cafe Customer Account बन गया है।\nLogin ID: '+data.login_id+'\nPassword: '+password+'\nLogin: '+location.origin+'/customer-account.html\nकृपया Login के बाद अपना Password सुरक्षित रखें।';
   const link=customerWhatsAppLink(mobile,message);
   const send=document.createElement('a');send.href=link;send.target='_blank';send.rel='noopener';send.textContent='WhatsApp पर Login Details भेजें';send.style.cssText='display:inline-block;margin-top:10px;padding:10px 14px;border-radius:9px;background:#16834b;color:#fff;font-weight:bold;text-decoration:none';
   result.append(document.createElement('br'),send);
   setCustomerAccountMessage('customerLoginCreateMessage','Customer ID–Password सफलतापूर्वक बन गए। अब WhatsApp बटन दबाकर भेजें।');
   ['loginCustomerName','loginCustomerMobile','loginCustomerPassword'].forEach(id=>el(id).value='');
+  el('loginCustomerChatThreadId').value='';el('customerIdRequestSelected').textContent='';
+  await loadCustomerIdRequests();
  }catch(error){setCustomerAccountMessage('customerLoginCreateMessage',error.message||'Account नहीं बना।',true);}
  finally{button.disabled=false;}
 }
