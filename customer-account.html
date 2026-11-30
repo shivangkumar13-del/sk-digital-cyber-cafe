@@ -40,17 +40,19 @@ body{background:#eaf1fb!important;color:#172b4d}
 <header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="customer.html">Apply / Track</a><a href="index.html">Home</a></div></header>
 <section class="hero"><h1>आपका अपना Customer Dashboard</h1><p>अपना आवेदन, दस्तावेज, परिवार के सदस्य, Referral Code और Coins एक ही जगह देखें। नया अकाउंट बनाने के बाद भी पुराना Secure Tracking Token सिस्टम चलता रहेगा।</p></section>
 <div id="authArea" class="grid">
-<section class="card"><div class="tabs"><button id="loginTab" class="active" type="button" onclick="setMode('login')">Login</button><button id="signupTab" class="secondary" type="button" onclick="setMode('signup')">नया Registration</button></div>
+<section class="card">
+<h2>Customer Login</h2>
 <div id="authMessage" class="msg"></div>
-<div id="nameField" class="field hidden"><label>पूरा नाम</label><input id="fullName" maxlength="100" placeholder="आपका नाम"></div>
-<div id="mobileField" class="field hidden"><label>मोबाइल नंबर</label><input id="mobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल"></div>
-<div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="आपका Email"></div>
-<div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="कम से कम 8 अक्षर"></div>
-<div id="refField" class="field hidden"><label>Referral Code (वैकल्पिक)</label><input id="referralInput" maxlength="24" placeholder="दोस्त का Referral Code"></div>
+<div class="field"><label>Customer Login ID / पुराना Email</label><input id="customerLoginId" type="text" autocomplete="username" placeholder="जैसे SKCXXXXXXXX"></div>
+<div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="अपना Password"></div>
 <button id="authButton" type="button" onclick="submitAuth()">Login करें</button>
-<button type="button" class="secondary" style="margin-top:10px;width:100%" onclick="fillCustomerDemo()">Demo Customer Login भरें</button>
-<p class="note">Registration के बाद आपके Email पर verification OTP भेजा जाएगा। Email template में Supabase OTP token सेट होना जरूरी है।</p>
-<div id="otpArea" class="hidden"><div class="field"><label>Email OTP</label><input id="otp" inputmode="numeric" maxlength="8" placeholder="Email पर आया OTP"></div><button type="button" onclick="verifyEmailOtp()">OTP Verify करें</button> <button class="secondary" type="button" onclick="resendEmailOtp()">OTP दोबारा भेजें</button></div>
+<p class="note">Customer की Login ID और Password SK Digital Cyber Cafe Staff द्वारा बनाए जाते हैं। नया Registration या Email OTP जरूरी नहीं है।</p>
+<div class="item" style="margin-top:14px">
+ <b>Login ID / Password नहीं मिला या भूल गए?</b>
+ <p class="note">नीचे दिए गए WhatsApp सहायता नंबर पर संदेश भेजें। Staff आपकी पहचान जाँचकर Login Details बनाएगा या Password Reset करेगा।</p>
+ <a id="customerLoginHelpLink" class="btn" href="#" target="_blank" rel="noopener" style="display:inline-block">WhatsApp से सहायता लें</a>
+ <p id="customerLoginHelpText" class="note" aria-live="polite">WhatsApp सहायता नंबर लोड हो रहा है...</p>
+</div>
 </section>
 <section class="card"><h2>Customer Account के फायदे</h2><div class="list">
 <div class="item">📄 <b>Application History</b><br><small>अपने सभी आवेदन और उनकी स्थिति देखें</small></div>
@@ -137,53 +139,44 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let mode='login', currentUser=null, profile=null;
 const el=id=>document.getElementById(id);
 function message(id,text,type='info'){const x=el(id);x.textContent=text;x.className='msg show '+type}
-function setMode(next){mode=next;el('loginTab').classList.toggle('active',mode==='login');el('signupTab').classList.toggle('active',mode==='signup');el('signupTab').classList.toggle('secondary',mode!=='signup');el('loginTab').classList.toggle('secondary',mode!=='login');el('nameField').classList.toggle('hidden',mode!=='signup');el('mobileField').classList.toggle('hidden',mode!=='signup');el('refField').classList.toggle('hidden',mode!=='signup');el('authButton').textContent=mode==='signup'?'Registration करें':'Login करें';el('otpArea').classList.add('hidden');}
+async function loadCustomerLoginWhatsApp(){
+ try{
+  const {data,error}=await db.from('site_settings').select('setting_value').eq('setting_key','customer_login_whatsapp').maybeSingle();
+  if(error)throw error;
+  let raw=data?.setting_value;
+  if(raw&&typeof raw==='object'&&raw.value!=null)raw=raw.value;
+  let number=String(raw||'').replace(/\D/g,'');
+  if(number.length===10)number='91'+number;
+  if(!/^91[6-9]\d{9}$/.test(number)){
+   el('customerLoginHelpLink').classList.add('hidden');
+   el('customerLoginHelpText').textContent='WhatsApp सहायता नंबर अभी Admin द्वारा सेट नहीं किया गया है।';
+   return;
+  }
+  const messageText='नमस्ते, मुझे SK Digital Cyber Cafe Customer Login ID और Password बनवाना है / Password भूल गया हूँ। कृपया सहायता करें।';
+  el('customerLoginHelpLink').href='https://wa.me/'+number+'?text='+encodeURIComponent(messageText);
+  el('customerLoginHelpLink').classList.remove('hidden');
+  el('customerLoginHelpText').textContent='WhatsApp: +'+number;
+ }catch(error){
+  el('customerLoginHelpText').textContent='WhatsApp नंबर लोड नहीं हुआ। कृपया बाद में प्रयास करें।';
+ }
+}
+loadCustomerLoginWhatsApp();
+
 async function submitAuth(){
- const email=el('email').value.trim().toLowerCase(),password=el('password').value;
- if(!email||!password){message('authMessage','Email और Password भरें।','error');return}
+ const loginValue=el('customerLoginId').value.trim(),password=el('password').value;
+ if(!loginValue||!password){message('authMessage','Customer Login ID और Password भरें।','error');return;}
  el('authButton').disabled=true;
  try{
-  if(mode==='signup'){
-   const full_name=el('fullName').value.trim(),mobile=el('mobile').value.trim();
-   if(full_name.length<2){throw new Error('पूरा नाम भरें।')}
-   if(!/^[6-9][0-9]{9}$/.test(mobile)){throw new Error('सही 10 अंकों का मोबाइल नंबर भरें।')}
-   if(password.length<8){throw new Error('Password कम से कम 8 अक्षर का रखें।')}
-   const referralCode=el('referralInput').value.trim().toUpperCase();
-   if(referralCode)sessionStorage.setItem('skdc_pending_referral',referralCode);
-   const {data,error}=await db.auth.signUp({email,password,options:{data:{account_type:'customer',full_name,mobile},emailRedirectTo:location.origin+'/customer-account.html'}});
-   if(error)throw error;
-   if(data.session){currentUser=data.user;await afterLogin();return}
-   message('authMessage','Registration शुरू हो गया। Email पर आया OTP डालकर Verify करें।','ok');
-   el('otpArea').classList.remove('hidden');
-   sessionStorage.setItem('skdc_pending_email',email);
-  }else{
-   const {data,error}=await db.auth.signInWithPassword({email,password});
-   if(error)throw error;
-   currentUser=data.user;await afterLogin();
-  }
- }catch(e){message('authMessage',e.message||'कुछ गलत हुआ।','error')}
- finally{el('authButton').disabled=false}
-}
-function fillCustomerDemo(){
- setMode('login');
- el('email').value='customer.demo@skdigital.test';
- el('password').value='12345678';
- message('authMessage','Demo Customer Login details भर दिए गए हैं।','ok');
-}
-async function resendEmailOtp(){
- const email=(sessionStorage.getItem('skdc_pending_email')||el('email').value).trim().toLowerCase();
- if(!email){message('authMessage','पहले Registration वाला Email भरें।','error');return}
- const {error}=await db.auth.resend({type:'signup',email});
- if(error){message('authMessage','OTP दोबारा नहीं भेजा गया: '+error.message,'error');return}
- message('authMessage','यदि Email Confirmation बाकी है, तो नया OTP भेजने का अनुरोध स्वीकार हुआ। Inbox/Spam जाँचें।','ok');
- el('otpArea').classList.remove('hidden');
+  const loginId=loginValue.toUpperCase();
+  const email=/^SKC[A-Z2-9]{8}$/.test(loginId)?loginId.toLowerCase()+'@skdigital.test':loginValue.toLowerCase();
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw new Error('Login ID या Password सही नहीं है।');
+  currentUser=data.user;
+  await afterLogin();
+ }catch(error){message('authMessage',error.message||'Login नहीं हुआ।','error');}
+ finally{el('authButton').disabled=false;}
 }
 
-async function verifyEmailOtp(){
- const email=sessionStorage.getItem('skdc_pending_email')||el('email').value.trim().toLowerCase(),token=el('otp').value.trim();
- if(!token){message('authMessage','Email OTP भरें।','error');return}
- try{const {data,error}=await db.auth.verifyOtp({email,token,type:'signup'});if(error)throw error;sessionStorage.removeItem('skdc_pending_email');currentUser=data.user;await afterLogin()}catch(e){message('authMessage',e.message||'OTP Verify नहीं हुआ।','error')}
-}
 function setupCustomerPages(){
  const dash=el('dashboard');if(dash.dataset.pagesReady==='1')return;dash.dataset.pagesReady='1';
  const summary=dash.firstElementChild;
@@ -226,7 +219,7 @@ function setupCustomerPages(){
 async function afterLogin(){
  if(!currentUser){const {data}=await db.auth.getUser();currentUser=data.user}
  if(!currentUser)return;
- const {data,error}=await db.from('customer_profiles').select('user_id,customer_number,full_name,mobile,referral_code,referred_by_user_id').eq('user_id',currentUser.id).single();
+ const {data,error}=await db.from('customer_profiles').select('user_id,customer_number,customer_login_id,full_name,mobile,referral_code,referred_by_user_id').eq('user_id',currentUser.id).single();
  if(error)throw new Error('Customer Profile नहीं मिला। कृपया थोड़ी देर बाद दोबारा Login करें।');
  profile=data;
  el('authArea').classList.add('hidden');el('dashboard').classList.remove('hidden');setupCustomerPages();
