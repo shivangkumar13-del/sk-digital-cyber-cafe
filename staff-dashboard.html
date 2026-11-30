@@ -214,6 +214,75 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 }
 @keyframes skGlowIn{from{opacity:.4;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 
+
+/* 2026-11-30 Staff dashboard: clean premium light workspace */
+.sk-staff-page{
+ background:linear-gradient(145deg,#f4f7fc 0%,#edf3fb 55%,#f8fbff 100%)!important;
+ color:#20324d!important;
+}
+.sk-staff-page:before,.sk-staff-page:after{display:none!important}
+.sk-staff-page .sk-app-header{
+ background:linear-gradient(115deg,#12346b 0%,#1556a8 58%,#287fc2 100%)!important;
+ border:0!important;box-shadow:0 8px 28px #173c8b22!important;
+}
+.sk-staff-page .sk-app-header h2{text-shadow:none!important;letter-spacing:.5px}
+.sk-staff-page main{max-width:1240px;padding-left:16px;padding-right:16px}
+.sk-staff-page .card{
+ color:#20324d!important;background:#fff!important;border:1px solid #e2eaf5!important;
+ border-radius:16px!important;box-shadow:0 5px 18px #1c3c6810!important;transform:none!important;
+}
+.sk-staff-page .card:hover{transform:translateY(-1px)!important;box-shadow:0 9px 24px #1c3c6817!important}
+.sk-staff-page h3{color:#174b91!important;text-shadow:none!important}
+.sk-staff-page .stat{
+ background:linear-gradient(145deg,#fff,#f3f7ff)!important;border:1px solid #dce7f6!important;
+ box-shadow:0 4px 12px #1b4b8410!important;min-height:98px;
+}
+.sk-staff-page .stat span{color:#60718a!important}
+.sk-staff-page .stat strong{color:#1556a8!important;text-shadow:none!important}
+.sk-staff-page .tabs{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+ position:sticky;top:8px;z-index:20;padding:12px!important;
+ background:#ffffffed!important;border:1px solid #dce6f3!important;border-radius:16px!important;
+ box-shadow:0 8px 24px #1c3c6812!important;backdrop-filter:blur(12px);
+}
+.sk-staff-page .nav-group{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;min-width:0}
+.sk-staff-page .nav-group-title{flex:0 0 100%;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#71819a;padding:2px 4px 4px}
+.sk-staff-page .tabs button{
+ flex:1 1 auto;min-width:0;min-height:40px;padding:9px 10px;margin:0;
+ color:#294568!important;background:#f0f5fc!important;border:1px solid #e0e9f5!important;
+ border-radius:10px!important;box-shadow:none!important;font-weight:700;font-size:13px;
+}
+.sk-staff-page .tabs button.active{
+ color:#fff!important;background:linear-gradient(135deg,#174b91,#2878c2)!important;
+ border-color:#2878c2!important;box-shadow:0 4px 10px #1c5ca52b!important;
+}
+.sk-staff-page input,.sk-staff-page select,.sk-staff-page textarea{
+ color:#20324d!important;background:#fbfdff!important;border:1px solid #d7e1ee!important;
+}
+.sk-staff-page input::placeholder,.sk-staff-page textarea::placeholder{color:#8a98aa!important}
+.sk-staff-page button:not(.logout){
+ color:#fff!important;background:linear-gradient(135deg,#174b91,#2878c2)!important;
+ border:1px solid #2366a8!important;border-radius:10px!important;box-shadow:0 3px 8px #1c5ca51c!important;
+}
+.sk-staff-page .item{
+ color:#20324d!important;background:#f8fbff!important;border:1px solid #e0e9f4!important;
+ box-shadow:none!important;
+}
+.sk-staff-page .item strong,.sk-staff-page .item b{color:#174b91!important}
+.sk-staff-page .small{color:#71819a!important}
+.sk-staff-page .staff-chat-window{background:#f3f7fd!important;border-color:#dce6f2!important}
+.sk-staff-page .staff-chat-bubble.theirs{background:#fff!important;color:#20324d!important;border-color:#e0e8f2!important}
+.sk-staff-page .staff-chat-bubble.mine{background:linear-gradient(135deg,#174b91,#2878c2)!important}
+.sk-staff-page .logout{background:#fff!important;color:#174b91!important;border:1px solid #dce6f2!important}
+@media(max-width:850px){.sk-staff-page .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ .sk-staff-page main{padding-left:10px;padding-right:10px}
+ .sk-staff-page .tabs{position:static;grid-template-columns:1fr;padding:10px!important}
+ .sk-staff-page .nav-group{padding-bottom:8px;border-bottom:1px solid #e8eef6}
+ .sk-staff-page .nav-group:last-child{border-bottom:0;padding-bottom:0}
+ .sk-staff-page .tabs button{flex:1 1 calc(50% - 6px);font-size:12px}
+}
+
 </style>
 <link rel="stylesheet" href="assets/site.css?v=royal-silver-20261129">
 <link rel="stylesheet" href="assets/site.css?v=20261130-panels1">
@@ -261,18 +330,24 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  </div>
 </div>
 
-<div class="tabs no-print sk-app-nav">
- <button class="active" onclick="showTab('applications',this)">आवेदन</button>
- <button onclick="showTab('assigned',this)">Admin के Assigned काम</button>
- <button onclick="showTab('notifications',this)">🔔 Notifications</button>
- <button onclick="showTab('staffChat',this)">💬 Admin Chat</button>
- <button onclick="showTab('customerSupportChat',this)">💬 Customer Chat</button>
- <button onclick="showTab('customers',this)">🔐 Customer ID / Password</button>
- <button onclick="showTab('work',this)">काम का हिसाब</button>
- <button onclick="showTab('payments',this)">भुगतान</button>
- <button onclick="showTab('staffWallet',this)">💰 मेरा Wallet</button>
- <button onclick="showTab('reports',this)">रिपोर्ट</button>
-</div>
+<nav class="tabs no-print sk-app-nav" aria-label="Staff Dashboard Navigation">
+ <div class="nav-group"><span class="nav-group-title">काम और आवेदन</span>
+  <button class="active" onclick="showTab('applications',this)">📄 आवेदन</button>
+  <button onclick="showTab('assigned',this)">📁 Admin के काम</button>
+  <button onclick="showTab('work',this)">🧾 काम का हिसाब</button>
+  <button onclick="showTab('payments',this)">💳 भुगतान</button>
+  <button onclick="showTab('reports',this)">📊 रिपोर्ट</button>
+ </div>
+ <div class="nav-group"><span class="nav-group-title">ग्राहक सेवा</span>
+  <button onclick="showTab('customers',this)">👤 Customer ID</button>
+  <button onclick="showTab('customerSupportChat',this)">💬 Customer Chat</button>
+ </div>
+ <div class="nav-group"><span class="nav-group-title">संपर्क और खाता</span>
+  <button onclick="showTab('staffChat',this)">✉️ Admin Chat</button>
+  <button onclick="showTab('notifications',this)">🔔 Notifications</button>
+  <button onclick="showTab('staffWallet',this)">🪙 मेरा Wallet</button>
+ </div>
+</nav>
 
 <section id="applications" class="section active">
  <div class="card">
