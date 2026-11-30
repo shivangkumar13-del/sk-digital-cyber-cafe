@@ -219,7 +219,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <link rel="stylesheet" href="assets/site.css?v=20261130-panels1">
 </head>
 <body class="sk-staff-page">
-
+<div style="width:100%;padding:9px 12px;text-align:center;background:#b00020;color:#fff;font-size:clamp(16px,3.4vw,23px);font-weight:900;letter-spacing:.5px">1 COIN = ₹1 (एक कॉइन = एक रुपया)</div>
 <header class="sk-app-header">
  <div>
   <h2>SK DIGITAL CYBER CAFE</h2>
@@ -399,7 +399,17 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
    <div class="stat"><span>Admin Payment</span><strong id="staffWalletAdminCredit">₹0</strong></div>
    <div class="stat"><span>कुल Withdrawal</span><strong id="staffWalletWithdrawn">₹0</strong></div>
   </div>
+  <div class="small" id="staffWalletCoinEquivalent">Coin भेजने योग्य Balance: 0 Coins</div>
   <button onclick="loadStaffWallet()">↻ Refresh Wallet</button>
+ </div>
+ <div class="card">
+  <h3>🪙 Customer को Coins भेजें</h3>
+  <p class="small">आपके Staff Wallet से Coins कटेंगे और Customer के Wallet में जुड़ेंगे। 1 Coin = ₹1। Balance से अधिक Coins नहीं भेजे जा सकते।</p>
+  <label>Customer चुनें</label><select id="staffCoinCustomer"><option value="">Customer चुनें</option></select>
+  <label>कितने Coins भेजने हैं?</label><input id="staffCoinAmount" type="number" min="1" max="1000000" step="1" placeholder="जैसे 50">
+  <label>कारण</label><input id="staffCoinReason" maxlength="200" placeholder="जैसे Customer Payment / Service Credit">
+  <button onclick="staffSendCoinsToCustomer()">Customer को Coins भेजें</button>
+  <p id="staffCoinTransferMessage" class="msg"></p>
  </div>
  <div class="card">
   <h3>🏦 पैसे निकालने की Request</h3>
@@ -1155,12 +1165,34 @@ async function loadStaffWallet(){
  }
  const rows=ledger.data||[];
  const total=(type)=>rows.filter(x=>x.transaction_type===type&&x.direction==='credit').reduce((s,x)=>s+Number(x.amount||0),0);
- el('staffWalletBalance').textContent=money(wallet.data?.balance||0);
+ const available=Number(wallet.data?.balance||0);
+ el('staffWalletBalance').textContent=money(available);
+ el('staffWalletCoinEquivalent').textContent='Coin भेजने योग्य Balance: '+Math.floor(available)+' Coins (₹'+available.toFixed(2)+')';
  el('staffWalletCommission').textContent=money(total('commission'));
  el('staffWalletAdminCredit').textContent=money(total('admin_credit'));
  el('staffWalletWithdrawn').textContent=money(rows.filter(x=>x.transaction_type==='withdrawal'&&x.direction==='debit').reduce((s,x)=>s+Number(x.amount||0),0));
  el('staffWalletTransactions').innerHTML=rows.map(x=>'<div class="item"><strong>'+safe(x.description)+'</strong><p>'+money(x.amount)+' · '+(x.direction==='credit'?'जमा':'निकासी')+' · '+new Date(x.created_at).toLocaleString('hi-IN')+'</p></div>').join('')||'अभी कोई Transaction नहीं है।';
  el('staffWalletRequests').innerHTML=(requests.data||[]).map(x=>'<div class="item"><strong>'+money(x.amount)+' · '+safe(x.status)+'</strong><p>'+new Date(x.created_at).toLocaleString('hi-IN')+' '+safe(x.transaction_reference||x.admin_note||'')+'</p></div>').join('')||'अभी कोई Withdrawal Request नहीं है।';
+ await loadStaffCoinTransferCustomers();
+}
+async function loadStaffCoinTransferCustomers(){
+ const select=el('staffCoinCustomer');if(!select)return;
+ const previous=select.value;
+ const {data,error}=await db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(1000);
+ if(error){message('staffCoinTransferMessage','Customer list लोड नहीं हुई: '+error.message);return;}
+ select.innerHTML='<option value="">Customer चुनें</option>';
+ (data||[]).forEach(c=>{const option=document.createElement('option');option.value=c.user_id;option.textContent=(c.full_name||'Customer')+' — '+(c.customer_number||c.mobile||'');select.append(option)});
+ if(previous)select.value=previous;
+}
+async function staffSendCoinsToCustomer(){
+ const customer=val('staffCoinCustomer'),amount=Number(val('staffCoinAmount')),reason=val('staffCoinReason');
+ if(!customer||!Number.isInteger(amount)||amount<1||amount>1000000||reason.trim().length<3){message('staffCoinTransferMessage','Customer, सही Coins की संख्या और कारण भरें।');return;}
+ if(!confirm('क्या Customer को '+amount+' Coins (₹'+amount+') भेजने हैं? आपके Wallet से यही Coins कटेंगे।'))return;
+ const {data,error}=await db.rpc('staff_transfer_customer_wallet_coins',{p_customer_user_id:customer,p_amount:amount,p_reason:reason.trim(),p_request_id:crypto.randomUUID()});
+ if(error){message('staffCoinTransferMessage','Coins नहीं भेजे गए: '+error.message);return;}
+ if(data?.transferred){el('staffCoinAmount').value='';el('staffCoinReason').value='';message('staffCoinTransferMessage',amount+' Coins Customer के Wallet में भेज दिए गए।','green');}
+ else message('staffCoinTransferMessage',data?.message||'यह Transfer पहले हो चुका है।');
+ await loadStaffWallet();
 }
 async function requestStaffWithdrawal(){
  const amount=Number(val('staffWithdrawAmount')),details=val('staffWithdrawDetails');

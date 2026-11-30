@@ -561,9 +561,15 @@ th {
     <p class="small">Reward तभी मिलेगा जब नया Customer अपना पहला Application जमा करे और Admin उसे Verify करे। Coins Promotional हैं; रुपये या Withdrawable Cash नहीं हैं।</p>
     <button class="green" onclick="saveReferralSettings()">Settings Save करें</button></div>
   <div class="card"><h3>🪙 Customer Coin Wallet</h3>
-<p class="small">यहाँ से केवल Free / Promotional Coins दिए जा सकते हैं। Purchased Coins सिर्फ verified payment के बाद payment workflow से credit होंगे। Coins को रुपये में बदलने या withdraw करने की सुविधा नहीं है।</p>
+<p class="small" style="color:#b00020;font-weight:800">1 COIN = ₹1 (एक कॉइन = एक रुपया)</p>
+<p class="small">Admin यहाँ से Customer को सीधे Wallet Coins दे सकता है। Purchased Coins का payment verification workflow अलग रहेगा; Referral Promotional Coins भी पहले की तरह अलग दर्ज होंगे।</p>
 <label>Customer चुनें</label><select id="coinGrantCustomer" onchange="loadSelectedCoinBalance()"><option value="">Customer चुनें</option></select>
 <div id="coinSelectedBalance" class="small" style="margin:8px 0">Customer का Wallet Balance यहाँ दिखेगा।</div>
+<label>Customer Wallet Coins (1 Coin = ₹1)</label><input id="coinWalletGrantAmount" type="number" min="1" max="1000000" step="1" placeholder="जैसे 100 Coins">
+<label>कारण</label><input id="coinWalletGrantReason" maxlength="200" placeholder="जैसे Admin Credit / Refund / Special Credit">
+<button class="green" onclick="adminGrantWalletCoins()">Customer को Wallet Coins दें</button>
+<div id="coinWalletGrantMessage" class="small" style="margin:8px 0"></div>
+<hr style="border:0;border-top:1px solid #e4eaf2;margin:14px 0">
 <label>Promotional Coins</label><input id="coinGrantAmount" type="number" min="1" max="100000" step="1" placeholder="जैसे 50">
 <label>कारण</label><input id="coinGrantReason" maxlength="200" placeholder="जैसे Festival Bonus / Service Offer">
 <button class="green" onclick="adminGrantPromotionalCoins()">Free Coins दें</button>
@@ -729,6 +735,7 @@ th {
  </div>
  <div class="card">
   <h3>Admin Credit / Debit / Salary / Bonus</h3>
+  <p class="small" style="color:#b00020;font-weight:800">Staff Wallet: 1 Coin = ₹1 — Admin यहाँ Balance में रुपये/Coins जोड़ सकता है।</p>
   <label>Staff चुनें</label><select id="staffWalletTarget"><option value="">Staff चुनें</option></select>
   <label>रकम ₹</label><input id="staffWalletAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Amount">
   <label>Action</label><select id="staffWalletDirection"><option value="credit">Credit — Salary / Bonus / Payment</option><option value="debit">Debit — Correction</option></select>
@@ -2482,9 +2489,21 @@ async function loadSelectedCoinBalance(){
  const customer=document.getElementById('coinGrantCustomer').value;
  const host=document.getElementById('coinSelectedBalance');
  if(!customer){host.textContent='Customer का Wallet Balance यहाँ दिखेगा।';return}
- const {data,error}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins').eq('customer_user_id',customer).maybeSingle();
+ const {data,error}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins,wallet_coins').eq('customer_user_id',customer).maybeSingle();
  if(error){host.textContent='Balance लोड नहीं हुआ: '+error.message;return}
- host.textContent='Purchased: '+(data?.purchased_coins??0)+' Coins  |  Free / Promotional: '+(data?.promotional_coins??0)+' Coins';
+ host.textContent='Wallet: '+(data?.wallet_coins??0)+' Coins (₹'+(data?.wallet_coins??0)+') | Purchased: '+(data?.purchased_coins??0)+' | Free / Promotional: '+(data?.promotional_coins??0);
+}
+async function adminGrantWalletCoins(){
+ const customer=document.getElementById('coinGrantCustomer').value;
+ const amount=Number(document.getElementById('coinWalletGrantAmount').value);
+ const reason=document.getElementById('coinWalletGrantReason').value.trim();
+ const host=document.getElementById('coinWalletGrantMessage');
+ if(!customer||!Number.isInteger(amount)||amount<1||amount>1000000||reason.length<3){host.textContent='Customer, 1 से 1000000 Coins और कारण सही भरें।';return}
+ if(!confirm('Customer को '+amount+' Wallet Coins (₹'+amount+') सीधे देना चाहते हैं?'))return;
+ const {data,error}=await db.rpc('admin_grant_customer_wallet_coins',{p_customer_user_id:customer,p_amount:amount,p_reason:reason,p_request_id:crypto.randomUUID()});
+ if(error){host.textContent='Coins नहीं दिए गए: '+error.message;return}
+ host.textContent=data?.credited?amount+' Wallet Coins (₹'+amount+') Customer को दे दिए गए।':'यह Coin Credit पहले हो चुका है।';
+ if(data?.credited){document.getElementById('coinWalletGrantAmount').value='';document.getElementById('coinWalletGrantReason').value='';await loadCoinAdmin();await loadSelectedCoinBalance();}
 }
 async function adminGrantPromotionalCoins(){
  const customer=document.getElementById('coinGrantCustomer').value;

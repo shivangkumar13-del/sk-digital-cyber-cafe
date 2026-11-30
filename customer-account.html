@@ -36,7 +36,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 @media(max-width:760px){.customer-layout{grid-template-columns:1fr}.customer-sidebar{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.customer-sidebar .nav-title{grid-column:1/-1}.customer-nav{font-size:12px;padding:10px 8px}.wrap{width:96%}}
 </style>
 <link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"></head>
-<body><div class="topstripe"></div><div class="wrap">
+<body><div style="width:100%;padding:9px 12px;text-align:center;background:#b00020;color:#fff;font-size:clamp(16px,3.4vw,23px);font-weight:900;letter-spacing:.5px">1 COIN = ₹1 (एक कॉइन = एक रुपया)</div><div class="topstripe"></div><div class="wrap">
 <header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="customer.html">Apply / Track</a><a href="index.html">Home</a></div></header>
 <section class="hero"><h1>आपका अपना Customer Dashboard</h1><p>अपना आवेदन, दस्तावेज, परिवार के सदस्य, Referral Code और Coins एक ही जगह देखें। नया अकाउंट बनाने के बाद भी पुराना Secure Tracking Token सिस्टम चलता रहेगा।</p></section>
 <div id="authArea" class="grid">
@@ -72,7 +72,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 </div>
 <section id="dashboard" class="hidden">
 <div class="card"><div class="dash-head"><div><h2 id="welcome">नमस्ते!</h2><p class="note" id="customerNumber">Customer ID: —</p></div><button class="secondary" onclick="signOut()">Logout</button></div>
-<div class="stats"><div class="stat"><span>Purchased Coins</span><b id="purchasedCoins">0</b></div><div class="stat"><span>Free / Promotional Coins</span><b id="promoCoins">0</b></div><div class="stat"><span>Total Applications</span><b id="appCount">0</b></div></div>
+<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="stat"><span>Wallet Coins (1 Coin = ₹1)</span><b id="walletCoins">0</b></div><div class="stat"><span>Purchased Coins</span><b id="purchasedCoins">0</b></div><div class="stat"><span>Free / Promotional Coins</span><b id="promoCoins">0</b></div><div class="stat"><span>Total Applications</span><b id="appCount">0</b></div></div>
 </div>
 <section class="card" id="cashWalletCard">
 <h2>💰 रुपये वाला Wallet</h2>
@@ -321,7 +321,7 @@ async function loadCoinHistory(){
  if(!data?.length){host.textContent='अभी कोई Coin Transaction नहीं है।';return}
  data.forEach(row=>{
   const item=document.createElement('div');item.className='item';
-  const title=document.createElement('b');title.textContent=(row.coin_type==='purchased'?'Purchased':'Free / Promotional')+' Coins: '+(row.amount>0?'+':'')+row.amount;
+  const coinLabel=row.coin_type==='wallet'?'Wallet':(row.coin_type==='purchased'?'Purchased':'Free / Promotional');const title=document.createElement('b');title.textContent=coinLabel+' Coins: '+(row.amount>0?'+':'')+row.amount+' (₹'+Math.abs(Number(row.amount))+')';
   const reason=document.createElement('div');reason.textContent=row.reason;
   const meta=document.createElement('small');meta.textContent=new Date(row.created_at).toLocaleString('hi-IN');
   item.append(title,document.createElement('br'),reason,document.createElement('br'),meta);host.append(item);
@@ -329,8 +329,8 @@ async function loadCoinHistory(){
 }
 
 async function loadBalances(){
- const {data}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins').eq('customer_user_id',currentUser.id).maybeSingle();
- el('purchasedCoins').textContent=data?.purchased_coins??0;el('promoCoins').textContent=data?.promotional_coins??0;
+ const {data}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins,wallet_coins').eq('customer_user_id',currentUser.id).maybeSingle();
+ el('purchasedCoins').textContent=data?.purchased_coins??0;el('promoCoins').textContent=data?.promotional_coins??0;el('walletCoins').textContent=data?.wallet_coins??0;
 }
 
 
