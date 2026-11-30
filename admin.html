@@ -2350,7 +2350,7 @@ async function saveSiteSettings() {
   const values = [
     ['shop_name', document.getElementById('settingShopName').value.trim()],
     ['mobile', document.getElementById('settingMobile').value.trim()],
-    ['customer_login_whatsapp', document.getElementById('settingCustomerLoginWhatsApp').value.replace(/\\D/g, '')],
+    ['customer_login_whatsapp', document.getElementById('settingCustomerLoginWhatsApp').value.replace(/[^0-9]/g, '')],
     ['address', document.getElementById('settingAddress').value.trim()]
   ].map(([setting_key, setting_value]) => ({
     setting_key,
