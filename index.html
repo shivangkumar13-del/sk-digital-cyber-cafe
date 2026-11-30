@@ -117,6 +117,30 @@
  .sk-header .sk-login-buttons>.sk-btn,.sk-header .sk-header-contact-actions a,.sk-header .sk-header-contact-actions button{height:34px;min-height:34px;max-height:34px;padding:4px 7px;font-size:9px}
 }
 
+
+/* Keep every primary header button visible; move the full navigation links into the hamburger menu */
+.sk-header .sk-nav{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important}
+.sk-header .sk-links{display:none!important}
+.sk-header .sk-links.open{display:flex!important;position:absolute!important;top:100%!important;left:4%!important;right:4%!important;z-index:10001!important;padding:15px!important;background:#fff!important;border:1px solid #dce7f6!important;border-radius:15px!important;box-shadow:0 12px 28px #345b8b22!important;flex-direction:column!important;align-items:stretch!important;gap:13px!important}
+.sk-header .sk-actions{display:flex!important;flex:1 1 0!important;width:auto!important;min-width:0!important}
+.sk-header .sk-login-stack{display:flex!important;flex:1 1 0!important;width:100%!important;min-width:0!important}
+.sk-header .sk-login-buttons{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important}
+.sk-header .sk-login-buttons>.sk-btn,.sk-header .sk-header-contact-actions a,.sk-header .sk-header-contact-actions button{display:flex!important;flex:1 0 auto!important;min-width:max-content!important;height:40px!important;min-height:40px!important;max-height:40px!important;padding:5px 10px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:11px!important}
+.sk-header .sk-menu{display:block!important;flex:0 0 40px!important;width:40px!important;height:40px!important;margin:0!important}
+@media(max-width:900px){
+ .sk-header .sk-nav{width:98%!important;gap:5px!important;min-height:64px!important}
+ .sk-header .sk-coin-brand{flex:0 0 43px!important;width:43px!important;height:43px!important;margin:0 2px 0 0!important}
+ .sk-header .sk-coin-brand .sk-logo{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
+ .sk-header .sk-login-buttons{gap:4px!important}
+ .sk-header .sk-login-buttons>.sk-btn,.sk-header .sk-header-contact-actions a,.sk-header .sk-header-contact-actions button{flex:0 0 auto!important;height:36px!important;min-height:36px!important;max-height:36px!important;padding:4px 9px!important;font-size:10px!important}
+ .sk-header .sk-menu{flex-basis:34px!important;width:34px!important;height:34px!important}
+}
+@media(max-width:380px){
+ .sk-header .sk-coin-brand{flex-basis:39px!important;width:39px!important;height:39px!important}
+ .sk-header .sk-coin-brand .sk-logo{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
+ .sk-header .sk-login-buttons>.sk-btn,.sk-header .sk-header-contact-actions a,.sk-header .sk-header-contact-actions button{height:34px!important;min-height:34px!important;max-height:34px!important;padding:4px 7px!important;font-size:9px!important}
+}
+
 </style>
 <link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"></head>
 <body>
