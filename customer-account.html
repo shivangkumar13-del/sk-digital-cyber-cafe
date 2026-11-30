@@ -68,7 +68,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="item">🗂️ <b>Document Locker</b><br><small>अपने दस्तावेज सुरक्षित रूप से रखें और दोबारा उपयोग करें</small></div>
 <div class="item">👨‍👩‍👧 <b>Family Profiles</b><br><small>परिवार के सदस्यों के अलग-अलग प्रोफाइल</small></div>
 <div class="item">🎁 <b>Referral Rewards</b><br><small>अपना कोड साझा करें और योग्य Referral पर Promotional Coins पाएँ</small></div>
-</div><p class="note">Purchased Coins और Free/Promotional Coins का हिसाब अलग रहेगा। Coins अपने आप रुपये या cash withdrawal नहीं बनते।</p></section>
+</div><p class="note">Wallet Coins, Purchased Coins और Free / Promotional Coins का हिसाब अलग रहेगा। हर Coin का मूल्य ₹1 है।</p></section>
 </div>
 <section id="dashboard" class="hidden">
 <div class="card"><div class="dash-head"><div><h2 id="welcome">नमस्ते!</h2><p class="note" id="customerNumber">Customer ID: —</p></div><button class="secondary" onclick="signOut()">Logout</button></div>
@@ -88,15 +88,15 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="grid" style="margin-top:16px">
 <section class="card">
 <h2>🪙 Coin Transaction History</h2>
-<p class="note">हर Credit और Debit का पूरा रिकॉर्ड। Purchased Coins और Free / Promotional Coins अलग दिखेंगे। Coins नकद या बैंक बैलेंस नहीं हैं।</p>
+<p class="note">हर Credit और Debit का पूरा रिकॉर्ड। 1 Coin = ₹1। Wallet, Purchased और Free / Promotional Coins अलग दिखेंगे।</p>
 <div id="coinHistoryList" class="list">लोड हो रहा है...</div>
 </section>
 <section class="card">
 <h2>💳 Purchased Coins खरीदें</h2>
-<p class="note">Admin द्वारा सेट किए गए UPI/Bank विवरण पर भुगतान करें। फिर UTR/Transaction ID जमा करें। Admin अपने बैंक/UPI रिकॉर्ड में भुगतान मिलाने के बाद ही Purchased Coins जारी करेगा। Screenshot अकेले भुगतान का प्रमाण नहीं है। Coins की अंतिम संख्या Admin भुगतान देखकर Confirm करेगा।</p>
+<p class="note">Admin द्वारा सेट किए गए UPI/Bank विवरण पर भुगतान करें। 1 Coin = ₹1, इसलिए पूरे रुपये में जितना भुगतान करेंगे उतने ही Coins माँगे जाएँगे। UTR/Transaction ID जमा करें; बैंक/UPI में भुगतान सत्यापित होने के बाद ही Coins जारी होंगे। Screenshot अकेले भुगतान का प्रमाण नहीं है।</p>
 <div id="coinPaymentDestination" class="list">Payment Details लोड हो रहे हैं...</div>
-<div class="field"><label>आपने कितना भुगतान किया? (₹)</label><input id="coinPurchaseAmount" type="number" min="1" max="1000000" step="0.01" placeholder="जैसे 100"></div>
-<div class="field"><label>कितने Coins चाहिए?</label><input id="coinPurchaseRequestedCoins" type="number" min="1" max="1000000" step="1" placeholder="जैसे 100"></div>
+<div class="field"><label>आपने कितना भुगतान किया? (₹)</label><input id="coinPurchaseAmount" type="number" min="1" max="1000000" step="1" placeholder="जैसे 100" oninput="document.getElementById('coinPurchaseRequestedCoins').value=this.value"></div>
+<div class="field"><label>कितने Coins चाहिए? (₹1 = 1 Coin)</label><input id="coinPurchaseRequestedCoins" type="number" min="1" max="1000000" step="1" placeholder="भुगतान राशि के बराबर" readonly></div>
 <div class="field"><label>UPI UTR / Transaction ID</label><input id="coinPurchaseUtr" maxlength="100" placeholder="Payment के बाद मिला UTR / Ref No."></div>
 <div class="field"><label>नोट (वैकल्पिक)</label><textarea id="coinPurchaseNote" maxlength="500" placeholder="यदि कोई जानकारी देनी हो"></textarea></div>
 <button id="coinPurchaseSubmitBtn" disabled onclick="submitCoinPurchaseRequest()">Payment Verification Request भेजें</button>
@@ -287,8 +287,8 @@ async function loadCoinPurchasePaymentDetails(){
 async function submitCoinPurchaseRequest(){
  const amount=Number(el('coinPurchaseAmount').value),coins=Number(el('coinPurchaseRequestedCoins').value);
  const utr=el('coinPurchaseUtr').value.trim(),note=el('coinPurchaseNote').value.trim();
- if(!Number.isFinite(amount)||amount<1||amount>1000000||!Number.isInteger(coins)||coins<1||coins>1000000||utr.length<6||utr.length>100){
-  message('coinPurchaseMessage','सही भुगतान राशि, Coins की संख्या और UTR/Transaction ID भरें।','error');return;
+ if(!Number.isInteger(amount)||amount<1||amount>1000000||!Number.isInteger(coins)||coins!==amount||utr.length<6||utr.length>100){
+  message('coinPurchaseMessage','1 Coin = ₹1 के अनुसार सही पूरी भुगतान राशि, बराबर Coins और UTR/Transaction ID भरें।','error');return;
  }
  if(!confirm('क्या आपने ₹'+amount.toFixed(2)+' का भुगतान किया है और UTR सही है?'))return;
  const {error}=await db.from('customer_coin_purchase_requests').insert({customer_user_id:currentUser.id,amount_inr:amount,requested_coins:coins,utr,customer_note:note||null});

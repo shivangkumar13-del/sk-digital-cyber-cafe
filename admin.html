@@ -737,7 +737,7 @@ th {
   <h3>Admin Credit / Debit / Salary / Bonus</h3>
   <p class="small" style="color:#b00020;font-weight:800">Staff Wallet: 1 Coin = ₹1 — Admin यहाँ Balance में रुपये/Coins जोड़ सकता है।</p>
   <label>Staff चुनें</label><select id="staffWalletTarget"><option value="">Staff चुनें</option></select>
-  <label>रकम ₹</label><input id="staffWalletAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Amount">
+  <label>रकम ₹ (1₹ = 1 Coin भेजने की क्षमता)</label><input id="staffWalletAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Amount">
   <label>Action</label><select id="staffWalletDirection"><option value="credit">Credit — Salary / Bonus / Payment</option><option value="debit">Debit — Correction</option></select>
   <label>कारण</label><input id="staffWalletDescription" maxlength="200" placeholder="जैसे Monthly Salary / Incentive / Advance">
   <button class="green" onclick="adminAdjustStaffWallet()">Wallet Update करें</button><p id="staffWalletAdminMessage" class="small"></p>
@@ -2451,8 +2451,8 @@ async function loadCoinPurchaseRequests(){
 async function approveCoinPurchase(id,amount,requestedCoins){
  const verifiedAmount=Number(prompt('Bank/UPI statement में मिला exact amount (₹) दर्ज करें:',amount));
  if(!Number.isFinite(verifiedAmount)||verifiedAmount<=0){alert('सही verified amount दर्ज नहीं किया।');return}
- const approvedCoins=Number(prompt('Verify किए गए भुगतान पर कितने Purchased Coins जारी करने हैं?',requestedCoins));
- if(!Number.isInteger(approvedCoins)||approvedCoins<1||approvedCoins>1000000){alert('Coins की संख्या सही नहीं है।');return}
+ const approvedCoins=Number(prompt('1 Coin = ₹1। Verified पूरे रुपये के बराबर Coins जारी करें:',verifiedAmount));
+ if(!Number.isInteger(approvedCoins)||approvedCoins<1||approvedCoins>1000000||approvedCoins!==verifiedAmount){alert('1 Coin = ₹1 है। Approved Coins verified payment के पूरे रुपये के बराबर होने चाहिए।');return}
  const note=prompt('Admin Note (वैकल्पिक):','')||null;
  if(!confirm('क्या आपने अपने Bank/UPI record में भुगतान verify कर लिया है? ₹'+verifiedAmount+' के बदले '+approvedCoins+' Purchased Coins जारी होंगे।'))return;
  const {data,error}=await db.rpc('admin_approve_customer_coin_purchase',{p_request_id:id,p_verified_amount_inr:verifiedAmount,p_approved_coins:approvedCoins,p_admin_note:note});
