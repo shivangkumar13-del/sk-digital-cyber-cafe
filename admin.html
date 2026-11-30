@@ -469,15 +469,21 @@ th {
 
 <!-- STAFF SECTION -->
 <section id="staff" class="section">
-  <div class="sk-page-intro"><div><span class="sk-eyebrow">TEAM & ACCESS</span><h2>Staff Management</h2><p class="small">नई Registration Requests की जाँच और Staff Accounts प्रबंधित करें।</p></div></div>
+  <div class="sk-page-intro"><div><span class="sk-eyebrow">TEAM & ACCESS</span><h2>Staff Management</h2><p class="small">Staff ID और Password केवल Admin बनाएगा और Staff को WhatsApp से भेजेगा।</p></div></div>
 
-  <div class="card">
-    <h3>➕ Create Staff Login — Admin Control</h3>
-    <p class="small">Staff Registration का लिंक साझा करें। Staff की Request आने पर Admin यहाँ से Approve करेगा। Login ID registered email होगी और Staff secure invitation link से अपना Password बनाएगा। Password कभी खुले रूप में Dashboard में नहीं दिखेगा।</p>
-    <p><a href="staff-register.html" target="_blank" rel="noopener">Staff Registration खोलें ↗</a></p>
-    <h3>Staff Requests</h3>
-    <button onclick="loadStaffRequests()">Refresh Requests</button>
-    <div id="staffRequestRows">Loading...</div>
+  <div class="card" id="createStaffAccountCard">
+    <h3>➕ नया Staff ID और Password बनाएँ</h3>
+    <p class="small">सभी जानकारी Admin भरेगा। फोटो Staff Profile में सुरक्षित रहेगी। ID और Password बनने के बाद WhatsApp संदेश तैयार होगा।</p>
+    <div class="form-grid">
+      <label>Staff का पूरा नाम<input id="newStaffName" type="text" maxlength="100" autocomplete="name" placeholder="पूरा नाम"></label>
+      <label>मोबाइल नंबर<input id="newStaffMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल"></label>
+      <label>Login Password<input id="newStaffPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="कम से कम 8 अक्षर"></label>
+      <label>Staff की फोटो<input id="newStaffPhoto" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewNewStaffPhoto(event)"></label>
+    </div>
+    <div id="newStaffPhotoPreview" class="small"></div>
+    <button class="green" id="createStaffAccountBtn" onclick="createStaffAccount()">Create Staff ID & Password</button>
+    <p id="createStaffStatus" class="small" role="status" aria-live="polite"></p>
+    <button class="light" id="sendStaffWhatsAppBtn" onclick="sendCreatedStaffWhatsApp()" hidden>📲 WhatsApp पर Login Details भेजें</button>
   </div>
 
   <div class="card">
@@ -933,7 +939,6 @@ function showSection(id, button) {
   if (id === 'assignments') loadAssignments();
   if (id === 'staff') {
     loadStaff();
-    loadStaffRequests();
   }
   if (id === 'customers') loadCustomers();
   if (id === 'referrals') loadReferralAdmin();
@@ -1681,7 +1686,7 @@ async function loadStaff() {
       <td>${safe(s.mobile || '-')}</td>
       <td><span class="badge">${s.active ? 'Active' : 'Inactive'}</span></td>
       <td>
-        ${s.login_email ? `<button class="light" onclick="sendStaffPasswordReset('${safe(s.login_email)}')">Reset Password</button>` : ''}
+        ${s.login_email ? `<button class="light" onclick="resetStaffPassword('${safe(s.user_id)}')">Set New Password</button>` : ''}
         <button class="orange" onclick="toggleStaff('${safe(s.user_id)}',${!!s.active})">${s.active ? 'Deactivate' : 'Activate'}</button>
       </td>
     </tr>
@@ -1690,13 +1695,17 @@ async function loadStaff() {
     allStaff.filter(s => s.active).map(s => `<option value="${safe(s.user_id)}">${safe(s.staff_name || s.staff_code || 'Staff')}</option>`).join('');
 }
 
-async function sendStaffPasswordReset(email) {
-  if (!email || !confirm('Is Staff ke registered email par secure password reset link bhejna hai?')) return;
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + '/staff.html'
-  });
-  if (error) { msg('Password reset link nahi bheja gaya: ' + error.message); return; }
-  msg('Password reset link registered email par bhej diya gaya.');
+async function resetStaffPassword(staffId) {
+  const password = prompt('Staff के लिए नया Password लिखें (कम से कम 8 अक्षर):');
+  if (password === null) return;
+  if (password.length < 8 || password.length > 72) { msg('Password 8 से 72 अक्षरों का होना चाहिए।'); return; }
+  if (!confirm('इस Staff का Password बदलना है?')) return;
+  try {
+    const { data, error } = await db.functions.invoke('admin-staff-accounts', { body: { action: 'reset', staff_user_id: staffId, password } });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || 'Password अपडेट नहीं हुआ।');
+    msg('Staff Password अपडेट हो गया। नया Password Staff को सुरक्षित तरीके से दें।');
+  } catch (error) { msg('Password अपडेट नहीं हुआ: ' + (error?.message || 'कृपया दोबारा प्रयास करें।')); }
 }
 
 async function toggleStaff(id, active) {
@@ -1713,68 +1722,73 @@ async function toggleStaff(id, active) {
   loadStaff();
 }
 
-async function loadStaffRequests() {
-  const host = document.getElementById('staffRequestRows');
+/* ADMIN-CREATED STAFF ACCOUNTS */
+let createdStaffWhatsAppDetails = null;
 
-  const { data, error } = await db.from('staff_requests')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    host.textContent = error.message;
+function previewNewStaffPhoto(event) {
+  const file = event.target.files?.[0];
+  const host = document.getElementById('newStaffPhotoPreview');
+  if (!file) { host.textContent = ''; return; }
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+    event.target.value = '';
+    host.textContent = 'JPG, PNG या WEBP फोटो 2 MB से छोटी चुनें।';
     return;
   }
-
-  window.staffRequestCache = data || [];
-  host.innerHTML = (data || []).map(r => `
-    <div class="item sk-staff-request" data-staff-request="${safe(r.id)}">
-      <div class="sk-request-head"><b>${safe(r.full_name || 'Staff Request')}</b><span class="badge">${safe(r.status || 'Pending')}</span></div>
-      <p class="small"><b>मोबाइल:</b> ${safe(r.mobile || '-')} · <b>Email:</b> ${safe(r.email || '-')}</p>
-      <p class="small"><b>पता:</b> ${safe(r.address || '-')}</p>
-      ${r.message ? `<p class="small"><b>जानकारी:</b> ${safe(r.message)}</p>` : ''}
-      <p class="small">Request: ${formatDate(r.created_at)}</p>
-      ${r.status === 'Pending' ? `<div class="sk-request-actions"><button class="green" onclick="reviewStaffRequest('${safe(r.id)}','Approved')">✓ Approve & Invite</button><button class="red" onclick="reviewStaffRequest('${safe(r.id)}','Rejected')">Reject</button></div>` : ''}
-    </div>
-  `).join('') || 'कोई Registration Request नहीं है।<br><span class="small">नया Staff जोड़ने के लिए Staff Registration पेज का लिंक साझा करें। Request आने पर यहाँ से Approve करके Login Invitation भेजें।</span>';
+  const reader = new FileReader();
+  reader.onload = () => { host.innerHTML = '<img src="' + reader.result + '" alt="Staff photo preview" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid #ccd5e2">'; };
+  reader.readAsDataURL(file);
 }
 
-async function reviewStaffRequest(id, status) {
-  if (!currentAdmin?.id) {
-    msg('Admin session नहीं मिला। दोबारा Login करें।');
-    return;
-  }
-  const request = (window.staffRequestCache || []).find(r => r.id === id);
-  const label = request?.full_name || 'इस Staff Request';
-  if (!confirm(status === 'Approved'
-    ? label + ' को Approve करके Invitation Email भेजें?'
-    : label + ' की Registration Reject करें?')) return;
-
-  const buttons = document.querySelectorAll('[data-staff-request="' + id + '"] button');
-  buttons.forEach(button => button.disabled = true);
+async function createStaffAccount() {
+  if (!currentAdmin?.id) { msg('पहले Admin Login करें।'); return; }
+  const name = document.getElementById('newStaffName').value.trim().replace(/\s+/g, ' ');
+  const mobile = document.getElementById('newStaffMobile').value.replace(/\D/g, '');
+  const password = document.getElementById('newStaffPassword').value;
+  const photo = document.getElementById('newStaffPhoto').files?.[0];
+  const status = document.getElementById('createStaffStatus');
+  const button = document.getElementById('createStaffAccountBtn');
+  if (name.length < 2 || name.length > 100) { status.textContent = 'Staff का सही पूरा नाम लिखें।'; return; }
+  if (!/^[6-9]\d{9}$/.test(mobile)) { status.textContent = 'सही 10 अंकों का मोबाइल नंबर भरें।'; return; }
+  if (password.length < 8 || password.length > 72) { status.textContent = 'Password 8 से 72 अक्षरों का होना चाहिए।'; return; }
+  if (!photo) { status.textContent = 'Staff की फोटो चुनना जरूरी है।'; return; }
+  if (!['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 2 * 1024 * 1024) { status.textContent = 'JPG, PNG या WEBP फोटो 2 MB से छोटी चुनें।'; return; }
+  button.disabled = true;
+  status.textContent = 'Staff Account सुरक्षित रूप से बनाया जा रहा है...';
+  document.getElementById('sendStaffWhatsAppBtn').hidden = true;
   try {
-    if (status === 'Approved') {
-      const { data, error } = await db.functions.invoke('approve-staff-request', {
-        body: { request_id: id }
-      });
-      if (error) throw error;
-      if (!data?.success) throw new Error(data?.error || 'Staff Approval सफल नहीं हुआ।');
-      msg('Staff Approved. Invitation Email भेज दिया गया। Staff Code: ' + (data.staff_code || '-'));
-    } else {
-      const { error } = await db.from('staff_requests')
-        .update({ status: 'Rejected', reviewed_at: new Date().toISOString(), reviewed_by: currentAdmin.id })
-        .eq('id', id).eq('status', 'Pending');
-      if (error) throw error;
-      msg('Registration Request Reject कर दी गई।');
-    }
-    await loadStaffRequests();
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Photo पढ़ी नहीं जा सकी।'));
+      reader.readAsDataURL(photo);
+    });
+    const base64 = dataUrl.split(',')[1];
+    const { data, error } = await db.functions.invoke('admin-staff-accounts', {
+      body: { action: 'create', full_name: name, mobile, password, photo_base64: base64, photo_mime: photo.type }
+    });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || 'Staff Account नहीं बना।');
+    createdStaffWhatsAppDetails = { mobile, staffId: data.staff_id, password, name };
+    status.textContent = 'Staff ID बन गई: ' + data.staff_id + ' — अब WhatsApp पर भेजें।';
+    document.getElementById('sendStaffWhatsAppBtn').hidden = false;
+    document.getElementById('newStaffPassword').value = '';
+    document.getElementById('newStaffPhoto').value = '';
+    document.getElementById('newStaffPhotoPreview').textContent = '';
+    document.getElementById('newStaffName').value = '';
+    document.getElementById('newStaffMobile').value = '';
     await loadStaff();
   } catch (error) {
-    msg('कार्रवाई पूरी नहीं हुई: ' + (error?.message || 'कृपया दोबारा प्रयास करें।'));
-  } finally {
-    buttons.forEach(button => button.disabled = false);
-  }
+    status.textContent = 'Staff ID नहीं बनी: ' + (error?.message || 'कृपया दोबारा प्रयास करें।');
+  } finally { button.disabled = false; }
 }
- 
+
+function sendCreatedStaffWhatsApp() {
+  const details = createdStaffWhatsAppDetails;
+  if (!details) { msg('पहले Staff ID बनाएँ।'); return; }
+  const text = 'नमस्ते ' + details.name + ', आपका SK Digital Cyber Cafe Staff Login तैयार है।\nStaff ID: ' + details.staffId + '\nPassword: ' + details.password + '\nLogin: https://sk-digital-cyber-cafe.shivangkumar13.workers.dev/staff.html\nकृपया Password किसी अन्य व्यक्ति से साझा न करें।';
+  window.open('https://wa.me/91' + details.mobile + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+}
+
 /* CUSTOMERS */
 
 async function loadCustomers() {
