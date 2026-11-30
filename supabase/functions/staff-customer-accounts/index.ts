@@ -1,0 +1,134 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), {
+  status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+});
+
+function makeLoginId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return "SKC" + Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
+
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) return reply({ error: "Staff login जरूरी है।" }, 401);
+
+    const url = Deno.env.get("SUPABASE_URL");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = Deno.env.get("STAFF_SERVICE_KEY");
+    if (!url || !anonKey || !serviceKey) return reply({ error: "Server configuration missing" }, 500);
+
+    const token = authHeader.slice(7);
+    const userClient = createClient(url, anonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: userData, error: userError } = await userClient.auth.getUser();
+    if (userError || !userData.user) return reply({ error: "Login session सही नहीं है।" }, 401);
+
+    const adminClient = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const [staffResult, adminResult] = await Promise.all([
+      adminClient.from("staff_profiles").select("user_id").eq("user_id", userData.user.id).eq("active", true).maybeSingle(),
+      adminClient.from("admin_users").select("user_id").eq("user_id", userData.user.id).eq("active", true).maybeSingle(),
+    ]);
+    if (staffResult.error || adminResult.error) return reply({ error: "Staff permission जाँच नहीं हो सकी।" }, 500);
+    if (!staffResult.data && !adminResult.data) return reply({ error: "केवल Active Staff या Admin यह काम कर सकते हैं।" }, 403);
+
+    const body = await req.json();
+    const action = body?.action;
+    const mobile = String(body?.mobile || "").replace(/\D/g, "");
+    const password = body?.password;
+    if (!/^[6-9]\d{9}$/.test(mobile)) return reply({ error: "सही 10 अंकों का मोबाइल नंबर भरें।" }, 400);
+    if (typeof password !== "string" || password.length < 8 || password.length > 72) {
+      return reply({ error: "Password 8 से 72 अक्षरों का होना चाहिए।" }, 400);
+    }
+
+    if (action === "reset") {
+      const { data: profile, error: profileError } = await adminClient.from("customer_profiles")
+        .select("user_id,customer_login_id,full_name").eq("mobile", mobile).maybeSingle();
+      if (profileError) return reply({ error: "इस मोबाइल नंबर पर एक से अधिक Customer रिकॉर्ड हैं या जाँच में समस्या है। Admin से संपर्क करें।" }, 409);
+      if (!profile) return reply({ error: "इस मोबाइल नंबर से कोई Customer Account नहीं मिला।" }, 404);
+
+      let loginId = profile.customer_login_id;
+      const { data: authRecord, error: authReadError } = await adminClient.auth.admin.getUserById(profile.user_id);
+      if (authReadError || !authRecord.user) return reply({ error: "Customer Account नहीं मिला।" }, 404);
+      const updatePayload: Record<string, unknown> = { password };
+      if (!loginId) {
+        loginId = makeLoginId();
+        updatePayload.email = `${loginId.toLowerCase()}@skdigital.test`;
+        updatePayload.email_confirm = true;
+        updatePayload.user_metadata = {
+          ...(authRecord.user.user_metadata || {}), account_type: "customer",
+          full_name: profile.full_name, mobile, customer_login_id: loginId,
+        };
+      }
+      const { error: updateError } = await adminClient.auth.admin.updateUserById(profile.user_id, updatePayload);
+      if (updateError) return reply({ error: "Password Reset नहीं हुआ।", detail: updateError.message }, 500);
+      if (!profile.customer_login_id) {
+        const { error: idError } = await adminClient.from("customer_profiles")
+          .update({ customer_login_id: loginId }).eq("user_id", profile.user_id);
+        if (idError) return reply({ error: "Password Reset हुआ, लेकिन Login ID सेव नहीं हुई। Admin से संपर्क करें।" }, 500);
+      }
+      return reply({ success: true, action: "reset", login_id: loginId, full_name: profile.full_name, mobile });
+    }
+
+    if (action !== "create") return reply({ error: "Invalid action" }, 400);
+    const fullName = String(body?.full_name || "").trim();
+    if (fullName.length < 2 || fullName.length > 100) return reply({ error: "Customer का पूरा नाम भरें।" }, 400);
+
+    const { data: existing, error: existingError } = await adminClient.from("customer_profiles")
+      .select("user_id,customer_login_id,full_name").eq("mobile", mobile).maybeSingle();
+    if (existingError) return reply({ error: "मोबाइल नंबर की जाँच नहीं हो सकी; संभव है यह नंबर एक से अधिक खातों में हो।" }, 409);
+
+    const loginId = makeLoginId();
+    const email = `${loginId.toLowerCase()}@skdigital.test`;
+    let authUser;
+    if (existing) {
+      const { data: existingAuth, error: existingAuthError } = await adminClient.auth.admin.getUserById(existing.user_id);
+      if (existingAuthError || !existingAuth.user) return reply({ error: "मौजूदा Customer Account नहीं मिला।" }, 404);
+      const { data, error } = await adminClient.auth.admin.updateUserById(existing.user_id, {
+        email, email_confirm: true, password,
+        user_metadata: { ...(existingAuth.user.user_metadata || {}), account_type: "customer", full_name: fullName, mobile, customer_login_id: loginId },
+      });
+      if (error || !data.user) return reply({ error: "मौजूदा Customer Account अपडेट नहीं हुआ।", detail: error?.message }, 500);
+      authUser = data.user;
+    } else {
+      const { data, error } = await adminClient.auth.admin.createUser({
+        email, email_confirm: true, password,
+        user_metadata: { account_type: "customer", full_name: fullName, mobile, customer_login_id: loginId },
+      });
+      if (error || !data.user) return reply({ error: "Customer Account नहीं बन पाया।", detail: error?.message }, 500);
+      authUser = data.user;
+    }
+
+    const { data: savedProfile, error: saveError } = await adminClient.from("customer_profiles")
+      .update({ customer_login_id: loginId, full_name: fullName, mobile })
+      .eq("user_id", authUser.id)
+      .select("customer_number,customer_login_id,full_name")
+      .single();
+    if (saveError || !savedProfile) {
+      return reply({ error: "Customer Profile सेव नहीं हुई।", detail: saveError?.message }, 500);
+    }
+
+    return reply({
+      success: true, action: "create", login_id: savedProfile.customer_login_id,
+      customer_number: savedProfile.customer_number, full_name: savedProfile.full_name, mobile,
+      reused_existing_account: !!existing,
+    });
+  } catch (error) {
+    return reply({ error: error instanceof Error ? error.message : "Unexpected server error" }, 500);
+  }
+});
