@@ -307,6 +307,31 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 </section>
 
 <section id="customers" class="section">
+ <div class="card" style="border:1px solid #43c9e9">
+  <h3>🔐 नया Customer Login ID–Password बनाएँ</h3>
+  <p class="small">Customer का नाम और मोबाइल भरें। Password आप स्वयं लिख सकते हैं या Generate कर सकते हैं। खाता बनते ही Login ID दिखाई जाएगी।</p>
+  <input id="loginCustomerName" maxlength="100" placeholder="Customer का पूरा नाम">
+  <input id="loginCustomerMobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+   <input id="loginCustomerPassword" type="text" minlength="8" maxlength="72" autocomplete="new-password" placeholder="नया Password (कम से कम 8 अक्षर)" style="flex:1;min-width:200px">
+   <button type="button" onclick="generateCustomerPassword()">Password Generate</button>
+  </div>
+  <button type="button" id="createCustomerLoginBtn" onclick="createCustomerLogin()">Customer ID–Password बनाएँ</button>
+  <p id="customerLoginCreateMessage" class="msg" aria-live="polite"></p>
+  <div id="customerLoginCreated" class="item" hidden></div>
+ </div>
+ <div class="card">
+  <h3>🔁 Customer का Password Reset करें</h3>
+  <p class="small">Customer का मोबाइल नंबर सत्यापित करने के बाद नया Password बनाएँ और उसे WhatsApp करें।</p>
+  <input id="resetCustomerMobile" inputmode="numeric" maxlength="10" placeholder="Customer का Registered मोबाइल नंबर">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+   <input id="resetCustomerPassword" type="text" minlength="8" maxlength="72" placeholder="नया Password" style="flex:1;min-width:200px">
+   <button type="button" onclick="generateCustomerPassword('resetCustomerPassword')">Password Generate</button>
+  </div>
+  <button type="button" id="resetCustomerLoginBtn" onclick="resetCustomerLogin()">Password Reset करें</button>
+  <p id="customerLoginResetMessage" class="msg" aria-live="polite"></p>
+  <div id="customerLoginResetResult" class="item" hidden></div>
+ </div>
  <div class="card">
   <h3>नया ग्राहक जोड़ें</h3>
   <input id="cName" placeholder="ग्राहक का नाम">
@@ -747,6 +772,64 @@ async function updateApplication(id,status){
  }
 
  await loadApplications();
+}
+
+function generateCustomerPassword(targetId='loginCustomerPassword'){
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%';
+ const bytes=crypto.getRandomValues(new Uint8Array(12));
+ const password=Array.from(bytes,b=>chars[b%chars.length]).join('');
+ const input=el(targetId);if(input)input.value=password;
+}
+function setCustomerAccountMessage(id,text,isError=false){
+ const node=el(id);node.textContent=text;node.style.color=isError?'#ff9b9b':'#8df5bd';
+}
+function customerWhatsAppLink(mobile,text){
+ const phone=String(mobile||'').replace(/\D/g,'');
+ if(!/^[6-9]\d{9}$/.test(phone))return '';
+ return 'https://wa.me/91'+phone+'?text='+encodeURIComponent(text);
+}
+async function createCustomerLogin(){
+ const name=val('loginCustomerName').trim(),mobile=val('loginCustomerMobile').replace(/\D/g,''),password=val('loginCustomerPassword');
+ if(name.length<2){setCustomerAccountMessage('customerLoginCreateMessage','Customer का पूरा नाम भरें।',true);return;}
+ if(!/^[6-9]\d{9}$/.test(mobile)){setCustomerAccountMessage('customerLoginCreateMessage','सही 10 अंकों का मोबाइल नंबर भरें।',true);return;}
+ if(password.length<8){setCustomerAccountMessage('customerLoginCreateMessage','Password कम से कम 8 अक्षर का रखें।',true);return;}
+ const button=el('createCustomerLoginBtn');button.disabled=true;
+ setCustomerAccountMessage('customerLoginCreateMessage','Customer Account बनाया जा रहा है...');
+ try{
+  const {data,error}=await db.functions.invoke('staff-customer-accounts',{body:{action:'create',full_name:name,mobile,password}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'Customer Account नहीं बना।');
+  const result=el('customerLoginCreated');result.hidden=false;
+  result.textContent='Customer: '+data.full_name+'\nLogin ID: '+data.login_id+'\nPassword: '+password+'\nमोबाइल: '+mobile+(data.reused_existing_account?'\nमौजूदा Customer Account अपडेट किया गया।':'\nनया Customer Account बनाया गया।');
+  const message='नमस्ते '+data.full_name+' जी, आपका SK Digital Cyber Cafe Customer Account बन गया है।\nLogin ID: '+data.login_id+'\nPassword: '+password+'\nLogin: '+location.origin+'/customer-account.html\nकृपया Login के बाद अपना Password सुरक्षित रखें।';
+  const link=customerWhatsAppLink(mobile,message);
+  const send=document.createElement('a');send.href=link;send.target='_blank';send.rel='noopener';send.textContent='WhatsApp पर Login Details भेजें';send.style.cssText='display:inline-block;margin-top:10px;padding:10px 14px;border-radius:9px;background:#16834b;color:#fff;font-weight:bold;text-decoration:none';
+  result.append(document.createElement('br'),send);
+  setCustomerAccountMessage('customerLoginCreateMessage','Customer ID–Password सफलतापूर्वक बन गए। अब WhatsApp बटन दबाकर भेजें।');
+  ['loginCustomerName','loginCustomerMobile','loginCustomerPassword'].forEach(id=>el(id).value='');
+ }catch(error){setCustomerAccountMessage('customerLoginCreateMessage',error.message||'Account नहीं बना।',true);}
+ finally{button.disabled=false;}
+}
+async function resetCustomerLogin(){
+ const mobile=val('resetCustomerMobile').replace(/\D/g,''),password=val('resetCustomerPassword');
+ if(!/^[6-9]\d{9}$/.test(mobile)){setCustomerAccountMessage('customerLoginResetMessage','सही Registered मोबाइल नंबर भरें।',true);return;}
+ if(password.length<8){setCustomerAccountMessage('customerLoginResetMessage','नया Password कम से कम 8 अक्षर का रखें।',true);return;}
+ if(!confirm('क्या Customer का Password Reset करना है?'))return;
+ const button=el('resetCustomerLoginBtn');button.disabled=true;
+ setCustomerAccountMessage('customerLoginResetMessage','Customer Account की जाँच हो रही है...');
+ try{
+  const {data,error}=await db.functions.invoke('staff-customer-accounts',{body:{action:'reset',mobile,password}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'Password Reset नहीं हुआ।');
+  const result=el('customerLoginResetResult');result.hidden=false;
+  result.textContent='Customer: '+(data.full_name||'Customer')+'\nLogin ID: '+(data.login_id||'पुराना Email Login')+'\nनया Password: '+password;
+  const text='नमस्ते '+(data.full_name||'जी')+', आपका SK Digital Cyber Cafe Customer Password Reset कर दिया गया है।\nLogin ID: '+(data.login_id||'अपना पुराना Login ID')+'\nनया Password: '+password+'\nLogin: '+location.origin+'/customer-account.html\nLogin के बाद Password सुरक्षित रखें।';
+  const link=customerWhatsAppLink(mobile,text);
+  if(link){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='WhatsApp पर नया Password भेजें';a.style.cssText='display:inline-block;margin-top:10px;padding:10px 14px;border-radius:9px;background:#16834b;color:#fff;font-weight:bold;text-decoration:none';result.append(document.createElement('br'),a);}
+  setCustomerAccountMessage('customerLoginResetMessage','Password Reset हो गया। अब WhatsApp बटन दबाकर भेजें।');
+  el('resetCustomerPassword').value='';
+ }catch(error){setCustomerAccountMessage('customerLoginResetMessage',error.message||'Password Reset नहीं हुआ।',true);}
+ finally{button.disabled=false;}
 }
 
 async function addCustomer(){
