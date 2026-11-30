@@ -8,6 +8,12 @@
 <link rel="stylesheet" href="assets/site.css?v=20261130-nine-schemes">
 
 <style>
+.sk-actions{align-items:center}
+.sk-login-stack{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.sk-login-buttons{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.sk-header-tagline{width:100%;padding:7px 10px;border:1px solid #f0a1a8;border-radius:9px;background:#fff1f2;color:#b00020;text-align:center;font-size:clamp(10px,1.05vw,12px);font-weight:800;line-height:1.45;box-shadow:0 2px 7px #b0002010}
+@media(max-width:900px){.sk-login-stack{max-width:min(310px,calc(100vw - 145px))}.sk-login-buttons{gap:5px}.sk-login-buttons .sk-btn{padding:8px 9px;font-size:11px}.sk-header-tagline{font-size:10px;padding:6px 7px}}
+@media(max-width:380px){.sk-login-buttons .sk-btn{padding:7px 6px;font-size:10px}.sk-header-tagline{font-size:9px}}
 #skChatLauncher{position:fixed;right:20px;bottom:20px;z-index:9998;border:0;border-radius:999px;padding:15px 20px;background:linear-gradient(110deg,#087eae,#7429c4);color:#fff;font-weight:800;box-shadow:0 10px 30px #071b4c55;cursor:pointer}
 #skChatWidget{position:fixed;right:20px;bottom:88px;z-index:9999;width:min(370px,calc(100vw - 24px));height:min(590px,calc(100vh - 120px));display:none;flex-direction:column;background:#fff;border:1px solid #cbd5e1;border-radius:18px;box-shadow:0 18px 60px #071b4c44;overflow:hidden;font-family:Arial,sans-serif}
 #skChatWidget.open{display:flex}
@@ -35,7 +41,13 @@
 <header class="sk-header"><div class="sk-nav">
 <a class="sk-brand" href="index.html" aria-label="SK Digital Cyber Cafe"><span class="sk-logo">SK</span></a>
 <nav class="sk-links" id="mainNav"><a href="index.html">होम</a><a href="services.html">सभी सेवाएँ</a><a href="schemes.html">सरकारी योजनाएँ</a><a href="customer-account.html">आवेदन / Customer Login</a><a href="customer.html#trackingPanel">आवेदन ट्रैक करें</a><a href="contact.html">संपर्क</a></nav>
-<div class="sk-actions"><a class="sk-btn sk-login-quick" href="customer-account.html">👤 Customer Login</a><a class="sk-btn sk-officer-login" href="portal.html">🛡️ अधिकारी लॉगिन</a><button class="sk-menu" onclick="document.getElementById('mainNav').classList.toggle('open')" aria-label="मेन्यू">☰</button></div>
+<div class="sk-actions">
+<div class="sk-login-stack">
+<div class="sk-login-buttons"><a class="sk-btn sk-login-quick" href="customer-account.html">👤 Customer Login</a><a class="sk-btn sk-officer-login" href="portal.html">🛡️ अधिकारी लॉगिन</a></div>
+<div class="sk-header-tagline">बस एक कॉल करें — हर ऑनलाइन काम की आसान सुविधा।<br>SK Digital Cyber Cafe से पाएँ आवेदन में सरल सहायता।</div>
+</div>
+<button class="sk-menu" onclick="document.getElementById('mainNav').classList.toggle('open')" aria-label="मेन्यू">☰</button>
+</div>
 </div></header>
 <main>
 <section class="sk-wrap sk-public-schemes" id="newSchemes">
