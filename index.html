@@ -134,13 +134,17 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
 (async function loadHomepageServiceFees(){
   try{
     const client=window.supabase.createClient('https://vbanawzfmubiezizuntg.supabase.co','sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9');
-    const {data:schemeData,error:schemeError}=await client.from('public_schemes').select('id,title,category,summary,documents,featured,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+    const {data:schemeData,error:schemeError}=await client.from('public_schemes').select('id,title,category,summary,documents,service_fee,image_url,featured,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(9);
     const schemeHost=document.getElementById('publicSchemesGrid');
     const escHtml=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     if(schemeHost){
       if(schemeError) schemeHost.innerHTML='<p class="sk-scheme-loading">योजनाएँ अभी लोड नहीं हो सकीं। कृपया बाद में फिर प्रयास करें।</p>';
-      else if(!schemeData?.length) schemeHost.innerHTML='<div class="sk-scheme-empty"><strong>नई योजनाएँ जल्द यहाँ दिखाई देंगी।</strong><p>Admin द्वारा प्रकाशित योजनाएँ और उनके दस्तावेज़ इस जगह उपलब्ध होंगे।</p></div>';
-      else schemeHost.innerHTML=schemeData.map(s=>'<a class="sk-public-scheme-card" href="scheme-details.html?id='+encodeURIComponent(s.id)+'"><span class="sk-public-scheme-tag">'+(s.featured?'⭐ विशेष योजना':escHtml(s.category||'सरकारी योजना'))+'</span><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.summary||'योजना की पूरी जानकारी, पात्रता और जरूरी दस्तावेज़ देखें।')+'</p><span class="sk-public-scheme-docs">📄 दस्तावेज़: '+(s.documents?escHtml(s.documents).split(/[,\n]/).slice(0,3).join(' • '):'विवरण में देखें')+'</span><strong>पूरी जानकारी देखें →</strong></a>').join('');
+      else {
+        const schemes=(schemeData||[]).slice(0,9);
+        const cards=schemes.map(s=>'<a class="sk-public-scheme-card" href="scheme-details.html?id='+encodeURIComponent(s.id)+'">'+(s.image_url?'<img class="sk-public-scheme-image" src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'')+'<span class="sk-public-scheme-tag">'+(s.featured?'⭐ विशेष योजना':escHtml(s.category||'सरकारी योजना'))+'</span><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.summary||'योजना की पूरी जानकारी, पात्रता और जरूरी दस्तावेज़ देखें।')+'</p><span class="sk-public-scheme-docs">📄 दस्तावेज़: '+(s.documents?escHtml(s.documents).split(/[,\n]/).slice(0,3).join(' • '):'विवरण में देखें')+'</span><span class="sk-public-scheme-fee">केंद्र सेवा शुल्क: '+escHtml(s.service_fee||'जानकारी जल्द')+'</span><strong>पूरी जानकारी देखें →</strong></a>');
+        for(let slot=schemes.length+1;slot<=9;slot++) cards.push('<div class="sk-public-scheme-card sk-public-scheme-placeholder"><span class="sk-public-scheme-tag">योजना '+slot+'</span><h3>योजना का नाम यहाँ आएगा</h3><p>इस स्थान पर योजना का विवरण और लाभ दिखेंगे।</p><span class="sk-public-scheme-docs">📄 जरूरी दस्तावेज़ यहाँ जोड़े जाएँगे</span><span class="sk-public-scheme-fee">केंद्र सेवा शुल्क: —</span><strong>जानकारी जल्द उपलब्ध होगी</strong></div>');
+        schemeHost.innerHTML=cards.join('');
+      }
     }
     const {data,error}=await client.from('services').select('name,charge,active,sort_order').order('sort_order',{ascending:true});
     if(error)throw error;
