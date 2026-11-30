@@ -611,3 +611,20 @@ html body:has(> .sk-topbar) .sk-hero-panel h1 .sk-gradient{background:none!impor
 .sk-hero-panel>.sk-digital-india-hero-logo{grid-column:2!important;grid-row:2!important;display:flex!important;visibility:visible!important;opacity:1!important;width:min(100%,360px)!important;height:auto!important;aspect-ratio:900/620!important;min-height:180px!important;align-self:center!important;justify-self:center!important;z-index:3!important;position:relative!important}
 .sk-digital-india-hero-logo img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;min-height:180px!important;object-fit:contain!important}
 @media(max-width:700px){.sk-hero-panel{grid-template-columns:1fr!important;grid-template-rows:auto auto auto!important;gap:14px!important;padding:22px!important}.sk-hero-panel>.sk-digital-india-ribbon{grid-column:1!important;grid-row:1!important}.sk-hero-panel>.sk-digital-india-hero-logo{grid-column:1!important;grid-row:2!important;width:min(78%,300px)!important;min-height:170px!important;margin:0 auto!important}.sk-digital-india-hero-logo img{min-height:170px!important}.sk-hero-panel>div:nth-child(2){grid-column:1!important;grid-row:3!important}}
+
+
+/* Officer Login button — same size and shape as Customer Login, distinct saffron-green theme */
+.sk-actions .sk-officer-login{
+  background:linear-gradient(115deg,#138808 0%,#20a45a 100%)!important;
+  color:#fff!important;
+  border:1px solid #0d7a35!important;
+  box-shadow:0 7px 18px rgba(19,136,8,.22)!important;
+}
+.sk-actions .sk-officer-login:hover{
+  filter:brightness(1.07);
+  box-shadow:0 9px 22px rgba(19,136,8,.3)!important;
+}
+@media(max-width:650px){
+  .sk-actions{gap:6px!important}
+  .sk-actions .sk-btn{padding:9px 10px;font-size:11px;white-space:nowrap}
+}
