@@ -40,7 +40,6 @@ body{background:linear-gradient(145deg,#f5f9ff,#edf3ff 55%,#f7f1ff)!important;co
 <input id="email" type="email" placeholder="Staff Email">
 <input id="password" type="password" placeholder="Password">
 <button id="loginBtn" type="button" onclick="login()">Login करें</button>
-<button type="button" onclick="fillStaffDemo()" style="margin-top:10px;background:#eef3ff;color:#294a78;border:1px solid #cbd8ef">Demo Staff Login भरें</button>
 <p><a href="#" onclick="forgotPassword();return false">Forgot Password?</a></p>
 </div>
 
@@ -83,11 +82,6 @@ function showResetPage(){
   showMessage('अपना नया Password बनाएँ','green');
 }
 
-function fillStaffDemo(){
-  document.getElementById('email').value='staff.demo@skdigital.test';
-  document.getElementById('password').value='12345678';
-  showMessage('Demo Staff Login details भर दिए गए हैं।','blue');
-}
 async function login(){
   const email=document.getElementById('email').value.trim().toLowerCase();
   const password=document.getElementById('password').value;
