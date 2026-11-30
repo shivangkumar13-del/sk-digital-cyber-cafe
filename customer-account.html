@@ -137,6 +137,15 @@ body{background:#eaf1fb!important;color:#172b4d}
 <button class="secondary" style="margin-top:8px" onclick="shareHomepageOffer()">WhatsApp पर Offer Share करें</button>
 <div id="referralMessage" class="msg"></div>
 </section>
+<section class="card" id="generalStaffChatCard">
+<h2>💬 Staff से बात करें</h2>
+<p class="note">आपका संदेश पहले Admin Inbox में जाएगा। Admin इसे Staff को Assign करेगा। Assign होने के बाद आप उसी Staff से यहीं लगातार बात कर सकेंगे।</p>
+<div class="row"><button class="secondary" onclick="loadCustomerGeneralChat()">↻ Chat Refresh करें</button><span id="customerGeneralChatMeta" class="note">Chat लोड हो रही है...</span></div>
+<div id="customerGeneralChatMessages" class="list" style="margin:12px 0;max-height:340px;overflow:auto"></div>
+<div class="field"><label>अपना संदेश लिखें</label><textarea id="customerGeneralChatInput" maxlength="4000" placeholder="अपना सवाल या समस्या लिखें..."></textarea></div>
+<button id="customerGeneralChatSend" onclick="sendCustomerGeneralChat()" disabled>संदेश भेजें</button>
+<div id="customerGeneralChatStatus" class="msg"></div>
+</section>
 <section class="card"><h2>💬 Staff Chat — Customer ID Request</h2>
 <p class="note">आपकी Request इसी Customer Login से सुरक्षित रूप से जुड़ी रहेगी। Staff का जवाब यहाँ दिखाई देगा।</p>
 <div class="row"><button class="secondary" onclick="loadCustomerReferralChat()">↻ Chat Refresh करें</button><span id="customerReferralChatMeta" class="note">अभी कोई Request नहीं।</span></div>
@@ -257,6 +266,7 @@ function setupCustomerPages(){
  const bonus=el('promoCoins');if(bonus)el('bonusWalletCoins').textContent=bonus.textContent;
 }
 async function afterLogin(){
+ if(customerGeneralChatTimer)clearInterval(customerGeneralChatTimer);
  if(!currentUser){const {data}=await db.auth.getUser();currentUser=data.user}
  if(!currentUser)return;
  const {data,error}=await db.from('customer_profiles').select('user_id,customer_number,customer_login_id,full_name,mobile').eq('user_id',currentUser.id).single();
@@ -267,7 +277,8 @@ async function afterLogin(){
  el('authArea').classList.add('hidden');el('dashboard').classList.remove('hidden');setupCustomerPages();
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
  el('customerNumber').textContent='Customer Login ID: '+(profile.customer_login_id||profile.customer_number||'—');
- await Promise.all([loadCashWallet(),loadBalances(),loadCoinHistory(),loadCoinPurchasePaymentDetails(),loadCoinPurchaseRequests(),loadApplications(),loadFamily(),loadReferrals(),loadCustomerReferralChat(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
+ await Promise.all([loadCashWallet(),loadBalances(),loadCoinHistory(),loadCoinPurchasePaymentDetails(),loadCoinPurchaseRequests(),loadApplications(),loadFamily(),loadReferrals(),loadCustomerReferralChat(),loadCustomerGeneralChat(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
+ customerGeneralChatTimer=setInterval(()=>{if(document.visibilityState==='visible'&&currentUser)loadCustomerGeneralChat()},10000);
 }
 
 async function loadCashWallet(){
@@ -444,6 +455,40 @@ function shareHomepageOffer(){
  const text='SK Digital Cyber Cafe पर ऑनलाइन सरकारी फॉर्म और डिजिटल सेवाएँ आसानी से करवाएँ। Share Karo, ₹20 Kamao! हर सफल नए Customer पर ₹20 Bonus Coins मिलते हैं। शर्त: दोस्त की Customer ID Staff से बने और पहली Login के बाद Active हो। '+location.origin+'/';
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
 }
+let customerGeneralThreadId=null, customerGeneralChatTimer=null;
+async function loadCustomerGeneralChat(){
+ const host=el('customerGeneralChatMessages');if(!host||!currentUser)return;
+ try{
+  const {data,error}=await db.functions.invoke('customer-chat',{body:{action:'customer_general_start'}});
+  if(error||!data?.success)throw new Error(data?.error||error?.message||'Chat उपलब्ध नहीं है।');
+  customerGeneralThreadId=data.thread.id;
+  const {data:read,error:readError}=await db.functions.invoke('customer-chat',{body:{action:'customer_general_read',thread_id:customerGeneralThreadId}});
+  if(readError||!read?.success)throw new Error(read?.error||readError?.message||'Messages लोड नहीं हुए।');
+  const t=read.thread;
+  const status=t.status!=='Open'?'Closed':t.assigned_staff_id?'Staff को Assign हो गई':'Admin Inbox में है';
+  el('customerGeneralChatMeta').textContent=status;
+  host.innerHTML='';
+  (read.messages||[]).forEach(m=>{
+   const d=document.createElement('div');d.className='item';
+   const b=document.createElement('b');b.textContent=m.sender_role==='customer'?'आप':(m.sender_name||(m.sender_role==='admin'?'Admin':'Staff'));
+   const p=document.createElement('div');p.textContent=m.message;
+   const sm=document.createElement('small');sm.textContent=new Date(m.created_at).toLocaleString('hi-IN');
+   d.append(b,p,sm);host.append(d);
+  });
+  if(!read.messages?.length)host.textContent='अपना संदेश भेजें। यह Admin Inbox में पहुँचेगा।';
+  el('customerGeneralChatSend').disabled=t.status!=='Open';
+  host.scrollTop=host.scrollHeight;
+ }catch(e){host.textContent=e.message||'Chat लोड नहीं हुई।';el('customerGeneralChatSend').disabled=true;}
+}
+async function sendCustomerGeneralChat(){
+ const input=el('customerGeneralChatInput'),value=input.value.trim(),btn=el('customerGeneralChatSend');
+ if(!value||!customerGeneralThreadId)return;
+ btn.disabled=true;
+ const {data,error}=await db.functions.invoke('customer-chat',{body:{action:'customer_general_send',thread_id:customerGeneralThreadId,message:value}});
+ if(error||!data?.success){message('customerGeneralChatStatus',data?.error||error?.message||'संदेश नहीं भेजा गया।','error');btn.disabled=false;return;}
+ input.value='';message('customerGeneralChatStatus','संदेश भेज दिया गया।','ok');await loadCustomerGeneralChat();
+}
+
 async function startCustomerReferralChat(){
  const name=el('referredCustomerName').value.trim(),mobile=el('referredCustomerMobile').value.replace(/\D/g,'');
  if(name.length<2){message('referralMessage','नए Customer का पूरा नाम भरें।','error');return}
