@@ -42,7 +42,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div style="position:relative;margin-top:3px;font-size:clamp(11px,2.3vw,15px);font-weight:800;letter-spacing:0;text-shadow:0 1px 2px #52000c">Coins पाने के लिए Login करें • Real पैसा कमाएँ</div>
 </div><div class="topstripe"></div><div class="wrap">
 <header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="customer.html">Apply / Track</a><a href="index.html">Home</a></div></header>
-<section class="hero"><h1>आपका अपना Customer Dashboard</h1><p>अपना आवेदन, दस्तावेज, परिवार के सदस्य, Referral Code और Coins एक ही जगह देखें। नया अकाउंट बनाने के बाद भी पुराना Secure Tracking Token सिस्टम चलता रहेगा।</p></section>
+<section class="hero"><h1>आपका अपना Customer Dashboard</h1><p>अपना आवेदन, दस्तावेज, परिवार के सदस्य, Referral Rewards और Coins एक ही जगह देखें। नया अकाउंट बनाने के बाद भी पुराना Secure Tracking Token सिस्टम चलता रहेगा।</p></section>
 <div id="authArea" class="grid">
 <section class="card">
 <h2>Customer Login</h2>
@@ -71,7 +71,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="item">📄 <b>Application History</b><br><small>अपने सभी आवेदन और उनकी स्थिति देखें</small></div>
 <div class="item">🗂️ <b>Document Locker</b><br><small>अपने दस्तावेज सुरक्षित रूप से रखें और दोबारा उपयोग करें</small></div>
 <div class="item">👨‍👩‍👧 <b>Family Profiles</b><br><small>परिवार के सदस्यों के अलग-अलग प्रोफाइल</small></div>
-<div class="item">🎁 <b>Referral Rewards</b><br><small>अपना कोड साझा करें और योग्य Referral पर Promotional Coins पाएँ</small></div>
+<div class="item">🎁 <b>Referral Rewards</b><br><small>Chat Box से दोस्त की नई Customer ID बनवाएँ और पहली Login पर Bonus Coins पाएँ</small></div>
 </div><p class="note">Wallet Coins, Purchased Coins और Free / Promotional Coins का हिसाब अलग रहेगा। हर Coin का मूल्य ₹1 है।</p></section>
 </div>
 <section id="dashboard" class="hidden">
@@ -259,7 +259,7 @@ function setupCustomerPages(){
 async function afterLogin(){
  if(!currentUser){const {data}=await db.auth.getUser();currentUser=data.user}
  if(!currentUser)return;
- const {data,error}=await db.from('customer_profiles').select('user_id,customer_number,customer_login_id,full_name,mobile,referral_code,referred_by_user_id').eq('user_id',currentUser.id).single();
+ const {data,error}=await db.from('customer_profiles').select('user_id,customer_number,customer_login_id,full_name,mobile').eq('user_id',currentUser.id).single();
  if(error)throw new Error('Customer Profile नहीं मिला। कृपया थोड़ी देर बाद दोबारा Login करें।');
  profile=data;
  const {error:firstLoginError}=await db.rpc('complete_customer_first_login');
