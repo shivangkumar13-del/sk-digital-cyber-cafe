@@ -1,34 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 750" role="img" aria-labelledby="title desc">
-<title id="title">SK Digital India with floating service marks</title>
-<desc id="desc">SK Digital Cyber Cafe brand emblem surrounded by floating illustrative service-category icons, excluding Aadhaar.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" role="img" aria-labelledby="title desc">
+<title id="title">SK Digital Cyber Cafe with service logos around the central emblem</title>
+<desc id="desc">A central SK Digital emblem surrounded by seven large circular service badges. No Aadhaar logo.</desc>
 <defs>
- <linearGradient id="saffron" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffad48"/><stop offset="1" stop-color="#ef7418"/></linearGradient>
- <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22ad58"/><stop offset="1" stop-color="#087b35"/></linearGradient>
- <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3478cf"/><stop offset="1" stop-color="#174a9a"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#1c3556" flood-opacity=".16"/></filter>
-<style>.service-mark{transform-box:fill-box;transform-origin:center;animation:skFloat 4.8s ease-in-out infinite;filter:url(#shadow)}.service-mark:nth-of-type(2n){animation-delay:-1.2s}.service-mark:nth-of-type(3n){animation-delay:-2.4s}@keyframes skFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}@media(prefers-reduced-motion:reduce){.service-mark{animation:none}}</style>
+ <linearGradient id="saffron" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb85c"/><stop offset="1" stop-color="#ed7417"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25b45b"/><stop offset="1" stop-color="#087b35"/></linearGradient>
+ <filter id="depth" x="-45%" y="-45%" width="190%" height="190%"><feDropShadow dx="0" dy="12" stdDeviation="9" flood-color="#173b2b" flood-opacity=".28"/></filter>
+ <style>
+ .badge{filter:url(#depth);transform-box:fill-box;transform-origin:center;animation:float 4s ease-in-out infinite}
+ .badge:nth-child(even){animation-delay:-1.4s}.badge:nth-child(3n){animation-delay:-2.6s}
+ @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+ @media(prefers-reduced-motion:reduce){.badge{animation:none}}
+ .label{font:900 16px Arial,sans-serif;text-anchor:middle}
+ </style>
 </defs>
-<circle cx="450" cy="350" r="282" fill="none" stroke="#f0a04c" stroke-width="6" stroke-dasharray="5 12"/>
-<circle cx="450" cy="350" r="244" fill="none" stroke="#138808" stroke-width="3" stroke-opacity=".35"/>
-<!-- central emblem -->
-<g filter="url(#shadow)">
- <circle cx="450" cy="350" r="177" fill="#fff" stroke="#f3d2ae" stroke-width="8"/>
- <circle cx="450" cy="350" r="157" fill="#fff8ef" stroke="#138808" stroke-width="5"/>
- <path d="M450 198 A152 152 0 0 0 342 457 L558 243 A152 152 0 0 0 450 198" fill="url(#saffron)"/>
- <path d="M450 502 A152 152 0 0 0 558 243 L342 457 A152 152 0 0 0 450 502" fill="url(#green)"/>
- <circle cx="450" cy="350" r="92" fill="#fff" stroke="#fff" stroke-width="9"/>
- <text x="450" y="372" text-anchor="middle" font-family="Arial,sans-serif" font-size="82" font-weight="900" fill="#a84d0b">SK</text>
- <text x="450" y="455" text-anchor="middle" font-family="Arial,sans-serif" font-size="31" font-weight="900" fill="#bd5600">DIGITAL INDIA</text>
- <text x="450" y="484" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="2" fill="#137b3a">SK DIGITAL CYBER CAFE</text>
+<circle cx="450" cy="450" r="340" fill="none" stroke="#ee9a3b" stroke-width="5" stroke-dasharray="6 13"/>
+<circle cx="450" cy="450" r="305" fill="none" stroke="#138808" stroke-width="3" stroke-opacity=".45"/>
+<!-- Central SK Digital circle -->
+<g filter="url(#depth)">
+ <circle cx="450" cy="450" r="174" fill="#fff" stroke="#f4c28e" stroke-width="10"/>
+ <circle cx="450" cy="450" r="153" fill="#fff8ef" stroke="#138808" stroke-width="6"/>
+ <path d="M450 297 A153 153 0 0 0 342 558 L558 343 A153 153 0 0 0 450 297" fill="url(#saffron)"/>
+ <path d="M450 603 A153 153 0 0 0 558 343 L342 558 A153 153 0 0 0 450 603" fill="url(#green)"/>
+ <circle cx="450" cy="450" r="92" fill="#fff" stroke="#fff" stroke-width="9"/>
+ <text x="450" y="469" text-anchor="middle" font-family="Arial,sans-serif" font-size="82" font-weight="900" fill="#a84d0b">SK</text>
+ <text x="450" y="548" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-weight="900" fill="#bd5600">DIGITAL INDIA</text>
+ <text x="450" y="575" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="1.5" fill="#137b3a">SK DIGITAL CYBER CAFE</text>
 </g>
-<!-- surrounding scheme/service marks -->
-<g filter="url(#shadow)" font-family="Arial,sans-serif" text-anchor="middle" font-weight="900">
- <g class="service-mark" transform="translate(690 160)"><circle r="66" fill="#fff" stroke="#218b47" stroke-width="5"/><circle r="53" fill="#effaf2"/><path d="M-25 10 Q-8 -22 0 -25 Q8 -22 25 10 M-20 17 H20" fill="none" stroke="#168044" stroke-width="6" stroke-linecap="round"/><text y="87" font-size="16" fill="#176d39">PM KISAN</text></g>
- <g class="service-mark" transform="translate(790 350)"><circle r="66" fill="#fff" stroke="#e78b22" stroke-width="5"/><circle r="53" fill="#fff7e9"/><path d="M-20 -18 H20 V19 H-20 Z M-13 -9 H13 M-13 0 H13 M-13 9 H8" fill="none" stroke="#bd6a0c" stroke-width="5" stroke-linecap="round"/><text y="87" font-size="16" fill="#9b590d">राशन कार्ड</text></g>
- <g class="service-mark" transform="translate(690 540)"><circle r="66" fill="#fff" stroke="#3678c8" stroke-width="5"/><circle r="53" fill="#eff5ff"/><path d="M-20 -18 H20 V18 H-20 Z M-11 -7 H11 M-11 3 H11 M-11 12 H4" fill="none" stroke="#2865ad" stroke-width="5" stroke-linecap="round"/><text y="87" font-size="16" fill="#245b9d">eDistrict</text></g>
- <g class="service-mark" transform="translate(450 632)"><circle r="66" fill="#fff" stroke="#218b47" stroke-width="5"/><circle r="53" fill="#effaf2"/><path d="M0 22 V-22 M0 -8 Q-28 -9 -24 -30 Q-4 -30 0 -8 M0 2 Q27 0 25 -22 Q6 -23 0 2" fill="none" stroke="#168044" stroke-width="5" stroke-linecap="round"/><text y="87" font-size="16" fill="#176d39">FARMER ID</text></g>
- <g class="service-mark" transform="translate(210 540)"><circle r="66" fill="#fff" stroke="#7a63c9" stroke-width="5"/><circle r="53" fill="#f5f1ff"/><path d="M-22 -18 H22 V17 H-22 Z M-12 -7 H12 M-12 3 H8" fill="none" stroke="#6d53b5" stroke-width="5" stroke-linecap="round"/><text y="87" font-size="16" fill="#6048a7">छात्रवृत्ति</text></g>
- <g class="service-mark" transform="translate(110 350)"><circle r="66" fill="#fff" stroke="#cf7b27" stroke-width="5"/><circle r="53" fill="#fff5e9"/><path d="M-22 18 L0 -22 L22 18 Z M-11 18 V4 H11 V18" fill="none" stroke="#b96a1c" stroke-width="5" stroke-linejoin="round"/><text y="87" font-size="16" fill="#995718">UP Bhuलेख</text></g>
- <g class="service-mark" transform="translate(210 160)"><circle r="66" fill="#fff" stroke="#2865ad" stroke-width="5"/><circle r="53" fill="#eff5ff"/><path d="M-22 17 V-10 L0 -25 L22 -10 V17 M-10 17 V0 H10 V17" fill="none" stroke="#2865ad" stroke-width="5" stroke-linejoin="round"/><text y="87" font-size="16" fill="#245b9d">श्रम विभाग</text></g>
-</g>
+<!-- Seven separate round floating service badges -->
+<g class="badge" transform="translate(450 92)"><circle r="70" fill="#fff" stroke="#218b47" stroke-width="7"/><circle r="57" fill="#effaf2"/><path d="M-28 12 Q-8 -28 0 -30 Q8 -28 28 12 M-24 22 H24" fill="none" stroke="#168044" stroke-width="7" stroke-linecap="round"/><text class="label" y="92" fill="#176d39">PM KISAN</text></g>
+<g class="badge" transform="translate(700 205)"><circle r="70" fill="#fff" stroke="#e78b22" stroke-width="7"/><circle r="57" fill="#fff7e9"/><path d="M-24 -25 H24 V25 H-24 Z M-15 -12 H15 M-15 0 H15 M-15 12 H8" fill="none" stroke="#bd6a0c" stroke-width="6" stroke-linecap="round"/><text class="label" y="92" fill="#9b590d">राशन कार्ड</text></g>
+<g class="badge" transform="translate(808 450)"><circle r="70" fill="#fff" stroke="#3678c8" stroke-width="7"/><circle r="57" fill="#eff5ff"/><path d="M-25 -25 H25 V25 H-25 Z M-14 -12 H14 M-14 0 H14 M-14 12 H8" fill="none" stroke="#2865ad" stroke-width="6" stroke-linecap="round"/><text class="label" y="92" fill="#245b9d">eDistrict</text></g>
+<g class="badge" transform="translate(700 695)"><circle r="70" fill="#fff" stroke="#218b47" stroke-width="7"/><circle r="57" fill="#effaf2"/><path d="M0 28 V-28 M0 -9 Q-32 -10 -28 -36 Q-5 -36 0 -9 M0 5 Q32 3 28 -24 Q7 -25 0 5" fill="none" stroke="#168044" stroke-width="6" stroke-linecap="round"/><text class="label" y="92" fill="#176d39">FARMER ID</text></g>
+<g class="badge" transform="translate(450 808)"><circle r="70" fill="#fff" stroke="#7a63c9" stroke-width="7"/><circle r="57" fill="#f5f1ff"/><path d="M-27 -25 H27 V25 H-27 Z M-15 -12 H15 M-15 0 H12" fill="none" stroke="#6d53b5" stroke-width="6" stroke-linecap="round"/><text class="label" y="92" fill="#6048a7">छात्रवृत्ति</text></g>
+<g class="badge" transform="translate(200 695)"><circle r="70" fill="#fff" stroke="#cf7b27" stroke-width="7"/><circle r="57" fill="#fff5e9"/><path d="M-28 25 L0 -30 L28 25 Z M-13 25 V5 H13 V25" fill="none" stroke="#b96a1c" stroke-width="6" stroke-linejoin="round"/><text class="label" y="92" fill="#995718">UP BHULEKH</text></g>
+<g class="badge" transform="translate(92 450)"><circle r="70" fill="#fff" stroke="#2865ad" stroke-width="7"/><circle r="57" fill="#eff5ff"/><path d="M-28 26 V-12 L0 -34 L28 -12 V26 M-12 26 V2 H12 V26" fill="none" stroke="#2865ad" stroke-width="6" stroke-linejoin="round"/><text class="label" y="92" fill="#245b9d">श्रम विभाग</text></g>
+<g class="badge" transform="translate(200 205)"><circle r="70" fill="#fff" stroke="#d28a32" stroke-width="7"/><circle r="57" fill="#fff7eb"/><path d="M-26 -25 H26 V25 H-26 Z M-14 -12 H14 M-14 0 H14 M-14 12 H8" fill="none" stroke="#b66a12" stroke-width="6" stroke-linecap="round"/><text class="label" y="92" fill="#995718">सेवाएँ</text></g>
 </svg>
