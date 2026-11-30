@@ -93,7 +93,7 @@ async function login(){
   showMessage('आपकी जानकारी जाँची जा रही है...','blue');
   try{
     let data, error;
-    if(/^\\d{10}$/.test(loginId)){
+    if(/^\d{10}$/.test(loginId)){
       const response=await fetch(SUPABASE_URL+'/functions/v1/staff-mobile-login',{
         method:'POST',
         headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
