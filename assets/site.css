@@ -638,3 +638,8 @@ html body:has(> .sk-topbar) .sk-hero-panel h1 .sk-gradient{background:none!impor
 .sk-digital-india-hero-logo{width:min(100%,420px)!important;aspect-ratio:900/750!important;}
 .sk-digital-india-hero-logo img{filter:drop-shadow(0 18px 24px #173b252e)!important;}
 @media(max-width:700px){.sk-hero-panel>.sk-digital-india-hero-logo{width:min(88%,350px)!important;aspect-ratio:900/750!important;min-height:0!important}.sk-digital-india-hero-logo img{min-height:0!important}}
+
+/* Square hero artwork: show the full ring of circular service logos */
+.sk-digital-india-hero-logo{aspect-ratio:1/1!important;width:min(100%,440px)!important;}
+.sk-digital-india-hero-logo img{object-fit:contain!important;width:100%!important;height:100%!important;}
+@media(max-width:700px){.sk-hero-panel>.sk-digital-india-hero-logo{width:min(94%,370px)!important;aspect-ratio:1/1!important;min-height:0!important}.sk-digital-india-hero-logo img{min-height:0!important}}
