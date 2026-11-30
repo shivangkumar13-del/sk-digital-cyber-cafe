@@ -114,6 +114,9 @@ Deno.serve(async (req) => {
     const { data: existing, error: existingError } = await adminClient.from("customer_profiles")
       .select("user_id,customer_login_id,full_name").eq("mobile", mobile).maybeSingle();
     if (existingError) return reply({ error: "मोबाइल नंबर की जाँच नहीं हो सकी; संभव है यह नंबर एक से अधिक खातों में हो।" }, 409);
+    if (referralThread && existing) {
+      return reply({ error: "इस मोबाइल नंबर पर Customer Account पहले से मौजूद है। Duplicate ID या Referral Reward नहीं बनाया जाएगा। पहले मौजूदा Customer की जाँच करें।" }, 409);
+    }
 
     const loginId = makeLoginId();
     const email = `${loginId.toLowerCase()}@skdigital.test`;
