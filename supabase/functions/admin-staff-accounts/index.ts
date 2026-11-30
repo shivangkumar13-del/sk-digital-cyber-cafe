@@ -25,7 +25,6 @@ Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) return reply({ error: "Admin Login जरूरी है।" }, 401);
-
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("STAFF_SERVICE_KEY");
@@ -33,7 +32,7 @@ Deno.serve(async (req) => {
 
     const token = authHeader.slice(7);
     const userClient = createClient(url, anonKey, {
-      global: { headers: { Authorization: \`Bearer \${token}\` } },
+      global: { headers: { Authorization: "Bearer " + token } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { data: authData, error: authError } = await userClient.auth.getUser();
@@ -98,12 +97,7 @@ Deno.serve(async (req) => {
         email: loginEmail,
         password,
         email_confirm: true,
-        user_metadata: {
-          account_type: "staff",
-          full_name: fullName,
-          mobile,
-          staff_code: staffCode,
-        },
+        user_metadata: { account_type: "staff", full_name: fullName, mobile, staff_code: staffCode },
       });
       if (!error && data.user) { user = data.user; break; }
       if (!String(error?.message || "").toLowerCase().includes("already")) {
@@ -121,33 +115,23 @@ Deno.serve(async (req) => {
 
     const { error: metadataError } = await adminClient.auth.admin.updateUserById(user.id, {
       user_metadata: {
-        account_type: "staff",
-        full_name: fullName,
-        mobile,
-        staff_code: staffCode,
+        account_type: "staff", full_name: fullName, mobile, staff_code: staffCode,
         staff_photo_path: uploadedPath,
       },
     });
     if (metadataError) throw new Error("Staff Photo Profile में सेव नहीं हुई: " + metadataError.message);
 
     const { error: profileError } = await adminClient.from("staff_profiles").insert({
-      user_id: user.id,
-      staff_name: fullName,
-      staff_code: staffCode,
-      active: true,
-      login_email: loginEmail,
-      mobile,
-      permissions: {
-        applications: true, customers: true, services: true,
-        payments: true, daily_summary: true,
-      },
+      user_id: user.id, staff_name: fullName, staff_code: staffCode, active: true,
+      login_email: loginEmail, mobile,
+      permissions: { applications: true, customers: true, services: true, payments: true, daily_summary: true },
     });
     if (profileError) throw new Error("Staff Profile नहीं बनी: " + profileError.message);
 
     return reply({ success: true, staff_id: staffCode, mobile, full_name: fullName });
   } catch (error) {
-    if (adminClient && uploadedPath) await adminClient.storage.from("staff-avatars").remove([uploadedPath]).catch(() => {});
-    if (adminClient && createdUserId) await adminClient.auth.admin.deleteUser(createdUserId).catch(() => {});
+    if (adminClient && uploadedPath) await adminClient.storage.from("staff-avatars").remove([uploadedPath]);
+    if (adminClient && createdUserId) await adminClient.auth.admin.deleteUser(createdUserId);
     return reply({ error: error instanceof Error ? error.message : "Server error" }, 500);
   }
 });
