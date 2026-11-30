@@ -18,7 +18,7 @@ begin
  update public.staff_wallets set balance=balance-p_amount,updated_at=now() where staff_user_id=auth.uid() and balance>=p_amount returning balance into v_balance;
  if not found then raise exception 'Staff Wallet balance is insufficient'; end if;
  insert into public.staff_application_expenses(assignment_id,application_id,staff_user_id,category,amount,notes,receipt_path)
- values(p_assignment_id,v_app_id,auth.uid(),trim(p_category),p_amount,trim(coalesce(p_notes,'')),nullif(trim(coalesce(p_receipt_path,''),'')) returning id into v_expense_id;
+ values(p_assignment_id,v_app_id,auth.uid(),trim(p_category),p_amount,trim(coalesce(p_notes,'')),nullif(trim(coalesce(p_receipt_path,'')),'')) returning id into v_expense_id;
  insert into public.staff_wallet_transactions(staff_user_id,transaction_type,amount,direction,description,source_assignment_id,created_by)
  values(auth.uid(),'admin_debit',p_amount,'debit','Customer application expense: '||trim(p_category)||' ['||v_expense_id::text||']',p_assignment_id,auth.uid());
  return jsonb_build_object('success',true,'expense_id',v_expense_id,'wallet_balance',v_balance);
