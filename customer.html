@@ -174,8 +174,7 @@ button,.btn{background:linear-gradient(135deg,#4b9bf5,#7569ed 58%,#38bfd0)!impor
  <div class="upload-box">
   <h3>📎 सभी जरूरी दस्तावेज चुनें</h3>
   <p class="small">PDF, JPG, PNG • हर फाइल अधिकतम 5 MB • एक साथ कई फाइलें चुन सकते हैं।</p>
-  <label>दस्तावेज अपलोड करें *</label>
-  <input id="customerDocuments" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+  <div id="documentUploadList" aria-live="polite"><p class="small">सेवा चुनने पर Admin द्वारा तय सभी जरूरी दस्तावेज यहाँ दिखाई देंगे।</p></div>
   <label>दस्तावेज संबंधी जानकारी</label>
   <textarea id="documentNotes" maxlength="500" placeholder="दस्तावेजों के बारे में जानकारी (वैकल्पिक)"></textarea>
  </div>
@@ -387,21 +386,69 @@ function selectScheme(scheme){
   });
 }
 
-function openApplicationForm(){
+async function openApplicationForm(){
   if(!selectedScheme){
     alert('पहले योजना या सेवा चुनें।');
     return;
   }
-
   $('appService').value=selectedScheme;
   showPanel('applicationPanel');
-
-  $('applicationPanel').scrollIntoView({
-    behavior:'smooth',
-    block:'start'
-  });
+  await loadRequiredDocumentsForCustomer(selectedScheme);
+  $('applicationPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+async function loadRequiredDocumentsForCustomer(serviceName){
+ const host=$('documentUploadList');
+ if(!host)return;
+ host.innerHTML='<p class="small">दस्तावेज सूची लोड हो रही है...</p>';
+ selectedDocumentFiles=Object.create(null);
+ let rows=[];
+ const {data,error}=await db.from('application_required_documents')
+  .select('document_name,is_required,sort_order')
+  .eq('service_name',serviceName).eq('active',true)
+  .order('sort_order',{ascending:true});
+ if(!error&&data?.length) rows=data;
+ if(!rows.length){
+  const {data:schemes}=await db.from('public_schemes').select('documents').ilike('title',serviceName).limit(1);
+  const raw=schemes?.[0]?.documents||'';
+  const names=String(raw).split(/[\\n,;]+/).map(x=>x.replace(/^[-•*\\s]+/,'').trim()).filter(Boolean);
+  if(names.length)rows=names.map((document_name,i)=>({document_name,is_required:true,sort_order:i}));
+ }
+ if(!rows.length){
+  rows=['आधार कार्ड','पासपोर्ट साइज फोटो','पता / निवास प्रमाण'].map((document_name,i)=>({document_name,is_required:true,sort_order:i}));
+ }
+ selectedDocumentRequirements=rows;
+ renderCustomerDocumentFields();
+}
+function renderCustomerDocumentFields(){
+ const host=$('documentUploadList');if(!host)return;
+ host.innerHTML='';
+ selectedDocumentRequirements.forEach((req,index)=>{
+  const card=document.createElement('div');card.className='detail';card.style.margin='10px 0';
+  const title=document.createElement('b');title.textContent=(index+1)+'. '+req.document_name+(req.is_required===false?' (वैकल्पिक)':' *');
+  const hint=document.createElement('p');hint.className='small';hint.textContent='PDF, JPG या PNG • अधिकतम 5 MB';
+  const cameraLabel=document.createElement('label');cameraLabel.textContent='📷 Camera से फोटो खींचें';
+  const camera=document.createElement('input');camera.type='file';camera.accept='image/*';camera.setAttribute('capture','environment');
+  const galleryLabel=document.createElement('label');galleryLabel.textContent='🖼️ Gallery / PDF से चुनें';
+  const gallery=document.createElement('input');gallery.type='file';gallery.accept='.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
+  const preview=document.createElement('div');preview.className='small';preview.textContent='अभी कोई फाइल नहीं चुनी गई।';
+  const update=file=>{
+   if(!file)return;
+   selectedDocumentFiles[req.document_name]=file;
+   preview.textContent='चुना गया: '+file.name+' ('+(file.size/1024).toFixed(0)+' KB)';
+   const prior=card.querySelector('img.document-preview');if(prior)prior.remove();
+   if(file.type.startsWith('image/')){
+    const img=document.createElement('img');img.className='document-preview';img.alt=req.document_name+' preview';img.style.cssText='display:block;max-width:100%;max-height:180px;margin-top:8px;border-radius:8px';
+    img.src=URL.createObjectURL(file);card.appendChild(img);
+   }
+   const status=card.querySelector('.document-upload-status');if(status)status.textContent='✓ दस्तावेज चुना गया';
+  };
+  camera.addEventListener('change',()=>update(camera.files?.[0]));
+  gallery.addEventListener('change',()=>update(gallery.files?.[0]));
+  const status=document.createElement('p');status.className='document-upload-status small';status.textContent='अपलोड बाकी';
+  card.append(title,hint,cameraLabel,camera,galleryLabel,gallery,preview,status);host.appendChild(card);
+ });
+}
 function showTracking(){
   $('trackingPanel').scrollIntoView({
     behavior:'smooth',
@@ -409,36 +456,21 @@ function showTracking(){
   });
 }
 
-function validateSelectedFiles(files){
-  files = files || Array.from($('customerDocuments')?.files || []);
-  const allowed=[
-    'application/pdf',
-    'image/jpeg',
-    'image/png'
-  ];
-
-  if(!files || files.length===0){
-    return 'कम से कम एक दस्तावेज चुनें।';
+function validateSelectedFiles(entries){
+  entries=entries||[];
+  const allowed=['application/pdf','image/jpeg','image/png'];
+  const missing=selectedDocumentRequirements.filter(r=>r.is_required!==false&&!selectedDocumentFiles[r.document_name]);
+  if(missing.length){
+    return 'इन जरूरी दस्तावेजों को अपलोड करें: '+missing.map(x=>x.document_name).join(', ');
   }
-
-  if(files.length>15){
-    return 'एक बार में अधिकतम 15 फाइलें चुनें।';
+  if(!entries.length)return 'कम से कम एक दस्तावेज चुनें।';
+  if(entries.length>15)return 'एक बार में अधिकतम 15 दस्तावेज अपलोड करें।';
+  for(const entry of entries){
+    const file=entry.file||entry;
+    if(!allowed.includes(file.type))return 'केवल PDF, JPG और PNG फाइल स्वीकार हैं: '+file.name;
+    if(file.size>5*1024*1024)return 'हर फाइल 5 MB से कम होनी चाहिए: '+file.name;
+    if(file.size===0)return 'खाली फाइल अपलोड नहीं हो सकती: '+file.name;
   }
-
-  for(const file of files){
-    if(!allowed.includes(file.type)){
-      return 'केवल PDF, JPG और PNG फाइल स्वीकार हैं: '+file.name;
-    }
-
-    if(file.size>5*1024*1024){
-      return 'हर फाइल 5 MB से कम होनी चाहिए: '+file.name;
-    }
-
-    if(file.size===0){
-      return 'खाली फाइल अपलोड नहीं हो सकती: '+file.name;
-    }
-  }
-
   return '';
 }
 
@@ -466,16 +498,21 @@ window.addEventListener('load',()=>{
 let pendingUploadToken = '';
 let pendingUploadFiles = [];
 let pendingUploadIndex = 0;
+let selectedDocumentRequirements = [];
+let selectedDocumentFiles = Object.create(null);
 let pendingApplicationResult = null;
 let applicationSubmitting = false;
 
 function getApplicationValues() {
+  const files=selectedDocumentRequirements
+    .filter(r=>selectedDocumentFiles[r.document_name])
+    .map(r=>({file:selectedDocumentFiles[r.document_name],documentType:r.document_name}));
   return {
-    name: $('appName')?.value.trim() || '',
-    mobile: $('appMobile')?.value.trim() || '',
-    address: $('appAddress')?.value.trim() || '',
-    message: $('appMessage')?.value.trim() || '',
-    files: Array.from($('customerDocuments')?.files || [])
+    name:$('appName')?.value.trim()||'',
+    mobile:$('appMobile')?.value.trim()||'',
+    address:$('appAddress')?.value.trim()||'',
+    message:$('appMessage')?.value.trim()||'',
+    files
   };
 }
 
@@ -504,12 +541,12 @@ async function uploadPendingCustomerFiles() {
   let uploaded = 0;
 
   while (pendingUploadIndex < pendingUploadFiles.length) {
-    const file = pendingUploadFiles[pendingUploadIndex];
-
-    const formData = new FormData();
-    formData.append('token', pendingUploadToken);
-    formData.append('file', file);
-    formData.append('document_type', 'Customer Document');
+    const uploadItem=pendingUploadFiles[pendingUploadIndex];
+    const file=uploadItem.file||uploadItem;
+    const formData=new FormData();
+    formData.append('token',pendingUploadToken);
+    formData.append('file',file);
+    formData.append('document_type',uploadItem.documentType||'Customer Document');
     formData.append('notes', $('documentNotes')?.value.trim() || '');
 
     try {
@@ -625,7 +662,7 @@ async function submitDirectApplication() {
       $('appMobile').value = '';
       $('appAddress').value = '';
       $('appMessage').value = '';
-      $('customerDocuments').value = '';
+      selectedDocumentFiles=Object.create(null);\n      renderCustomerDocumentFields();
       $('documentNotes').value = '';
 
     } else {
