@@ -669,3 +669,30 @@ body:has(>.sk-topbar) .sk-topbar-brandbox strong{display:block;text-align:center
 .sk-public-scheme-card>strong{margin-top:auto;color:#147a39;font-size:14px}
 .sk-scheme-loading,.sk-scheme-empty{padding:24px;border:1px dashed #e4b88f;border-radius:15px;background:#fffaf4;color:#72513a;text-align:center;grid-column:1/-1}
 @media(max-width:600px){.sk-public-schemes-grid{grid-template-columns:1fr}.sk-public-scheme-card{min-height:0}}
+
+
+/* Homepage layout update: latest updates first, Digital India banner below */
+body:has(>.sk-topbar) .sk-public-schemes{padding-top:22px;padding-bottom:10px}
+body:has(>.sk-topbar) .sk-public-schemes .sk-section-title{margin:12px 0 14px}
+body:has(>.sk-topbar) .sk-hero{padding-top:14px!important;padding-bottom:18px!important}
+
+/* Compact popular services cards to shorten the homepage */
+.sk-compact-services .sk-section-title{margin:24px 0 14px!important}
+.sk-compact-services .sk-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important;margin-bottom:22px!important}
+.sk-compact-services .sk-feature{padding:13px!important;border-radius:13px!important;box-shadow:0 4px 12px #2632380b!important}
+.sk-compact-services .sk-feature .ico{width:48px!important;height:48px!important;min-width:48px!important;padding:4px!important;border-radius:11px!important}
+.sk-compact-services .sk-feature .ico img{max-width:40px!important;max-height:40px!important;padding:2px!important}
+.sk-compact-services .sk-feature h3{font-size:14px!important;line-height:1.35!important;margin:7px 0 4px!important}
+.sk-compact-services .sk-feature p{font-size:12px!important;line-height:1.45!important;margin:0 0 7px!important}
+.sk-compact-services .sk-feature .sk-fee{font-size:12px!important;margin:5px 0!important}
+.sk-compact-services .sk-feature a{font-size:11px!important;line-height:1.35!important}
+@media(max-width:700px){
+ .sk-compact-services .sk-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .sk-compact-services .sk-feature{padding:10px!important}
+ .sk-compact-services .sk-feature .ico{width:42px!important;height:42px!important;min-width:42px!important}
+ .sk-compact-services .sk-feature .ico img{max-width:35px!important;max-height:35px!important}
+ .sk-compact-services .sk-feature h3{font-size:13px!important}
+ .sk-compact-services .sk-feature p{font-size:11px!important}
+ .sk-compact-services .sk-feature a{font-size:10px!important}
+}
+@media(max-width:360px){.sk-compact-services .sk-feature-grid{grid-template-columns:1fr!important}}
