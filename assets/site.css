@@ -550,3 +550,11 @@ html body:has(> .sk-topbar){background:#fffaf4!important;background-image:none!i
 .sk-feature a{color:#138808!important}
 .sk-footer{background:linear-gradient(110deg,#147a36,#138808)!important;color:#fff!important}
 .sk-footer strong,.sk-footer p,.sk-footer a{color:#fff!important}
+
+
+/* Banner polish: red DIGITAL INDIA title, remove SK badge column */
+.sk-digital-india-ribbon strong{color:#b5121b!important}
+.sk-digital-india-ribbon{border-color:#e9b6a8!important}
+.sk-hero-panel{grid-template-columns:minmax(0,1fr)!important}
+.sk-hero-panel>div:first-child{max-width:850px!important}
+@media(max-width:760px){.sk-hero-panel{grid-template-columns:1fr!important}}
