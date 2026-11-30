@@ -349,7 +349,7 @@ th {
   <button onclick="showSection('chat',this)">Customer Chat</button>
   <button onclick="showSection('staffChat',this)">💬 Staff Chat</button>
   <button onclick="showSection('settings',this)">Settings</button>
-<button onclick="showSection(&quot;publicSchemesAdmin&quot;,this)">📢 योजना प्रबंधन</button></nav>
+<button onclick="showSection(&quot;publicSchemesAdmin&quot;,this)">📢 योजना / Slider Manager</button></nav>
 
 <div class="container">
 
@@ -657,13 +657,14 @@ th {
 
 
 <section id="publicSchemesAdmin" class="section">
-<h2>📢 सरकारी योजना प्रबंधन</h2><p class="small">Active योजनाएँ Homepage पर दिखेंगी। ग्राहक बिना Login पूरी जानकारी देखेंगे; आवेदन के लिए Customer Login जरूरी होगा।</p>
+<h2>📢 Homepage Slider Manager</h2><p class="small">Homepage पर अधिकतम 5 बड़े Rectangle Slider दिखेंगे। पहली योजना पहले से भरी है। बाकी चार योजनाएँ आप बाद में यहाँ से जोड़ें। Featured विकल्प चालू करने पर योजना Slider में आएगी।</p>
+<div class="card"><h3>Homepage के 5 Slider Slots</h3><p class="small">क्रम 1 से 5 तक सेट करें। खाली स्लॉट Homepage पर नहीं दिखेंगे।</p><div id="homepageSliderSlots" class="grid"><p>Slider slots लोड हो रहे हैं...</p></div></div>
 <div class="card"><h3 id="schemeFormHeading">नई योजना जोड़ें</h3><input type="hidden" id="schemeEditId">
 <label>योजना का नाम *</label><input id="schemeTitle"><label>श्रेणी</label><input id="schemeCategory" value="सरकारी योजना"><label>केंद्र सेवा शुल्क / फीस</label><input id="schemeServiceFee" maxlength="80" placeholder="जैसे ₹200 / निःशुल्क / सरकारी शुल्क अलग">
 <label>छोटा विवरण *</label><textarea id="schemeSummary"></textarea><label>पूरी जानकारी *</label><textarea id="schemeDescription" rows="5"></textarea>
 <label>लाभ</label><textarea id="schemeBenefits"></textarea><label>पात्रता</label><textarea id="schemeEligibility"></textarea><label>जरूरी दस्तावेज़</label><textarea id="schemeDocuments" rows="4"></textarea><label>आवेदन प्रक्रिया</label><textarea id="schemeSteps"></textarea>
-<label>सरकारी वेबसाइट लिंक</label><input id="schemeOfficialUrl" type="url"><label>फोटो URL</label><input id="schemeImageUrl" type="url"><label>क्रम</label><input id="schemeSortOrder" type="number" value="0">
-<label><input id="schemeActive" type="checkbox" checked style="width:auto"> Homepage पर प्रकाशित करें</label><label><input id="schemeFeatured" type="checkbox" style="width:auto"> ⭐ इस योजना को Homepage पर Special Featured योजना दिखाएँ</label>
+<label>सरकारी वेबसाइट लिंक</label><input id="schemeOfficialUrl" type="url"><label>योजना का लोगो / फोटो URL</label><input id="schemeImageUrl" type="url" placeholder="https://..."><label>क्रम</label><input id="schemeSortOrder" type="number" value="0">
+<label><input id="schemeActive" type="checkbox" checked style="width:auto"> Homepage पर प्रकाशित करें</label><label><input id="schemeFeatured" type="checkbox" style="width:auto"> ⭐ इस योजना को Homepage के 5 Slider में शामिल करें</label>
 <button class="green" onclick="savePublicScheme()">Save योजना</button><button class="light" onclick="resetPublicSchemeForm()">नया फॉर्म</button><p id="schemeAdminMessage" class="small"></p></div>
 <div class="card"><h3>📎 आवेदन के जरूरी दस्तावेज़ तय करें</h3><p class="small">यहाँ सेवा का नाम और उसके सभी जरूरी दस्तावेज़ एक-एक करके जोड़ें। Customer आवेदन पेज पर हर दस्तावेज़ का Camera और Gallery/PDF विकल्प दिखाई देगा। सेवा का नाम Customer पेज पर दिखने वाले नाम से बिल्कुल मिलना चाहिए।</p>
 <label>सेवा / योजना का नाम</label><input id="requiredDocService" maxlength="120" placeholder="जैसे आय प्रमाण पत्र">
