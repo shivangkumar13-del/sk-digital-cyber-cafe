@@ -45,12 +45,14 @@ async function savePublicScheme(){
  const out=document.getElementById('schemeAdminMessage');
  if(!value.title||!value.summary||!value.description){out.textContent='नाम, छोटा विवरण और पूरी जानकारी जरूरी है।';return;}
  if(value.featured){
-  const {count,error:countError}=await db.from('public_schemes').select('id',{count:'exact',head:true}).eq('active',true).eq('featured',true);
-  if(countError){out.textContent='Slider slots जाँच नहीं पाए: '+countError.message;return;}
-  if(Number(count||0)>=(id?5:5)){
-   const {data:current}=id?await db.from('public_schemes').select('featured,active').eq('id',id).maybeSingle():{data:null};
-   if(!current?.featured||!current?.active){out.textContent='Homepage पर अधिकतम 5 योजनाएँ ही Slider में रख सकते हैं। पहले किसी एक को हटाएँ।';return;}
-  }
+  if(!value.active){out.textContent='Slider में दिखाने के लिए योजना को Homepage पर प्रकाशित भी करें।';return;}
+  if(!Number.isInteger(value.sort_order)||value.sort_order<1||value.sort_order>5){out.textContent='Slider क्रम 1 से 5 के बीच रखें।';return;}
+  const {data:featuredRows,error:featuredError}=await db.from('public_schemes').select('id,sort_order').eq('active',true).eq('featured',true);
+  if(featuredError){out.textContent='Slider slots जाँच नहीं पाए: '+featuredError.message;return;}
+  const conflict=(featuredRows||[]).find(row=>Number(row.sort_order)===value.sort_order&&row.id!==id);
+  if(conflict){out.textContent='Slider '+value.sort_order+' पहले से भरा है। कोई दूसरा क्रम चुनें।';return;}
+  const otherCount=(featuredRows||[]).filter(row=>row.id!==id).length;
+  if(otherCount>=5){out.textContent='Homepage पर अधिकतम 5 योजनाएँ ही Slider में रख सकते हैं।';return;}
  }
  for(const key of ['official_url','image_url'])if(value[key]&&!/^https:\/\//i.test(value[key])){out.textContent='लिंक https:// से शुरू होना चाहिए।';return;}
  const result=id?await db.from('public_schemes').update(value).eq('id',id):await db.from('public_schemes').insert(value);
