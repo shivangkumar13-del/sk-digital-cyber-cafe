@@ -2595,8 +2595,8 @@ async function loadReferralAdmin() {
         : '<b style="color:#b45309">Bank / UPI Details नहीं जोड़े</b>';
       const note=(r.admin_note?'Admin: '+r.admin_note+' ':'')+(r.transaction_reference?'Ref: '+r.transaction_reference:'');
       let action='-';
-      if(r.status==='Pending')action='<button class="green" onclick="processReferralPayout(\\''+r.id+'\\',\\'approve\\')">Approve</button> <button class="red" onclick="processReferralPayout(\\''+r.id+'\\',\\'reject\\')">Reject</button>'+(method?' <button onclick="processReferralPayout(\\''+r.id+'\\',\\'paid\\')">Mark Paid</button>':'');
-      else if(r.status==='Approved')action=method?'<button onclick="processReferralPayout(\\''+r.id+'\\',\\'paid\\')">Mark Paid</button> <button class="red" onclick="processReferralPayout(\\''+r.id+'\\',\\'reject\\')">Reject</button>':'<span>Customer से Bank / UPI Details मँगाएँ</span>';
+      if(r.status==='Pending')action='<button class="green" onclick="processReferralPayout(\''+r.id+'\',\'approve\')">Approve</button> <button class="red" onclick="processReferralPayout(\''+r.id+'\',\'reject\')">Reject</button>'+(method?' <button onclick="processReferralPayout(\''+r.id+'\',\'paid\')">Mark Paid</button>':'');
+      else if(r.status==='Approved')action=method?'<button onclick="processReferralPayout(\''+r.id+'\',\'paid\')">Mark Paid</button> <button class="red" onclick="processReferralPayout(\''+r.id+'\',\'reject\')">Reject</button>':'<span>Customer से Bank / UPI Details मँगाएँ</span>';
       return '<tr><td>'+safe(customer.full_name||'Customer')+'<br>'+safe(customer.customer_number||'')+'<br>'+safe(customer.mobile||'')+'</td><td>'+Number(r.coin_amount)+'</td><td>₹'+Number(r.amount_inr).toFixed(2)+'</td><td>'+details+'</td><td>'+safe(r.status)+'</td><td>'+formatDate(r.created_at)+'</td><td>'+safe(note||r.customer_note||'—')+'</td><td>'+action+'</td></tr>';
     }).join('')||'<tr><td colspan="8">अभी कोई Referral Payout Request नहीं है।</td></tr>';
   }
