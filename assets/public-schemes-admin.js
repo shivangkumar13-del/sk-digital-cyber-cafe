@@ -37,7 +37,6 @@ async function savePublicScheme(){
  const out=document.getElementById('schemeAdminMessage');
  if(!value.title||!value.summary||!value.description){out.textContent='नाम, छोटा विवरण और पूरी जानकारी जरूरी है।';return;}
  for(const key of ['official_url','image_url'])if(value[key]&&!/^https:\/\//i.test(value[key])){out.textContent='लिंक https:// से शुरू होना चाहिए।';return;}
- if(!id&&(window.publicSchemeCache||[]).length>=9){out.textContent='अधिकतम 9 योजनाएँ जोड़ी जा सकती हैं। पहले किसी मौजूदा योजना को Edit या Delete करें।';return;}
  const result=id?await db.from('public_schemes').update(value).eq('id',id):await db.from('public_schemes').insert(value);
  if(result.error){out.textContent='Save नहीं हुआ: '+result.error.message;return;}
  out.textContent='योजना सफलतापूर्वक Save हो गई।';resetPublicSchemeForm();await loadPublicSchemesAdmin();
