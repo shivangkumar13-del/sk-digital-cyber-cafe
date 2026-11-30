@@ -1,2 +1,0 @@
-alter table public.public_schemes add column if not exists service_fee text not null default '';
-comment on column public.public_schemes.service_fee is 'Admin-managed service fee or price shown on public scheme cards and detail pages.';
