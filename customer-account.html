@@ -47,11 +47,20 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="अपना Password"></div>
 <button id="authButton" type="button" onclick="submitAuth()">Login करें</button>
 <p class="note">Customer की Login ID और Password SK Digital Cyber Cafe Staff द्वारा बनाए जाते हैं। नया Registration या Email OTP जरूरी नहीं है।</p>
-<div class="item" style="margin-top:14px">
- <b>Login ID / Password नहीं मिला या भूल गए?</b>
- <p class="note">नीचे दिए गए WhatsApp सहायता नंबर पर संदेश भेजें। Staff आपकी पहचान जाँचकर Login Details बनाएगा या Password Reset करेगा।</p>
- <a id="customerLoginHelpLink" class="btn" href="#" target="_blank" rel="noopener" style="display:inline-block">WhatsApp से सहायता लें</a>
- <p id="customerLoginHelpText" class="note" aria-live="polite">WhatsApp सहायता नंबर लोड हो रहा है...</p>
+<div class="item" style="margin-top:16px;border:1px solid #b8d8ee;background:linear-gradient(145deg,#f1f8ff,#f3fff8);border-radius:14px;padding:16px">
+ <h3 style="margin:0 0 10px;color:#164b7b;font-size:18px">नया Customer Account कैसे बनवाएँ?</h3>
+ <ol style="padding-left:22px;margin:8px 0 14px;line-height:1.75;color:#263b52">
+  <li>नीचे दिए गए Staff WhatsApp नंबर पर मैसेज करें।</li>
+  <li>Staff को अपना पूरा नाम और 10 अंकों का मोबाइल नंबर बताएं।</li>
+  <li>Staff आपकी Customer Login ID और Password बनाकर WhatsApp पर भेजेगा।</li>
+  <li>फिर इसी पेज पर Login ID और Password डालकर Login करें।</li>
+ </ol>
+ <a id="customerLoginHelpLink" class="btn" href="#" target="_blank" rel="noopener" style="display:inline-block;width:100%;text-align:center;background:#16834b;color:#fff;padding:13px;border-radius:10px;font-weight:800;text-decoration:none">WhatsApp पर Staff से ID बनवाएँ</a>
+ <p id="customerLoginHelpText" class="note" aria-live="polite" style="margin:10px 0 0">Staff WhatsApp नंबर लोड हो रहा है...</p>
+ <div style="border-top:1px solid #d7e5ef;margin-top:13px;padding-top:12px">
+  <b style="color:#164b7b">Password भूल गए?</b>
+  <p class="note" style="margin:5px 0 0">इसी WhatsApp नंबर पर मैसेज करें। Staff आपका Registered मोबाइल नंबर पूछकर पहचान सत्यापित करेगा और Password Reset करके भेजेगा।</p>
+ </div>
 </div>
 </section>
 <section class="card"><h2>Customer Account के फायदे</h2><div class="list">
