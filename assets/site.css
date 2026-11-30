@@ -656,3 +656,16 @@ body:has(>.sk-topbar) .sk-topbar{padding:9px 0!important;background:linear-gradi
 body:has(>.sk-topbar) .sk-topbar-inner.sk-topbar-brandbox{width:min(96%,1160px)!important;min-height:42px;display:flex!important;align-items:center!important;justify-content:center!important;border:1px solid #ffffffb8;border-radius:12px!important;background:linear-gradient(100deg,#fffaf1,#ffffff 50%,#f2fff6)!important;box-shadow:0 4px 14px #713d1726!important;padding:8px 18px!important}
 body:has(>.sk-topbar) .sk-topbar-brandbox strong{display:block;text-align:center;color:#b95d0c!important;font:900 clamp(17px,3vw,25px)/1.2 Outfit,'Hind Siliguri',sans-serif!important;letter-spacing:1.3px;text-shadow:0 1px #ffffff}
 @media(max-width:480px){body:has(>.sk-topbar) .sk-topbar-inner.sk-topbar-brandbox{min-height:38px;padding:7px 10px!important}body:has(>.sk-topbar) .sk-topbar-brandbox strong{letter-spacing:.7px}}
+
+/* Public scheme discovery cards */
+.sk-public-schemes{padding-top:24px;padding-bottom:22px}
+.sk-public-schemes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:17px}
+.sk-public-scheme-card{display:flex;flex-direction:column;gap:10px;min-height:225px;padding:21px;border-radius:18px;border:1px solid #f2d6bd;background:linear-gradient(145deg,#fff 0%,#fff8f1 100%);box-shadow:0 8px 24px #7c3b1710;color:#253047;text-decoration:none;transition:transform .18s,box-shadow .18s}
+.sk-public-scheme-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px #7c3b1720}
+.sk-public-scheme-card h3{font-size:19px;line-height:1.35;margin:0;color:#a83a16}
+.sk-public-scheme-card p{margin:0;color:#526071;line-height:1.6;font-size:14px}
+.sk-public-scheme-tag{align-self:flex-start;padding:5px 10px;border-radius:99px;background:#fff0df;color:#a04412;font-size:11px;font-weight:800}
+.sk-public-scheme-docs{font-size:12px;color:#526071;line-height:1.5}
+.sk-public-scheme-card>strong{margin-top:auto;color:#147a39;font-size:14px}
+.sk-scheme-loading,.sk-scheme-empty{padding:24px;border:1px dashed #e4b88f;border-radius:15px;background:#fffaf4;color:#72513a;text-align:center;grid-column:1/-1}
+@media(max-width:600px){.sk-public-schemes-grid{grid-template-columns:1fr}.sk-public-scheme-card{min-height:0}}
