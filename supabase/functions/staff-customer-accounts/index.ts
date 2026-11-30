@@ -99,6 +99,11 @@ Deno.serve(async (req) => {
       if (!requestThread.customer_user_id || !requestThread.referred_customer_name || !requestThread.referred_customer_mobile) {
         return reply({ error: "यह Chat नई Customer ID Request नहीं है।" }, 400);
       }
+      const { data: referrerProfile, error: referrerError } = await adminClient.from("customer_profiles")
+        .select("account_status,first_login_at").eq("user_id", requestThread.customer_user_id).maybeSingle();
+      if (referrerError || !referrerProfile || referrerProfile.account_status !== "Active" || !referrerProfile.first_login_at) {
+        return reply({ error: "Referral भेजने वाला Customer Account Active नहीं है।" }, 403);
+      }
       if (requestThread.created_customer_user_id) return reply({ error: "इस Chat Request पर Customer Account पहले ही बनाया जा चुका है।" }, 409);
       if (requestThread.status !== "Open") return reply({ error: "यह Chat Request बंद है।" }, 409);
       if (requestThread.assigned_staff_id && requestThread.assigned_staff_id !== userData.user.id && !adminResult.data) {
