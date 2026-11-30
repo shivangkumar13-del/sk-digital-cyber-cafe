@@ -818,17 +818,31 @@ async function loadCustomerIdRequests(){
  const {data,error}=await db.from('customer_chat_threads')
   .select('id,customer_name,customer_mobile,referred_customer_name,referred_customer_mobile,created_customer_user_id,status,created_at')
   .eq('assigned_staff_id',currentUser.id).not('referred_customer_name','is',null)
-  .is('created_customer_user_id',null).eq('status','Open')
-  .order('last_message_at',{ascending:false}).limit(100);
+  .eq('status','Open').order('last_message_at',{ascending:false}).limit(100);
  if(error){host.textContent='Requests लोड नहीं हुईं: '+error.message;return;}
  customerIdRequestRows=data||[];host.innerHTML='';
- if(!customerIdRequestRows.length){host.textContent='अभी कोई नई Customer ID Request नहीं है।';return;}
+ if(!customerIdRequestRows.length){host.textContent='अभी कोई Customer ID Request नहीं है।';return;}
+ const createdIds=customerIdRequestRows.map(x=>x.created_customer_user_id).filter(Boolean);
+ let profileMap=new Map();
+ if(createdIds.length){
+  const {data:profiles}=await db.from('customer_profiles').select('user_id,customer_number,account_status,first_login_at').in('user_id',createdIds);
+  profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
+ }
  customerIdRequestRows.forEach(row=>{
   const box=document.createElement('div');box.className='item';
   const title=document.createElement('b');title.textContent=row.referred_customer_name+' · '+row.referred_customer_mobile;
   const detail=document.createElement('small');detail.style.display='block';detail.textContent='Request भेजने वाले: '+row.customer_name+' · '+row.customer_mobile;
-  const pick=document.createElement('button');pick.type='button';pick.textContent='इस Request से ID बनाएँ';pick.style.marginTop='8px';
-  pick.onclick=()=>selectCustomerIdRequest(row.id);box.append(title,detail,pick);host.append(box);
+  box.append(title,detail);
+  if(row.created_customer_user_id){
+   const p=profileMap.get(row.created_customer_user_id)||{};
+   const status=document.createElement('div');status.style.cssText='margin-top:7px;font-weight:900;color:'+(p.account_status==='Active'?'#16834b':'#a66a00');
+   status.textContent='Customer ID: '+(p.customer_number||'बन गई')+' · '+(p.account_status==='Active'?'🟢 Active — पहली Login पूरी':'🟠 First Login Pending');
+   box.append(status);
+  }else{
+   const pick=document.createElement('button');pick.type='button';pick.textContent='इस Request से ID बनाएँ';pick.style.marginTop='8px';
+   pick.onclick=()=>selectCustomerIdRequest(row.id);box.append(pick);
+  }
+  host.append(box);
  });
 }
 function selectCustomerIdRequest(id){
