@@ -643,3 +643,9 @@ html body:has(> .sk-topbar) .sk-hero-panel h1 .sk-gradient{background:none!impor
 .sk-digital-india-hero-logo{aspect-ratio:1/1!important;width:min(100%,440px)!important;}
 .sk-digital-india-hero-logo img{object-fit:contain!important;width:100%!important;height:100%!important;}
 @media(max-width:700px){.sk-hero-panel>.sk-digital-india-hero-logo{width:min(94%,370px)!important;aspect-ratio:1/1!important;min-height:0!important}.sk-digital-india-hero-logo img{min-height:0!important}}
+
+
+/* Homepage hero: remove the circular artwork and give the message full width */
+body:has(>.sk-topbar) .sk-hero-panel{grid-template-columns:minmax(0,1fr)!important;}
+body:has(>.sk-topbar) .sk-hero-panel>.sk-digital-india-ribbon,
+body:has(>.sk-topbar) .sk-hero-panel>div:nth-child(2){grid-column:1!important;}
