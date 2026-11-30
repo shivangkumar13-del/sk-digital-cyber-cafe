@@ -217,7 +217,10 @@ async function submitAuth(){
  el('authButton').disabled=true;
  try{
   const loginId=loginValue.toUpperCase();
-  const email=/^SKC[A-Z2-9]{8}$/.test(loginId)?loginId.toLowerCase()+'@skdigital.test':loginValue.toLowerCase();
+  const mobileLogin=loginValue.replace(/\\D/g,'');
+  const email=/^[6-9]\\d{9}$/.test(mobileLogin)
+    ?mobileLogin+'@skdigital.test'
+    :(/^SKC[A-Z2-9]{8}$/.test(loginId)?loginId.toLowerCase()+'@skdigital.test':loginValue.toLowerCase());
   const {data,error}=await db.auth.signInWithPassword({email,password});
   if(error)throw new Error('Login ID या Password सही नहीं है।');
   currentUser=data.user;
