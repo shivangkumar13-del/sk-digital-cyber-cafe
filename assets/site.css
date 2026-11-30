@@ -594,3 +594,12 @@ html body:has(> .sk-topbar) .sk-hero-panel h1 .sk-gradient{background:none!impor
 /* Verified official portal logo artwork */
 .sk-real-logo img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;padding:5px!important}
 .sk-real-logo{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#fff!important}
+
+/* Large local SK Digital India hero logo; all service marks use dependable local text artwork */
+.sk-digital-india-hero-logo{width:min(100%,360px);aspect-ratio:900/620;justify-self:center;transform:none!important;border-radius:28px!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.sk-digital-india-hero-logo img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 22px #16365b20)}
+.sk-feature .sk-real-logo,.sk-page-card .sk-real-logo{width:82px!important;height:82px!important;min-width:82px!important;padding:8px!important;background:#fff!important;border:1px solid #e3e8ef!important}
+.sk-portal-wordmark{min-width:0;color:#164da4!important}
+.sk-portal-wordmark b{font-size:15px!important;line-height:1.15}
+.sk-portal-wordmark small{font-size:10px!important}
+@media(max-width:700px){.sk-hero-panel{grid-template-columns:1fr!important}.sk-digital-india-hero-logo{grid-row:1;width:min(72%,290px);margin:0 auto 10px}.sk-hero-panel .sk-eyebrow{margin-top:0}}
