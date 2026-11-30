@@ -558,3 +558,7 @@ html body:has(> .sk-topbar){background:#fffaf4!important;background-image:none!i
 .sk-hero-panel{grid-template-columns:minmax(0,1fr)!important}
 .sk-hero-panel>div:first-child{max-width:850px!important}
 @media(max-width:760px){.sk-hero-panel{grid-template-columns:1fr!important}}
+
+
+/* Homepage hero headline: solid red text */
+.sk-hero-panel h1 .sk-gradient{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#c41225!important;-webkit-text-fill-color:#c41225!important}
