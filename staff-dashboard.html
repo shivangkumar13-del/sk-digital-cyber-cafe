@@ -320,16 +320,16 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <input id="loginCustomerChatThreadId" type="hidden">
   <p id="customerIdRequestSelected" class="small" aria-live="polite"></p>
  </div>
- <div class="card" style="border:1px solid #43c9e9">
-  <h3>🔐 नया Customer Login ID–Password बनाएँ</h3>
-  <p class="small">Customer का नाम और मोबाइल भरें। Password आप स्वयं लिख सकते हैं या Generate कर सकते हैं। खाता बनते ही Login ID दिखाई जाएगी।</p>
+ <div class="card" id="staffQuickCustomerCreate" style="border:2px solid #25c5e7;background:linear-gradient(145deg,#102b4a,#123b55)">
+  <h3>⚡ तुरंत Customer Login ID बनाएँ</h3>
+  <p class="small">नाम, मोबाइल और Password भरें। Customer की Login ID उसका मोबाइल नंबर रहेगा। अकाउंट बनने के बाद WhatsApp पर Login Details भेजें।</p>
   <input id="loginCustomerName" maxlength="100" placeholder="Customer का पूरा नाम">
   <input id="loginCustomerMobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
    <input id="loginCustomerPassword" type="text" minlength="8" maxlength="72" autocomplete="new-password" placeholder="नया Password (कम से कम 8 अक्षर)" style="flex:1;min-width:200px">
    <button type="button" onclick="generateCustomerPassword()">Password Generate</button>
   </div>
-  <button type="button" id="createCustomerLoginBtn" onclick="createCustomerLogin()">Customer ID–Password बनाएँ</button>
+  <button type="button" id="createCustomerLoginBtn" onclick="createCustomerLogin()">📲 Customer ID बनाएँ</button>
   <p id="customerLoginCreateMessage" class="msg" aria-live="polite"></p>
   <div id="customerLoginCreated" class="item" hidden></div>
  </div>
@@ -536,6 +536,10 @@ async function init(){
  currentUser=data.session.user;
  isAdmin=currentUser.id===ADMIN_ID;
  el('staffEmail').textContent=currentUser.email||'-';
+
+ // Keep the account-creation form visible on the first dashboard screen.
+ const quickCreate=el('staffQuickCustomerCreate');
+ if(quickCreate)el('applications').prepend(quickCreate);
 
  const {data:profile,error:profileError}=await db
   .from('staff_profiles')
@@ -869,11 +873,11 @@ async function createCustomerLogin(){
   if(!data?.success)throw new Error(data?.error||'Customer Account नहीं बना।');
   const result=el('customerLoginCreated');result.hidden=false;
   result.textContent='Customer: '+data.full_name+'\nLogin ID: '+data.login_id+'\nPassword: '+password+'\nमोबाइल: '+mobile+(data.reused_existing_account?'\nमौजूदा Customer Account अपडेट किया गया।':'\nनया Customer Account बनाया गया।')+(data.referral_message?'\n'+data.referral_message:'');
-  const message='नमस्ते '+data.full_name+' जी, आपका SK Digital Cyber Cafe Customer Account बन गया है।\nLogin ID: '+data.login_id+'\nPassword: '+password+'\nLogin: '+location.origin+'/customer-account.html\nकृपया Login के बाद अपना Password सुरक्षित रखें।';
+  const message='नमस्ते '+data.full_name+' जी, आपका SK Digital Cyber Cafe Customer Account बन गया है।\nLogin ID (मोबाइल नंबर): '+data.login_id+'\nPassword: '+password+'\nLogin: '+location.origin+'/customer-account.html\nकृपया Login के बाद अपना Password बदलें/सुरक्षित रखें।';
   const link=customerWhatsAppLink(mobile,message);
   const send=document.createElement('a');send.href=link;send.target='_blank';send.rel='noopener';send.textContent='WhatsApp पर Login Details भेजें';send.style.cssText='display:inline-block;margin-top:10px;padding:10px 14px;border-radius:9px;background:#16834b;color:#fff;font-weight:bold;text-decoration:none';
   result.append(document.createElement('br'),send);
-  setCustomerAccountMessage('customerLoginCreateMessage','Customer ID–Password सफलतापूर्वक बन गए। अब WhatsApp बटन दबाकर भेजें।');
+  setCustomerAccountMessage('customerLoginCreateMessage','Customer ID–Password बन गए। नीचे WhatsApp बटन दबाएँ और संदेश Send करें।');
   ['loginCustomerName','loginCustomerMobile','loginCustomerPassword'].forEach(id=>el(id).value='');
   el('loginCustomerChatThreadId').value='';el('customerIdRequestSelected').textContent='';
   await loadCustomerIdRequests();
