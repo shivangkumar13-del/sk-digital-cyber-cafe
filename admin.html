@@ -471,16 +471,6 @@ th {
 <section id="staff" class="section">
   <div class="sk-page-intro"><div><span class="sk-eyebrow">TEAM & ACCESS</span><h2>Staff Management</h2><p class="small">नई Registration Requests की जाँच और Staff Accounts प्रबंधित करें।</p></div></div>
 
-  <div class="card" style="border:2px solid #93b4f5;background:linear-gradient(145deg,#fff,#f2f7ff)">
-    <h3>🧪 Demo Customer & Staff Accounts</h3>
-    <p class="small">Admin-only setup: दोनों Demo Login accounts बनेंगे/अपडेट होंगे। Customer और Staff का पासवर्ड यहाँ सेट करें। Staff profile और zero-balance Staff Wallet भी तैयार होगा।</p>
-    <label for="demoAccountPassword">Demo Password</label>
-    <input id="demoAccountPassword" type="password" value="12345678" minlength="8" maxlength="72" autocomplete="new-password">
-    <button class="green" id="createDemoAccountsBtn" onclick="createDemoAccounts()">Create / Update Demo Accounts</button>
-    <div id="demoAccountsStatus" class="small" role="status" aria-live="polite">यह सुविधा केवल Active Admin Login के बाद काम करेगी।</div>
-    <p class="small"><strong>Customer:</strong> customer.demo@skdigital.test<br><strong>Staff:</strong> staff.demo@skdigital.test<br>केवल testing के लिए इस्तेमाल करें; वास्तविक ग्राहक डेटा न डालें।</p>
-  </div>
-
   <div class="card">
     <h3>➕ Create Staff Login — Admin Control</h3>
     <p class="small">Staff Registration का लिंक साझा करें। Staff की Request आने पर Admin यहाँ से Approve करेगा। Login ID registered email होगी और Staff secure invitation link से अपना Password बनाएगा। Password कभी खुले रूप में Dashboard में नहीं दिखेगा।</p>
@@ -1026,41 +1016,6 @@ async function adminLogout() {
   location.reload();
 }
 
-
-/* ADMIN-ONLY DEMO ACCOUNT SETUP */
-async function createDemoAccounts() {
-  if (!currentAdmin) {
-    msg('पहले Admin Login करें।');
-    return;
-  }
-  const password = document.getElementById('demoAccountPassword').value;
-  const status = document.getElementById('demoAccountsStatus');
-  const button = document.getElementById('createDemoAccountsBtn');
-  if (!password || password.length < 8 || password.length > 72) {
-    status.textContent = 'Password कम से कम 8 और अधिकतम 72 characters का होना चाहिए।';
-    return;
-  }
-  if (!confirm('Demo Customer और Demo Staff accounts बनाएं/अपडेट करें? दोनों का Password यही रहेगा।')) return;
-  button.disabled = true;
-  status.textContent = 'Supabase में Demo Accounts तैयार हो रहे हैं...';
-  try {
-    const { data, error } = await db.functions.invoke('create-demo-accounts', {
-      body: { password }
-    });
-    if (error) throw error;
-    if (!data?.success) throw new Error(data?.error || 'Demo setup पूरा नहीं हुआ।');
-    status.textContent = 'सफल! Customer और Staff accounts तैयार हैं। Staff Wallet ₹0 से तैयार है।';
-    msg('Demo Customer और Staff Accounts तैयार हो गए।');
-    // Account creation is complete; keep it independent from optional Staff-list refresh.
-    const staffHost = document.getElementById('staffRows');
-    if (staffHost) staffHost.innerHTML = '<tr><td colspan="6">Demo Staff account तैयार है। Staff सूची देखने के लिए Refresh Staff दबाएँ।</td></tr>';
-  } catch (error) {
-    status.textContent = 'Setup असफल: ' + (error?.message || 'कृपया दोबारा प्रयास करें।');
-    msg('Demo Account Setup Error: ' + (error?.message || 'Unknown error'));
-  } finally {
-    button.disabled = false;
-  }
-}
 
 /* SESSION CHECK */
 
