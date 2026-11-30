@@ -1676,21 +1676,32 @@ async function loadStaff() {
   const host = document.getElementById('staffRows');
   const select = document.getElementById('paymentStaff');
   const { data, error } = await db.from('staff_profiles')
-    .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions,commission_rate')
+    .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions,commission_rate,photo_path')
     .order('staff_name');
   if (error) {
     host.innerHTML = `<tr><td colspan="6">${safe(error.message)}</td></tr>`;
     return;
   }
-  allStaff = (data || []).map(s => ({ ...s, login_email: (s.login_email || '').trim().toLowerCase() }));
+  allStaff = await Promise.all((data || []).map(async s => {
+    let photoUrl = '';
+    if (s.photo_path && s.photo_path.startsWith(s.user_id + '/')) {
+      const signed = await db.storage.from('staff-avatars').createSignedUrl(s.photo_path, 3600);
+      photoUrl = signed.data?.signedUrl || '';
+    }
+    return { ...s, photoUrl, login_email: (s.login_email || '').trim().toLowerCase() };
+  }));
   host.innerHTML = allStaff.map(s => `
     <tr>
-      <td><b>${safe(s.staff_name || '-')}</b></td>
+      <td><div style="display:flex;align-items:center;gap:12px;min-width:190px">
+        ${s.photoUrl ? `<img src="${s.photoUrl}" alt="Staff profile" style="width:92px;height:92px;object-fit:cover;border-radius:12px;border:2px solid #dbe5f5;background:#f1f5f9">` : `<div style="width:92px;height:92px;border-radius:12px;background:#e8efff;color:#1746a2;display:grid;place-items:center;font-size:28px;font-weight:800">${safe((s.staff_name||'S').trim().charAt(0).toUpperCase())}</div>`}
+        <b>${safe(s.staff_name || '-')}</b></div></td>
       <td>${safe(s.staff_code || '-')}</td>
       <td>${safe(s.login_email || 'Login email unavailable')}</td>
       <td>${safe(s.mobile || '-')}</td>
       <td><span class="badge">${s.active ? 'Active' : 'Inactive'}</span></td>
       <td>
+        <input id="staffPhotoFile-${safe(s.user_id)}" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="changeStaffPhoto(event,'${safe(s.user_id)}')">
+        <button class="light" onclick="document.getElementById('staffPhotoFile-${safe(s.user_id)}').click()">📷 Change Photo</button>
         ${s.login_email ? `<button class="light" onclick="resetStaffPassword('${safe(s.user_id)}')">Set New Password</button>` : ''}
         <button class="orange" onclick="toggleStaff('${safe(s.user_id)}',${!!s.active})">${s.active ? 'Deactivate' : 'Activate'}</button>
       </td>
@@ -1698,6 +1709,32 @@ async function loadStaff() {
   `).join('') || '<tr><td colspan="6">No Staff</td></tr>';
   if (select) select.innerHTML = '<option value="">Staff चुनें</option>' +
     allStaff.filter(s => s.active).map(s => `<option value="${safe(s.user_id)}">${safe(s.staff_name || s.staff_code || 'Staff')}</option>`).join('');
+}
+
+async function changeStaffPhoto(event, staffId) {
+  const input = event.target, file = input.files?.[0];
+  if (!file) return;
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+    alert('JPG, PNG या WEBP फोटो 2 MB से छोटी चुनें।'); input.value = ''; return;
+  }
+  if (!confirm('इस Staff की Profile Photo बदलनी है?')) { input.value = ''; return; }
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Photo पढ़ी नहीं जा सकी।'));
+      reader.readAsDataURL(file);
+    });
+    const { data, error } = await db.functions.invoke('admin-staff-accounts', {
+      body: { action: 'update_photo', staff_user_id: staffId, photo_base64: dataUrl.split(',')[1], photo_mime: file.type }
+    });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || 'Profile Photo अपडेट नहीं हुई।');
+    msg('Staff की Profile Photo अपडेट हो गई।');
+    await loadStaff();
+  } catch (error) {
+    msg('Photo अपडेट नहीं हुई: ' + (error?.message || 'कृपया दोबारा प्रयास करें।'));
+  } finally { input.value = ''; }
 }
 
 async function resetStaffPassword(staffId) {
@@ -1740,7 +1777,7 @@ function previewNewStaffPhoto(event) {
     return;
   }
   const reader = new FileReader();
-  reader.onload = () => { host.innerHTML = '<img src="' + reader.result + '" alt="Staff photo preview" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid #ccd5e2">'; };
+  reader.onload = () => { host.innerHTML = '<img src="' + reader.result + '" alt="Staff photo preview" style="width:112px;height:112px;object-fit:cover;border-radius:14px;border:2px solid #ccd5e2;display:block;margin-top:8px">'; };
   reader.readAsDataURL(file);
 }
 
