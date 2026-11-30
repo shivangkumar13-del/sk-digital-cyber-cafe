@@ -394,7 +394,7 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
         if(!schemes.length){schemeHost.innerHTML='<div class="sk-scheme-slide active"><h3>योजनाएँ जल्द उपलब्ध होंगी</h3><p>नई सरकारी योजनाओं की जानकारी Admin Panel से जोड़ी जाएगी।</p></div>';}
         else{
           const cards=schemes.map((s,i)=>{
-            const benefitLines=String(s.benefits||'').split(/\\n|\n/).map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
+            const benefitLines=String(s.benefits||'').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
             const benefitCards=benefitLines.slice(0,3).map(line=>{
               const amount=(line.match(/₹[0-9,]+/u)||[])[0]||'योजना लाभ';
               return '<div class="sk-scheme-benefit"><strong>'+escHtml(amount)+'</strong>'+escHtml(line)+'</div>';
