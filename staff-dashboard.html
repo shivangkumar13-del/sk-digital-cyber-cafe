@@ -267,7 +267,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  <button onclick="showTab('notifications',this)">🔔 Notifications</button>
  <button onclick="showTab('staffChat',this)">💬 Admin Chat</button>
  <button onclick="showTab('customerSupportChat',this)">💬 Customer Chat</button>
- <button onclick="showTab('customers',this)">ग्राहक</button>
+ <button onclick="showTab('customers',this)">🔐 Customer ID / Password</button>
  <button onclick="showTab('work',this)">काम का हिसाब</button>
  <button onclick="showTab('payments',this)">भुगतान</button>
  <button onclick="showTab('staffWallet',this)">💰 मेरा Wallet</button>
@@ -522,6 +522,7 @@ function showTab(id,button){
  if(id==='notifications')loadUserNotifications();
  if(id==='staffChat')loadStaffChat();
  if(id==='customerSupportChat')loadStaffCustomerChats();
+ if(id==='customers')loadCustomerIdRequests();
 }
 
 async function init(){
@@ -559,6 +560,7 @@ async function init(){
  await loadStaffPhoto();
 
  await refreshAll();
+ await loadCustomerIdRequests();
  await loadStaffWallet();
  await loadAssignedWork();
  await loadUserNotifications();
