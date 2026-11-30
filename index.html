@@ -507,6 +507,7 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
 })();
 </script>
 <script>(function(){var m=document.querySelector('.sk-header .sk-menu'),n=document.getElementById('mainNav');if(!m||!n)return;function close(){n.classList.remove('open');m.setAttribute('aria-expanded','false');if(history.state&&history.state.skMenuOpen)history.back()}function open(){history.pushState({skMenuOpen:true},'',location.pathname+location.search+'#menu');n.classList.add('open');m.setAttribute('aria-expanded','true')}m.addEventListener('click',function(e){e.stopPropagation();n.classList.contains('open')?close():open()});document.addEventListener('pointerdown',function(e){if(n.classList.contains('open')&&!n.contains(e.target)&&!m.contains(e.target))close()});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',close)});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});window.addEventListener('popstate',close)})();
+</script>
 <style>
 #skMoneyOfferOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,13,32,.78);backdrop-filter:blur(7px)}
 #skMoneyOfferOverlay.open{display:flex;animation:skOverlayIn .35s ease both}
@@ -566,5 +567,4 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
  let seen=false;try{seen=Date.now()-Number(localStorage.getItem('skMoneyOfferLastSeen')||0)<86400000;}catch(e){}
  if(!seen)setTimeout(()=>{overlay.style.display='flex';overlay.classList.add('open');},1700);
 })();
-</script>
 </script></body></html>
