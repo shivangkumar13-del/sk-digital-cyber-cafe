@@ -738,7 +738,7 @@ th {
   <p class="small" style="color:#b00020;font-weight:800">Staff Wallet: 1 Coin = ₹1 — Admin यहाँ Balance में रुपये/Coins जोड़ सकता है।</p>
   <label>Staff चुनें</label><select id="staffWalletTarget"><option value="">Staff चुनें</option></select>
   <label>रकम ₹ (1₹ = 1 Coin भेजने की क्षमता)</label><input id="staffWalletAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Amount">
-  <label>Action</label><select id="staffWalletDirection"><option value="credit">Credit — Salary / Bonus / Payment</option><option value="debit">Debit — Correction</option></select>
+  <label>Action</label><select id="staffWalletDirection"><option value="credit">Credit — Staff Coins / Salary / Bonus</option><option value="debit">Debit — Correction</option></select>
   <label>कारण</label><input id="staffWalletDescription" maxlength="200" placeholder="जैसे Monthly Salary / Incentive / Advance">
   <button class="green" onclick="adminAdjustStaffWallet()">Wallet Update करें</button><p id="staffWalletAdminMessage" class="small"></p>
  </div>
