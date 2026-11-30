@@ -62,6 +62,10 @@ Deno.serve(async (req: Request) => {
           .eq("customer_user_id", customerId).eq("referred_customer_mobile", referredMobile)
           .in("status", ["Open"]).maybeSingle();
         if (existingRequest) return reply({ success: true, thread: existingRequest, reused: true });
+        const { data: existingCustomer, error: existingCustomerError } = await db.from("customer_profiles")
+          .select("user_id").eq("mobile", referredMobile).maybeSingle();
+        if (existingCustomerError) throw existingCustomerError;
+        if (existingCustomer) return reply({ error: "इस मोबाइल नंबर पर Customer Account पहले से मौजूद है। Duplicate Referral Reward नहीं मिलेगा।" }, 409);
         const privateToken = Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x => x.toString(16).padStart(2, "0")).join("");
         const { data: thread, error: createError } = await db.from("customer_chat_threads").insert({
           customer_name: clean(profile.full_name, 100) || "Customer",
