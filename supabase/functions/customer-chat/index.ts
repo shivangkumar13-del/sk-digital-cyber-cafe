@@ -46,6 +46,7 @@ Deno.serve(async (req: Request) => {
         .select("user_id,full_name,mobile,account_status").eq("user_id", customerId).maybeSingle();
       if (profileError || !profile) return reply({ error: "Customer Profile नहीं मिला।" }, 404);
       if (profile.account_status === "Blocked") return reply({ error: "आपका Customer Account अभी बंद है।" }, 403);
+      if (profile.account_status !== "Active") return reply({ error: "Referral Request भेजने से पहले अपना Customer Account Active करें।" }, 403);
 
       if (action === "customer_start") {
         const referredName = clean(body.referred_name, 100);
