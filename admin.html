@@ -555,11 +555,11 @@ th {
 <section id="referrals" class="section">
   <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REWARDS</span><h2>🎁 Referral & Coin Management</h2><p class="small">Customer Chat से बनी ID Requests, पहली Login पर ₹20 Bonus Coins और Referral Payouts प्रबंधित करें।</p></div><button class="light" onclick="loadReferralAdmin()">↻ Refresh</button></div>
   <div class="card"><h3>Referral Programme Settings</h3>
-    <label><input id="refProgramEnabled" type="checkbox" style="width:auto"> Referral Programme चालू रखें</label>
-    <label>हर सफल Referral पर Free Coins</label><input id="refRewardCoins" type="number" min="0" max="100000" step="1" value="10">
-    <label>Terms</label><textarea id="refRewardTerms" maxlength="1000"></textarea>
+    <label><input id="refProgramEnabled" type="checkbox" style="width:auto" checked disabled> Referral Programme चालू है</label>
+    <label>हर सफल नए Customer पर Bonus Coins</label><input id="refRewardCoins" type="number" value="20" readonly disabled>
+    <label>Referral Terms</label><textarea id="refRewardTerms" maxlength="1000" readonly></textarea>
     <p class="small">हर नए Customer की पहली सफल Login और Active होने पर Referrer को 20 Promotional Coins (₹20) मिलेंगे। केवल Share करने पर Reward नहीं मिलेगा। Payout के लिए कम से कम 1,000 Referral Coins जरूरी हैं।</p>
-    <button class="green" onclick="saveReferralSettings()">Settings Save करें</button></div>
+    </div>
   <div class="card"><h3>🪙 Customer Coin Wallet</h3>
 <p class="small" style="color:#b00020;font-weight:800">1 COIN = ₹1 (एक कॉइन = एक रुपया)</p>
 <p class="small">Admin यहाँ से Customer को सीधे Wallet Coins दे सकता है। Purchased Coins का payment verification workflow अलग रहेगा; Referral Promotional Coins भी पहले की तरह अलग दर्ज होंगे।</p>
