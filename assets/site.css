@@ -562,3 +562,6 @@ html body:has(> .sk-topbar){background:#fffaf4!important;background-image:none!i
 
 /* Homepage hero headline: solid red text */
 .sk-hero-panel h1 .sk-gradient{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#c41225!important;-webkit-text-fill-color:#c41225!important}
+
+/* Highest-specificity homepage headline red override */
+html body:has(> .sk-topbar) .sk-hero-panel h1 .sk-gradient{background:none!important;background-image:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#c41225!important;-webkit-text-fill-color:#c41225!important}
