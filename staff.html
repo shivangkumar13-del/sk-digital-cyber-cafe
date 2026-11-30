@@ -75,10 +75,12 @@ function showMessage(text,color='red'){
   msg.textContent=text;
 }
 
-function showResetPage(){
+let forceFirstPasswordChange=false;
+function showResetPage(force=false){
+  forceFirstPasswordChange=force;
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('resetBox').classList.remove('hidden');
-  showMessage('अपना नया Password बनाएँ','green');
+  showMessage(force?'पहली बार Login है। Dashboard खोलने से पहले नया Password बनाना जरूरी है।':'अपना नया Password बनाएँ','green');
 }
 
 async function login(){
@@ -99,6 +101,10 @@ async function login(){
     if(!profile || profile.active!==true){
       await db.auth.signOut();
       throw new Error('आपका Staff Account अभी Approved / Active नहीं है। Admin की मंजूरी के बाद Login करें।');
+    }
+    if(data.user.user_metadata?.must_change_password===true){
+      showResetPage(true);
+      return;
     }
     showMessage('Login सफल! Dashboard खुल रहा है...','green');
     window.location.replace('staff-dashboard.html');
@@ -143,15 +149,23 @@ async function updatePassword(){
 
   showMessage('Password सेव हो रहा है...','blue');
 
-  const {error}=await db.auth.updateUser({password:p1});
+  const {error}=await db.auth.updateUser({
+    password:p1,
+    ...(forceFirstPasswordChange?{data:{...((await db.auth.getUser()).data.user?.user_metadata||{}),must_change_password:false}}:{})
+  });
 
   if(error){
     showMessage('Error: '+error.message);
     return;
   }
 
-  await db.auth.signOut();
   window.location.hash='';
+  if(forceFirstPasswordChange){
+    showMessage('नया Password सेव हो गया। Dashboard खुल रहा है...','green');
+    window.location.replace('staff-dashboard.html');
+    return;
+  }
+  await db.auth.signOut();
   document.getElementById('resetBox').classList.add('hidden');
   document.getElementById('loginBox').classList.remove('hidden');
   document.getElementById('password').value='';
