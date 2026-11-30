@@ -267,7 +267,6 @@ async function afterLogin(){
  el('authArea').classList.add('hidden');el('dashboard').classList.remove('hidden');setupCustomerPages();
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
  el('customerNumber').textContent='Customer Login ID: '+(profile.customer_login_id||profile.customer_number||'—');
- el('myReferralCode').textContent=profile.referral_code;
  await Promise.all([loadCashWallet(),loadBalances(),loadCoinHistory(),loadCoinPurchasePaymentDetails(),loadCoinPurchaseRequests(),loadApplications(),loadFamily(),loadReferrals(),loadCustomerReferralChat(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
 }
 
