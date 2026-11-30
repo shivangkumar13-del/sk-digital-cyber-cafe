@@ -11,7 +11,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 async function allowDocumentUpload(key: string) {
   const { data, error } = await supabase.rpc("consume_api_rate_limit", {
-    p_scope: "customer_document_upload", p_key: key, p_limit: 5, p_window_seconds: 3600
+    p_scope: "customer_document_upload", p_key: key, p_limit: 15, p_window_seconds: 3600
   });
   if (error) throw error;
   return data === true;
