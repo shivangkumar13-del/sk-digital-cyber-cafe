@@ -706,5 +706,21 @@ body:has(>.sk-topbar) .sk-hero{padding-top:14px!important;padding-bottom:18px!im
 .sk-public-scheme-placeholder{border:1px dashed #d9b58e;background:linear-gradient(145deg,#fff,#fffaf3);box-shadow:none}
 .sk-public-scheme-placeholder h3{color:#8b6b4e}
 .sk-public-scheme-placeholder strong{color:#967c62}
-@media(max-width:760px){.sk-public-schemes-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.sk-public-scheme-card{padding:14px;min-height:220px}.sk-public-scheme-card h3{font-size:16px}}
-@media(max-width:480px){.sk-public-schemes-grid{grid-template-columns:1fr!important}.sk-public-scheme-card{min-height:0}}
+@media(max-width:760px){
+ .sk-public-schemes-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ .sk-public-scheme-card{padding:9px!important;min-height:190px!important;gap:7px!important;border-radius:12px!important}
+ .sk-public-scheme-card h3{font-size:13px!important;line-height:1.3!important;overflow-wrap:anywhere}
+ .sk-public-scheme-card p{font-size:10px!important;line-height:1.4!important}
+ .sk-public-scheme-card .sk-public-scheme-tag{font-size:9px!important;padding:4px 6px!important}
+ .sk-public-scheme-docs{font-size:9px!important;line-height:1.35!important}
+ .sk-public-scheme-card>strong,.sk-public-scheme-fee{font-size:10px!important}
+ .sk-public-scheme-image{height:70px!important;padding:4px!important}
+}
+@media(max-width:380px){
+ .sk-public-schemes-grid{gap:5px!important}
+ .sk-public-scheme-card{padding:7px!important;min-height:175px!important}
+ .sk-public-scheme-card h3{font-size:12px!important}
+ .sk-public-scheme-card p{font-size:9px!important}
+ .sk-public-scheme-docs{font-size:8px!important}
+ .sk-public-scheme-image{height:60px!important}
+}
