@@ -304,8 +304,8 @@ th {
   <h2>SK Digital Cyber Cafe</h2>
   <h3>Master Admin Login</h3>
 
-  <label>Email</label>
-  <input type="email" id="adminEmail" placeholder="Admin Email">
+  <label>मोबाइल नंबर</label>
+  <input type="tel" id="adminMobile" inputmode="numeric" autocomplete="username" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
 
   <label>Password</label>
   <input type="password" id="adminPassword" placeholder="Password">
@@ -965,7 +965,8 @@ function showSection(id, button) {
 /* ADMIN LOGIN */
 
 async function adminLogin() {
-  const email = document.getElementById('adminEmail').value.trim().toLowerCase();
+  const mobile = document.getElementById('adminMobile').value.replace(/\D/g, '');
+  const email = mobile + '@skdigital.test';
   const password = document.getElementById('adminPassword').value;
   const output = document.getElementById('loginMessage');
   const button = document.getElementById('adminLoginBtn');
