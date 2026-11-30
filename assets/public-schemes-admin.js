@@ -13,7 +13,7 @@ async function loadPublicSchemesAdmin(){
  const {data,error}=await db.from('public_schemes').select('*').order('sort_order').order('created_at',{ascending:false});
  if(error){host.textContent='लोड नहीं हुआ: '+error.message;return;}
  window.publicSchemeCache=data||[];
- host.innerHTML=window.publicSchemeCache.map(s=>'<div class="item"><b>'+safe(s.title)+'</b> — '+(s.active?'Published':'Hidden')+(s.featured?' ⭐ Featured':'')+'<br><small>'+safe(s.category)+' · फीस: '+safe(s.service_fee||'नहीं दी गई')+'</small><br><button data-id="'+s.id+'" onclick="editPublicScheme(this.dataset.id)">Edit</button><button class="red" data-id="'+s.id+'" onclick="deletePublicScheme(this.dataset.id)">Delete</button></div>').join('')||'अभी कोई योजना नहीं है।';
+ host.innerHTML=window.publicSchemeCache.map(s=>'<div class="item"><b>'+safe(s.title)+'</b> — '+(s.active?'Published':'Hidden')+(s.featured?' ⭐ SPECIAL FEATURED':' · सामान्य योजना')+'<br><small>'+safe(s.category)+' · फीस: '+safe(s.service_fee||'नहीं दी गई')+'</small><br><button data-id="'+s.id+'" onclick="editPublicScheme(this.dataset.id)">Edit</button><button class="red" data-id="'+s.id+'" onclick="deletePublicScheme(this.dataset.id)">Delete</button></div>').join('')||'अभी कोई योजना नहीं है।';
 }
 async function savePublicScheme(){
  const id=document.getElementById('schemeEditId').value;
