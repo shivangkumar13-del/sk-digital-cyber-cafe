@@ -1613,55 +1613,34 @@ async function openPrivateDocument(path, name) {
 }
 
 async function reviewDocument(doc, status) {
-  const approved = status === 'Approved';
-
-  const { error } = await db.from('application_documents')
-    .update({
-      status,
-      visible_to_customer: approved,
-      reviewed_by: currentAdmin.id,
-      reviewed_at: new Date().toISOString()
-    })
-    .eq('id', doc.id);
-
-  if (error) {
-    msg(error.message);
-    return;
+  const approved=status==='Approved';
+  const isFinalFile=String(doc.document_type||'').toLowerCase()==='final file';
+  if(approved&&isFinalFile){
+    const {data:pendingExpenses,error:expenseError}=await db.from('staff_application_expenses')
+      .select('id').eq('application_id',doc.application_id).eq('status','Pending').limit(1);
+    if(expenseError){msg('Expense check नहीं हो पाया: '+expenseError.message);return;}
+    if(pendingExpenses?.length){alert('इस आवेदन के Staff खर्च अभी Pending हैं। पहले Staff Wallet खर्च Approve या Reject करें, फिर Final File Approve करें।');return;}
   }
-
-  if (approved) {
-    const result = await db.from('work_assignments')
-      .update({
-        status: 'Completed',
-        updated_at: new Date().toISOString()
-      })
-      .eq('application_id', doc.application_id);
-
-    if (result.error) {
-      msg('Document Approved, Assignment Error: ' + result.error.message);
-      return;
-    }
-
-    await db.from('applications')
-      .update({ status: 'Done' })
-      .eq('id', doc.application_id);
-
-    msg('Document Approved');
-  } else {
-    await db.from('work_assignments')
-      .update({
-        status: 'Correction',
-        updated_at: new Date().toISOString()
-      })
-      .eq('application_id', doc.application_id);
-
-    await db.from('applications')
-      .update({ status: 'Processing' })
-      .eq('id', doc.application_id);
-
-    msg('Correction के लिए भेज दिया गया');
+  const {error}=await db.from('application_documents').update({
+    status,
+    visible_to_customer:approved&&isFinalFile,
+    reviewed_by:currentAdmin.id,
+    reviewed_at:new Date().toISOString()
+  }).eq('id',doc.id);
+  if(error){msg(error.message);return;}
+  if(approved&&isFinalFile){
+    const result=await db.from('work_assignments').update({status:'Completed',updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
+    if(result.error){msg('Document Approved, Assignment Error: '+result.error.message);return;}
+    const appResult=await db.from('applications').update({status:'Done'}).eq('id',doc.application_id);
+    if(appResult.error){msg('Document Approved, Application Status Error: '+appResult.error.message);return;}
+    msg('Final File Admin द्वारा Approve हुई। Customer को अब Final File उपलब्ध होगी और Commission Wallet में जुड़ गया होगा।');
+  }else if(approved){
+    msg('Supporting Document Approve हुआ। Final File Approval के बाद ही Customer को मिलेगा।');
+  }else{
+    await db.from('work_assignments').update({status:'Correction',updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
+    await db.from('applications').update({status:'Processing'}).eq('id',doc.application_id);
+    msg('Correction के लिए Staff को वापस भेज दिया गया।');
   }
-
   loadAssignments();
   loadDocuments();
 }
