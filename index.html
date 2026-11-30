@@ -245,6 +245,28 @@
 @media(max-width:380px){.sk-top-tools{gap:5px}.sk-lang-btn{padding:5px 6px;font-size:10px}.sk-page-picker{min-width:94px;font-size:10px}.sk-brand-header{grid-template-columns:56px minmax(0,1fr) 56px}.sk-round-logo{width:53px;height:53px}.sk-round-logo span{font-size:20px}.sk-ambedkar-mark img{width:50px;height:50px}.sk-ambedkar-mark{font-size:7px}.sk-welcome-copy strong{font-size:18px}.sk-welcome-copy span{font-size:10px}.sk-welcome-copy b{font-size:8px}.sk-header .sk-nav-actions a{padding:4px 5px;font-size:8px}.sk-header .sk-menu{padding:0 7px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.sk-scheme-slide,.sk-header .sk-links,.sk-header .sk-links a{animation:none!important;transition:none!important}}
 
+
+/* Header button alignment and lighter login controls */
+.sk-header .sk-nav{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:10px!important}
+.sk-header .sk-menu{display:inline-flex!important;flex-direction:row!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:auto!important;min-width:88px!important;height:40px!important;padding:0 12px!important;white-space:nowrap!important;line-height:1!important}
+.sk-header .sk-menu span{display:inline!important;white-space:nowrap!important;line-height:1!important;writing-mode:horizontal-tb!important}
+.sk-header .sk-nav-actions{display:flex!important;flex:0 1 auto!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;margin-left:auto!important;min-width:0!important}
+.sk-header .sk-nav-actions a{display:inline-flex!important;flex:0 1 auto!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;min-width:0!important;background:linear-gradient(145deg,#fff,#eaf3ff)!important;color:#1746a2!important;border:1px solid #a9c9f0!important;box-shadow:0 2px 0 #b7cce8,0 3px 8px #0b326c18!important}
+.sk-header .sk-nav-actions .sk-nav-demo{background:linear-gradient(145deg,#fff,#e9f8f1)!important;color:#08734f!important;border-color:#a9dfc8!important;box-shadow:0 2px 0 #b7ddcb,0 3px 8px #07563c18!important}
+.sk-header .sk-nav-actions a:hover{filter:brightness(.98);transform:translateY(-1px)}
+@media(max-width:650px){
+ .sk-header .sk-nav{width:96%!important;gap:6px!important;min-height:52px!important}
+ .sk-header .sk-menu{min-width:74px!important;height:36px!important;padding:0 7px!important;font-size:11px!important;gap:4px!important}
+ .sk-header .sk-nav-actions{gap:5px!important}
+ .sk-header .sk-nav-actions a{min-height:35px!important;padding:5px 7px!important;font-size:9px!important}
+}
+@media(max-width:380px){
+ .sk-header .sk-nav{width:98%!important;gap:4px!important}
+ .sk-header .sk-menu{min-width:68px!important;padding:0 5px!important;font-size:10px!important}
+ .sk-header .sk-nav-actions{gap:4px!important}
+ .sk-header .sk-nav-actions a{padding:4px 5px!important;font-size:8px!important}
+}
+
 </style>
 <link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"></head>
 <body>
