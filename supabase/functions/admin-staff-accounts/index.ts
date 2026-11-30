@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
         email: loginEmail,
         password,
         email_confirm: true,
-        user_metadata: { account_type: "staff", full_name: fullName, mobile, staff_code: staffCode },
+        user_metadata: { account_type: "staff", full_name: fullName, mobile, staff_code: staffCode, must_change_password: true },
       });
       if (!error && data.user) { user = data.user; break; }
       if (!String(error?.message || "").toLowerCase().includes("already")) {
@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
     const { error: metadataError } = await adminClient.auth.admin.updateUserById(user.id, {
       user_metadata: {
         account_type: "staff", full_name: fullName, mobile, staff_code: staffCode,
-        staff_photo_path: uploadedPath,
+        staff_photo_path: uploadedPath, must_change_password: true,
       },
     });
     if (metadataError) throw new Error("Staff Photo Profile में सेव नहीं हुई: " + metadataError.message);
