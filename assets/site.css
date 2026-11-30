@@ -603,3 +603,11 @@ html body:has(> .sk-topbar) .sk-hero-panel h1 .sk-gradient{background:none!impor
 .sk-portal-wordmark b{font-size:15px!important;line-height:1.15}
 .sk-portal-wordmark small{font-size:10px!important}
 @media(max-width:700px){.sk-hero-panel{grid-template-columns:1fr!important}.sk-digital-india-hero-logo{grid-row:1;width:min(72%,290px);margin:0 auto 10px}.sk-hero-panel .sk-eyebrow{margin-top:0}}
+
+/* FINAL hero grid placement: keep the large brand logo visible on desktop and mobile */
+.sk-hero-panel{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr)!important;grid-template-rows:auto 1fr!important;align-items:center!important;column-gap:28px!important;row-gap:8px!important}
+.sk-hero-panel>.sk-digital-india-ribbon{grid-column:1/-1!important;grid-row:1!important;justify-self:start!important}
+.sk-hero-panel>div:nth-child(2){grid-column:1!important;grid-row:2!important;min-width:0;z-index:2}
+.sk-hero-panel>.sk-digital-india-hero-logo{grid-column:2!important;grid-row:2!important;display:flex!important;visibility:visible!important;opacity:1!important;width:min(100%,360px)!important;height:auto!important;aspect-ratio:900/620!important;min-height:180px!important;align-self:center!important;justify-self:center!important;z-index:3!important;position:relative!important}
+.sk-digital-india-hero-logo img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;min-height:180px!important;object-fit:contain!important}
+@media(max-width:700px){.sk-hero-panel{grid-template-columns:1fr!important;grid-template-rows:auto auto auto!important;gap:14px!important;padding:22px!important}.sk-hero-panel>.sk-digital-india-ribbon{grid-column:1!important;grid-row:1!important}.sk-hero-panel>.sk-digital-india-hero-logo{grid-column:1!important;grid-row:2!important;width:min(78%,300px)!important;min-height:170px!important;margin:0 auto!important}.sk-digital-india-hero-logo img{min-height:170px!important}.sk-hero-panel>div:nth-child(2){grid-column:1!important;grid-row:3!important}}
