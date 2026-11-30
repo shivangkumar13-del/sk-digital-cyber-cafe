@@ -590,3 +590,7 @@ html body:has(> .sk-topbar) .sk-hero-panel h1 .sk-gradient{background:none!impor
 .sk-portal-wordmark b{font-size:14px;font-weight:900;letter-spacing:-.2px}
 .sk-portal-wordmark small{font-size:9px;font-weight:700;color:#475467;margin-top:4px}
 @media(max-width:600px){.sk-feature .sk-real-logo,.sk-page-card .sk-real-logo{width:68px!important;height:68px!important;min-width:68px}}
+
+/* Verified official portal logo artwork */
+.sk-real-logo img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;padding:5px!important}
+.sk-real-logo{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#fff!important}
