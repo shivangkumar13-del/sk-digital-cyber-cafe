@@ -62,26 +62,23 @@ Deno.serve(async (req) => {
       if (profileError) return reply({ error: "इस मोबाइल नंबर पर एक से अधिक Customer रिकॉर्ड हैं या जाँच में समस्या है। Admin से संपर्क करें।" }, 409);
       if (!profile) return reply({ error: "इस मोबाइल नंबर से कोई Customer Account नहीं मिला।" }, 404);
 
-      let loginId = profile.customer_login_id;
+      let loginId = mobile;
       const { data: authRecord, error: authReadError } = await adminClient.auth.admin.getUserById(profile.user_id);
       if (authReadError || !authRecord.user) return reply({ error: "Customer Account नहीं मिला।" }, 404);
-      const updatePayload: Record<string, unknown> = { password };
-      if (!loginId) {
-        loginId = makeLoginId();
-        updatePayload.email = `${loginId.toLowerCase()}@skdigital.test`;
-        updatePayload.email_confirm = true;
-        updatePayload.user_metadata = {
+      const updatePayload: Record<string, unknown> = {
+        password,
+        email: `${mobile}@skdigital.test`,
+        email_confirm: true,
+        user_metadata: {
           ...(authRecord.user.user_metadata || {}), account_type: "customer",
           full_name: profile.full_name, mobile, customer_login_id: loginId,
-        };
-      }
+        },
+      };
       const { error: updateError } = await adminClient.auth.admin.updateUserById(profile.user_id, updatePayload);
       if (updateError) return reply({ error: "Password Reset नहीं हुआ।", detail: updateError.message }, 500);
-      if (!profile.customer_login_id) {
-        const { error: idError } = await adminClient.from("customer_profiles")
-          .update({ customer_login_id: loginId }).eq("user_id", profile.user_id);
-        if (idError) return reply({ error: "Password Reset हुआ, लेकिन Login ID सेव नहीं हुई। Admin से संपर्क करें।" }, 500);
-      }
+      const { error: idError } = await adminClient.from("customer_profiles")
+        .update({ customer_login_id: loginId }).eq("user_id", profile.user_id);
+      if (idError) return reply({ error: "Password Reset हुआ, लेकिन Login ID सेव नहीं हुई। Admin से संपर्क करें।" }, 500);
       return reply({ success: true, action: "reset", login_id: loginId, full_name: profile.full_name, mobile });
     }
 
@@ -123,8 +120,9 @@ Deno.serve(async (req) => {
       return reply({ error: "इस मोबाइल नंबर पर Customer Account पहले से मौजूद है। Duplicate ID या Referral Reward नहीं बनाया जाएगा। पहले मौजूदा Customer की जाँच करें।" }, 409);
     }
 
-    const loginId = makeLoginId();
-    const email = `${loginId.toLowerCase()}@skdigital.test`;
+    // Customer Login ID is the registered 10-digit mobile number.
+    const loginId = mobile;
+    const email = `${mobile}@skdigital.test`;
     let authUser;
     if (existing) {
       const { data: existingAuth, error: existingAuthError } = await adminClient.auth.admin.getUserById(existing.user_id);
