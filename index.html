@@ -214,27 +214,80 @@
 @keyframes skMenuItemIn{to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.sk-header .sk-links,.sk-header .sk-links a,.sk-header .sk-menu{transition:none!important;animation:none!important;transform:none!important}.sk-header .sk-links.open a{opacity:1}}
 @media(max-width:380px){.sk-header .sk-nav{min-height:52px}.sk-header .sk-menu{height:38px}}
+ 
+/* Homepage header and five featured scheme sliders */
+.sk-site-topbar{background:#092a61;color:#fff;padding:7px 0;font-size:12px}
+.sk-site-topbar-inner{width:min(1200px,96%);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sk-clock-line,.sk-top-tools{display:flex;align-items:center;gap:10px}.sk-clock-line{font-weight:800;letter-spacing:.2px}.sk-clock-sep{opacity:.55}
+.sk-top-tools{justify-content:flex-end}.sk-lang-btn{border:1px solid #ffffff66;background:#174b91;color:#fff;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:800;cursor:pointer}.sk-lang-btn.active{background:#fff;color:#10336c}
+.sk-page-picker{width:auto;min-width:112px;margin:0;padding:5px 8px;border:1px solid #ffffff70;border-radius:7px;background:#fff;color:#12366b;font-size:11px;font-weight:800}
+.sk-brand-header{width:min(1200px,96%);margin:auto;min-height:126px;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;align-items:center;gap:15px;padding:10px 0}
+.sk-round-logo{width:100px;height:100px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;color:#fff;background:radial-gradient(circle at 30% 22%,#75b9ff 0,#1c62b5 32%,#0b2e70 72%,#061c49 100%);border:4px solid #e8f4ff;outline:3px solid #16885b;box-shadow:inset 0 4px 9px #ffffff70,inset 0 -8px 12px #001944aa,0 5px 0 #08214d,0 10px 18px #102d6344;transform:perspective(260px) rotateY(-7deg)}
+.sk-round-logo span{font-size:34px;font-weight:1000;line-height:1;text-shadow:0 3px 3px #001b4c}.sk-round-logo small{font-size:8px;line-height:1.05;text-align:center;letter-spacing:1px;font-weight:900}
+.sk-welcome-copy{text-align:center;display:flex;flex-direction:column;gap:5px;color:#12366b;min-width:0}.sk-welcome-copy strong{font-size:clamp(23px,4vw,34px);font-weight:1000;letter-spacing:2px;color:#1746a2;text-shadow:0 2px 0 #d9e9ff}.sk-welcome-copy span{font-size:clamp(14px,2vw,19px);font-weight:900;color:#087e59}.sk-welcome-copy b{font-size:clamp(11px,1.4vw,14px);line-height:1.5;color:#43536d}
+.sk-ambedkar-mark{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;color:#12366b;font-size:10px;font-weight:900}.sk-ambedkar-mark img{width:88px;height:88px;object-fit:cover;object-position:center 22%;border-radius:50%;border:4px solid #e8f2ff;outline:3px solid #1746a2;box-shadow:0 5px 0 #0b326c,0 9px 16px #102d6344}
+.sk-header{position:relative;top:auto;z-index:1000;background:#08285c;border:0;border-bottom:4px solid #0b7a55;box-shadow:0 5px 15px #061c4933}
+.sk-header .sk-nav{width:min(1200px,96%);min-height:58px;margin:auto;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:7px 0;position:relative;box-sizing:border-box}
+.sk-header .sk-menu{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;height:40px;padding:0 14px;border:1px solid #8fbaff;border-radius:9px;background:linear-gradient(145deg,#174f9d,#0d3473);color:#fff;font-size:14px;font-weight:950;box-shadow:0 3px 0 #041a42;cursor:pointer}
+.sk-header .sk-nav-actions{display:flex;align-items:center;gap:9px;margin-left:auto}
+.sk-header .sk-nav-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:7px 14px;border-radius:9px;border:1px solid #9dc4ff;color:#fff;text-decoration:none;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 3px 0 #041a42}
+.sk-header .sk-nav-login{background:linear-gradient(135deg,#174f9d,#0d3473)}.sk-header .sk-nav-demo{background:linear-gradient(135deg,#0a704f,#07563c)}
+.sk-header .sk-links{position:absolute;display:flex;top:calc(100% + 7px);left:0;z-index:10001;min-width:245px;flex-direction:column;gap:4px;padding:10px;background:linear-gradient(145deg,#fff,#edf5ff);border:1px solid #b9d6f6;border-radius:13px;box-shadow:0 16px 36px #102c5540,0 3px 0 #1746a2;visibility:hidden;opacity:0;pointer-events:none;transform:translateY(-12px) scale(.97);transform-origin:top left;transition:opacity .22s ease,transform .25s ease,visibility .22s}
+.sk-header .sk-links.open{visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0) scale(1);display:flex!important}
+.sk-header .sk-menu-heading{padding:8px 12px 10px;color:#1746a2;font-weight:1000;letter-spacing:1.5px;border-bottom:2px solid #d7e6fb;margin-bottom:3px}
+.sk-header .sk-links a{display:block;padding:11px 13px;border-radius:8px;color:#17345a;text-decoration:none;font-weight:850;opacity:0;transform:translateX(-9px);transition:background .18s,color .18s}
+.sk-header .sk-links.open a{animation:skMenuItemIn .3s ease forwards}.sk-header .sk-links.open a:nth-child(3){animation-delay:.04s}.sk-header .sk-links.open a:nth-child(4){animation-delay:.08s}.sk-header .sk-links.open a:nth-child(5){animation-delay:.12s}.sk-header .sk-links.open a:nth-child(6){animation-delay:.16s}
+.sk-header .sk-links a:hover{background:#e5f0ff;color:#1746a2;transform:translateX(3px)}
+.sk-home-slider-section{padding:26px 0 18px}.sk-slider-heading{text-align:center;margin:0 auto 16px}.sk-slider-heading small{color:#087e59;font-weight:950;letter-spacing:1px}.sk-slider-heading h2{margin:5px 0;color:#12366b;font-size:clamp(21px,3vw,29px)}.sk-slider-heading p{margin:0;color:#5d6b80;font-size:13px}
+.sk-scheme-slider{position:relative;width:100%;min-height:320px}.sk-scheme-slide{display:none;position:relative;overflow:hidden;box-sizing:border-box;min-height:320px;padding:clamp(18px,3vw,30px);border:2px solid #1746a2;border-radius:18px;background:linear-gradient(125deg,#fff 0%,#f0f6ff 58%,#ecfff5 100%);box-shadow:0 12px 28px #12366b1c;animation:skSlideIn .55s ease both}.sk-scheme-slide.active{display:block}.sk-scheme-slide:before{content:"";position:absolute;inset:0 0 auto;height:7px;background:linear-gradient(90deg,#1746a2,#fff,#138653)}.sk-scheme-title-row{display:flex;align-items:center;gap:15px;margin-bottom:14px}.sk-board-logo{width:78px;height:78px;flex:0 0 78px;display:grid;place-items:center;border-radius:50%;border:3px solid #fff;outline:2px solid #b31f2b;background:radial-gradient(circle,#fff 40%,#ffe7e7);box-shadow:0 4px 12px #243b5a22;overflow:hidden}.sk-board-logo img{width:100%;height:100%;object-fit:contain}.sk-board-logo span{font-size:18px;font-weight:1000;color:#b31f2b;text-align:center}.sk-scheme-title-copy{min-width:0}.sk-scheme-title-copy h3{margin:0 0 5px;color:#1746a2;font-size:clamp(17px,2.4vw,23px);line-height:1.35}.sk-scheme-title-copy p{margin:0;color:#087e59;font-weight:900;font-size:13px}.sk-scheme-lead{font-size:clamp(14px,1.8vw,17px);line-height:1.65;color:#18385e;font-weight:850;margin:12px 0}.sk-scheme-detail-text{font-size:13px;line-height:1.7;color:#40516a;white-space:pre-line;margin:8px 0}.sk-scheme-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.sk-scheme-benefit{padding:11px;border:1px solid #c7dbf5;border-radius:11px;background:#fff;color:#17406e;font-size:13px;font-weight:850;line-height:1.5}.sk-scheme-benefit strong{display:block;color:#087e59;font-size:17px;margin-bottom:3px}.sk-scheme-disclaimer{padding:9px 12px;border-left:4px solid #d89c20;background:#fff9e8;color:#6b5425;font-size:11px;line-height:1.5;border-radius:5px}.sk-scheme-slide-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}.sk-scheme-more{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border-radius:10px;background:linear-gradient(120deg,#1746a2,#087e59);color:#fff;text-decoration:none;font-size:13px;font-weight:950;box-shadow:0 4px 0 #0c326d}.sk-scheme-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}.sk-scheme-controls button{border:1px solid #b8cfee;background:#fff;color:#1746a2;border-radius:50%;width:34px;height:34px;font-weight:900;cursor:pointer}.sk-scheme-dots{display:flex;gap:6px}.sk-scheme-dots button{width:9px;height:9px;padding:0;border:0;background:#b8c8df;border-radius:50%}.sk-scheme-dots button.active{background:#1746a2;transform:scale(1.3)}
+@keyframes skSlideIn{from{opacity:.2;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}@keyframes skMenuItemIn{to{opacity:1;transform:translateX(0)}}
+@media(max-width:650px){.sk-site-topbar-inner{align-items:flex-start}.sk-clock-line{width:100%;justify-content:center}.sk-top-tools{width:100%;justify-content:center}.sk-brand-header{grid-template-columns:66px minmax(0,1fr) 66px;gap:7px;min-height:96px;padding:8px 0}.sk-round-logo{width:62px;height:62px;border-width:3px}.sk-round-logo span{font-size:23px}.sk-round-logo small{font-size:5px}.sk-ambedkar-mark img{width:58px;height:58px;border-width:3px}.sk-ambedkar-mark{font-size:8px}.sk-welcome-copy{gap:3px}.sk-welcome-copy strong{font-size:21px}.sk-welcome-copy span{font-size:11px;line-height:1.35}.sk-welcome-copy b{font-size:9px;line-height:1.35}.sk-header .sk-nav{gap:7px;min-height:52px}.sk-header .sk-menu{height:36px;padding:0 10px;font-size:12px}.sk-header .sk-nav-actions{gap:5px}.sk-header .sk-nav-actions a{min-height:35px;padding:5px 7px;font-size:9px}.sk-scheme-slider{min-height:0}.sk-scheme-slide{min-height:0;padding:17px 13px}.sk-scheme-title-row{gap:10px}.sk-board-logo{width:57px;height:57px;flex-basis:57px}.sk-scheme-title-copy h3{font-size:15px}.sk-scheme-title-copy p{font-size:10px}.sk-scheme-benefits{grid-template-columns:1fr;gap:7px}.sk-scheme-benefit{padding:9px}.sk-scheme-benefit strong{font-size:15px}.sk-scheme-slide-actions{align-items:stretch}.sk-scheme-more{width:100%}.sk-scheme-disclaimer{font-size:10px}}
+@media(max-width:380px){.sk-top-tools{gap:5px}.sk-lang-btn{padding:5px 6px;font-size:10px}.sk-page-picker{min-width:94px;font-size:10px}.sk-brand-header{grid-template-columns:56px minmax(0,1fr) 56px}.sk-round-logo{width:53px;height:53px}.sk-round-logo span{font-size:20px}.sk-ambedkar-mark img{width:50px;height:50px}.sk-ambedkar-mark{font-size:7px}.sk-welcome-copy strong{font-size:18px}.sk-welcome-copy span{font-size:10px}.sk-welcome-copy b{font-size:8px}.sk-header .sk-nav-actions a{padding:4px 5px;font-size:8px}.sk-header .sk-menu{padding:0 7px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.sk-scheme-slide,.sk-header .sk-links,.sk-header .sk-links a{animation:none!important;transition:none!important}}
+
 </style>
 <link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"></head>
 <body>
+<div class="sk-site-topbar">
+  <div class="sk-site-topbar-inner">
+    <div class="sk-clock-line"><span id="skDateHindi">तारीख लोड हो रही है...</span><span class="sk-clock-sep">|</span><span id="skClock">समय लोड हो रहा है...</span></div>
+    <div class="sk-top-tools">
+      <button type="button" class="sk-lang-btn active" data-lang="hi" onclick="setSkLanguage('hi')">हिंदी</button>
+      <button type="button" class="sk-lang-btn" data-lang="en" onclick="setSkLanguage('en')">English</button>
+      <select class="sk-page-picker" aria-label="पेज बदलें" onchange="if(this.value)location.href=this.value">
+        <option value="">पेज चुनें</option><option value="index.html">होम</option><option value="services.html">सेवाएँ</option><option value="schemes.html">सरकारी योजनाएँ</option><option value="customer-account.html">Customer Login</option><option value="contact.html">संपर्क</option>
+      </select>
+    </div>
+  </div>
+</div>
+<section class="sk-brand-header" aria-label="SK Digital Cyber Cafe स्वागत">
+  <a class="sk-round-logo" href="index.html" aria-label="SK Digital Cyber Cafe Home"><span>SK</span><small>DIGITAL<br>CYBER CAFE</small></a>
+  <div class="sk-welcome-copy"><strong>WELCOME</strong><span>SK Digital Cyber Cafe में आपका हार्दिक स्वागत है!</span><b>आपकी सुविधा, हमारा सम्मान। आपकी हर सेवा के लिए हम हमेशा आपके साथ हैं।</b></div>
+  <div class="sk-ambedkar-mark"><img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Dr_Ambedkar.jpg" alt="डॉ. भीमराव अंबेडकर" loading="lazy"><span>डॉ. भीमराव अंबेडकर</span></div>
+</section>
 <header class="sk-header" aria-label="मुख्य नेविगेशन">
   <nav class="sk-nav" aria-label="मुख्य मेन्यू">
     <button class="sk-menu" type="button" aria-label="मेन्यू खोलें" aria-controls="mainNav" aria-expanded="false">☰ <span>MENU</span></button>
     <div class="sk-links" id="mainNav">
-      <a href="index.html">होम</a>
-      <a href="services.html">सेवाएँ</a>
-      <a href="schemes.html">सरकारी योजनाएँ</a>
-      <a href="customer.html#trackingPanel">आवेदन ट्रैक करें</a>
-      <a href="contact.html">संपर्क</a>
+      <div class="sk-menu-heading">MENU</div>
+      <a href="index.html">🏠 होम</a>
+      <a href="services.html">📂 सेवाएँ</a>
+      <a href="schemes.html">🏛️ सरकारी योजनाएँ</a>
+      <a href="customer.html#trackingPanel">🔎 आवेदन ट्रैक करें</a>
+      <a href="contact.html">☎️ संपर्क</a>
+    </div>
+    <div class="sk-nav-actions">
+      <a class="sk-nav-login" href="customer-account.html">👤 Customer Login</a>
+      <a class="sk-nav-demo" href="demo-dashboard.html">▶ Demo Login</a>
     </div>
   </nav>
 </header>
 
 <section class="sk-demo-instruction" aria-label="असली अकाउंट की जानकारी"><div class="sk-demo-instruction-copy"><strong>सभी सेवाओं का इस्तेमाल करें और Coins कमाएँ!</strong><span>Demo में योजनाएँ और सेवाएँ देखें। असली आवेदन करने, सभी सेवाओं का उपयोग करने और Real Coins कमाने के लिए अपना Real Customer Account बनवाएँ।</span></div><a class="sk-demo-whatsapp" href="https://wa.me/919305907819?text=Namaste%2C%20mujhe%20SK%20Digital%20Cyber%20Cafe%20par%20Customer%20ID%20banwani%20hai.%20Kripya%20ID%20banwane%20ki%20prakriya%20batayein." target="_blank" rel="noopener">🟠 WhatsApp पर Customer ID बनवाएँ</a></section>
 <main>
-<section class="sk-wrap sk-public-schemes" id="newSchemes">
-<div class="sk-section-title"><small>NEW & ACTIVE GOVERNMENT SCHEMES</small><h2>⭐ विशेष सरकारी योजनाएँ</h2><p>चुनी हुई महत्वपूर्ण योजनाएँ यहाँ प्रमुखता से दिखाई देंगी। बाकी सभी योजनाएँ देखने के लिए पूरी सूची खोलें।</p></div>
-<div id="publicSchemesGrid" class="sk-public-schemes-grid"><div class="sk-scheme-loading">नई योजनाएँ लोड हो रही हैं...</div></div>
+<section class="sk-wrap sk-home-slider-section" id="newSchemes">
+  <div class="sk-slider-heading"><small>SK DIGITAL CYBER CAFE • GOVERNMENT SCHEMES</small><h2>⭐ आपके लिए महत्वपूर्ण सरकारी योजनाएँ</h2><p>योजना की जानकारी पढ़ें और पूरी जानकारी वाले पेज पर जाएँ।</p></div>
+  <div class="sk-scheme-slider" id="publicSchemesGrid" aria-live="polite"><div class="sk-scheme-loading">योजनाएँ लोड हो रही हैं...</div></div>
 </section>
 <section class="sk-hero"><div class="sk-wrap"><div class="sk-hero-panel"><div class="sk-digital-india-ribbon"><span>🇮🇳</span><strong>DIGITAL INDIA</strong><i>POWER TO EMPOWER</i></div>
 <div><span class="sk-eyebrow">✦ DIGITAL INDIA • आपका भरोसेमंद डिजिटल सेवा केंद्र</span><h1>छात्रवृत्ति, सरकारी फॉर्म,<br><span class="sk-gradient">कृषि सेवाएँ व खतौनी में सुधार!</span></h1><p>बस एक कॉल करें — हर ऑनलाइन काम की आसान सुविधा। SK Digital Cyber Cafe से पाएँ आवेदन में सरल सहायता।</p><div class="sk-hero-actions"><a class="sk-btn sk-apply-primary" href="customer-account.html">📝 आवेदन करें / Customer Login</a><a class="sk-btn light" href="services.html">सेवाएँ देखें</a></div></div>
@@ -329,13 +382,42 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
 (async function loadHomepageServiceFees(){
   try{
     const client=window.supabase.createClient('https://vbanawzfmubiezizuntg.supabase.co','sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9');
-    const {data:schemeData,error:schemeError}=await client.from('public_schemes').select('id,title,category,summary,documents,service_fee,image_url,featured,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(9);
+    const {data:schemeData,error:schemeError}=await client.from('public_schemes')
+      .select('id,title,category,summary,description,benefits,eligibility,documents,application_steps,official_url,image_url,service_fee,featured,sort_order,created_at')
+      .eq('active',true).eq('featured',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(5);
     const schemeHost=document.getElementById('publicSchemesGrid');
-    const escHtml=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     if(schemeHost){
-      if(schemeError) schemeHost.innerHTML='<p class="sk-scheme-loading">योजनाएँ अभी लोड नहीं हो सकीं। कृपया बाद में फिर प्रयास करें।</p>';
-      else {
-        const schemes=(schemeData||[]).filter(s=>s.featured===true).slice(0,9);const cards=schemes.map(s=>'<a class="sk-public-scheme-card sk-featured-scheme-card" href="scheme-details.html?id='+encodeURIComponent(s.id)+'">'+(s.image_url?'<img class="sk-public-scheme-image" src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'')+'<span class="sk-public-scheme-tag">⭐ विशेष योजना</span><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.summary||'योजना की पूरी जानकारी, पात्रता और जरूरी दस्तावेज़ देखें।')+'</p><span class="sk-public-scheme-docs">📄 दस्तावेज़: '+(s.documents?escHtml(s.documents).split(/[,\n]/).slice(0,3).join(' • '):'विवरण में देखें')+'</span><span class="sk-public-scheme-fee">केंद्र सेवा शुल्क: '+escHtml(s.service_fee||'जानकारी जल्द')+'</span><strong>विशेष योजना खोलें →</strong></a>');schemeHost.innerHTML=cards.length?cards.join(''):'<p class="sk-scheme-loading">अभी कोई विशेष योजना प्रकाशित नहीं है। सभी योजनाएँ देखने के लिए पूरी सूची खोलें।</p>';const allLink=document.createElement('a');allLink.className='sk-btn sk-all-schemes-link';allLink.href='schemes.html';allLink.textContent='सभी सरकारी योजनाएँ देखें →';schemeHost.appendChild(allLink);
+      if(schemeError){schemeHost.innerHTML='<p class="sk-scheme-loading">योजनाएँ अभी लोड नहीं हो सकीं। कृपया बाद में फिर प्रयास करें।</p>';}
+      else{
+        const schemes=schemeData||[];
+        if(!schemes.length){schemeHost.innerHTML='<div class="sk-scheme-slide active"><h3>योजनाएँ जल्द उपलब्ध होंगी</h3><p>नई सरकारी योजनाओं की जानकारी Admin Panel से जोड़ी जाएगी।</p></div>';}
+        else{
+          const cards=schemes.map((s,i)=>{
+            const benefitLines=String(s.benefits||'').split(/\\n|\n/).map(x=>x.replace(/^\\s*[•*-]\\s*/, '').trim()).filter(Boolean);
+            const benefitCards=benefitLines.slice(0,3).map(line=>{
+              const amount=(line.match(/₹[\\d,]+(?:\\s*(?:तक|का बॉन्ड))?/u)||[])[0]||'योजना लाभ';
+              return '<div class="sk-scheme-benefit"><strong>'+escHtml(amount)+'</strong>'+escHtml(line)+'</div>';
+            }).join('');
+            return '<article class="sk-scheme-slide'+(i===0?' active':'')+'" data-scheme-slide="'+i+'">'+
+              '<div class="sk-scheme-title-row"><div class="sk-board-logo">'+(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>UP<br>BOCW</span>')+'</div>'+
+              '<div class="sk-scheme-title-copy"><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.category||'श्रम विभाग, उत्तर प्रदेश सरकार')+'</p></div></div>'+
+              '<p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+
+              (s.description?'<p class="sk-scheme-detail-text">'+escHtml(s.description)+'</p>':'')+
+              (benefitCards?'<div class="sk-scheme-benefits">'+benefitCards+'</div>':'')+
+              '<div class="sk-scheme-disclaimer">लाभ, सहायता राशि और पात्रता संबंधित सरकारी नियमों एवं शर्तों के अधीन हैं। आवेदन से पहले आधिकारिक जानकारी की पुष्टि करें।</div>'+
+              '<div class="sk-scheme-slide-actions"><span class="small">'+(i+1)+' / '+schemes.length+' योजना</span><a class="sk-scheme-more" href="scheme-details.html?id='+encodeURIComponent(s.id)+'">पूरी जानकारी देखें →</a></div></article>';
+          });
+          schemeHost.innerHTML=cards.join('')+'<div class="sk-scheme-controls"><button type="button" id="skSchemePrev" aria-label="पिछली योजना">‹</button><div class="sk-scheme-dots" id="skSchemeDots">'+schemes.map((s,i)=>'<button type="button" data-scheme-dot="'+i+'" class="'+(i===0?'active':'')+'" aria-label="योजना '+(i+1)+'"></button>').join('')+'</div><button type="button" id="skSchemeNext" aria-label="अगली योजना">›</button></div>';
+          let activeIndex=0,autoTimer=null;
+          const slides=[...schemeHost.querySelectorAll('[data-scheme-slide]')],dots=[...schemeHost.querySelectorAll('[data-scheme-dot]')];
+          const showSlide=n=>{activeIndex=(n+slides.length)%slides.length;slides.forEach((el,i)=>el.classList.toggle('active',i===activeIndex));dots.forEach((el,i)=>el.classList.toggle('active',i===activeIndex));};
+          const restart=()=>{if(autoTimer)clearInterval(autoTimer);if(slides.length>1)autoTimer=setInterval(()=>showSlide(activeIndex+1),6000);};
+          schemeHost.querySelector('#skSchemePrev')?.addEventListener('click',()=>{showSlide(activeIndex-1);restart();});
+          schemeHost.querySelector('#skSchemeNext')?.addEventListener('click',()=>{showSlide(activeIndex+1);restart();});
+          dots.forEach((el,i)=>el.addEventListener('click',()=>{showSlide(i);restart();}));
+          restart();
+        }
       }
     }
     const {data,error}=await client.from('services').select('name,charge,active,sort_order').order('sort_order',{ascending:true});
@@ -366,6 +448,24 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
       fee.setAttribute('aria-label','Admin द्वारा निर्धारित केंद्र सेवा शुल्क');
     });
   }catch(error){console.warn('Homepage service fees could not be refreshed:',error.message);}
+})();
+</script>
+<script>
+(function(){
+ let locale='hi-IN';
+ window.setSkLanguage=function(lang){
+   locale=lang==='en'?'en-IN':'hi-IN';
+   document.documentElement.lang=lang==='en'?'en':'hi';
+   document.querySelectorAll('.sk-lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+   updateClock();
+ };
+ function updateClock(){
+   const now=new Date();
+   const date=document.getElementById('skDateHindi'),time=document.getElementById('skClock');
+   if(date)date.textContent=now.toLocaleDateString(locale,{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+   if(time)time.textContent=(locale==='en-IN'?'Time: ':'समय: ')+now.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ }
+ updateClock();setInterval(updateClock,1000);
 })();
 </script>
 <script>(function(){var m=document.querySelector('.sk-header .sk-menu'),n=document.getElementById('mainNav');if(!m||!n)return;function close(){n.classList.remove('open');m.setAttribute('aria-expanded','false');if(history.state&&history.state.skMenuOpen)history.back()}function open(){history.pushState({skMenuOpen:true},'',location.pathname+location.search+'#menu');n.classList.add('open');m.setAttribute('aria-expanded','true')}m.addEventListener('click',function(e){e.stopPropagation();n.classList.contains('open')?close():open()});document.addEventListener('pointerdown',function(e){if(n.classList.contains('open')&&!n.contains(e.target)&&!m.contains(e.target))close()});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',close)});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});window.addEventListener('popstate',close)})();</script></body></html>
