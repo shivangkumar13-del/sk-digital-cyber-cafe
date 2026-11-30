@@ -941,7 +941,8 @@ function showSection(id, button) {
   if (id === 'referrals') loadReferralAdmin();
   if (id === 'cashWallet') loadCashWalletAdmin();
   if (id === 'documents') loadDocuments();
-  if (id === 'services') loadServices();\n  if (id === 'publicSchemesAdmin') loadPublicSchemesAdmin();
+  if (id === 'services') loadServices();
+  if (id === 'publicSchemesAdmin') loadPublicSchemesAdmin();
   if (id === 'siteNotice') loadHomepageNotice();
   if (id === 'payments') {
     loadStaff();
@@ -2102,7 +2103,8 @@ async function processStaffWalletWithdrawal(id,action){
  if(error){msg('Request process नहीं हुई: '+error.message);return;}
  msg('Withdrawal Request '+action+' हो गई।');await loadStaffWalletAdmin();
 }
-\n/* CUSTOMER PAYOUT REQUESTS */
+
+/* CUSTOMER PAYOUT REQUESTS */
 async function loadCustomerPayoutRequests(){
  const host=document.getElementById('customerPayoutRows');
  const {data,error}=await db.from('customer_payout_requests').select('id,customer_user_id,amount,customer_note,status,admin_note,transaction_reference,created_at,processed_at,customer_profiles!customer_payout_requests_customer_user_id_fkey(full_name,mobile,customer_number),customer_payout_methods!customer_payout_requests_payout_method_id_fkey(method_type,account_holder_name,upi_id,bank_name,account_number,ifsc_code)').order('created_at',{ascending:false}).limit(100);
