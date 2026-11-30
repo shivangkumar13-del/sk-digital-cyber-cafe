@@ -349,7 +349,7 @@ th {
   <button onclick="showSection('chat',this)">Customer Chat</button>
   <button onclick="showSection('staffChat',this)">💬 Staff Chat</button>
   <button onclick="showSection('settings',this)">Settings</button>
-</nav>
+<button onclick="showSection(&quot;publicSchemesAdmin&quot;,this)">📢 योजना प्रबंधन</button></nav>
 
 <div class="container">
 
@@ -650,7 +650,16 @@ th {
 </section>
 
 
-<!-- HOMEPAGE NOTICE MANAGEMENT -->
+<section id="publicSchemesAdmin" class="section">
+<h2>📢 सरकारी योजना प्रबंधन</h2><p class="small">Active योजनाएँ Homepage पर दिखेंगी। ग्राहक बिना Login पूरी जानकारी देखेंगे; आवेदन के लिए Customer Login जरूरी होगा।</p>
+<div class="card"><h3 id="schemeFormHeading">नई योजना जोड़ें</h3><input type="hidden" id="schemeEditId">
+<label>योजना का नाम *</label><input id="schemeTitle"><label>श्रेणी</label><input id="schemeCategory" value="सरकारी योजना">
+<label>छोटा विवरण *</label><textarea id="schemeSummary"></textarea><label>पूरी जानकारी *</label><textarea id="schemeDescription" rows="5"></textarea>
+<label>लाभ</label><textarea id="schemeBenefits"></textarea><label>पात्रता</label><textarea id="schemeEligibility"></textarea><label>जरूरी दस्तावेज़</label><textarea id="schemeDocuments" rows="4"></textarea><label>आवेदन प्रक्रिया</label><textarea id="schemeSteps"></textarea>
+<label>सरकारी वेबसाइट लिंक</label><input id="schemeOfficialUrl" type="url"><label>फोटो URL</label><input id="schemeImageUrl" type="url"><label>क्रम</label><input id="schemeSortOrder" type="number" value="0">
+<label><input id="schemeActive" type="checkbox" checked style="width:auto"> Homepage पर प्रकाशित करें</label><label><input id="schemeFeatured" type="checkbox" style="width:auto"> विशेष / नई योजना</label>
+<button class="green" onclick="savePublicScheme()">Save योजना</button><button class="light" onclick="resetPublicSchemeForm()">नया फॉर्म</button><p id="schemeAdminMessage" class="small"></p></div>
+<div class="card"><h3>सभी योजनाएँ</h3><button onclick="loadPublicSchemesAdmin()">Refresh</button><div id="publicSchemeAdminRows"></div></div></section>\n<!-- HOMEPAGE NOTICE MANAGEMENT -->
 <section id="siteNotice" class="section">
   <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER COMMUNICATION</span><h2>🔔 Homepage Notice & Announcement</h2><p class="small">यह सूचना वेबसाइट के Homepage पर ग्राहकों को दिखाई देगी।</p></div></div>
   <div class="card service-admin-item">
@@ -921,7 +930,7 @@ function showSection(id, button) {
   if (id === 'referrals') loadReferralAdmin();
   if (id === 'cashWallet') loadCashWalletAdmin();
   if (id === 'documents') loadDocuments();
-  if (id === 'services') loadServices();
+  if (id === 'services') loadServices();\n  if (id === 'publicSchemesAdmin') loadPublicSchemesAdmin();
   if (id === 'siteNotice') loadHomepageNotice();
   if (id === 'payments') {
     loadStaff();
@@ -2535,6 +2544,6 @@ async function verifyReferralReward(referralId, applicationId) {
 }
 </script>
 
-</body>
+<script src="assets/public-schemes-admin.js"></script>\n</body>
   </html>
    
