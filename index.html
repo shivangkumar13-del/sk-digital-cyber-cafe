@@ -11,7 +11,7 @@
 .sk-actions{align-items:center}
 .sk-login-stack{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
 .sk-login-buttons{display:flex;align-items:center;justify-content:flex-end;gap:8px}
-.sk-header-tagline{width:100%;padding:7px 10px;border:1px solid #f0a1a8;border-radius:9px;background:#fff1f2;color:#b00020;text-align:center;font-size:clamp(10px,1.05vw,12px);font-weight:800;line-height:1.45;box-shadow:0 2px 7px #b0002010}
+.sk-header-tagline{width:100%;display:flex;flex-direction:column;gap:2px;padding:8px 11px;border:1px solid #f0a1a8;border-radius:10px;background:linear-gradient(135deg,#fff1f2,#fff8f8);color:#b00020;text-align:center;font-size:clamp(10px,1.02vw,12px);font-weight:750;line-height:1.45;box-shadow:0 3px 10px #b0002014}.sk-header-tagline strong{font-size:1.08em;font-weight:900}.sk-header-tagline b{font-weight:900;color:#8f0019}
 @media(max-width:900px){.sk-login-stack{max-width:min(310px,calc(100vw - 145px))}.sk-login-buttons{gap:5px}.sk-login-buttons .sk-btn{padding:8px 9px;font-size:11px}.sk-header-tagline{font-size:10px;padding:6px 7px}}
 @media(max-width:380px){.sk-login-buttons .sk-btn{padding:7px 6px;font-size:10px}.sk-header-tagline{font-size:9px}}
 #skChatLauncher{position:fixed;right:20px;bottom:20px;z-index:9998;border:0;border-radius:999px;padding:15px 20px;background:linear-gradient(110deg,#087eae,#7429c4);color:#fff;font-weight:800;box-shadow:0 10px 30px #071b4c55;cursor:pointer}
@@ -44,7 +44,13 @@
 <div class="sk-actions">
 <div class="sk-login-stack">
 <div class="sk-login-buttons"><a class="sk-btn sk-login-quick" href="customer-account.html">👤 Customer Login</a><a class="sk-btn sk-officer-login" href="portal.html">🛡️ अधिकारी लॉगिन</a></div>
-<div class="sk-header-tagline">बस एक कॉल करें — हर ऑनलाइन काम की आसान सुविधा।<br>SK Digital Cyber Cafe से पाएँ आवेदन में सरल सहायता।</div>
+<div class="sk-header-tagline">
+<strong>बस एक कॉल करें — हर ऑनलाइन काम की आसान सुविधा।</strong>
+<span>SK Digital Cyber Cafe से पाएँ आवेदन में सरल सहायता।</span>
+<span>घर बैठे सरकारी फॉर्म भरवाएँ • योजनाएँ • प्रमाण पत्र • ऑनलाइन आवेदन</span>
+<span>आसान प्रक्रिया • सही मार्गदर्शन • भरोसेमंद सेवा</span>
+<b>आज ही संपर्क करें — आपका काम, हमारी जिम्मेदारी!</b>
+</div>
 </div>
 <button class="sk-menu" onclick="document.getElementById('mainNav').classList.toggle('open')" aria-label="मेन्यू">☰</button>
 </div>
