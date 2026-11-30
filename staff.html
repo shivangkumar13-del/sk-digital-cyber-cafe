@@ -37,10 +37,10 @@ body{background:linear-gradient(145deg,#f5f9ff,#edf3ff 55%,#f7f1ff)!important;co
 
 <div id="loginBox">
 <h3>Staff Login</h3>
-<input id="email" type="email" placeholder="Staff Email">
+<input id="email" type="text" autocomplete="username" placeholder="Staff ID">
 <input id="password" type="password" placeholder="Password">
 <button id="loginBtn" type="button" onclick="login()">Login करें</button>
-<p><a href="#" onclick="forgotPassword();return false">Forgot Password?</a></p>
+
 </div>
 
 <div id="resetBox" class="hidden">
@@ -51,8 +51,7 @@ body{background:linear-gradient(145deg,#f5f9ff,#edf3ff 55%,#f7f1ff)!important;co
 </div>
 
 <p id="msg"></p>
-<p>केवल Admin द्वारा Approved Staff के लिए</p>
-<p><a href="staff-register.html">नया Staff Registration</a></p>
+<p>Login ID और Password केवल Admin से प्राप्त करें।</p>
 <a href="portal.html">← पोर्टल विकल्पों पर जाएँ</a>
 </div>
 
@@ -83,10 +82,11 @@ function showResetPage(){
 }
 
 async function login(){
-  const email=document.getElementById('email').value.trim().toLowerCase();
+  const loginId=document.getElementById('email').value.trim().toLowerCase();
+  const email=loginId.includes('@')?loginId:loginId+'@skdigital.test';
   const password=document.getElementById('password').value;
   const button=document.getElementById('loginBtn');
-  if(!email || !password){showMessage('Email और Password भरें');return;}
+  if(!loginId || !password){showMessage('Staff ID और Password भरें');return;}
   button.disabled=true;button.textContent='Login हो रहा है...';
   showMessage('आपकी जानकारी जाँची जा रही है...','blue');
   try{
