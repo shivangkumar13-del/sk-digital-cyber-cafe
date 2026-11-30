@@ -1682,13 +1682,13 @@ async function loadStaff() {
     host.innerHTML = `<tr><td colspan="6">${safe(error.message)}</td></tr>`;
     return;
   }
-  allStaff = await Promise.all((data || []).map(async s => {
-    let photoUrl = '';
-    if (s.photo_path && s.photo_path.startsWith(s.user_id + '/')) {
-      const signed = await db.storage.from('staff-avatars').createSignedUrl(s.photo_path, 3600);
-      photoUrl = signed.data?.signedUrl || '';
-    }
-    return { ...s, photoUrl, login_email: (s.login_email || '').trim().toLowerCase() };
+  const photoResult = await db.functions.invoke('admin-staff-accounts', {
+    body: { action: 'get_photo_urls', staff_user_ids: (data || []).map(s => s.user_id) }
+  });
+  const photoUrls = photoResult.data?.photos || {};
+  allStaff = (data || []).map(s => ({
+    ...s, photoUrl: photoUrls[s.user_id] || '',
+    login_email: (s.login_email || '').trim().toLowerCase()
   }));
   host.innerHTML = allStaff.map(s => `
     <tr>
