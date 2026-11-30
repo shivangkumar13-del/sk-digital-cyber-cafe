@@ -89,6 +89,28 @@ Deno.serve(async (req) => {
     const fullName = String(body?.full_name || "").trim();
     if (fullName.length < 2 || fullName.length > 100) return reply({ error: "Customer का पूरा नाम भरें।" }, 400);
 
+    const chatThreadId = typeof body?.chat_thread_id === "string" ? body.chat_thread_id : "";
+    let referralThread: any = null;
+    if (chatThreadId) {
+      const { data: requestThread, error: requestError } = await adminClient.from("customer_chat_threads")
+        .select("id,customer_user_id,customer_name,customer_mobile,referred_customer_name,referred_customer_mobile,created_customer_user_id,assigned_staff_id,status")
+        .eq("id", chatThreadId).maybeSingle();
+      if (requestError || !requestThread) return reply({ error: "Customer की Chat ID Request नहीं मिली।" }, 404);
+      if (!requestThread.customer_user_id || !requestThread.referred_customer_name || !requestThread.referred_customer_mobile) {
+        return reply({ error: "यह Chat नई Customer ID Request नहीं है।" }, 400);
+      }
+      if (requestThread.created_customer_user_id) return reply({ error: "इस Chat Request पर Customer Account पहले ही बनाया जा चुका है।" }, 409);
+      if (requestThread.status !== "Open") return reply({ error: "यह Chat Request बंद है।" }, 409);
+      if (requestThread.assigned_staff_id && requestThread.assigned_staff_id !== userData.user.id && !adminResult.data) {
+        return reply({ error: "यह Request किसी दूसरे Staff को Assign है।" }, 403);
+      }
+      if (requestThread.referred_customer_mobile !== mobile || requestThread.referred_customer_name.trim().toLowerCase() !== fullName.toLowerCase()) {
+        return reply({ error: "Customer का नाम/मोबाइल Chat Request से मेल नहीं खाता।" }, 400);
+      }
+      if (requestThread.customer_user_id === userData.user.id) return reply({ error: "Self referral की अनुमति नहीं है।" }, 400);
+      referralThread = requestThread;
+    }
+
     const { data: existing, error: existingError } = await adminClient.from("customer_profiles")
       .select("user_id,customer_login_id,full_name").eq("mobile", mobile).maybeSingle();
     if (existingError) return reply({ error: "मोबाइल नंबर की जाँच नहीं हो सकी; संभव है यह नंबर एक से अधिक खातों में हो।" }, 409);
@@ -123,10 +145,40 @@ Deno.serve(async (req) => {
       return reply({ error: "Customer Profile सेव नहीं हुई।", detail: saveError?.message }, 500);
     }
 
+    let referralRewardEligible = false;
+    if (referralThread) {
+      if (!existing) {
+        const { data: linkedProfile, error: linkError } = await adminClient.from("customer_profiles")
+          .update({ referred_by_user_id: referralThread.customer_user_id, referral_code_applied_at: new Date().toISOString() })
+          .eq("user_id", authUser.id).is("referred_by_user_id", null)
+          .select("user_id").maybeSingle();
+        if (linkError) return reply({ error: "Referrer link सुरक्षित नहीं हो पाया।", detail: linkError.message }, 500);
+        if (linkedProfile) {
+          const { error: referralError } = await adminClient.from("customer_referrals").insert({
+            referrer_user_id: referralThread.customer_user_id,
+            referred_user_id: authUser.id,
+            referral_code: "CUSTOMER_CHAT",
+            status: "pending",
+            reward_coins: 0
+          });
+          if (referralError) return reply({ error: "Referral record सेव नहीं हुआ।", detail: referralError.message }, 500);
+          referralRewardEligible = true;
+        }
+      }
+      const { error: requestUpdateError } = await adminClient.from("customer_chat_threads")
+        .update({ created_customer_user_id: authUser.id, updated_at: new Date().toISOString() })
+        .eq("id", referralThread.id).is("created_customer_user_id", null);
+      if (requestUpdateError) return reply({ error: "Customer बन गया, लेकिन Chat Request अपडेट नहीं हुई।", detail: requestUpdateError.message }, 500);
+    }
+
     return reply({
       success: true, action: "create", login_id: savedProfile.customer_login_id,
       customer_number: savedProfile.customer_number, full_name: savedProfile.full_name, mobile,
       reused_existing_account: !!existing,
+      referral_reward_eligible: referralRewardEligible,
+      referral_message: referralRewardEligible
+        ? "यह नया Customer पहली बार Login करके Active होगा तो Referrer को ₹20 Bonus Coins मिलेंगे।"
+        : (referralThread ? "मौजूदा Customer Account मिला; Referral Reward नहीं दिया जाएगा।" : null),
     });
   } catch (error) {
     return reply({ error: error instanceof Error ? error.message : "Unexpected server error" }, 500);
