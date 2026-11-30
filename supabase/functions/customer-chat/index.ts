@@ -31,7 +31,82 @@ Deno.serve(async (req: Request) => {
   if (!URL || !SERVICE_KEY) return reply({ error: "Server configuration missing", hasUrl: !!URL, hasServiceKey: !!SERVICE_KEY }, 500);
   try {
     const body = await req.json();
-    const action = clean(body.action, 20);
+    const action = clean(body.action, 30);
+
+    // Authenticated customer-account chat. The customer identity comes only from
+    // the verified Supabase access token, never from browser-supplied user IDs.
+    if (action.startsWith("customer_")) {
+      const authHeader = req.headers.get("Authorization") || "";
+      const accessToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+      if (!accessToken) return reply({ error: "Customer Login जरूरी है।" }, 401);
+      const { data: authData, error: authError } = await db.auth.getUser(accessToken);
+      if (authError || !authData.user) return reply({ error: "Customer Login session सही नहीं है।" }, 401);
+      const customerId = authData.user.id;
+      const { data: profile, error: profileError } = await db.from("customer_profiles")
+        .select("user_id,full_name,mobile,account_status").eq("user_id", customerId).maybeSingle();
+      if (profileError || !profile) return reply({ error: "Customer Profile नहीं मिला।" }, 404);
+      if (profile.account_status === "Blocked") return reply({ error: "आपका Customer Account अभी बंद है।" }, 403);
+
+      if (action === "customer_start") {
+        const referredName = clean(body.referred_name, 100);
+        const referredMobile = clean(body.referred_mobile, 10).replace(/\\D/g, "");
+        if (referredName.length < 2) return reply({ error: "नए Customer का पूरा नाम भरें।" }, 400);
+        if (!/^[6-9][0-9]{9}$/.test(referredMobile)) return reply({ error: "नए Customer का सही 10 अंकों का मोबाइल नंबर भरें।" }, 400);
+        if (!profile.mobile || !/^[6-9][0-9]{9}$/.test(profile.mobile)) return reply({ error: "आपके Customer Profile में सही मोबाइल नंबर नहीं है। Staff से अपडेट करवाएँ।" }, 400);
+        if (profile.mobile === referredMobile) return reply({ error: "अपने ही मोबाइल नंबर पर Referral Request नहीं बन सकती।" }, 400);
+        if (!(await allowRequest("customer_referral_chat_start", await hash(customerId), 5, 3600))) {
+          return reply({ error: "आज बहुत अधिक ID Requests भेजी गई हैं। कृपया बाद में प्रयास करें।" }, 429);
+        }
+        const { data: existingRequest } = await db.from("customer_chat_threads")
+          .select("id,customer_name,customer_mobile,status,referred_customer_name,referred_customer_mobile,created_customer_user_id,created_at")
+          .eq("customer_user_id", customerId).eq("referred_customer_mobile", referredMobile)
+          .in("status", ["Open"]).maybeSingle();
+        if (existingRequest) return reply({ success: true, thread: existingRequest, reused: true });
+        const privateToken = Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x => x.toString(16).padStart(2, "0")).join("");
+        const { data: thread, error: createError } = await db.from("customer_chat_threads").insert({
+          customer_name: clean(profile.full_name, 100) || "Customer",
+          customer_mobile: profile.mobile,
+          customer_user_id: customerId,
+          referred_customer_name: referredName,
+          referred_customer_mobile: referredMobile,
+          token_hash: await hash(privateToken)
+        }).select("id,customer_name,customer_mobile,status,referred_customer_name,referred_customer_mobile,created_customer_user_id,created_at").single();
+        if (createError) throw createError;
+        return reply({ success: true, thread, messages: [] });
+      }
+
+      const threadId = clean(body.thread_id, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(threadId)) return reply({ error: "Chat Request नहीं मिली।" }, 400);
+      const { data: thread, error: threadError } = await db.from("customer_chat_threads")
+        .select("id,customer_name,customer_mobile,status,referred_customer_name,referred_customer_mobile,created_customer_user_id,created_at")
+        .eq("id", threadId).eq("customer_user_id", customerId).maybeSingle();
+      if (threadError) throw threadError;
+      if (!thread) return reply({ error: "यह Chat Request आपके खाते से जुड़ी नहीं है।" }, 404);
+
+      if (action === "customer_read") {
+        const { data: messages, error } = await db.from("customer_chat_messages")
+          .select("id,sender_role,sender_name,message,created_at").eq("thread_id", thread.id)
+          .order("created_at", { ascending: true }).limit(200);
+        if (error) throw error;
+        return reply({ success: true, thread, messages: messages || [] });
+      }
+      if (action === "customer_send") {
+        if (thread.status !== "Open") return reply({ error: "यह Chat बंद कर दी गई है।" }, 403);
+        if (!(await allowRequest("customer_referral_chat_send", await hash(thread.id), 8, 60))) {
+          return reply({ error: "आपने बहुत जल्दी संदेश भेजे हैं। एक मिनट बाद प्रयास करें।" }, 429);
+        }
+        const message = clean(body.message, 4000);
+        if (!message) return reply({ error: "संदेश खाली नहीं हो सकता।" }, 400);
+        const { error } = await db.from("customer_chat_messages").insert({
+          thread_id: thread.id, sender_role: "customer", sender_user_id: customerId,
+          sender_name: clean(profile.full_name, 100) || "Customer", message
+        });
+        if (error) throw error;
+        return reply({ success: true });
+      }
+      return reply({ error: "Invalid customer chat action" }, 400);
+    }
+
     const token = clean(body.token, 100);
     if (!/^[a-f0-9]{64}$/i.test(token)) return reply({ error: "गलत Chat Access Code" }, 401);
     const tokenHash = await hash(token);
