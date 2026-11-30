@@ -86,6 +86,37 @@
  .sk-header .sk-menu{flex-basis:36px;width:36px;height:36px}
  .sk-header .sk-coin-brand,.sk-header .sk-coin-brand .sk-logo{flex-basis:39px;width:39px;height:39px;min-width:39px;min-height:39px}
 }
+
+/* Official SK identity + single-line header controls */
+.sk-header .sk-nav{display:flex;align-items:center;gap:10px}
+.sk-header .sk-coin-brand{order:-1;flex:0 0 54px;width:54px;height:54px;margin:0 8px 0 0;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.sk-header .sk-coin-brand .sk-logo{box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:52px;height:52px;min-width:52px;min-height:52px;border-radius:16px!important;border:2px solid #e6f4ff!important;outline:2px solid #159b68;outline-offset:-5px;background:linear-gradient(145deg,#fff 0 38%,#eaf4ff 39% 100%)!important;color:#123b78!important;box-shadow:0 4px 0 #0b326c,0 7px 14px #0b326c38,inset 0 2px 4px #fff!important;text-shadow:none!important;transform:perspective(180px) rotateY(5deg)}
+.sk-header .sk-coin-brand .sk-logo:after{content:'';position:absolute;left:7px;right:7px;bottom:6px;height:4px;border-radius:8px;background:linear-gradient(90deg,#ff9933 0 33%,#fff 33% 66%,#138808 66% 100%);border:1px solid #d6e5f4}
+.sk-header .sk-logo-main{font:950 21px/1 Outfit,Arial,sans-serif;letter-spacing:-1.5px;color:#1746a2}
+.sk-header .sk-logo-sub{font:900 6px/1.2 Arial,sans-serif;letter-spacing:1.4px;color:#087e59;margin-top:3px}
+.sk-header .sk-login-stack{flex:1 1 auto;width:100%;min-width:0}
+.sk-header .sk-login-buttons{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.sk-header .sk-login-buttons::-webkit-scrollbar{display:none}
+.sk-header .sk-login-buttons>.sk-btn,.sk-header .sk-header-contact-actions a,.sk-header .sk-header-contact-actions button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;height:40px;min-height:40px;max-height:40px;padding:5px 8px;border-radius:9px;font-size:11px;font-weight:800;line-height:1.1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-header .sk-header-contact-actions{display:contents}
+.sk-header .sk-home-quick{background:linear-gradient(145deg,#1746a2,#0c347f)!important;color:#fff!important;border:1px solid #9fc6f4!important;box-shadow:0 3px 0 #09285f,0 5px 10px #1746a233!important}
+@media(max-width:900px){
+ .sk-header .sk-nav{width:98%;gap:5px;min-height:64px}
+ .sk-header .sk-coin-brand{flex:0 0 43px;width:43px;height:43px;margin-right:2px}
+ .sk-header .sk-coin-brand .sk-logo{width:42px;height:42px;min-width:42px;min-height:42px;border-radius:13px!important}
+ .sk-header .sk-logo-main{font-size:18px}
+ .sk-header .sk-logo-sub{font-size:5px}
+ .sk-header .sk-actions{flex:1 1 0;width:auto;min-width:0;max-width:none}
+ .sk-header .sk-login-buttons{gap:4px}
+ .sk-header .sk-login-buttons>.sk-btn,.sk-header .sk-header-contact-actions a,.sk-header .sk-header-contact-actions button{flex:0 0 auto;min-width:max-content;height:36px;min-height:36px;max-height:36px;padding:4px 9px;font-size:10px}
+ .sk-header .sk-menu{flex:0 0 34px;width:34px;height:34px;margin-left:2px}
+}
+@media(max-width:380px){
+ .sk-header .sk-coin-brand{flex-basis:39px;width:39px;height:39px}
+ .sk-header .sk-coin-brand .sk-logo{width:38px;height:38px;min-width:38px;min-height:38px}
+ .sk-header .sk-login-buttons>.sk-btn,.sk-header .sk-header-contact-actions a,.sk-header .sk-header-contact-actions button{height:34px;min-height:34px;max-height:34px;padding:4px 7px;font-size:9px}
+}
+
 </style>
 <link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"></head>
 <body>
@@ -95,6 +126,7 @@
 <div style="position:relative;margin-top:3px;font-size:clamp(11px,2.3vw,15px);font-weight:800;letter-spacing:0;text-shadow:0 1px 2px #52000c">Coins पाने के लिए Login करें • Real पैसा कमाएँ</div>
 </div>
 <header class="sk-header"><div class="sk-nav">
+<a class="sk-brand sk-coin-brand" href="index.html" aria-label="SK Digital Cyber Cafe Home"><span class="sk-logo"><span class="sk-logo-main">SK</span><span class="sk-logo-sub">DIGITAL</span></span></a>
 <nav class="sk-links" id="mainNav"><a href="services.html">सभी सेवाएँ</a><a href="schemes.html">सरकारी योजनाएँ</a><a href="customer-account.html">आवेदन / Customer Login</a><a href="customer.html#trackingPanel">आवेदन ट्रैक करें</a><a href="contact.html">संपर्क</a></nav>
 <div class="sk-actions">
 <div class="sk-login-stack">
@@ -122,7 +154,6 @@
 
 </div>
 <button class="sk-menu" onclick="document.getElementById('mainNav').classList.toggle('open')" aria-label="मेन्यू">☰</button>
-<a class="sk-brand sk-coin-brand" href="index.html" aria-label="SK Digital Cyber Cafe Home"><span class="sk-logo">SK</span></a>
 </div>
 </div></header>
 <section class="sk-demo-instruction" aria-label="असली अकाउंट की जानकारी"><div class="sk-demo-instruction-copy"><strong>सभी सेवाओं का इस्तेमाल करें और Coins कमाएँ!</strong><span>Demo में योजनाएँ और सेवाएँ देखें। असली आवेदन करने, सभी सेवाओं का उपयोग करने और Real Coins कमाने के लिए अपना Real Customer Account बनवाएँ।</span></div><a class="sk-demo-whatsapp" href="https://wa.me/919305907819?text=Namaste%2C%20mujhe%20SK%20Digital%20Cyber%20Cafe%20par%20Customer%20ID%20banwani%20hai.%20Kripya%20ID%20banwane%20ki%20prakriya%20batayein." target="_blank" rel="noopener">🟠 WhatsApp पर Customer ID बनवाएँ</a></section>
