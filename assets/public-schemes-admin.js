@@ -13,6 +13,14 @@ async function loadPublicSchemesAdmin(){
  const {data,error}=await db.from('public_schemes').select('*').order('sort_order').order('created_at',{ascending:false});
  if(error){host.textContent='लोड नहीं हुआ: '+error.message;return;}
  window.publicSchemeCache=data||[];
+ const slots=document.getElementById('homepageSliderSlots');
+ if(slots){
+  const featured=window.publicSchemeCache.filter(s=>s.active&&s.featured).sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
+  slots.innerHTML=Array.from({length:5},(_,i)=>{
+   const s=featured[i];
+   return '<div class="item" style="border:1px solid #c9d9ee;border-radius:12px;padding:12px;background:'+(s?'#effaf4':'#f7f9fc')+'"><b>Slider '+(i+1)+'</b><p class="small">'+(s?safe(s.title):'खाली — योजना बाद में जोड़ें')+'</p><span class="small">'+(s?'प्रकाशित':'खाली स्लॉट')+'</span>'+(s?'<br><button class="light" data-id="'+s.id+'" onclick="editPublicScheme(this.dataset.id)">Edit</button>':'')+'</div>';
+  }).join('');
+ }
  host.innerHTML=window.publicSchemeCache.map(s=>'<div class="item"><b>'+safe(s.title)+'</b> — '+(s.active?'Published':'Hidden')+(s.featured?' ⭐ SPECIAL FEATURED':' · सामान्य योजना')+'<br><small>'+safe(s.category)+' · फीस: '+safe(s.service_fee||'नहीं दी गई')+'</small><br><button data-id="'+s.id+'" onclick="editPublicScheme(this.dataset.id)">Edit</button><button class="red" data-id="'+s.id+'" onclick="deletePublicScheme(this.dataset.id)">Delete</button></div>').join('')||'अभी कोई योजना नहीं है।';
 }
 async function savePublicScheme(){
@@ -36,6 +44,14 @@ async function savePublicScheme(){
  };
  const out=document.getElementById('schemeAdminMessage');
  if(!value.title||!value.summary||!value.description){out.textContent='नाम, छोटा विवरण और पूरी जानकारी जरूरी है।';return;}
+ if(value.featured){
+  const {count,error:countError}=await db.from('public_schemes').select('id',{count:'exact',head:true}).eq('active',true).eq('featured',true);
+  if(countError){out.textContent='Slider slots जाँच नहीं पाए: '+countError.message;return;}
+  if(Number(count||0)>=(id?5:5)){
+   const {data:current}=id?await db.from('public_schemes').select('featured,active').eq('id',id).maybeSingle():{data:null};
+   if(!current?.featured||!current?.active){out.textContent='Homepage पर अधिकतम 5 योजनाएँ ही Slider में रख सकते हैं। पहले किसी एक को हटाएँ।';return;}
+  }
+ }
  for(const key of ['official_url','image_url'])if(value[key]&&!/^https:\/\//i.test(value[key])){out.textContent='लिंक https:// से शुरू होना चाहिए।';return;}
  const result=id?await db.from('public_schemes').update(value).eq('id',id):await db.from('public_schemes').insert(value);
  if(result.error){out.textContent='Save नहीं हुआ: '+result.error.message;return;}
