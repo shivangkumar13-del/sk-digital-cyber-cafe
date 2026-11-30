@@ -1206,7 +1206,8 @@ async function requestStaffWithdrawal(){
  if(error){message('staffWithdrawMessage','Request नहीं भेजी गई: '+error.message);return;}
  el('staffWithdrawAmount').value='';message('staffWithdrawMessage','Withdrawal Request भेज दी गई।','green');await loadStaffWallet();
 }
-\nfunction printReceipt(w){
+
+function printReceipt(w){
  const due=Number(w.total_fee||0)-Number(w.paid||0);
  const win=window.open('','_blank');
 
