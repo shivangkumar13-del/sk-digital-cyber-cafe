@@ -47,7 +47,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <section class="card">
 <h2>Customer Login</h2>
 <div id="authMessage" class="msg"></div>
-<div class="field"><label>Customer Login ID / पुराना Email</label><input id="customerLoginId" type="text" autocomplete="username" placeholder="जैसे SKCXXXXXXXX"></div>
+<div class="field"><label>Customer Login ID / मोबाइल नंबर</label><input id="customerLoginId" type="text" inputmode="text" autocomplete="username" placeholder="Customer ID या 10 अंकों का मोबाइल नंबर"></div>
 <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="अपना Password"></div>
 <button id="authButton" type="button" onclick="submitAuth()">Login करें</button>
 <p class="note">Customer की Login ID और Password SK Digital Cyber Cafe Staff द्वारा बनाए जाते हैं। नया Registration या Email OTP जरूरी नहीं है।</p>
@@ -220,7 +220,8 @@ async function submitAuth(){
   const mobileLogin=loginValue.replace(/\\D/g,'');
   const email=/^[6-9]\\d{9}$/.test(mobileLogin)
     ?mobileLogin+'@skdigital.test'
-    :(/^SKC[A-Z2-9]{8}$/.test(loginId)?loginId.toLowerCase()+'@skdigital.test':loginValue.toLowerCase());
+    :(/^SKC[A-Z2-9]{8}$/.test(loginId)?loginId.toLowerCase()+'@skdigital.test':null);
+  if(!email) throw new Error('सही Customer ID या 10 अंकों का मोबाइल नंबर डालें।');
   const {data,error}=await db.auth.signInWithPassword({email,password});
   if(error)throw new Error('Login ID या Password सही नहीं है।');
   currentUser=data.user;
