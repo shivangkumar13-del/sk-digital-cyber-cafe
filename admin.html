@@ -553,12 +553,12 @@ th {
 
 <!-- CUSTOMER REFERRAL & COIN MANAGEMENT -->
 <section id="referrals" class="section">
-  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REWARDS</span><h2>🎁 Referral & Coin Management</h2><p class="small">Referral Code, verified rewards और promotional coin settings प्रबंधित करें।</p></div><button class="light" onclick="loadReferralAdmin()">↻ Refresh</button></div>
+  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REWARDS</span><h2>🎁 Referral & Coin Management</h2><p class="small">Customer Chat से बनी ID Requests, पहली Login पर ₹20 Bonus Coins और Referral Payouts प्रबंधित करें।</p></div><button class="light" onclick="loadReferralAdmin()">↻ Refresh</button></div>
   <div class="card"><h3>Referral Programme Settings</h3>
     <label><input id="refProgramEnabled" type="checkbox" style="width:auto"> Referral Programme चालू रखें</label>
     <label>हर सफल Referral पर Free Coins</label><input id="refRewardCoins" type="number" min="0" max="100000" step="1" value="10">
     <label>Terms</label><textarea id="refRewardTerms" maxlength="1000"></textarea>
-    <p class="small">Reward तभी मिलेगा जब नया Customer अपना पहला Application जमा करे और Admin उसे Verify करे। Coins Promotional हैं; रुपये या Withdrawable Cash नहीं हैं।</p>
+    <p class="small">हर नए Customer की पहली सफल Login और Active होने पर Referrer को 20 Promotional Coins (₹20) मिलेंगे। केवल Share करने पर Reward नहीं मिलेगा। Payout के लिए कम से कम 1,000 Referral Coins जरूरी हैं।</p>
     <button class="green" onclick="saveReferralSettings()">Settings Save करें</button></div>
   <div class="card"><h3>🪙 Customer Coin Wallet</h3>
 <p class="small" style="color:#b00020;font-weight:800">1 COIN = ₹1 (एक कॉइन = एक रुपया)</p>
@@ -581,7 +581,8 @@ th {
 <button class="light" onclick="loadCoinPurchaseRequests()">↻ Refresh Purchase Requests</button>
 <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Paid Amount</th><th>Requested Coins</th><th>UTR / Ref</th><th>Note</th><th>Status / Action</th></tr></thead><tbody id="coinPurchaseAdminRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
 </div>
-<div class="card"><h3>Customer Referral History</h3><div class="table-wrap"><table><thead><tr><th>Referrer</th><th>New Customer</th><th>Referral Code</th><th>Application</th><th>Status</th><th>Reward</th><th>Action</th></tr></thead><tbody id="referralAdminRows"><tr><td colspan="7">Loading...</td></tr></tbody></table></div></div>
+<div class="card"><h3>Customer Referral History</h3><div class="table-wrap"><table><thead><tr><th>Referrer</th><th>New Customer</th><th>Source</th><th>Status</th><th>Reward Coins</th><th>Date</th></tr></thead><tbody id="referralAdminRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div></div>
+<div class="card"><h3>💸 Referral Payout Requests (Minimum 1,000 Coins)</h3><p class="small">Bank/UPI भुगतान भेजने के बाद ही Paid करें और Transaction Reference दर्ज करें।</p><button class="light" onclick="loadReferralAdmin()">↻ Refresh Payouts</button><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Coins</th><th>Amount</th><th>Status</th><th>Requested</th><th>Admin Note / Transaction Ref</th><th>Action</th></tr></thead><tbody id="referralPayoutAdminRows"><tr><td colspan="7">Loading...</td></tr></tbody></table></div></div>
 </section>
 <section id="cashWallet" class="section"><h2>💰 Customer INR Wallet</h2><p class="small">UTR को अपने बैंक/UPI खाते में Verify करने के बाद ही Add Money approve करें।</p><div class="card"><h3>Pending Add Money Requests</h3><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Amount</th><th>UTR</th><th>Date</th><th>Action</th></tr></thead><tbody id="cashWalletRequestRows"></tbody></table></div></div><div class="card"><h3>Wallet Adjustment</h3><label>Customer</label><select id="cashWalletCustomer" onchange="loadSelectedCashWalletAdmin()"><option value="">Customer चुनें</option></select><div id="cashWalletAdminBalance"></div><label>राशि (₹)</label><input id="cashWalletAdjustAmount" type="number" min="0.01" step="0.01"><label>Action</label><select id="cashWalletAdjustDirection"><option value="credit">Credit / Refund</option><option value="debit">Debit</option></select><label>कारण</label><input id="cashWalletAdjustReason" maxlength="200"><button class="green" onclick="adminAdjustCashWallet()">Wallet Adjust करें</button><div id="cashWalletAdjustMessage"></div></div><div class="card"><h3>Recent Wallet Transactions</h3><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Type</th><th>Amount</th><th>Balance After</th><th>Description</th><th>Date</th></tr></thead><tbody id="cashWalletLedgerRows"></tbody></table></div></div></section>
 <!-- DOCUMENTS SECTION -->
@@ -2194,7 +2195,7 @@ async function loadCustomerChats() {
   if (!host) return;
   if (!Array.isArray(allStaff) || !allStaff.length) await loadStaff();
   const { data, error } = await db.from('customer_chat_threads')
-    .select('id,customer_name,customer_mobile,status,assigned_staff_id,created_at,last_message_at')
+    .select('id,customer_name,customer_mobile,referred_customer_name,referred_customer_mobile,created_customer_user_id,status,assigned_staff_id,created_at,last_message_at')
     .order('last_message_at', { ascending: false }).limit(100);
   if (error) { host.textContent = 'Chat Inbox लोड नहीं हुआ: ' + error.message; return; }
   customerChatRows = data || [];
@@ -2212,7 +2213,7 @@ async function loadCustomerChats() {
     name.textContent = row.customer_name + ' · ' + row.customer_mobile;
     const detail = document.createElement('small');
     const assigned = allStaff.find(x => x.user_id === row.assigned_staff_id);
-    detail.textContent = row.status + (assigned ? ' · ' + assigned.staff_name : ' · Admin Inbox');
+    detail.textContent = row.status + (assigned ? ' · ' + assigned.staff_name : ' · Admin Inbox') + (row.referred_customer_name ? ' · ID Request: ' + row.referred_customer_name + ' (' + row.referred_customer_mobile + ')' + (row.created_customer_user_id ? ' · ID Created' : ' · ID Pending') : '');
     item.append(name, detail);
     item.onclick = () => openCustomerChatThread(row.id);
     host.append(item);
@@ -2233,7 +2234,7 @@ async function openCustomerChatThread(id) {
   const row = customerChatRows.find(x => x.id === id);
   if (!row) return;
   document.getElementById('customerChatHeading').textContent = row.customer_name;
-  document.getElementById('customerChatMeta').textContent = row.customer_mobile + ' · ' + row.status + ' · ' + formatDate(row.created_at);
+  document.getElementById('customerChatMeta').textContent = row.customer_mobile + ' · ' + row.status + (row.referred_customer_name ? ' · New ID: ' + row.referred_customer_name + ' / ' + row.referred_customer_mobile + (row.created_customer_user_id ? ' · ID Created' : ' · ID Pending') : '') + ' · ' + formatDate(row.created_at);
   document.getElementById('customerChatAssign').value = row.assigned_staff_id || '';
   document.getElementById('customerChatSend').disabled = row.status !== 'Open';
   document.querySelectorAll('#chatRows .staff-admin-person').forEach((el, i) => el.classList.toggle('active', customerChatRows[i]?.id === id));
@@ -2561,37 +2562,45 @@ async function adminGrantPromotionalCoins(){
 
 /* CUSTOMER REFERRAL ADMIN */
 async function loadReferralAdmin() {
-  await loadCoinAdmin();
-  await loadCoinPurchaseRequests();
-  const host = document.getElementById('referralAdminRows');
-  host.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
-  const [settingsResult, referralsResult] = await Promise.all([
+  const host=document.getElementById('referralAdminRows');
+  const payoutHost=document.getElementById('referralPayoutAdminRows');
+  const [settingsResult, referralsResult, payoutResult]=await Promise.all([
     db.from('referral_program_settings').select('enabled,reward_coins,terms').eq('id',1).maybeSingle(),
-    db.from('customer_referrals').select('id,referrer_user_id,referred_user_id,referral_code,status,reward_coins,created_at,referrer:customer_profiles!customer_referrals_referrer_user_id_fkey(customer_number,full_name),referred:customer_profiles!customer_referrals_referred_user_id_fkey(customer_number,full_name)').order('created_at',{ascending:false}).limit(200)
+    db.from('customer_referrals').select('id,referrer_user_id,referred_user_id,referral_code,status,reward_coins,created_at,referrer:customer_profiles!customer_referrals_referrer_user_id_fkey(customer_number,full_name),referred:customer_profiles!customer_referrals_referred_user_id_fkey(customer_number,full_name)').order('created_at',{ascending:false}).limit(300),
+    db.from('customer_referral_payout_requests').select('id,customer_user_id,coin_amount,amount_inr,status,customer_note,admin_note,transaction_reference,created_at,customer_profiles!customer_referral_payout_requests_customer_user_id_fkey(full_name,customer_number,mobile)').order('created_at',{ascending:false}).limit(200)
   ]);
-  if (settingsResult.error) msg('Referral Settings: '+settingsResult.error.message);
-  if (settingsResult.data) {
-    document.getElementById('refProgramEnabled').checked = settingsResult.data.enabled;
-    document.getElementById('refRewardCoins').value = settingsResult.data.reward_coins;
-    document.getElementById('refRewardTerms').value = settingsResult.data.terms || '';
+  if(settingsResult.data){
+    document.getElementById('refProgramEnabled').checked=!!settingsResult.data.enabled;
+    document.getElementById('refRewardCoins').value=20;
+    document.getElementById('refRewardTerms').value=settingsResult.data.terms||'';
   }
-  if (referralsResult.error) { host.innerHTML='<tr><td colspan="7">'+safe(referralsResult.error.message)+'</td></tr>'; return; }
-  const rows = referralsResult.data || [];
-  const ids = [...new Set(rows.map(r=>r.referred_user_id))];
-  let apps = [];
-  if (ids.length) {
-    const result = await db.from('applications').select('id,customer_user_id,application_number,service,status,created_at').in('customer_user_id',ids).order('created_at',{ascending:true});
-    if (result.error) msg('Applications: '+result.error.message);
-    else apps = result.data || [];
-  }
-  host.innerHTML = rows.map(r => {
-    const first = apps.find(a=>a.customer_user_id===r.referred_user_id);
-    const eligible = first && ['submitted','done','completed','approved'].includes(String(first.status||'').toLowerCase()) && r.status !== 'rewarded' && r.status !== 'rejected';
-    const appText = first ? '#'+first.application_number+' • '+first.status : 'अभी आवेदन नहीं';
-    const action = eligible ? '<button class="green" onclick="verifyReferralReward(\''+r.id+'\',\''+first.id+'\')">Verify & Reward</button>' : '-';
-    return '<tr><td>'+safe((r.referrer?.full_name||'Customer')+' / '+(r.referrer?.customer_number||''))+'</td><td>'+safe((r.referred?.full_name||'Customer')+' / '+(r.referred?.customer_number||''))+'</td><td>'+safe(r.referral_code)+'</td><td>'+safe(appText)+'</td><td><span class="badge">'+safe(r.status)+'</span></td><td>'+safe(r.reward_coins||0)+'</td><td>'+action+'</td></tr>';
-  }).join('') || '<tr><td colspan="7">अभी कोई Referral नहीं है।</td></tr>';
+  if(referralsResult.error)host.innerHTML='<tr><td colspan="6">'+safe(referralsResult.error.message)+'</td></tr>';
+  else host.innerHTML=(referralsResult.data||[]).map(r=>'<tr><td>'+safe((r.referrer?.full_name||'Customer')+' / '+(r.referrer?.customer_number||''))+'</td><td>'+safe((r.referred?.full_name||'Customer')+' / '+(r.referred?.customer_number||''))+'</td><td>'+safe(r.referral_code==='CUSTOMER_CHAT'?'Customer Chat':'Legacy')+'</td><td>'+safe(r.status)+'</td><td>'+Number(r.reward_coins||0)+'</td><td>'+formatDate(r.created_at)+'</td></tr>').join('')||'<tr><td colspan="6">अभी कोई Referral नहीं है।</td></tr>';
+  if(payoutResult.error)payoutHost.innerHTML='<tr><td colspan="7">'+safe(payoutResult.error.message)+'</td></tr>';
+  else payoutHost.innerHTML=(payoutResult.data||[]).map(r=>{
+    const customer=r.customer_profiles||{};
+    const note=(r.admin_note?'Admin: '+r.admin_note+' ':'')+(r.transaction_reference?'Ref: '+r.transaction_reference:'');
+    let action='-';
+    if(r.status==='Pending')action='<button class="green" onclick="processReferralPayout(\''+r.id+'\',\'approve\')">Approve</button> <button class="red" onclick="processReferralPayout(\''+r.id+'\',\'reject\')">Reject</button> <button onclick="processReferralPayout(\''+r.id+'\',\'paid\')">Mark Paid</button>';
+    else if(r.status==='Approved')action='<button onclick="processReferralPayout(\''+r.id+'\',\'paid\')">Mark Paid</button> <button class="red" onclick="processReferralPayout(\''+r.id+'\',\'reject\')">Reject</button>';
+    return '<tr><td>'+safe(customer.full_name||'Customer')+'<br>'+safe(customer.customer_number||'')+'<br>'+safe(customer.mobile||'')+'</td><td>'+Number(r.coin_amount)+'</td><td>₹'+Number(r.amount_inr).toFixed(2)+'</td><td>'+safe(r.status)+'</td><td>'+formatDate(r.created_at)+'</td><td>'+safe(note||r.customer_note||'—')+'</td><td>'+action+'</td></tr>';
+  }).join('')||'<tr><td colspan="7">अभी कोई Referral Payout Request नहीं है।</td></tr>';
 }
+async function processReferralPayout(id,action){
+  const patch={updated_at:new Date().toISOString()};
+  if(action==='approve')patch.status='Approved';
+  else if(action==='reject'){patch.status='Rejected';patch.admin_note=prompt('Reject करने का कारण लिखें:')||'Admin द्वारा Reject';patch.processed_by=currentAdmin.id;patch.processed_at=new Date().toISOString();}
+  else if(action==='paid'){
+    const reference=prompt('Bank / UPI Transaction Reference दर्ज करें:');
+    if(!reference||reference.trim().length<4){alert('सही Transaction Reference जरूरी है।');return;}
+    patch.status='Paid';patch.transaction_reference=reference.trim();patch.processed_by=currentAdmin.id;patch.processed_at=new Date().toISOString();
+  } else return;
+  if(!confirm('Referral Payout को '+(action==='paid'?'Paid':action==='approve'?'Approve':'Reject')+' करना है?'))return;
+  const {error}=await db.from('customer_referral_payout_requests').update(patch).eq('id',id);
+  if(error){alert('Payout update नहीं हुआ: '+error.message);return;}
+  await loadReferralAdmin();
+}
+
 async function saveReferralSettings() {
   const enabled = document.getElementById('refProgramEnabled').checked;
   const reward = Number(document.getElementById('refRewardCoins').value);
