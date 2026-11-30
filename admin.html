@@ -304,8 +304,8 @@ th {
   <h2>SK Digital Cyber Cafe</h2>
   <h3>Master Admin Login</h3>
 
-  <label>मोबाइल नंबर</label>
-  <input type="tel" id="adminMobile" inputmode="numeric" autocomplete="username" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+  <label>Email ID या मोबाइल नंबर</label>
+  <input type="text" id="adminMobile" autocomplete="username" maxlength="254" placeholder="पुराना Email ID या 10 अंकों का मोबाइल नंबर">
 
   <label>Password</label>
   <input type="password" id="adminPassword" placeholder="Password">
@@ -497,8 +497,7 @@ th {
             <th>Staff Name</th>
             <th>Staff ID</th>
             <th>Login Email / ID</th>
-            <th>Mobile</th>
-            <th>Status</th>
+            <th>Mobile</th>            <th>Status</th>
             <th>Admin Controls</th>
           </tr>
         </thead>
@@ -965,14 +964,20 @@ function showSection(id, button) {
 /* ADMIN LOGIN */
 
 async function adminLogin() {
-  const mobile = document.getElementById('adminMobile').value.replace(/\D/g, '');
-  const email = mobile + '@skdigital.test';
+  const loginId = document.getElementById('adminMobile').value.trim();
+  const email = loginId.includes('@')
+    ? loginId.toLowerCase()
+    : loginId.replace(/\\D/g, '') + '@skdigital.test';
   const password = document.getElementById('adminPassword').value;
   const output = document.getElementById('loginMessage');
   const button = document.getElementById('adminLoginBtn');
 
-  if (!email || !password) {
-    output.textContent = 'Email और Password भरें।';
+  if (!loginId || !password) {
+    output.textContent = 'पुराना Email ID / मोबाइल नंबर और Password भरें।';
+    return;
+  }
+  if (!loginId.includes('@') && !/^\\d{10}$/.test(loginId.replace(/\\D/g, ''))) {
+    output.textContent = 'सही Email ID या 10 अंकों का मोबाइल नंबर दर्ज करें।';
     return;
   }
 
@@ -1498,7 +1503,6 @@ async function assignApplication(id) {
 async function uploadAdminDocument(app) {
   const file = document.getElementById('admin-file-' + app.id)
     .files?.[0];
-
   if (!file) {
     alert('File चुनें');
     return;
@@ -1997,8 +2001,7 @@ async function addStaffPayment() {
     amount,
     payment_mode: 'Manual',
     notes: note,
-    created_at: date
-      ? new Date(date + 'T12:00:00').toISOString()
+    created_at: date      ? new Date(date + 'T12:00:00').toISOString()
       : new Date().toISOString()
   });
 
@@ -2497,8 +2500,7 @@ async function loadCoinAdmin(){
  if(ledger.error){host.innerHTML='<tr><td colspan="5">'+safe(ledger.error.message)+'</td></tr>';return}
  host.innerHTML=(ledger.data||[]).map(r=>'<tr><td>'+safe((r.customer_profiles?.full_name||'Customer')+' / '+(r.customer_profiles?.customer_number||''))+'</td><td>'+safe(r.coin_type)+'</td><td>'+Number(r.amount)+'</td><td>'+safe(r.reason)+'</td><td>'+safe(formatDate(r.created_at))+'</td></tr>').join('')||'<tr><td colspan="5">अभी कोई Coin Transaction नहीं है।</td></tr>';
 }
-async function loadSelectedCoinBalance(){
- const customer=document.getElementById('coinGrantCustomer').value;
+async function loadSelectedCoinBalance(){ const customer=document.getElementById('coinGrantCustomer').value;
  const host=document.getElementById('coinSelectedBalance');
  if(!customer){host.textContent='Customer का Wallet Balance यहाँ दिखेगा।';return}
  const {data,error}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins,wallet_coins').eq('customer_user_id',customer).maybeSingle();
