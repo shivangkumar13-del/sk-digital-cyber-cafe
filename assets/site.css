@@ -649,3 +649,10 @@ html body:has(> .sk-topbar) .sk-hero-panel h1 .sk-gradient{background:none!impor
 body:has(>.sk-topbar) .sk-hero-panel{grid-template-columns:minmax(0,1fr)!important;}
 body:has(>.sk-topbar) .sk-hero-panel>.sk-digital-india-ribbon,
 body:has(>.sk-topbar) .sk-hero-panel>div:nth-child(2){grid-column:1!important;}
+
+
+/* Long top brand box replacing address and WhatsApp strip on homepage */
+body:has(>.sk-topbar) .sk-topbar{padding:9px 0!important;background:linear-gradient(100deg,#f28c28,#ffb04f 48%,#16834a)!important}
+body:has(>.sk-topbar) .sk-topbar-inner.sk-topbar-brandbox{width:min(96%,1160px)!important;min-height:42px;display:flex!important;align-items:center!important;justify-content:center!important;border:1px solid #ffffffb8;border-radius:12px!important;background:linear-gradient(100deg,#fffaf1,#ffffff 50%,#f2fff6)!important;box-shadow:0 4px 14px #713d1726!important;padding:8px 18px!important}
+body:has(>.sk-topbar) .sk-topbar-brandbox strong{display:block;text-align:center;color:#b95d0c!important;font:900 clamp(17px,3vw,25px)/1.2 Outfit,'Hind Siliguri',sans-serif!important;letter-spacing:1.3px;text-shadow:0 1px #ffffff}
+@media(max-width:480px){body:has(>.sk-topbar) .sk-topbar-inner.sk-topbar-brandbox{min-height:38px;padding:7px 10px!important}body:has(>.sk-topbar) .sk-topbar-brandbox strong{letter-spacing:.7px}}
