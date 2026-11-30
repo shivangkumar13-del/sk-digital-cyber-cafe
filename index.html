@@ -192,7 +192,8 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
     document.querySelectorAll('.sk-feature[data-service-keys]').forEach(card=>{
       const keys=card.dataset.serviceKeys.split('|');
       const entries=keys.map(key=>catalog.get(clean(key))).filter(Boolean);
-      if(!entries.length)return;
+      // Hide homepage service cards when every linked service has been deleted.
+      if(!entries.length){card.hidden=true;return;}
       if(entries.every(item=>item.active===false)){card.hidden=true;return;}
       const active=entries.filter(item=>item.active!==false);
       const fee=card.querySelector('.sk-fee');
