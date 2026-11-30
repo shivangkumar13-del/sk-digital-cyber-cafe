@@ -477,3 +477,50 @@ body:has(>.sk-topbar) .sk-footer strong,body:has(>.sk-topbar) .sk-footer p,body:
  body:has(>.sk-topbar) .sk-actions .sk-login-quick{font-size:11px;padding:9px 10px}
 }
 @media(max-width:420px){body:has(>.sk-topbar) .sk-hero-panel h1{font-size:33px!important}body:has(>.sk-topbar) .sk-hero-actions{display:grid;grid-template-columns:1fr}body:has(>.sk-topbar) .sk-hero-actions .sk-btn{width:100%;text-align:center}}
+
+
+/* Homepage palette correction — remove dark blue, use saffron/white/green */
+body:has(>.sk-topbar){background:#fffaf4!important;color:#273b32!important}
+body:has(>.sk-topbar) .sk-topbar{background:#e97816!important;color:#fff!important}
+body:has(>.sk-topbar) .sk-header{background:#fff!important;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#ff9933 0 33.33%,#fff 33.33% 66.66%,#138808 66.66%) 1}
+body:has(>.sk-topbar) .sk-brand strong{color:#b95d0c!important}
+body:has(>.sk-topbar) .sk-brand small{color:#138808!important}
+body:has(>.sk-topbar) .sk-links a{color:#31513d!important}
+body:has(>.sk-topbar) .sk-links a:hover{background:#fff0df!important;color:#b95d0c!important}
+body:has(>.sk-topbar) .sk-actions .sk-login-quick{background:linear-gradient(110deg,#f28c28,#ffad4e)!important;color:#542900!important;border:2px solid #fff;outline:2px solid #f28c28;box-shadow:0 5px 15px #e9781630!important}
+body:has(>.sk-topbar) .sk-hero{background:linear-gradient(180deg,#fff0dc 0%,#fffaf4 48%,#eff9f0 100%)!important}
+body:has(>.sk-topbar) .sk-hero-panel{background:linear-gradient(115deg,#ff9933 0%,#fff7ed 52%,#e8f6e9 100%)!important;border:1px solid #f3c58f!important;box-shadow:0 10px 0 #f7e4cf,0 24px 44px #a65b1d1a!important;color:#284333!important}
+body:has(>.sk-topbar) .sk-hero-panel:after{border-color:#d8893b35!important;box-shadow:0 0 0 28px #d8893b0d,0 0 0 58px #1388080a!important}
+.sk-digital-india-ribbon{background:#fff!important;color:#a95008!important;border:1px solid #f1c28f!important}
+.sk-digital-india-ribbon i{border-color:#e9c59e!important}
+body:has(>.sk-topbar) .sk-eyebrow{color:#267344!important;background:#ffffffb8!important;border:1px solid #b9dfc3!important}
+body:has(>.sk-topbar) .sk-hero-panel h1{color:#713a0b!important}
+body:has(>.sk-topbar) .sk-hero-panel p{color:#405c49!important}
+body:has(>.sk-topbar) .sk-gradient{background:linear-gradient(90deg,#d96c0c 0%,#a94e08 48%,#138808 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+body:has(>.sk-topbar) .sk-hero-art{border:1px solid #e9c99f!important;background:linear-gradient(145deg,#ffffffd9,#eaf7eb)!important;box-shadow:inset 0 1px #fff!important}
+body:has(>.sk-topbar) .sk-hero-orbit{border:2px solid #f3c18d!important;background:radial-gradient(circle at 35% 28%,#fff 0 12%,#ffe1bd 13% 34%,#ff9933 35% 58%,#138808 59% 100%)!important;box-shadow:0 0 0 15px #ff993318,0 0 0 32px #13880810,0 18px 38px #8c551b20!important}
+body:has(>.sk-topbar) .sk-hero-orbit span{color:#fff!important;text-shadow:0 2px 8px #8c4a0c!important}
+body:has(>.sk-topbar) .sk-hero-float{background:#fff!important;color:#267344!important;border:1px solid #cce5d0!important}
+body:has(>.sk-topbar) .sk-hero-actions .sk-apply-primary{background:linear-gradient(110deg,#e97816,#ffad4e)!important;color:#fff!important;box-shadow:0 5px 0 #b95d0c!important}
+body:has(>.sk-topbar) .sk-hero-actions .light{background:#fff!important;color:#138808!important;border:1px solid #b9dfc3!important}
+body:has(>.sk-topbar) .sk-shortcut{background:#fff!important;border-color:#e9e4d9!important}
+body:has(>.sk-topbar) .sk-shortcut-apply{border:2px solid #138808!important;box-shadow:0 5px 0 #d9eddd,0 14px 28px #13880812!important}
+body:has(>.sk-topbar) .sk-shortcut-apply i{background:#e8f6e9!important;color:#138808!important}
+body:has(>.sk-topbar) .sk-section-title small{color:#138808!important}
+body:has(>.sk-topbar) .sk-feature{border-top:4px solid #ff9933!important;background:#fff!important}
+body:has(>.sk-topbar) .sk-feature:nth-child(3n+2){border-top-color:#138808!important}
+body:has(>.sk-topbar) .sk-feature:nth-child(3n){border-top-color:#e97816!important}
+body:has(>.sk-topbar) .sk-feature .ico{background:#fff0df!important;color:#b95d0c!important}
+body:has(>.sk-topbar) .sk-feature a{color:#138808!important}
+body:has(>.sk-topbar) .sk-notice{border-left:5px solid #ff9933!important;background:#fff!important}
+body:has(>.sk-topbar) .sk-notice b{background:#fff0df!important;color:#a95008!important}
+body:has(>.sk-topbar) .sk-notice-panel{border-top:4px solid #138808!important;background:#fff!important}
+body:has(>.sk-topbar) .sk-footer{background:linear-gradient(110deg,#147a36,#138808)!important;color:#fff!important;border-top:5px solid transparent;border-image:linear-gradient(90deg,#ff9933 0 33.33%,#fff 33.33% 66.66%,#138808 66.66%) 1}
+body:has(>.sk-topbar) .sk-footer strong,body:has(>.sk-topbar) .sk-footer p,body:has(>.sk-topbar) .sk-footer a{color:#fff!important}
+body:has(>.sk-topbar) #skChatLauncher{background:linear-gradient(110deg,#e97816,#138808)!important}
+body:has(>.sk-topbar) #skChatWidget .sk-chat-head{background:linear-gradient(110deg,#e97816,#138808)!important}
+body:has(>.sk-topbar) #skChatWidget .sk-chat-action{background:#138808!important}
+@media(max-width:760px){
+ body:has(>.sk-topbar) .sk-hero-panel{background:linear-gradient(145deg,#ff9933 0%,#fff7ed 58%,#e8f6e9 100%)!important}
+ body:has(>.sk-topbar) .sk-hero-art{background:linear-gradient(145deg,#fff,#eaf7eb)!important}
+}
