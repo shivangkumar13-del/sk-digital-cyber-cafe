@@ -50,8 +50,12 @@
 </div>
 <div class="sk-notice"><b>महत्वपूर्ण सूचना</b><span>आवेदन जमा करने के बाद मिलने वाला सुरक्षित Tracking Token संभालकर रखें। आवेदन की जानकारी केवल उसी Token से देखी जा सकती है।</span></div>
 </div></section>
+<section class="sk-wrap sk-public-schemes" id="newSchemes">
+<div class="sk-section-title"><small>NEW & ACTIVE GOVERNMENT SCHEMES</small><h2>नई सरकारी योजनाएँ और ताज़ा अपडेट</h2><p>योजना की जानकारी, पात्रता और जरूरी दस्तावेज़ देखें। आवेदन के लिए Customer Login करें।</p></div>
+<div id="publicSchemesGrid" class="sk-public-schemes-grid"><div class="sk-scheme-loading">नई योजनाएँ लोड हो रही हैं...</div></div>
+</section>
 <section class="sk-wrap">
-<div class="sk-section-title"><small>POPULAR SERVICES & SCHEMES</small><h2>लोकप्रिय सेवाएँ और योजनाएँ</h2><p>फीस और आवेदन विकल्प देखें; पूरी सूची अलग पेज पर उपलब्ध है</p></div>
+<div class="sk-section-title"><small>POPULAR SERVICES</small><h2>लोकप्रिय सेवाएँ और योजनाएँ</h2><p>फीस और आवेदन विकल्प देखें; पूरी सूची अलग पेज पर उपलब्ध है</p></div>
 <div class="sk-feature-grid">
 <article class="sk-feature" data-service-keys="आय प्रमाण पत्र|जाति प्रमाण पत्र|निवास प्रमाण पत्र"><div class="ico sk-real-logo"><img src="https://upbhulekh.gov.in/images/complain/edistrict.png" alt="उत्तर प्रदेश eDistrict पोर्टल लोगो" loading="lazy" referrerpolicy="no-referrer"></div><h3>आय, जाति और निवास प्रमाण पत्र</h3><p>आय, जाति और निवास प्रमाण पत्र के लिए आवेदन सहायता।</p><div class="sk-fee">केंद्र सेवा शुल्क: ₹200</div><a href="customer-account.html">Login करके आवेदन करें →</a></article>
 <article class="sk-feature" data-service-keys="खतौनी संशोधन"><div class="ico sk-real-logo"><img src="https://upbhulekh.gov.in/images/header/borlogo2.png" alt="उत्तर प्रदेश राजस्व परिषद का लोगो" loading="lazy" referrerpolicy="no-referrer"></div><h3>खतौनी संशोधन</h3><p>खतौनी में नाम, विवरण और संशोधन संबंधी सहायता।</p><div class="sk-fee">केंद्र सेवा शुल्क: ₹200</div><a href="customer-account.html">Login करके आवेदन करें →</a></article>
@@ -131,6 +135,14 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
 (async function loadHomepageServiceFees(){
   try{
     const client=window.supabase.createClient('https://vbanawzfmubiezizuntg.supabase.co','sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9');
+    const {data:schemeData,error:schemeError}=await client.from('public_schemes').select('id,title,category,summary,documents,featured,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+    const schemeHost=document.getElementById('publicSchemesGrid');
+    const escHtml=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    if(schemeHost){
+      if(schemeError) schemeHost.innerHTML='<p class="sk-scheme-loading">योजनाएँ अभी लोड नहीं हो सकीं। कृपया बाद में फिर प्रयास करें।</p>';
+      else if(!schemeData?.length) schemeHost.innerHTML='<div class="sk-scheme-empty"><strong>नई योजनाएँ जल्द यहाँ दिखाई देंगी।</strong><p>Admin द्वारा प्रकाशित योजनाएँ और उनके दस्तावेज़ इस जगह उपलब्ध होंगे।</p></div>';
+      else schemeHost.innerHTML=schemeData.map(s=>'<a class="sk-public-scheme-card" href="scheme-details.html?id='+encodeURIComponent(s.id)+'"><span class="sk-public-scheme-tag">'+(s.featured?'⭐ विशेष योजना':escHtml(s.category||'सरकारी योजना'))+'</span><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.summary||'योजना की पूरी जानकारी, पात्रता और जरूरी दस्तावेज़ देखें।')+'</p><span class="sk-public-scheme-docs">📄 दस्तावेज़: '+(s.documents?escHtml(s.documents).split(/[,\n]/).slice(0,3).join(' • '):'विवरण में देखें')+'</span><strong>पूरी जानकारी देखें →</strong></a>').join('');
+    }
     const {data,error}=await client.from('services').select('name,charge,active,sort_order').order('sort_order',{ascending:true});
     if(error)throw error;
     const clean=value=>String(value||'').normalize('NFKC').replaceAll(' ','').toLocaleLowerCase('hi-IN');
