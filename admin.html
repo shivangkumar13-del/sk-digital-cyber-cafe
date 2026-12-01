@@ -2649,7 +2649,8 @@ async function verifyReferralReward(referralId, applicationId) {
 }
 </script>
 
-<script src="assets/public-schemes-admin.js?v=20261130-slider-manager">
+<script src="assets/public-schemes-admin.js?v=20261130-slider-manager"></script>
+<script>
 function specialEsc(v){return String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));}
 async function specialAdminAction(body){const {data,error}=await db.functions.invoke('admin-special-staff-accounts',{body});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Request पूरी नहीं हुई।');return data;}
 async function createSpecialStaff(){const name=document.getElementById('newSpecialName').value.trim(),mobile=document.getElementById('newSpecialMobile').value.replace(/\D/g,''),password=document.getElementById('newSpecialPassword').value,host=document.getElementById('specialCreateMessage'),btn=document.getElementById('createSpecialBtn');if(name.length<2||!/^[6-9]\d{9}$/.test(mobile)||password.length<8){host.textContent='नाम, सही 10 अंकों का मोबाइल और कम से कम 8 अक्षर का Password भरें।';return}btn.disabled=true;host.textContent='Account बनाया जा रहा है...';try{const d=await specialAdminAction({action:'create',full_name:name,mobile,password});host.innerHTML='Account बन गया। ID: <b>'+specialEsc(d.special_staff_code)+'</b> | शुरुआती Password: <b>'+specialEsc(password)+'</b><br>पहली Login पर Password बदलना जरूरी होगा।';document.getElementById('newSpecialName').value='';document.getElementById('newSpecialMobile').value='';document.getElementById('newSpecialPassword').value='';await loadSpecialStaffAdmin()}catch(e){host.textContent='Account नहीं बना: '+e.message}finally{btn.disabled=false}}
@@ -2664,7 +2665,8 @@ async function saveSpecialStaffUpdate(id){const status=document.getElementById('
 async function assignSpecialStaffWork(){const target=document.getElementById('assignSpecialTarget').value,name=document.getElementById('assignSpecialName').value.trim(),mobile=document.getElementById('assignSpecialMobile').value.trim(),scheme=document.getElementById('assignSpecialScheme').value.trim(),category=document.getElementById('assignSpecialCategory').value,note=document.getElementById('assignSpecialNote').value.trim(),host=document.getElementById('assignSpecialMessage');if(!target||name.length<2||mobile.replace(/\D/g,'').length<7||scheme.length<2){host.textContent='Special Staff, ग्राहक का नाम, मोबाइल और काम का नाम भरें।';return}const {error}=await db.from('special_staff_applications').insert({special_staff_user_id:target,source_type:'admin_assigned',service_category:category,applicant_name:name,applicant_mobile:mobile,applicant_address:'',scheme_name:scheme,applicant_details:{documents:[]},staff_note:note,status:'Assigned',assigned_by:currentAdmin.id,submitted_at:new Date().toISOString()});if(error){host.textContent='काम Assign नहीं हुआ: '+error.message;return}host.textContent='काम Special Staff को Assign हो गया।';document.getElementById('assignSpecialName').value='';document.getElementById('assignSpecialMobile').value='';document.getElementById('assignSpecialScheme').value='';document.getElementById('assignSpecialNote').value='';}
 async function loadSpecialStaffOptions(){const sel=document.getElementById('assignSpecialTarget');if(!sel)return;try{const d=await specialAdminAction({action:'list'});sel.innerHTML='<option value="">Special Staff चुनें</option>'+(d.staff||[]).filter(x=>x.active).map(x=>'<option value="'+specialEsc(x.user_id)+'">'+specialEsc(x.full_name)+' — '+specialEsc(x.special_staff_code)+'</option>').join('')}catch(e){sel.innerHTML='<option value="">List लोड नहीं हुई</option>'}}
 
-</script>\n</body>
+</script>
+</body>
   </html>
    
 
