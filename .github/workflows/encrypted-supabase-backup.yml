@@ -44,9 +44,9 @@ jobs:
 
       - name: Install Supabase CLI
         if: steps.secrets.outputs.ready == 'true'
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: 3.3.0
 
       - name: Export database schema, data and roles
         if: steps.secrets.outputs.ready == 'true'
