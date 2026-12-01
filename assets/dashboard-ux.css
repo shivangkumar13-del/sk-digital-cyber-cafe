@@ -16,7 +16,7 @@
  min-height:42px;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease
 }
 .sk-admin-page .stat,.sk-staff-page .stat{border-top:3px solid #d6b45f!important}
-.sk-admin-page button:focus-visible,.sk-staff-page button:focus-visible,.customer-sidebar button:focus-visible,.special-staff-dashboard button:focus-visible,.sk-dash-menu-search input:focus-visible{
+.sk-admin-page button:focus-visible,.sk-staff-page button:focus-visible,.customer-sidebar button:focus-visible,.layout button:focus-visible,.sk-dash-menu-search input:focus-visible{
  outline:3px solid #d6b45f!important;outline-offset:2px
 }
 .sk-admin-page .container,.sk-staff-page main{scroll-margin-top:12px}
@@ -37,3 +37,11 @@
 
 /* Ensure the native hidden state wins over dashboard layout display rules. */
 .sk-admin-page .sk-app-nav [hidden],.sk-staff-page .tabs [hidden],#sideNav [hidden],.customer-sidebar [hidden]{display:none!important}
+
+#mobileNav [hidden]{display:none!important}
+@media(max-width:850px){
+ .sk-mobile-menu-search{position:fixed;left:0;right:0;bottom:58px;z-index:19;max-width:none;margin:0;padding:7px 12px;background:#fff;border-top:1px solid #e2e8f0;box-shadow:0 -4px 14px #102a4b12;display:block}
+ .sk-mobile-menu-search label{display:none}
+ .sk-mobile-menu-search input{width:100%;max-width:none;min-height:40px}
+}
+@media(min-width:851px){.sk-mobile-menu-search{display:none}}
