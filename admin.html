@@ -1937,6 +1937,8 @@ async function loadServices() {
   host.innerHTML = (data || []).map(s => `
     <div class="item service-admin-item">
       <div class="service-admin-head"><b>${safe(s.name || 'Service')}</b><span class="service-state ${s.active === false ? 'inactive' : 'active'}">${s.active === false ? 'Inactive' : 'Active'}</span></div>
+      <label for="serviceEditName-${safe(s.id)}">योजना / सेवा का नाम</label>
+      <input id="serviceEditName-${safe(s.id)}" maxlength="120" value="${safe(s.name || '')}">
       <label for="serviceEditCharge-${safe(s.id)}">Service Charge (₹)</label>
       <input id="serviceEditCharge-${safe(s.id)}" type="number" min="0" max="1000000" step="0.01" value="${safe(s.charge ?? 0)}">
       <label for="serviceEditDescription-${safe(s.id)}">Description</label>
@@ -1980,19 +1982,23 @@ async function addService() {
 }
 
 async function updateService(id) {
+  const nameInput=document.getElementById('serviceEditName-'+id);
   const chargeInput=document.getElementById('serviceEditCharge-'+id);
   const descriptionInput=document.getElementById('serviceEditDescription-'+id);
   const activeInput=document.getElementById('serviceEditActive-'+id);
+  const name=nameInput?.value.trim()||'';
   const charge=Number(chargeInput?.value);
   const description=descriptionInput?.value.trim()||'';
+  if(!name||name.length>120){alert('योजना / सेवा का सही नाम भरें।');return;}
   if(!Number.isFinite(charge)||charge<0||charge>1000000){alert('सही Service Charge भरें।');return;}
   const {error}=await db.from('services').update({
+    name,
     charge,
     description,
     active:!!activeInput?.checked
   }).eq('id',id);
   if(error){msg('Service update नहीं हुई: '+error.message);return;}
-  msg('Service Fee, Description और Status अपडेट हो गए।');
+  msg('योजना का नाम, फीस, विवरण और Status अपडेट हो गए।');
   await loadServices();
 }
 
