@@ -7,7 +7,7 @@
   if(!nav||attached.has(nav))return;
   attached.add(nav);
   const wrap=document.createElement('div');
-  wrap.className='sk-dash-menu-search';
+  wrap.className='sk-dash-menu-search'+(nav.id==='mobileNav'?' sk-mobile-menu-search':'');
   const id='skMenuSearch'+(++searchCounter);
   const lab=document.createElement('label');lab.htmlFor=id;lab.textContent='Menu खोजें';
   const input=document.createElement('input');input.type='search';input.id=id;input.placeholder=label||'जैसे आवेदन, ग्राहक, भुगतान…';input.autocomplete='off';input.setAttribute('aria-label','Dashboard menu search');
@@ -24,6 +24,7 @@
   addFilter(document.querySelector('.sk-admin-page .sk-app-nav'),'button,a','Dashboard का विकल्प खोजें');
   addFilter(document.querySelector('.sk-staff-page .tabs'),'.nav-group','काम, ग्राहक या Wallet खोजें');
   addFilter(document.querySelector('#sideNav'),'button','श्रम, आवेदन या रिकॉर्ड खोजें');
+addFilter(document.querySelector('#mobileNav'),'button:not(.logout-nav)','मोबाइल मेनू खोजें');
   addFilter(document.querySelector('.customer-sidebar'),'button','Wallet, आवेदन, दस्तावेज़ खोजें');
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan,{once:true});else scan();
