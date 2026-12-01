@@ -220,8 +220,8 @@ async function submitAuth(){
  el('authButton').disabled=true;
  try{
   const loginId=loginValue.toUpperCase();
-  const mobileLogin=loginValue.replace(/\\D/g,'');
-  const email=/^[6-9]\\d{9}$/.test(mobileLogin)
+  const mobileLogin=loginValue.replace(/\D/g,'');
+  const email=/^[6-9]\d{9}$/.test(mobileLogin)
     ?mobileLogin+'@skdigital.test'
     :(/^SKC[A-Z2-9]{8}$/.test(loginId)?loginId.toLowerCase()+'@skdigital.test':null);
   if(!email) throw new Error('सही Customer ID या 10 अंकों का मोबाइल नंबर डालें।');
