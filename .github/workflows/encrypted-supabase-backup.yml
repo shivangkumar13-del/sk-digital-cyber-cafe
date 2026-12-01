@@ -77,6 +77,10 @@ jobs:
           except Exception as exc:
               raise SystemExit("Database URL validation failed: " + str(exc))
           PY
+          # GITHUB_ENV normally applies to later steps; load this value for commands in this same step too.
+          set -a
+          source "$GITHUB_ENV"
+          set +a
           mkdir -p backup
           supabase db dump --remote="$SUPABASE_DB_URL_ENCODED" -f backup/roles.sql --role-only
           supabase db dump --remote="$SUPABASE_DB_URL_ENCODED" -f backup/schema.sql
