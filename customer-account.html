@@ -43,7 +43,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div style="position:relative;text-shadow:0 2px 3px #52000c">🪙 1 COIN = ₹1 (एक कॉइन = एक रुपया) 🪙</div>
 <div style="position:relative;margin-top:3px;font-size:clamp(11px,2.3vw,15px);font-weight:800;letter-spacing:0;text-shadow:0 1px 2px #52000c">Coins पाने के लिए Login करें • Real पैसा कमाएँ</div>
 </div><div class="topstripe"></div><div class="wrap">
-<header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="customer.html">Apply / Track</a><a href="index.html">Home</a></div></header>
+<header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="customer.html?from=customer-account">Apply / Track</a><a href="index.html">Home</a></div></header>
 <section class="hero"><h1>आपका अपना Customer Dashboard</h1><p>अपना आवेदन, दस्तावेज, परिवार के सदस्य, Referral Rewards और Coins एक ही जगह देखें। नया अकाउंट बनाने के बाद भी पुराना Secure Tracking Token सिस्टम चलता रहेगा।</p></section>
 <div id="authArea" class="grid">
 <section class="card">
@@ -187,7 +187,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <script>
 const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co';
 const SUPABASE_KEY='sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'sk-digital-customer-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let mode='login', currentUser=null, profile=null, customerReferralThreadId=null;
 const el=id=>document.getElementById(id);
 function message(id,text,type='info'){const x=el(id);x.textContent=text;x.className='msg show '+type}
@@ -276,8 +276,10 @@ async function afterLogin(){
  if(customerGeneralChatTimer)clearInterval(customerGeneralChatTimer);
  if(!currentUser){const {data}=await db.auth.getUser();currentUser=data.user}
  if(!currentUser)return;
- const {data,error}=await db.from('customer_profiles').select('user_id,customer_number,customer_login_id,full_name,mobile').eq('user_id',currentUser.id).single();
- if(error)throw new Error('Customer Profile नहीं मिला। कृपया थोड़ी देर बाद दोबारा Login करें।');
+ const {data,error}=await db.from('customer_profiles').select('user_id,customer_number,customer_login_id,full_name,mobile,account_status').eq('user_id',currentUser.id).maybeSingle();
+ if(error)throw new Error('Customer Profile की जाँच नहीं हो सकी: '+error.message);
+ if(!data){await db.auth.signOut();currentUser=null;throw new Error('यह Login Customer Account से जुड़ा नहीं है। कृपया Staff से सही Customer ID और Password लें।');}
+ if(data.account_status!=='Active')throw new Error('आपका Customer Account अभी Active नहीं है। कृपया SK Digital Staff से संपर्क करें.');
  profile=data;
  const {error:firstLoginError}=await db.rpc('complete_customer_first_login');
  if(firstLoginError)throw new Error('पहली Login की सुरक्षा जाँच पूरी नहीं हुई: '+firstLoginError.message);
