@@ -194,9 +194,9 @@ button,.btn{background:linear-gradient(135deg,#4b9bf5,#7569ed 58%,#38bfd0)!impor
 
 <section class="panel" id="trackingPanel">
  <h2>🔎 आवेदन की स्थिति देखें</h2>
- <p class="small">अपना सुरक्षित 64-अक्षरों वाला Access Token डालें। केवल मोबाइल नंबर या 5 अंकों के कोड से निजी जानकारी नहीं दिखाई जाएगी।</p>
- <label>Private Access Token</label>
- <input id="trackingToken" autocomplete="off" maxlength="64" placeholder="अपना सुरक्षित Access Token डालें">
+ <p class="small">आवेदन जमा होने पर मिला 5 अंकों का Tracking Code डालें। इससे केवल आवेदन की सामान्य स्थिति दिखेगी। निजी दस्तावेज़/फाइल के लिए सुरक्षित Access Token जरूरी रहेगा।</p>
+ <label>5 अंकों का Tracking Code</label>
+ <input id="trackingToken" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="जैसे 58241">
  <button class="btn-purple" id="trackButton" onclick="trackApplication()">स्थिति देखें</button>
  <div id="trackingMessage" class="message"></div>
  <div id="trackingResult" class="hidden">
@@ -491,7 +491,7 @@ window.addEventListener('load',async()=>{
   const token=$('trackingToken');
 
   token.addEventListener('input',function(){
-    this.value=this.value.replace(/[^a-fA-F0-9]/g,'').slice(0,64);
+    this.value=this.value.replace(/\D/g,'').slice(0,5);
   });
 
   await initializeCustomerPortalAccess();
@@ -826,8 +826,8 @@ function getTrackingOutput() {
 async function trackApplication() {
   const token = $('trackingToken')?.value.trim() || '';
 
-  if (!/^[a-fA-F0-9]{64}$/.test(token)) {
-    showMessage('trackingMessage', 'कृपया सही 64-character सुरक्षित एक्सेस टोकन डालें।', 'error');
+  if (!/^\d{5}$/.test(token)) {
+    showMessage('trackingMessage', 'कृपया सही 5 अंकों का Tracking Code डालें।', 'error');
     return;
   }
 
@@ -845,7 +845,7 @@ async function trackApplication() {
     const { data, error } = await db.rpc(
       'track_direct_application',
       {
-        p_tracking_token: token
+        p_tracking_code: token
       }
     );
 
@@ -866,12 +866,7 @@ async function trackApplication() {
       output.appendChild(heading);
 
       const fields = [
-        ['सेवा', result.service || '—'],
-        ['आवेदन संख्या', result.application_number || '—'],
-        ['स्थिति', result.status || 'जानकारी उपलब्ध नहीं'],
-        ['आवेदन की तारीख', result.created_at
-          ? new Date(result.created_at).toLocaleString('hi-IN')
-          : '—']
+        ['स्थिति', result.status || 'जानकारी उपलब्ध नहीं']
       ];
 
       fields.forEach(([label, value]) => {
