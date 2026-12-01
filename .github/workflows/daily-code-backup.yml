@@ -1,0 +1,46 @@
+name: Daily Website Code Backup
+
+on:
+  schedule:
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-code-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout complete repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create clean source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          git archive --format=tar.gz --output="backup/sk-digital-cyber-cafe-${GITHUB_SHA}.tar.gz" "${GITHUB_SHA}"
+          git log -1 --format='Commit: %H%nDate: %cI%nMessage: %s' "${GITHUB_SHA}" > backup/RESTORE-INFO.txt
+          sha256sum backup/*.tar.gz > backup/SHA256SUMS.txt
+
+      - name: Store backup artifact (90 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sk-digital-cyber-cafe-backup-${{ github.run_id }}
+          path: backup/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Write backup summary
+        run: |
+          echo "## Website code backup created" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Artifact: sk-digital-cyber-cafe-backup-${GITHUB_RUN_ID}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Retention: 90 days" >> "$GITHUB_STEP_SUMMARY"
