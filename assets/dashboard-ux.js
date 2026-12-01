@@ -2,12 +2,13 @@
 (function(){
  'use strict';
  const attached=new WeakSet();
+ let searchCounter=0;
  function addFilter(nav, targetsSelector, label){
   if(!nav||attached.has(nav))return;
   attached.add(nav);
   const wrap=document.createElement('div');
   wrap.className='sk-dash-menu-search';
-  const id='skMenuSearch'+Math.random().toString(36).slice(2,8);
+  const id='skMenuSearch'+(++searchCounter);
   const lab=document.createElement('label');lab.htmlFor=id;lab.textContent='Menu खोजें';
   const input=document.createElement('input');input.type='search';input.id=id;input.placeholder=label||'जैसे आवेदन, ग्राहक, भुगतान…';input.autocomplete='off';input.setAttribute('aria-label','Dashboard menu search');
   wrap.append(lab,input);nav.parentNode.insertBefore(wrap,nav);
