@@ -1,0 +1,40 @@
+name: SK Digital Cyber Cafe Uptime Check
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sk-digital-uptime-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check public website and customer portals
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://sk-digital-cyber-cafe.shivangkumar13.workers.dev"
+          paths=(
+            "/"
+            "/portal.html"
+            "/admin.html"
+            "/staff.html"
+            "/customer-account.html"
+            "/special-staff.html"
+          )
+          for path in "${paths[@]}"; do
+            code="$(curl --silent --show-error --location --retry 2 --retry-delay 2 --max-time 20 --output /dev/null --write-out "%{http_code}" "${base}${path}")"
+            if [[ "$code" != "200" ]]; then
+              echo "::error::Health check failed for ${path}: HTTP ${code}"
+              exit 1
+            fi
+            echo "OK ${path} HTTP ${code}"
+          done
