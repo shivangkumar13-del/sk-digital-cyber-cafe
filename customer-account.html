@@ -242,7 +242,7 @@ function setupCustomerPages(){
  const defs=[['home','🏠 Dashboard'],['wallet','💰 Customer Wallet'],['bonus','⭐ Bonus Wallet'],['transactions','📜 Transaction History'],['services','🏛️ योजनाएँ / Services'],['applications','📋 My Applications'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','🎁 Referral & Rewards']];
  const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;pages[key]=p;main.append(p)});
  pages.home.classList.add('active');pages.home.append(summary);
- const navButtons={};defs.forEach(([key,label],i)=>{const b=document.createElement('button');b.type='button';b.className='customer-nav'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));};navButtons[key]=b;side.append(b)});
+ const navButtons={};defs.forEach(([key,label],i)=>{const b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.className='customer-nav'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));};navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
  const move=(card,key)=>{if(card)pages[key].append(card)};
  cards.forEach(card=>{const h=(card.querySelector('h2')?.textContent||'').toLowerCase();
@@ -676,4 +676,5 @@ async function loadPayoutRequests(){
 async function signOut(){await db.auth.signOut();currentUser=null;profile=null;el('dashboard').classList.add('hidden');el('authArea').classList.remove('hidden');setMode('login')}
 (async()=>{const {data}=await db.auth.getSession();if(data.session){currentUser=data.session.user;try{await afterLogin()}catch(e){message('authMessage',e.message,'error')}}})();
 </script><script src="assets/document-requests.js?v=20261201"></script>
+<script src="assets/back-navigation.js?v=20261201"></script>
 </body></html>
