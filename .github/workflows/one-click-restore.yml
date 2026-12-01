@@ -64,6 +64,15 @@ jobs:
           git push origin "$NEW_COMMIT:refs/heads/main"
           echo "commit=$NEW_COMMIT" >> "$GITHUB_OUTPUT"
 
+      - name: Checkout the newly created restore commit
+        shell: bash
+        env:
+          RESTORE_COMMIT: ${{ steps.restore.outputs.commit }}
+        run: |
+          set -euo pipefail
+          git checkout --detach "$RESTORE_COMMIT"
+          test "$(git rev-parse HEAD)" = "$RESTORE_COMMIT"
+
       - name: Deploy restored source to Cloudflare
         uses: cloudflare/wrangler-action@v3
         with:
