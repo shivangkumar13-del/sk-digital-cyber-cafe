@@ -5,7 +5,7 @@
 .sk-dash-menu-search input:focus{outline:3px solid #d8b45b55;border-color:#c49a3a}
 .sk-dash-menu-empty{display:none;margin:0 auto 10px;padding:8px 14px;max-width:1160px;color:#64748b;font-size:13px}
 .sk-dash-menu-empty.visible{display:block}
-.sk-admin-page #adminApp>header,.sk-staff-page .sk-app-header,.special-staff-dashboard .top{
+.sk-admin-page #adminApp>header,.sk-staff-page .sk-app-header,.layout .top{
  background:linear-gradient(115deg,#111827 0%,#202b3c 68%,#4b3a1c 100%)!important;
 }
 .sk-admin-page .sk-app-nav button.active,.sk-staff-page .tabs button.active{
@@ -30,3 +30,7 @@
  .sk-admin-page .sk-app-nav button,.sk-admin-page .sk-app-nav a{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.sk-dash-menu-search *{transition:none!important}}
+
+.layout .top{color:#fff!important}
+.layout .nav button.active,.layout .mobile-nav button.active{background:linear-gradient(135deg,#d6b45f,#f0d992)!important;color:#202535!important}
+.customer-sidebar .customer-nav.active{background:linear-gradient(135deg,#d6b45f,#f0d992)!important;color:#202535!important;border-color:#c49a3a!important}
