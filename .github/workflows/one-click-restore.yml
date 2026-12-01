@@ -1,0 +1,72 @@
+name: One-Click Website Restore
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_commit:
+        description: "Git commit SHA to restore (choose a previously successful website version)"
+        required: true
+        type: string
+      confirm_restore:
+        description: "Confirm that production website code will be restored to this commit"
+        required: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    if: ${{ inputs.confirm_restore == true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate target commit
+        id: target
+        shell: bash
+        env:
+          TARGET_COMMIT: ${{ inputs.target_commit }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$TARGET_COMMIT" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "Target must be a full 40-character commit SHA." >&2
+            exit 1
+          fi
+          git cat-file -e "${TARGET_COMMIT}^{commit}"
+          if ! git merge-base --is-ancestor "$TARGET_COMMIT" origin/main; then
+            echo "Target commit is not part of the current main branch history." >&2
+            exit 1
+          fi
+          echo "tree=$(git rev-parse "${TARGET_COMMIT}^{tree}")" >> "$GITHUB_OUTPUT"
+
+      - name: Restore source tree as a new auditable commit
+        id: restore
+        shell: bash
+        env:
+          TARGET_COMMIT: ${{ inputs.target_commit }}
+          TARGET_TREE: ${{ steps.target.outputs.tree }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          CURRENT=$(git rev-parse HEAD)
+          NEW_COMMIT=$(printf 'Restore website source to %s\n\nRequested through the One-Click Website Restore workflow.' "$TARGET_COMMIT" | git commit-tree "$TARGET_TREE" -p "$CURRENT")
+          git push origin "$NEW_COMMIT:refs/heads/main"
+          echo "commit=$NEW_COMMIT" >> "$GITHUB_OUTPUT"
+
+      - name: Restore summary
+        run: |
+          echo "## Website source restored" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Restored source commit: ${{ inputs.target_commit }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- New audit commit: ${{ steps.restore.outputs.commit }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- The normal Cloudflare deployment workflow will deploy this new main commit." >> "$GITHUB_STEP_SUMMARY"
