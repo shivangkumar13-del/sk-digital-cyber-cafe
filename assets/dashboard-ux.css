@@ -34,3 +34,6 @@
 .layout .top{color:#fff!important}
 .layout .nav button.active,.layout .mobile-nav button.active{background:linear-gradient(135deg,#d6b45f,#f0d992)!important;color:#202535!important}
 .customer-sidebar .customer-nav.active{background:linear-gradient(135deg,#d6b45f,#f0d992)!important;color:#202535!important;border-color:#c49a3a!important}
+
+/* Ensure the native hidden state wins over dashboard layout display rules. */
+.sk-admin-page .sk-app-nav [hidden],.sk-staff-page .tabs [hidden],#sideNav [hidden],.customer-sidebar [hidden]{display:none!important}
