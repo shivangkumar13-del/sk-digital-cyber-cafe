@@ -23,6 +23,7 @@ Deno.serve(async(req)=>{
    const {error:pe}=await admin.from("special_staff_profiles").insert({user_id:created.id,special_staff_code:code,full_name:fullName,mobile,active:true,created_by:u.user.id});if(pe){await admin.auth.admin.deleteUser(created.id);return reply({error:"Profile नहीं बनी: "+pe.message},500)}
    return reply({success:true,special_staff_code:code,full_name:fullName,mobile});
   }
+
   const id=String(b.user_id||"");if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return reply({error:"Special Staff profile ID सही नहीं है।"},400);
   if(action==="toggle"){const active=b.active===true;const {error}=await admin.from("special_staff_profiles").update({active}).eq("user_id",id);if(error)return reply({error:error.message},400);return reply({success:true,active})}
   if(action==="reset"){const password=String(b.password||"");if(password.length<8||password.length>72)return reply({error:"Password 8–72 अक्षर का रखें।"},400);const {data:old,error:oe}=await admin.auth.admin.getUserById(id);if(oe||!old.user)return reply({error:"Special Staff Account नहीं मिला।"},404);const {error}=await admin.auth.admin.updateUserById(id,{password,user_metadata:{...(old.user.user_metadata||{}),must_change_password:true}});if(error)return reply({error:error.message},400);return reply({success:true})}
