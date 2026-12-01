@@ -53,32 +53,30 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           set -euo pipefail
-          # Normalize reserved characters in the database URL user/password without logging secrets.
+          # Percent-encode the complete URL userinfo (including @, #, ?, / and : in passwords).
+          # Never print the URL or credentials to workflow logs.
           python3 - <<'PY'
           import os
-          from urllib.parse import urlsplit, urlunsplit, quote, unquote
+          from urllib.parse import quote, unquote
           raw = os.environ["SUPABASE_DB_URL"].strip()
           try:
-              parsed = urlsplit(raw)
-              if parsed.scheme not in ("postgres", "postgresql") or not parsed.hostname or parsed.username is None or parsed.password is None:
+              scheme, rest = raw.split("://", 1)
+              userinfo, marker, hostpath = rest.rpartition("@")
+              if scheme not in ("postgres", "postgresql") or not marker:
                   raise ValueError("not a complete PostgreSQL URL")
-              if parsed.query or parsed.fragment:
-                  raise ValueError("password contains an unescaped ? or #; percent-encode reserved characters in the GitHub secret")
-              user = quote(unquote(parsed.username), safe="")
-              password = quote(unquote(parsed.password), safe="")
-              host = parsed.hostname
-              if ":" in host and not host.startswith("["):
-                  host = "[" + host + "]"
-              netloc = user + ":" + password + "@" + host
-              if parsed.port:
-                  netloc += ":" + str(parsed.port)
-              normalized = urlunsplit((parsed.scheme, netloc, parsed.path or "/postgres", "", ""))
+              username, separator, password = userinfo.partition(":")
+              if not separator or not username or not password:
+                  raise ValueError("database URL must include username and password")
+              host, slash, path = hostpath.partition("/")
+              if not host:
+                  raise ValueError("database URL is missing its host")
+              safe_userinfo = quote(unquote(username), safe="") + ":" + quote(unquote(password), safe="")
+              normalized = scheme + "://" + safe_userinfo + "@" + host + ("/" + path if slash else "/postgres")
               with open(os.environ["GITHUB_ENV"], "a") as env:
                   env.write("SUPABASE_DB_URL_ENCODED=" + normalized + "\n")
           except Exception as exc:
               raise SystemExit("Database URL validation failed: " + str(exc))
-          PY
-          mkdir -p backup
+          PY          mkdir -p backup
           supabase db dump --remote="$SUPABASE_DB_URL_ENCODED" -f backup/roles.sql --role-only
           supabase db dump --remote="$SUPABASE_DB_URL_ENCODED" -f backup/schema.sql
           supabase db dump --remote="$SUPABASE_DB_URL_ENCODED" -f backup/data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
