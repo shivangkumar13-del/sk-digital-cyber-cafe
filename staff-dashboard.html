@@ -1343,7 +1343,8 @@ function printReceipt(w){
  <hr>
  <p>धन्यवाद!</p>
  <script>window.onload=()=>window.print();<\/script>
- </body>
+ <script src="assets/document-requests.js?v=20261201"></script>
+</body>
  </html>
  `);
 
@@ -1539,6 +1540,10 @@ async function loadAssignedWork(){
    box.appendChild(row);
   });
 
+  const requestHost=document.createElement('div');
+  requestHost.id='staff-doc-requests-'+a.id;
+  box.appendChild(requestHost);
+
   const expenseHeading=document.createElement('h4');
   expenseHeading.textContent='💳 इस ग्राहक के काम का खर्च';
   box.appendChild(expenseHeading);
@@ -1593,6 +1598,10 @@ async function loadAssignedWork(){
 
   box.appendChild(upload);
   host.appendChild(box);
+  if(window.SKDocumentRequests)window.SKDocumentRequests.mount({
+   db,hostId:requestHost.id,role:'staff',userId:currentUser.id,
+   applicationId:a.id,customerUserId:a.customer_user_id||null,allowCreate:true
+  });
  });
 }
 
