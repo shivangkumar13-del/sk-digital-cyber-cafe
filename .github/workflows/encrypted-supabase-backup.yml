@@ -26,12 +26,14 @@ jobs:
         env:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          STORAGE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          if [[ -z "$DB_URL" || -z "$ENCRYPTION_KEY" ]]; then
+          if [[ -z "$DB_URL" || -z "$ENCRYPTION_KEY" || -z "$STORAGE_KEY" ]]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Backup not run. Configure SUPABASE_DB_URL and BACKUP_ENCRYPTION_KEY repository secrets first."
+            echo "::error::Backup not run. Configure SUPABASE_DB_URL, BACKUP_ENCRYPTION_KEY and SUPABASE_SERVICE_ROLE_KEY repository secrets."
             echo "## Backup not configured" >> "$GITHUB_STEP_SUMMARY"
-            echo "Add the two required repository secrets. No database data was accessed." >> "$GITHUB_STEP_SUMMARY"
+            echo "Add all three required repository secrets. No database or Storage data was accessed." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
@@ -87,6 +89,129 @@ jobs:
           supabase db dump --remote="$SUPABASE_DB_URL_ENCODED" -f backup/data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
           printf 'Backup created at: %s\nCommit: %s\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" "$GITHUB_SHA" > backup/RESTORE-INFO.txt
 
+      - name: Export Auth schema and Storage metadata
+        if: steps.secrets.outputs.ready == 'true'
+        shell: bash
+        env:
+          SUPABASE_DB_URL_ENCODED: ${{ env.SUPABASE_DB_URL_ENCODED }}
+        run: |
+          set -euo pipefail
+          # Supabase CLI intentionally excludes managed schemas; export Auth separately.
+          docker run --rm -e DATABASE_URL="$SUPABASE_DB_URL_ENCODED" postgres:17-alpine \
+            sh -c 'pg_dump "$DATABASE_URL" --schema=auth --no-owner --no-privileges --format=plain' \
+            > backup/auth-schema.sql
+          # Keep Storage bucket/object metadata alongside the separately downloaded file bytes.
+          docker run --rm -e DATABASE_URL="$SUPABASE_DB_URL_ENCODED" postgres:17-alpine \
+            sh -c 'pg_dump "$DATABASE_URL" --data-only --table=storage.buckets --table=storage.objects --no-owner --no-privileges --format=plain' \
+            > backup/storage-metadata.sql
+          test -s backup/auth-schema.sql
+          test -s backup/storage-metadata.sql
+
+      - name: Download Storage bucket files
+        if: steps.secrets.outputs.ready == 'true'
+        shell: bash
+        env:
+          SUPABASE_URL: "https://vbanawzfmubiezizuntg.supabase.co"
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import urllib.parse
+          import urllib.request
+
+          base = os.environ["SUPABASE_URL"].rstrip("/")
+          key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+          root = pathlib.Path("backup/storage")
+          root.mkdir(parents=True, exist_ok=True)
+          headers = {"apikey": key, "Authorization": "Bearer " + key}
+
+          def request_json(url, method="GET", payload=None):
+              data = None if payload is None else json.dumps(payload).encode()
+              h = dict(headers)
+              if data is not None:
+                  h["Content-Type"] = "application/json"
+              req = urllib.request.Request(url, data=data, headers=h, method=method)
+              with urllib.request.urlopen(req, timeout=120) as response:
+                  return json.loads(response.read().decode())
+
+          def safe_relative(path):
+              p = pathlib.PurePosixPath(path)
+              if p.is_absolute() or any(part in ("", ".", "..") for part in p.parts):
+                  raise RuntimeError("Storage API returned an unsafe object path")
+              return pathlib.Path(*p.parts)
+
+          buckets = request_json(base + "/storage/v1/bucket")
+          if not isinstance(buckets, list):
+              raise RuntimeError("Storage bucket list response was not a list")
+          (root / "buckets.json").write_text(json.dumps(buckets, indent=2), encoding="utf-8")
+
+          total_files = 0
+          total_bytes = 0
+          for bucket in buckets:
+              bucket_id = bucket["id"]
+              bucket_dir = root / "objects" / safe_relative(bucket_id)
+              bucket_dir.mkdir(parents=True, exist_ok=True)
+              seen_prefixes = set()
+
+              def walk(prefix=""):
+                  nonlocal total_files, total_bytes
+                  if prefix in seen_prefixes:
+                      return
+                  seen_prefixes.add(prefix)
+                  offset = 0
+                  limit = 100
+                  while True:
+                      entries = request_json(
+                          base + "/storage/v1/object/list/" + urllib.parse.quote(bucket_id, safe=""),
+                          method="POST",
+                          payload={"prefix": prefix, "limit": limit, "offset": offset,
+                                   "sortBy": {"column": "name", "order": "asc"}}
+                      )
+                      if not isinstance(entries, list):
+                          raise RuntimeError("Storage object listing failed for a bucket")
+                      for entry in entries:
+                          name = entry.get("name")
+                          if not name or name in (".", "..") or "/" in name:
+                              raise RuntimeError("Storage API returned an invalid object name")
+                          object_path = prefix + name
+                          if entry.get("id") is None:
+                              walk(object_path + "/")
+                              continue
+                          relative = safe_relative(object_path)
+                          destination = bucket_dir / relative
+                          destination.parent.mkdir(parents=True, exist_ok=True)
+                          url = (base + "/storage/v1/object/"
+                                 + urllib.parse.quote(bucket_id, safe="")
+                                 + "/" + urllib.parse.quote(object_path, safe="/"))
+                          req = urllib.request.Request(url, headers=headers)
+                          with urllib.request.urlopen(req, timeout=300) as response:
+                              with destination.open("wb") as output:
+                                  while True:
+                                      chunk = response.read(1024 * 1024)
+                                      if not chunk:
+                                          break
+                                      output.write(chunk)
+                                      total_bytes += len(chunk)
+                          total_files += 1
+                      if len(entries) < limit:
+                          break
+                      offset += len(entries)
+
+              walk()
+
+          manifest = {
+              "bucket_count": len(buckets),
+              "object_file_count": total_files,
+              "downloaded_bytes": total_bytes
+          }
+          (root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+          print("Storage backup completed: {} buckets, {} files, {} bytes".format(
+              len(buckets), total_files, total_bytes))
+          PY
+
       - name: Encrypt backup archive
         if: steps.secrets.outputs.ready == 'true'
         shell: bash
@@ -116,5 +241,5 @@ jobs:
           echo "## Encrypted Supabase database backup completed" >> "$GITHUB_STEP_SUMMARY"
           echo "- Encrypted artifact only; SQL files are not uploaded in plaintext." >> "$GITHUB_STEP_SUMMARY"
           echo "- Retention: 90 days." >> "$GITHUB_STEP_SUMMARY"
-          echo "- Includes database roles, schema and data exported by Supabase CLI." >> "$GITHUB_STEP_SUMMARY"
-          echo "- Supabase-managed Auth and Storage object files are not included in this CLI dump." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Includes database roles, schema and data, Auth schema, Storage bucket/object metadata, and downloaded Storage object files." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Auth and Storage exports are encrypted together with the database backup." >> "$GITHUB_STEP_SUMMARY"
