@@ -178,6 +178,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="divider" style="height:1px;background:var(--line);margin:18px 0"></div>
 <h3>पिछले आवेदनों के दस्तावेज</h3><p class="note">यहाँ केवल वे फाइलें दिखेंगी जिन्हें SK Digital Cyber Cafe ने आपके Customer Account के लिए उपलब्ध कराया है। इन्हें एक क्लिक में Locker में कॉपी कर सकते हैं।</p>
 <div id="previousDocsList" class="list"><p class="note">लोड हो रहा है...</p></div>
+<h3>📥 दोबारा माँगे गए दस्तावेज़</h3><div id="customerDocumentRequests" class="list"><p class="note">दस्तावेज़ अनुरोध लोड हो रहे हैं...</p></div>
 </section>
 </div>
 </section>
@@ -284,6 +285,7 @@ async function afterLogin(){
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
  el('customerNumber').textContent='Customer Login ID: '+(profile.customer_login_id||profile.customer_number||'—');
  await Promise.all([loadCashWallet(),loadBalances(),loadCoinHistory(),loadCoinPurchasePaymentDetails(),loadCoinPurchaseRequests(),loadApplications(),loadFamily(),loadReferrals(),loadCustomerReferralChat(),loadCustomerGeneralChat(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
+ if(window.SKDocumentRequests)await window.SKDocumentRequests.mount({db,hostId:'customerDocumentRequests',role:'customer',userId:currentUser.id});
  customerGeneralChatTimer=setInterval(()=>{if(document.visibilityState==='visible'&&currentUser)loadCustomerGeneralChat()},10000);
 }
 
@@ -673,4 +675,5 @@ async function loadPayoutRequests(){
 
 async function signOut(){await db.auth.signOut();currentUser=null;profile=null;el('dashboard').classList.add('hidden');el('authArea').classList.remove('hidden');setMode('login')}
 (async()=>{const {data}=await db.auth.getSession();if(data.session){currentUser=data.session.user;try{await afterLogin()}catch(e){message('authMessage',e.message,'error')}}})();
-</script></body></html>
+</script><script src="assets/document-requests.js?v=20261201"></script>
+</body></html>

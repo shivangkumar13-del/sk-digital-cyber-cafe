@@ -1305,16 +1305,15 @@ async function loadAssignments() {
   const host = document.getElementById('assignmentRows');
   host.textContent = 'Loading...';
 
-  const [ar, sr, xr, dr] = await Promise.all([
-    db.from('applications').select('*')
-      .order('created_at', { ascending: false }),
+  const [ar, sr, xr, dr, cr] = await Promise.all([
+    db.from('applications').select('*').order('created_at', { ascending: false }),
     db.from('staff_profiles').select('*').eq('active', true),
     db.from('work_assignments').select('*'),
-    db.from('application_documents').select('*')
-      .order('created_at', { ascending: false })
+    db.from('application_documents').select('*').order('created_at', { ascending: false }),
+    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(1000)
   ]);
 
-  const error = ar.error || sr.error || xr.error || dr.error;
+  const error = ar.error || sr.error || xr.error || dr.error || cr.error;
 
   if (error) {
     host.textContent = error.message;
@@ -1324,6 +1323,7 @@ async function loadAssignments() {
   const staff = sr.data || [];
   const assignments = xr.data || [];
   const docs = dr.data || [];
+  const customerProfiles = cr.data || [];
 
   host.innerHTML = '';
 
@@ -1444,7 +1444,42 @@ async function loadAssignments() {
     });
 
     box.appendChild(list);
+    const customerLabel = document.createElement('label');
+    customerLabel.textContent = 'Customer Account Link (सही ग्राहक चुनें)';
+    const customerSelect = document.createElement('select');
+    customerSelect.id = 'doc-customer-' + a.id;
+    const blankCustomer = document.createElement('option');
+    blankCustomer.value = '';
+    blankCustomer.textContent = 'Customer Account चुनें';
+    customerSelect.appendChild(blankCustomer);
+    customerProfiles.forEach(profile => {
+      const option = document.createElement('option');
+      option.value = profile.user_id;
+      option.textContent = (profile.full_name || 'Customer') + ' · ' + (profile.mobile || profile.customer_number || '');
+      if (a.customer_user_id === profile.user_id) option.selected = true;
+      customerSelect.appendChild(option);
+    });
+    const linkButton = document.createElement('button');
+    linkButton.className = 'light';
+    linkButton.textContent = 'Customer Account Link / Update';
+    linkButton.onclick = async () => {
+      const customerId = customerSelect.value;
+      if (!customerId) { alert('पहले सही Customer Account चुनें।'); return; }
+      if (!confirm('क्या यह Application चुने गए Customer Account से जोड़ना है?')) return;
+      const result = await db.from('applications').update({customer_user_id: customerId}).eq('id', a.id);
+      if (result.error) { alert('Customer link नहीं हुआ: ' + result.error.message); return; }
+      alert('Application Customer Account से सुरक्षित रूप से Link हो गया।');
+      await loadAssignments();
+    };
+    box.append(customerLabel, customerSelect, linkButton);
+    const requestHost = document.createElement('div');
+    requestHost.id = 'admin-doc-requests-' + a.id;
+    box.appendChild(requestHost);
     host.appendChild(box);
+    if (window.SKDocumentRequests) window.SKDocumentRequests.mount({
+      db, hostId: requestHost.id, role: 'admin', userId: currentAdmin.id,
+      applicationId: a.id, customerUserId: a.customer_user_id || null, allowCreate: true
+    });
   });
 
   if (!(ar.data || []).length) {
@@ -2660,7 +2695,36 @@ async function createSpecialStaff(){const name=document.getElementById('newSpeci
 async function loadSpecialStaffAdmin(){const host=document.getElementById('specialStaffRows');if(!host)return;host.innerHTML='<tr><td colspan="5">Loading...</td></tr>';try{const d=await specialAdminAction({action:'list'});host.innerHTML=(d.staff||[]).map(s=>'<tr><td>'+specialEsc(s.full_name)+'</td><td><b>'+specialEsc(s.special_staff_code)+'</b></td><td>'+specialEsc(s.mobile)+'</td><td>'+(s.active?'Active':'Inactive')+'</td><td><button class="light" onclick="resetSpecialStaffPassword(\''+s.user_id+'\')">Reset Password</button> <button class="orange" onclick="toggleSpecialStaff(\''+s.user_id+'\','+(!s.active)+')">'+(s.active?'Deactivate':'Activate')+'</button></td></tr>').join('')||'<tr><td colspan="5">अभी Special Staff Account नहीं है।</td></tr>'}catch(e){host.innerHTML='<tr><td colspan="5">'+specialEsc(e.message)+'</td></tr>'}}
 async function toggleSpecialStaff(id,active){if(!confirm('Special Staff Account का Status बदलना है?'))return;try{await specialAdminAction({action:'toggle',user_id:id,active});await loadSpecialStaffAdmin()}catch(e){alert('Update नहीं हुआ: '+e.message)}}
 async function resetSpecialStaffPassword(id){const p=prompt('नया Password लिखें (कम से कम 8 अक्षर):');if(!p)return;if(p.length<8){alert('Password कम से कम 8 अक्षर का होना चाहिए।');return}try{await specialAdminAction({action:'reset',user_id:id,password:p});alert('Password Reset हो गया। अगली Login पर Password बदलना होगा।')}catch(e){alert('Password Reset नहीं हुआ: '+e.message)}}
-async function loadSpecialAppsAdmin(){const host=document.getElementById('specialAppsAdminRows');if(!host)return;host.innerHTML='आवेदन लोड हो रहे हैं...';const {data,error}=await db.from('special_staff_applications').select('*,special_staff_profiles(full_name,special_staff_code)').order('created_at',{ascending:false}).limit(300);if(error){host.textContent='आवेदन लोड नहीं हुए: '+error.message;return}const rows=data||[];if(!rows.length){host.innerHTML='<p class="small">अभी कोई आवेदन नहीं है।</p>';return}host.innerHTML=rows.map(a=>{const docs=Array.isArray(a.applicant_details?.documents)?a.applicant_details.documents:[];return '<div class="card" style="border-left:4px solid #1746a2"><b>'+specialEsc(a.applicant_name)+' — '+specialEsc(a.scheme_name)+'</b><p class="small">Special Staff: '+specialEsc(a.special_staff_profiles?.full_name||'')+' ('+specialEsc(a.special_staff_profiles?.special_staff_code||'')+')<br>मोबाइल: '+specialEsc(a.applicant_mobile)+' | पता: '+specialEsc(a.applicant_address||'—')+'<br>Source: '+specialEsc(a.source_type)+' | Status: <b>'+specialEsc(a.status)+'</b><br>दर्ज: '+new Date(a.created_at).toLocaleString('hi-IN')+'</p>'+(a.staff_note?'<p class="small">नोट: '+specialEsc(a.staff_note)+'</p>':'')+'<div class="small">'+docs.map(d=>'<button class="light" onclick="openSpecialStaffDocument(\''+specialEsc(d.path)+'\')">📎 '+specialEsc(d.name)+'</button>').join(' ')+'</div><div class="form-grid"><label>Status<select id="specialStatus-'+a.id+'"><option>Assigned</option><option>Submitted to Admin</option><option>In Progress</option><option>Correction Required</option><option>Done</option><option>Rejected</option><option>Pending Documents</option></select></label><label>Staff के लिए Update<input id="specialUpdate-'+a.id+'" maxlength="1000" placeholder="आवेदन पर प्रगति लिखें"></label></div><button class="green" onclick="saveSpecialStaffUpdate(\''+a.id+'\')">Save Status & Update</button><p id="specialUpdateMsg-'+a.id+'" class="small"></p></div>'}).join('');rows.forEach(a=>{const s=document.getElementById('specialStatus-'+a.id);if(s)s.value=a.status})}
+async function loadSpecialAppsAdmin(){
+ const host=document.getElementById('specialAppsAdminRows');if(!host)return;
+ host.textContent='आवेदन लोड हो रहे हैं...';
+ const [appsResult,customersResult]=await Promise.all([
+  db.from('special_staff_applications').select('*,special_staff_profiles(full_name,special_staff_code)').order('created_at',{ascending:false}).limit(300),
+  db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(1000)
+ ]);
+ if(appsResult.error||customersResult.error){host.textContent='आवेदन/Customer सूची लोड नहीं हुई: '+(appsResult.error||customersResult.error).message;return}
+ const rows=appsResult.data||[],customers=customersResult.data||[];
+ if(!rows.length){host.innerHTML='<p class="small">अभी कोई आवेदन नहीं है।</p>';return}
+ host.innerHTML=rows.map(a=>{
+  const docs=Array.isArray(a.applicant_details?.documents)?a.applicant_details.documents:[];
+  const options=customers.map(c=>'<option value="'+specialEsc(c.user_id)+'" '+(a.customer_user_id===c.user_id?'selected':'')+'>'+specialEsc(c.full_name||'Customer')+' · '+specialEsc(c.mobile||c.customer_number||'')+'</option>').join('');
+  return '<div class="card" style="border-left:4px solid #1746a2"><b>'+specialEsc(a.applicant_name)+' — '+specialEsc(a.scheme_name)+'</b><p class="small">Special Staff: '+specialEsc(a.special_staff_profiles?.full_name||'')+' ('+specialEsc(a.special_staff_profiles?.special_staff_code||'')+')<br>मोबाइल: '+specialEsc(a.applicant_mobile)+' | पता: '+specialEsc(a.applicant_address||'—')+'<br>Source: '+specialEsc(a.source_type)+' | Status: <b>'+specialEsc(a.status)+'</b><br>दर्ज: '+new Date(a.created_at).toLocaleString('hi-IN')+'</p>'+(a.staff_note?'<p class="small">नोट: '+specialEsc(a.staff_note)+'</p>':'')+'<div class="small">'+docs.map(d=>'<button class="light" onclick="openSpecialStaffDocument(\''+specialEsc(d.path)+'\')">📎 '+specialEsc(d.name)+'</button>').join(' ')+'</div><label>सही Customer Account चुनें<select id="specialCustomer-'+a.id+'"><option value="">Customer Account चुनें</option>'+options+'</select></label><button class="light" onclick="linkSpecialApplicationCustomer(\''+a.id+'\')">Customer Account Link / Update</button><div class="form-grid"><label>Status<select id="specialStatus-'+a.id+'"><option>Assigned</option><option>Submitted to Admin</option><option>In Progress</option><option>Correction Required</option><option>Done</option><option>Rejected</option><option>Pending Documents</option></select></label><label>Staff के लिए Update<input id="specialUpdate-'+a.id+'" maxlength="1000" placeholder="आवेदन पर प्रगति लिखें"></label></div><button class="green" onclick="saveSpecialStaffUpdate(\''+a.id+'\')">Save Status & Update</button><div id="special-doc-requests-'+a.id+'"></div><p id="specialUpdateMsg-'+a.id+'" class="small"></p></div>';
+ }).join('');
+ rows.forEach(a=>{
+  const s=document.getElementById('specialStatus-'+a.id);if(s)s.value=a.status;
+  if(window.SKDocumentRequests)window.SKDocumentRequests.mount({db,hostId:'special-doc-requests-'+a.id,role:'admin',userId:currentAdmin.id,specialApplicationId:a.id,customerUserId:a.customer_user_id||null,allowCreate:true});
+ });
+}
+async function linkSpecialApplicationCustomer(id){
+ const customerId=document.getElementById('specialCustomer-'+id)?.value;
+ if(!customerId){alert('पहले सही Customer Account चुनें।');return}
+ if(!confirm('क्या यह Special Staff Application चुने गए Customer Account से जोड़ना है?'))return;
+ const {error}=await db.from('special_staff_applications').update({customer_user_id:customerId,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert('Customer link नहीं हुआ: '+error.message);return}
+ alert('Special Staff Application Customer Account से Link हो गया।');
+ await loadSpecialAppsAdmin();
+}
+
 async function openSpecialStaffDocument(path){try{const {data,error}=await db.storage.from('special-staff-documents').createSignedUrl(path,180);if(error)throw error;window.open(data.signedUrl,'_blank','noopener')}catch(e){alert('Document नहीं खुला: '+e.message)}}
 async function saveSpecialStaffUpdate(id){const status=document.getElementById('specialStatus-'+id).value,note=document.getElementById('specialUpdate-'+id).value.trim(),host=document.getElementById('specialUpdateMsg-'+id),now=new Date().toISOString();const {data:old}=await db.from('special_staff_applications').select('service_category,scheme_name,started_at').eq('id',id).maybeSingle();const schemeForRenewal=old?.scheme_name||'';const patch={status,updated_at:now};if(status==='In Progress'&&!old?.started_at)patch.started_at=now;if(status==='Done'){const completedAt=new Date();patch.completed_at=now;if(!old?.started_at)patch.started_at=now;const shramWork=(old?.service_category||'').toLowerCase().includes('shram')||/श्रम|shram|labou?r/i.test(schemeForRenewal||'');if(shramWork){const due=new Date(completedAt);due.setFullYear(due.getFullYear()+1);patch.renewal_due_at=due.toISOString()}}const {error}=await db.from('special_staff_applications').update(patch).eq('id',id);if(error){host.textContent='Status update नहीं हुआ: '+error.message;return}if(note){const {error:ue}=await db.from('special_staff_application_updates').insert({application_id:id,message:note,status,created_by:currentAdmin.id});if(ue){host.textContent='Status सेव हुआ, Message नहीं गया: '+ue.message;return}}host.textContent='Status और Update सेव हो गया।';await loadSpecialAppsAdmin()}
 
@@ -2669,6 +2733,7 @@ async function assignSpecialStaffWork(){const target=document.getElementById('as
 async function loadSpecialStaffOptions(){const sel=document.getElementById('assignSpecialTarget');if(!sel)return;try{const d=await specialAdminAction({action:'list'});sel.innerHTML='<option value="">Special Staff चुनें</option>'+(d.staff||[]).filter(x=>x.active).map(x=>'<option value="'+specialEsc(x.user_id)+'">'+specialEsc(x.full_name)+' — '+specialEsc(x.special_staff_code)+'</option>').join('')}catch(e){sel.innerHTML='<option value="">List लोड नहीं हुई</option>'}}
 
 </script>
+<script src="assets/document-requests.js?v=20261201"></script>
 </body>
   </html>
    
