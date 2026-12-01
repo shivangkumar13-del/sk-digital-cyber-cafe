@@ -218,7 +218,7 @@ jobs:
           set -euo pipefail
           ARCHIVE="supabase-backup-${GITHUB_RUN_ID}.tar.gz"
           ENCRYPTED="${ARCHIVE}.gpg"
-          CHECKSUM="${ENCRYPTED}.sha256"
+          CHECKSUM="supabase-backup-${GITHUB_RUN_ID}.sha256"
           VERIFY_ARCHIVE="$(mktemp)"
           trap 'rm -f "$VERIFY_ARCHIVE"' EXIT
           tar -czf "$ARCHIVE" backup/
