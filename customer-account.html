@@ -279,7 +279,6 @@ async function afterLogin(){
  const {data,error}=await db.from('customer_profiles').select('user_id,customer_number,customer_login_id,full_name,mobile,account_status').eq('user_id',currentUser.id).maybeSingle();
  if(error)throw new Error('Customer Profile की जाँच नहीं हो सकी: '+error.message);
  if(!data){await db.auth.signOut();currentUser=null;throw new Error('यह Login Customer Account से जुड़ा नहीं है। कृपया Staff से सही Customer ID और Password लें।');}
- if(data.account_status!=='Active')throw new Error('आपका Customer Account अभी Active नहीं है। कृपया SK Digital Staff से संपर्क करें.');
  profile=data;
  const {error:firstLoginError}=await db.rpc('complete_customer_first_login');
  if(firstLoginError)throw new Error('पहली Login की सुरक्षा जाँच पूरी नहीं हुई: '+firstLoginError.message);
