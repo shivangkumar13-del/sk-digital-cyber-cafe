@@ -845,7 +845,7 @@ async function trackApplication() {
     const { data, error } = await db.rpc(
       'track_direct_application',
       {
-        p_tracking_code: token
+        p_tracking_token: token
       }
     );
 
