@@ -117,14 +117,15 @@ button,.btn{background:linear-gradient(135deg,#4b9bf5,#7569ed 58%,#38bfd0)!impor
 </section>
 
 <div class="portal-grid">
-<aside class="side-column">
+<aside class="side-column hidden" id="customerApplySide">
  <div class="scheme-side-card"><div>🏠</div><strong>PM आवास योजना</strong><p>आवास योजना से जुड़ी जानकारी और आवेदन सहायता</p><button onclick="selectScheme('PM आवास योजना ग्रामीण')">आवेदन करें</button></div>
  <div class="scheme-side-card"><div>🌾</div><strong>PM किसान योजना</strong><p>किसान सम्मान निधि से जुड़ी सेवाएँ</p><button onclick="selectScheme('PM किसान सम्मान निधि')">आवेदन करें</button></div>
  <div class="scheme-side-card"><div>💍</div><strong>शादी अनुदान</strong><p>विवाह सहायता योजना की जानकारी</p><button onclick="selectScheme('शादी अनुदान')">आवेदन करें</button></div>
 </aside>
 
 <main class="center-column">
-<section class="panel">
+ <section class="panel" id="customerLoginGate"><h2>🔐 आवेदन करने के लिए Customer Login जरूरी है</h2><p class="small" id="customerLoginGateText">योजना चुनकर आवेदन भरने के लिए पहले Customer Account में Login करें। बिना Login केवल Secure Tracking Token से स्थिति देख सकते हैं।</p><a class="sk-btn" href="customer-account.html?next=apply">Customer Login करें →</a></section>
+<section class="panel hidden" id="servicePickerPanel">
  <h2>🏛️ योजना / सेवा चुनें</h2>
  <p class="small">किसी योजना या सेवा को चुनकर आगे बढ़ें। पात्रता और स्वीकृति संबंधित विभाग के नियमों पर निर्भर है।</p>
   <div class="service-search"><span class="search-icon" aria-hidden="true">🔎</span><input id="serviceSearch" type="search" maxlength="80" placeholder="सेवा खोजें — जैसे आय प्रमाण पत्र, राशन कार्ड, Farmer ID" aria-label="योजना या सेवा खोजें" oninput="filterServiceCards()"></div>
@@ -232,11 +233,15 @@ const SUPABASE_KEY = 'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY,
+  {auth:{storageKey:'sk-digital-customer-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
 );
 
 let selectedScheme = '';
 let latestTrackingToken = '';
+let customerPortalUser = null;
+function requireCustomerLogin(){const gate=$('customerLoginGate');if(gate){$('customerLoginGateText').textContent='आवेदन भरने और दस्तावेज़ जमा करने के लिए पहले Customer Account में Login करें। Secure Token से Tracking बिना Login जारी रहेगी।';gate.classList.remove('hidden');gate.scrollIntoView({behavior:'smooth',block:'center'});}return false;}
+async function initializeCustomerPortalAccess(){try{const {data,error}=await db.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){requireCustomerLogin();return;}const {data:profile,error:profileError}=await db.from('customer_profiles').select('user_id,account_status').eq('user_id',user.id).maybeSingle();if(profileError)throw profileError;if(!profile||profile.account_status!=='Active'){requireCustomerLogin();return;}customerPortalUser=user;$('customerLoginGate')?.classList.add('hidden');$('servicePickerPanel')?.classList.remove('hidden');$('customerApplySide')?.classList.remove('hidden');}catch(error){console.error('Customer portal access check failed:',error);requireCustomerLogin();}}
 
 const $ = id => document.getElementById(id);
 
@@ -292,6 +297,7 @@ function filterServiceCards(){
 }
 
 function selectScheme(scheme){
+  if(!customerPortalUser){requireCustomerLogin();return;}
   selectedScheme=scheme;
 
   document.querySelectorAll('.scheme-card').forEach(card=>{
@@ -387,6 +393,7 @@ function selectScheme(scheme){
 }
 
 async function openApplicationForm(){
+  if(!customerPortalUser){requireCustomerLogin();return;}
   if(!selectedScheme){
     alert('पहले योजना या सेवा चुनें।');
     return;
@@ -474,7 +481,7 @@ function validateSelectedFiles(entries){
   return '';
 }
 
-window.addEventListener('load',()=>{
+window.addEventListener('load',async()=>{
   const mobile=$('appMobile');
 
   mobile.addEventListener('input',function(){
@@ -487,6 +494,7 @@ window.addEventListener('load',()=>{
     this.value=this.value.replace(/[^a-fA-F0-9]/g,'').slice(0,64);
   });
 
+  await initializeCustomerPortalAccess();
   console.log('SK Digital Customer Portal Ready');
 });
 
@@ -589,6 +597,7 @@ async function uploadPendingCustomerFiles() {
 }
 
 async function submitDirectApplication() {
+  if (!customerPortalUser) { requireCustomerLogin(); return; }
   if (applicationSubmitting) return;
 
   const data = getApplicationValues();
