@@ -45,7 +45,7 @@
   try{
    if(view.kind==='admin'&&typeof window.showSection==='function'){
     const b=[...document.querySelectorAll('button[onclick*="showSection("]')].find(x=>(x.getAttribute('onclick')||'').includes("'"+view.id+"'")||(x.getAttribute('onclick')||'').includes('"'+view.id+'"'));
-    window.showSection(view.id,b||null);
+    if(b)b.click();else window.showSection(view.id,null);
    }else if(view.kind==='staff'&&typeof window.showTab==='function'){
     const b=[...document.querySelectorAll('button[onclick*="showTab("]')].find(x=>(x.getAttribute('onclick')||'').includes("'"+view.id+"'")||(x.getAttribute('onclick')||'').includes('"'+view.id+'"'));
     window.showTab(view.id,b||null);
