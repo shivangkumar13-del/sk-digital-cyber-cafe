@@ -1,0 +1,89 @@
+name: Encrypted Supabase Free Plan Backup
+
+on:
+  schedule:
+    - cron: "15 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: supabase-encrypted-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required backup secrets
+        id: secrets
+        shell: bash
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          if [[ -z "$DB_URL" || -z "$ENCRYPTION_KEY" ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Backup not run. Configure SUPABASE_DB_URL and BACKUP_ENCRYPTION_KEY repository secrets first."
+            echo "## Backup not configured" >> "$GITHUB_STEP_SUMMARY"
+            echo "Add the two required repository secrets. No database data was accessed." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        if: steps.secrets.outputs.ready == 'true'
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Export database schema, data and roles
+        if: steps.secrets.outputs.ready == 'true'
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+          printf 'Backup created at: %s\nCommit: %s\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" "$GITHUB_SHA" > backup/RESTORE-INFO.txt
+
+      - name: Encrypt backup archive
+        if: steps.secrets.outputs.ready == 'true'
+        shell: bash
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          tar -czf supabase-backup.tar.gz backup/
+          gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$BACKUP_ENCRYPTION_KEY" --output "supabase-backup-${GITHUB_RUN_ID}.tar.gz.gpg" supabase-backup.tar.gz
+          sha256sum "supabase-backup-${GITHUB_RUN_ID}.tar.gz.gpg" > "supabase-backup-${GITHUB_RUN_ID}.sha256"
+          rm -rf backup supabase-backup.tar.gz
+
+      - name: Upload encrypted backup (90 days)
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-supabase-backup-${{ github.run_id }}
+          path: |
+            supabase-backup-${{ github.run_id }}.tar.gz.gpg
+            supabase-backup-${{ github.run_id }}.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Backup summary
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          echo "## Encrypted Supabase database backup completed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Encrypted artifact only; SQL files are not uploaded in plaintext." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Retention: 90 days." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Includes database roles, schema and data exported by Supabase CLI." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Supabase-managed Auth and Storage object files are not included in this CLI dump." >> "$GITHUB_STEP_SUMMARY"
