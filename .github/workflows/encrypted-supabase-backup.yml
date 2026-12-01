@@ -76,7 +76,8 @@ jobs:
                   env.write("SUPABASE_DB_URL_ENCODED=" + normalized + "\n")
           except Exception as exc:
               raise SystemExit("Database URL validation failed: " + str(exc))
-          PY          mkdir -p backup
+          PY
+          mkdir -p backup
           supabase db dump --remote="$SUPABASE_DB_URL_ENCODED" -f backup/roles.sql --role-only
           supabase db dump --remote="$SUPABASE_DB_URL_ENCODED" -f backup/schema.sql
           supabase db dump --remote="$SUPABASE_DB_URL_ENCODED" -f backup/data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
