@@ -350,7 +350,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <h3>नया ग्राहक आवेदन</h3>
   <input id="aName" placeholder="ग्राहक का नाम">
   <input id="aMobile" placeholder="मोबाइल नंबर" type="tel">
-  <input id="aService" placeholder="सेवा का नाम">
+  <select id="aService" required><option value="">योजना / सेवा चुनें</option></select>
   <textarea id="aAddress" placeholder="पूरा पता"></textarea>
   <textarea id="aMessage" placeholder="अन्य जानकारी"></textarea>
   <button onclick="addApplication()">आवेदन जमा करें</button>
@@ -626,6 +626,7 @@ async function init(){
  }
 
  currentUser.staff_photo_path=profile?.photo_path||null;
+ await loadStaffServiceOptions();
  const displayName=profile?.full_name||profile?.staff_name||profile?.name||(isAdmin?'Admin':'Staff');
  const displayCode=profile?.staff_code||(isAdmin?'ADMIN':'Staff');
  el('staffName').textContent=displayName;
@@ -728,6 +729,8 @@ async function loadStaffPhoto(){
 function ownerFilter(query){
  return isAdmin?query:query.eq('staff_user_id',currentUser.id);
 }
+
+async function loadStaffServiceOptions(){const sel=el('aService');if(!sel)return;sel.innerHTML='<option value="">योजना / सेवा चुनें</option>';const {data,error}=await db.from('services').select('name,sort_order').eq('active',true).order('sort_order',{ascending:true}).order('name',{ascending:true}).limit(300);if(error){sel.innerHTML='<option value="">योजना सूची लोड नहीं हुई</option>';message('aMsg','योजना सूची लोड नहीं हुई: '+error.message);return}const names=[...new Set((data||[]).map(x=>String(x.name||'').trim()).filter(Boolean))];sel.innerHTML='<option value="">योजना / सेवा चुनें</option>'+names.map(n=>'<option value="'+safe(n)+'">'+safe(n)+'</option>').join('');if(!names.length)sel.innerHTML='<option value="">Admin ने अभी कोई Active Service नहीं जोड़ी</option>'}
 
 async function addApplication(){
  const name=val('aName');
