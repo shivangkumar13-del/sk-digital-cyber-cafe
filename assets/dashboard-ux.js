@@ -29,5 +29,5 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan,{once:true});else scan();
  const observer=new MutationObserver(scan);
  observer.observe(document.documentElement,{childList:true,subtree:true});
- setTimeout(()=>observer.disconnect(),15000);
+ // Keep observing so a Customer menu created after a later login also gets its search field.
 })();
