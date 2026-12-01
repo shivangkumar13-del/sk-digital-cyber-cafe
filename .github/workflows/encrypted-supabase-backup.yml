@@ -209,17 +209,44 @@ jobs:
               len(buckets), totals["files"], totals["bytes"]))
           PY
 
-      - name: Encrypt backup archive
+      - name: Encrypt and verify backup archive
         if: steps.secrets.outputs.ready == 'true'
         shell: bash
         env:
           BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
         run: |
           set -euo pipefail
-          tar -czf supabase-backup.tar.gz backup/
-          gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$BACKUP_ENCRYPTION_KEY" --output "supabase-backup-${GITHUB_RUN_ID}.tar.gz.gpg" supabase-backup.tar.gz
-          sha256sum "supabase-backup-${GITHUB_RUN_ID}.tar.gz.gpg" > "supabase-backup-${GITHUB_RUN_ID}.sha256"
-          rm -rf backup supabase-backup.tar.gz
+          ARCHIVE="supabase-backup-${GITHUB_RUN_ID}.tar.gz"
+          ENCRYPTED="${ARCHIVE}.gpg"
+          CHECKSUM="${ENCRYPTED}.sha256"
+          VERIFY_ARCHIVE="$(mktemp)"
+          trap 'rm -f "$VERIFY_ARCHIVE"' EXIT
+          tar -czf "$ARCHIVE" backup/
+          gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$BACKUP_ENCRYPTION_KEY" --output "$ENCRYPTED" "$ARCHIVE"
+          sha256sum "$ENCRYPTED" > "$CHECKSUM"
+          # Verify checksum, decrypt with the configured key, and inspect required backup members.
+          sha256sum -c "$CHECKSUM"
+          gpg --batch --yes --quiet --decrypt --passphrase "$BACKUP_ENCRYPTION_KEY" --output "$VERIFY_ARCHIVE" "$ENCRYPTED"
+          tar -tzf "$VERIFY_ARCHIVE" > backup-members.txt
+          for required in \
+            "backup/roles.sql" \
+            "backup/schema.sql" \
+            "backup/data.sql" \
+            "backup/auth-schema.sql" \
+            "backup/storage-metadata.sql" \
+            "backup/storage/manifest.json"; do
+            grep -Fxq "$required" backup-members.txt || { echo "Missing required backup member: $required" >&2; exit 1; }
+          done
+          tar -xOzf "$VERIFY_ARCHIVE" backup/storage/manifest.json | python3 -c '
+          import json,sys
+          m=json.load(sys.stdin)
+          assert isinstance(m.get("bucket_count"), int) and m["bucket_count"] >= 0
+          assert isinstance(m.get("object_file_count"), int) and m["object_file_count"] >= 0
+          assert isinstance(m.get("downloaded_bytes"), int) and m["downloaded_bytes"] >= 0
+          print("Encrypted backup verified: {} buckets, {} files, {} bytes".format(
+              m["bucket_count"],m["object_file_count"],m["downloaded_bytes"]))
+          '
+          rm -rf backup "$ARCHIVE" backup-members.txt
 
       - name: Upload encrypted backup (90 days)
         if: steps.secrets.outputs.ready == 'true'
