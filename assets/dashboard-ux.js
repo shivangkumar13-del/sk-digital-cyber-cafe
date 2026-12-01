@@ -27,7 +27,13 @@
   addFilter(document.querySelector('.customer-sidebar'),'button','Wallet, आवेदन, दस्तावेज़ खोजें');
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan,{once:true});else scan();
- const observer=new MutationObserver(scan);
- observer.observe(document.documentElement,{childList:true,subtree:true});
- // Keep observing so a Customer menu created after a later login also gets its search field.
+ // Only the Customer sidebar is created after login; observe just that page until it appears.
+ if(document.getElementById('authArea')){
+  const observer=new MutationObserver(()=>{
+   scan();
+   const sidebar=document.querySelector('.customer-sidebar');
+   if(sidebar&&attached.has(sidebar))observer.disconnect();
+  });
+  observer.observe(document.getElementById('dashboard'),{childList:true,subtree:true});
+ }
 })();
