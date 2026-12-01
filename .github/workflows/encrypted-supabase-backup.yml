@@ -92,10 +92,9 @@ jobs:
       - name: Export Auth schema and Storage metadata
         if: steps.secrets.outputs.ready == 'true'
         shell: bash
-        env:
-          SUPABASE_DB_URL_ENCODED: ${{ env.SUPABASE_DB_URL_ENCODED }}
         run: |
           set -euo pipefail
+          # SUPABASE_DB_URL_ENCODED is provided by the previous step via GITHUB_ENV.
           # Supabase CLI intentionally excludes managed schemas; export Auth separately.
           docker run --rm -e DATABASE_URL="$SUPABASE_DB_URL_ENCODED" postgres:17-alpine \
             sh -c 'pg_dump "$DATABASE_URL" --schema=auth --no-owner --no-privileges --format=plain' \
@@ -148,8 +147,7 @@ jobs:
               raise RuntimeError("Storage bucket list response was not a list")
           (root / "buckets.json").write_text(json.dumps(buckets, indent=2), encoding="utf-8")
 
-          total_files = 0
-          total_bytes = 0
+          totals = {"files": 0, "bytes": 0}
           for bucket in buckets:
               bucket_id = bucket["id"]
               bucket_dir = root / "objects" / safe_relative(bucket_id)
@@ -157,7 +155,6 @@ jobs:
               seen_prefixes = set()
 
               def walk(prefix=""):
-                  nonlocal total_files, total_bytes
                   if prefix in seen_prefixes:
                       return
                   seen_prefixes.add(prefix)
@@ -194,8 +191,8 @@ jobs:
                                       if not chunk:
                                           break
                                       output.write(chunk)
-                                      total_bytes += len(chunk)
-                          total_files += 1
+                                      totals["bytes"] += len(chunk)
+                          totals["files"] += 1
                       if len(entries) < limit:
                           break
                       offset += len(entries)
@@ -204,12 +201,12 @@ jobs:
 
           manifest = {
               "bucket_count": len(buckets),
-              "object_file_count": total_files,
-              "downloaded_bytes": total_bytes
+              "object_file_count": totals["files"],
+              "downloaded_bytes": totals["bytes"]
           }
           (root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
           print("Storage backup completed: {} buckets, {} files, {} bytes".format(
-              len(buckets), total_files, total_bytes))
+              len(buckets), totals["files"], totals["bytes"]))
           PY
 
       - name: Encrypt backup archive
