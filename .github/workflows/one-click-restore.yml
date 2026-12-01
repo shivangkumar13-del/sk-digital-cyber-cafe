@@ -64,6 +64,13 @@ jobs:
           git push origin "$NEW_COMMIT:refs/heads/main"
           echo "commit=$NEW_COMMIT" >> "$GITHUB_OUTPUT"
 
+      - name: Deploy restored source to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
       - name: Restore summary
         run: |
           echo "## Website source restored" >> "$GITHUB_STEP_SUMMARY"
