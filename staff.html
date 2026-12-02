@@ -93,22 +93,22 @@ async function login(){
   button.disabled=true;button.textContent='Login हो रहा है...';
   showMessage('आपकी जानकारी जाँची जा रही है...','blue');
   try{
-    let data, error;
-    if(/^\d{10}$/.test(loginId)){
+    let data;
+    if(loginId.includes('@')){
+      const signedIn=await db.auth.signInWithPassword({email:loginId,password});
+      if(signedIn.error) throw signedIn.error;
+      data=signedIn.data;
+    }else{
       const response=await fetch(SUPABASE_URL+'/functions/v1/staff-mobile-login',{
         method:'POST',
         headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
-        body:JSON.stringify({mobile:loginId,password})
+        body:JSON.stringify({identifier:loginId,password})
       });
       const result=await response.json().catch(()=>({}));
-      if(!response.ok || !result.session) throw new Error(result.error||'मोबाइल नंबर या Password सही नहीं है।');
+      if(!response.ok || !result.session) throw new Error(result.error||'Staff ID / मोबाइल नंबर या Password सही नहीं है।');
       const restored=await db.auth.setSession(result.session);
       if(restored.error) throw restored.error;
       data=restored.data;
-    }else{
-      const signedIn=await db.auth.signInWithPassword({email,password});
-      data=signedIn.data; error=signedIn.error;
-      if(error) throw error;
     }
     if(!data.session || !data.user) throw new Error('Login session नहीं मिला। दोबारा प्रयास करें।');
     const {data:profile,error:profileError}=await db.from('staff_profiles')
