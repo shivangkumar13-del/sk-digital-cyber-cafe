@@ -571,7 +571,7 @@ th {
 <div id="coinSelectedBalance" class="small" style="margin:8px 0">Customer का Wallet Balance यहाँ दिखेगा।</div>
 <label>Customer Wallet Coins (1 Coin = ₹1)</label><input id="coinWalletGrantAmount" type="number" min="1" max="1000000" step="1" placeholder="जैसे 100 Coins">
 <label>कारण</label><input id="coinWalletGrantReason" maxlength="200" placeholder="जैसे Admin Credit / Refund / Special Credit">
-<button class="green" onclick="adminGrantWalletCoins()">Customer को Wallet Coins दें</button>
+<button class="green" onclick="adminGrantWalletCoins()">Customer को Wallet Coins दें</button> <button class="red" onclick="adminReturnWalletCoins()">Customer से Wallet Coins वापस लें</button>
 <div id="coinWalletGrantMessage" class="small" style="margin:8px 0"></div>
 <hr style="border:0;border-top:1px solid #e4eaf2;margin:14px 0">
 <label>Promotional Coins</label><input id="coinGrantAmount" type="number" min="1" max="100000" step="1" placeholder="जैसे 50">
@@ -2618,6 +2618,19 @@ async function adminGrantWalletCoins(){
  if(error){host.textContent='Coins नहीं दिए गए: '+error.message;return}
  host.textContent=data?.credited?amount+' Wallet Coins (₹'+amount+') Customer को दे दिए गए।':'यह Coin Credit पहले हो चुका है।';
  if(data?.credited){document.getElementById('coinWalletGrantAmount').value='';document.getElementById('coinWalletGrantReason').value='';await loadCoinAdmin();await loadSelectedCoinBalance();}
+}
+async function adminReturnWalletCoins(){
+ const customer=document.getElementById('coinGrantCustomer').value;
+ const amount=Number(document.getElementById('coinWalletGrantAmount').value);
+ const reason=document.getElementById('coinWalletGrantReason').value.trim();
+ const host=document.getElementById('coinWalletGrantMessage');
+ if(!customer||!Number.isInteger(amount)||amount<1||amount>1000000||reason.length<3){host.textContent='Customer, सही Coins की संख्या और कारण भरें।';return}
+ if(!confirm('क्या चुने गए Customer के Wallet से '+amount+' Coins वापस लेने हैं? यह काम केवल Admin कर सकता है।'))return;
+ const {data,error}=await db.rpc('admin_adjust_customer_wallet_coins',{p_customer_user_id:customer,p_amount:amount,p_direction:'debit',p_reason:reason});
+ if(error){host.textContent='Coins वापस नहीं लिए गए: '+error.message;return}
+ host.textContent=amount+' Wallet Coins वापस ले लिए गए। नया Balance: '+(data?.balance??'—');
+ document.getElementById('coinWalletGrantAmount').value='';document.getElementById('coinWalletGrantReason').value='';
+ await loadCoinAdmin();await loadSelectedCoinBalance();
 }
 async function adminGrantPromotionalCoins(){
  const customer=document.getElementById('coinGrantCustomer').value;
