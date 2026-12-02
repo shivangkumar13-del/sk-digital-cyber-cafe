@@ -37,6 +37,21 @@ body{background:#eaf1fb!important;color:#172b4d}
 </style>
 <link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"><link rel="stylesheet" href="assets/dashboard-ux.css?v=20261201c"><script defer src="assets/dashboard-ux.js?v=20261201c"></script>
 <link rel="stylesheet" href="assets/login-ux.css?v=20261201">
+
+<style id="customer-quick-apply-boxes">
+#customerQuickApply{margin-top:14px}
+#customerQuickApply h2{margin-bottom:7px}
+.customer-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.customer-quick-option{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:11px;align-items:center;min-width:0;padding:14px;border:1px solid #d8e4f0;border-radius:15px;background:linear-gradient(135deg,#fff,#f5f9ff);color:#17345a;text-decoration:none;box-shadow:0 5px 14px #1d477010;transition:transform .18s,box-shadow .18s}
+.customer-quick-option:hover,.customer-quick-option:focus-visible{transform:translateY(-2px);box-shadow:0 9px 20px #1d47701d;outline:2px solid #2878c8;outline-offset:2px}
+.customer-quick-option .quick-icon{grid-row:1 / span 3;display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:#eaf2ff;font-size:27px}
+.customer-quick-option strong{font-size:16px;font-weight:900;line-height:1.3}
+.customer-quick-option small{font-size:12px;color:#62758d;line-height:1.4;margin-top:2px}
+.customer-quick-option b{font-size:12px;color:#176a48;margin-top:6px}
+.customer-quick-option.labour{border-left:4px solid #16834b}.customer-quick-option.wedding{border-left:4px solid #df8a52}.customer-quick-option.children{border-left:4px solid #5684c8}.customer-quick-option.farmer{border-left:4px solid #b28a27}
+.customer-quick-option.wedding .quick-icon{background:#fff1e8}.customer-quick-option.children .quick-icon{background:#eef4ff}.customer-quick-option.farmer .quick-icon{background:#fff8df}
+@media(max-width:520px){.customer-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.customer-quick-option{grid-template-columns:1fr;gap:5px;padding:11px;text-align:center}.customer-quick-option .quick-icon{grid-row:auto;margin:0 auto;width:42px;height:42px;font-size:24px}.customer-quick-option strong{font-size:13px}.customer-quick-option small{font-size:10px}.customer-quick-option b{font-size:10px}}
+</style>
 </head>
 <body><div class="sk-coin-rate-banner" style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
 <span aria-hidden="true" style="position:absolute;inset:0;z-index:-1;opacity:.2;background-image:radial-gradient(circle at 20px 20px,#ffd76a 0 10px,transparent 11px),radial-gradient(circle at 20px 20px,transparent 11px,#ffe6a0 12px 13px,transparent 14px),radial-gradient(circle at 80px 48px,#ffd76a 0 8px,transparent 9px),radial-gradient(circle at 80px 48px,transparent 9px,#ffe6a0 10px 11px,transparent 12px);background-size:100px 70px"></span>
@@ -241,7 +256,19 @@ function setupCustomerPages(){
  const main=document.createElement('div');main.className='customer-pages';layout.append(side,main);
  const defs=[['home','🏠 Dashboard'],['wallet','💰 Customer Wallet'],['bonus','⭐ Bonus Wallet'],['transactions','📜 Transaction History'],['services','🏛️ योजनाएँ / Services'],['applications','📋 My Applications'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','🎁 Referral & Rewards']];
  const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;pages[key]=p;main.append(p)});
+ 
  pages.home.classList.add('active');pages.home.append(summary);
+ const quickApply=document.createElement('section');quickApply.className='card';quickApply.id='customerQuickApply';
+ quickApply.innerHTML=`
+  <h2>📝 सरकारी योजनाओं के आवेदन</h2>
+  <p class="note">अपनी जरूरत की योजना चुनें। अपनी जानकारी और सभी जरूरी दस्तावेज एक साथ जमा करें। आवेदन पहले Admin के पास जाँच के लिए जाएगा।</p>
+  <div class="customer-quick-grid">
+   <a class="customer-quick-option labour" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('श्रमिक कार्ड (श्रम विभाग)')}"><span class="quick-icon">🦺</span><strong>श्रम विभाग</strong><small>नया श्रमिक कार्ड बनवाएँ</small><b>आवेदन करें →</b></a>
+   <a class="customer-quick-option wedding" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('मुख्यमंत्री सामूहिक विवाह योजना')}"><span class="quick-icon">💍</span><strong>सामूहिक विवाह</strong><small>विवाह योजना का आवेदन</small><b>आवेदन करें →</b></a>
+   <a class="customer-quick-option children" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('बच्चों की योजना')}"><span class="quick-icon">👧</span><strong>बच्चों का आवेदन</strong><small>बच्चों से जुड़ी योजना का आवेदन</small><b>आवेदन करें →</b></a>
+   <a class="customer-quick-option farmer" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('PM किसान सम्मान निधि')}"><span class="quick-icon">🌾</span><strong>PM किसान</strong><small>किसान सम्मान निधि का आवेदन</small><b>आवेदन करें →</b></a>
+  </div>`;
+ pages.home.append(quickApply);
  const navButtons={};defs.forEach(([key,label],i)=>{const b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.className='customer-nav'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));};navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
  const move=(card,key)=>{if(card)pages[key].append(card)};
