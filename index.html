@@ -272,7 +272,107 @@
 }
 
 </style>
-<link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"></head>
+<link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"><style id="sk-homepage-refresh">
+/* Clean, spacious homepage refresh */
+:root{--sk-blue:#1746a2;--sk-green:#138653;--sk-red:#c62828}
+body{background:#f7faff;color:#18345a}
+.sk-site-topbar{background:#1746a2;padding:6px 0}
+.sk-brand-header{min-height:108px}
+.sk-header{background:#fff;border-bottom:3px solid #138653;box-shadow:0 5px 18px #173b6812}
+.sk-header .sk-nav{min-height:60px;gap:12px}
+.sk-header .sk-nav-actions{display:flex;align-items:center;gap:9px;margin-left:auto}
+.sk-header .sk-nav-actions>a,.sk-other-login>button{min-height:40px;padding:8px 14px;border-radius:11px;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 3px 0 #153c7b22}
+.sk-header .sk-nav-login{background:#1746a2;color:#fff;border:1px solid #1746a2}
+.sk-header .sk-nav-demo{background:#eaf8f0;color:#087e4b;border:1px solid #a7dfbf}
+.sk-other-login{position:relative}
+.sk-other-login>button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff;color:#1746a2;border:1px solid #b8cdec;cursor:pointer}
+.sk-other-login-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:10020;min-width:180px;padding:7px;background:#fff;border:1px solid #d7e4f5;border-radius:13px;box-shadow:0 12px 30px #183b6926}
+.sk-other-login-menu.open{display:grid;gap:4px}
+.sk-other-login-menu a{padding:11px 12px;border-radius:8px;text-decoration:none;color:#17345a;font-weight:800}
+.sk-other-login-menu a:hover{background:#edf4ff;color:#1746a2}
+.sk-home-slider-section{width:min(1160px,94%);padding:22px 0 12px}
+.sk-slider-heading{margin:0 auto 12px;text-align:left;display:flex;align-items:baseline;gap:12px}
+.sk-slider-heading small{color:#138653;letter-spacing:.7px}
+.sk-slider-heading h2{margin:0;font-size:clamp(20px,3vw,27px);color:#1746a2}
+.sk-scheme-slider{min-height:0}
+.sk-scheme-slide{min-height:0;padding:clamp(17px,3vw,28px);border:1px solid #d8e5f5;border-radius:20px;background:linear-gradient(120deg,#fff 0%,#f2f7ff 64%,#f0fff6 100%);box-shadow:0 12px 30px #163b6d12}
+.sk-scheme-slide:before{height:5px}
+.sk-scheme-title-row{margin-bottom:8px;gap:16px}
+.sk-board-logo{width:76px;height:76px;flex-basis:76px}
+.sk-scheme-title-copy h3{font-size:clamp(18px,2.6vw,25px);line-height:1.3}
+.sk-scheme-title-copy p{font-size:12px}
+.sk-scheme-lead{font-size:clamp(14px,1.8vw,17px);line-height:1.55;margin:10px 0}
+.sk-scheme-detail-text,.sk-scheme-disclaimer{display:none!important}
+.sk-scheme-benefits{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.sk-scheme-benefit{padding:10px 12px;border-radius:10px;font-size:12px}
+.sk-scheme-benefit strong{font-size:16px}
+.sk-scheme-slide-actions{margin-top:12px}
+.sk-scheme-more{padding:10px 17px;border-radius:10px}
+.sk-scheme-controls{margin:10px 0 0}
+.sk-demo-instruction{width:min(1160px,94%);margin:16px auto 26px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,350px);gap:18px;align-items:center;background:#fff;border:1px solid #dce8f6;border-radius:17px;box-shadow:0 8px 24px #1746a20d}
+.sk-demo-instruction-copy strong{font-size:18px}
+.sk-demo-instruction-copy span{font-size:13px;color:#53657d}
+.sk-demo-actions{width:100%;gap:9px}
+.sk-demo-whatsapp,.sk-demo-shram{min-height:48px;padding:10px 13px}
+.sk-demo-whatsapp{animation:none;box-shadow:0 3px 0 #a9430c}
+.sk-demo-shram{box-shadow:0 3px 0 #a91f1f}
+.sk-compact-services{padding-top:20px;padding-bottom:24px}
+.sk-section-title{text-align:left;margin:0 0 16px}
+.sk-section-title h2{color:#1746a2}
+.sk-feature-grid{gap:16px}
+.sk-feature{border:1px solid #dce7f5;border-radius:15px;box-shadow:0 8px 20px #163b6d0d}
+.sk-people-section{padding-top:18px;padding-bottom:24px}
+.sk-people-grid{gap:16px}
+.sk-person-card{border:1px solid #dce7f5;border-radius:16px;box-shadow:0 8px 22px #163b6d0c}
+.sk-notices-section{padding-bottom:24px}
+@media(max-width:700px){
+ .sk-brand-header{min-height:86px;grid-template-columns:58px minmax(0,1fr) 58px;gap:6px;padding:7px 0}
+ .sk-round-logo{width:54px;height:54px}
+ .sk-round-logo span{font-size:21px}
+ .sk-ambedkar-mark img{width:52px;height:52px}
+ .sk-welcome-copy strong{font-size:19px}
+ .sk-welcome-copy span{font-size:10px}
+ .sk-welcome-copy b{display:none}
+ .sk-header .sk-nav{width:96%;min-height:56px;gap:7px}
+ .sk-header .sk-nav-actions{flex:1;min-width:0;gap:5px}
+ .sk-header .sk-nav-actions>a,.sk-other-login>button{flex:1;min-width:0;min-height:36px;padding:6px 5px;font-size:10px;white-space:normal;text-align:center;line-height:1.1}
+ .sk-other-login{flex:1;min-width:0}
+ .sk-other-login>button{width:100%}
+ .sk-other-login-menu{right:0;min-width:165px}
+ .sk-home-slider-section{padding:15px 0 8px}
+ .sk-slider-heading{margin-bottom:9px;gap:8px;align-items:center}
+ .sk-slider-heading small{font-size:9px}
+ .sk-slider-heading h2{font-size:20px}
+ .sk-scheme-slide{padding:15px 13px;border-radius:15px}
+ .sk-scheme-title-row{gap:10px}
+ .sk-board-logo{width:58px;height:58px;flex-basis:58px}
+ .sk-scheme-title-copy h3{font-size:15px}
+ .sk-scheme-title-copy p{font-size:10px}
+ .sk-scheme-lead{font-size:13px;line-height:1.5}
+ .sk-scheme-benefits{grid-template-columns:1fr 1fr;gap:6px}
+ .sk-scheme-benefit{padding:8px;font-size:10px}
+ .sk-scheme-benefit strong{font-size:14px}
+ .sk-scheme-slide-actions{align-items:center;gap:8px}
+ .sk-scheme-more{width:auto;flex:1;font-size:11px;padding:9px 10px}
+ .sk-demo-instruction{width:94%;margin:12px auto 20px;padding:12px;grid-template-columns:1fr;gap:10px}
+ .sk-demo-instruction-copy{text-align:center}
+ .sk-demo-instruction-copy strong{font-size:15px}
+ .sk-demo-instruction-copy span{font-size:11px}
+ .sk-demo-actions{grid-template-columns:1fr 1fr;gap:7px}
+ .sk-demo-whatsapp,.sk-demo-shram{min-height:52px;padding:8px 6px;font-size:11px}
+ .sk-demo-shram span{font-size:9px}
+ .sk-compact-services{padding-top:10px}
+ .sk-section-title h2{font-size:20px}
+}
+@media(max-width:390px){
+ .sk-header .sk-nav{gap:4px}
+ .sk-header .sk-nav-actions{gap:4px}
+ .sk-header .sk-nav-actions>a,.sk-other-login>button{font-size:9px;padding:5px 3px}
+ .sk-menu{min-width:35px!important;padding:0 8px!important}
+ .sk-demo-actions{grid-template-columns:1fr}
+}
+</style>
+</head>
 <body>
 <div class="sk-site-topbar">
   <div class="sk-site-topbar-inner">
@@ -302,30 +402,25 @@
     <div class="sk-nav-actions">
       <a class="sk-nav-login" href="customer-account.html">👤 Customer Login</a>
       <a class="sk-nav-demo" href="demo-dashboard.html">▶ Demo Login</a>
-      <a class="sk-nav-staff" href="staff.html">🧑‍💼 Staff Login</a>
-      <a class="sk-nav-admin" href="admin.html">🔐 Admin Login</a>
+      <div class="sk-other-login">
+        <button type="button" id="skOtherLoginToggle" aria-expanded="false" aria-controls="skOtherLoginMenu">🔐 Other Login ▾</button>
+        <div id="skOtherLoginMenu" class="sk-other-login-menu">
+          <a href="staff.html">🧑‍💼 Staff Login</a>
+          <a href="admin.html">🔐 Admin Login</a>
+        </div>
+      </div>
     </div>
   </nav>
 </header>
 
-<section class="sk-demo-instruction" aria-label="असली अकाउंट और श्रम विभाग सहायता"><div class="sk-demo-instruction-copy"><strong>सभी सेवाओं का इस्तेमाल करें और Coins कमाएँ!</strong><span>Demo में योजनाएँ और सेवाएँ देखें। असली आवेदन करने, सभी सेवाओं का उपयोग करने और Real Coins कमाने के लिए अपना Real Customer Account बनवाएँ।</span></div><div class="sk-demo-actions"><a class="sk-demo-whatsapp" href="https://wa.me/919305907819?text=Namaste%2C%20mujhe%20SK%20Digital%20Cyber%20Cafe%20par%20Customer%20ID%20banwani%20hai.%20Kripya%20ID%20banwane%20ki%20prakriya%20batayein." target="_blank" rel="noopener">🟠 WhatsApp पर Customer ID बनवाएँ</a><a class="sk-demo-shram" href="https://wa.me/919305907819?text=Namaste%2C%20mujhe%20Shram%20Card%20banwana%20ya%20renewal%20karwana%20hai.%20Kripya%20vivah%20aur%20delivery%20sahayata%20yojanaon%20ki%20patrata%20aur%20aavedan%20ki%20jankari%20batayein." target="_blank" rel="noopener">🛠️ श्रम कार्ड बनवाएँ / रिन्यूअल कराएँ<br><span>शादी और डिलीवरी पर योजना की पात्रता अनुसार सहायता पाएँ</span></a></div></section>
+
 <main>
 <section class="sk-wrap sk-home-slider-section" id="newSchemes">
-  <div class="sk-slider-heading"><small>SK DIGITAL CYBER CAFE • GOVERNMENT SCHEMES</small><h2>⭐ आपके लिए महत्वपूर्ण सरकारी योजनाएँ</h2><p>योजना की जानकारी पढ़ें और पूरी जानकारी वाले पेज पर जाएँ।</p></div>
+  <div class="sk-slider-heading"><small>SK DIGITAL CYBER CAFE</small><h2>सरकारी योजनाएँ</h2></div>
   <div class="sk-scheme-slider" id="publicSchemesGrid" aria-live="polite"><div class="sk-scheme-loading">योजनाएँ लोड हो रही हैं...</div></div>
 </section>
-<section class="sk-hero"><div class="sk-wrap"><div class="sk-hero-panel"><div class="sk-digital-india-ribbon"><span>🇮🇳</span><strong>DIGITAL INDIA</strong><i>POWER TO EMPOWER</i></div>
-<div><span class="sk-eyebrow">✦ DIGITAL INDIA • आपका भरोसेमंद डिजिटल सेवा केंद्र</span><h1>छात्रवृत्ति, सरकारी फॉर्म,<br><span class="sk-gradient">कृषि सेवाएँ व खतौनी में सुधार!</span></h1><p>बस एक कॉल करें — हर ऑनलाइन काम की आसान सुविधा। SK Digital Cyber Cafe से पाएँ आवेदन में सरल सहायता।</p><div class="sk-hero-actions"><a class="sk-btn sk-apply-primary" href="customer-account.html">📝 आवेदन करें / Customer Login</a><a class="sk-btn light" href="services.html">सेवाएँ देखें</a></div></div>
+<section class="sk-demo-instruction" aria-label="असली अकाउंट और श्रम विभाग सहायता"><div class="sk-demo-instruction-copy"><strong>सभी सेवाओं का इस्तेमाल करें और Coins कमाएँ!</strong><span>Demo में योजनाएँ और सेवाएँ देखें। असली आवेदन करने, सभी सेवाओं का उपयोग करने और Real Coins कमाने के लिए अपना Real Customer Account बनवाएँ।</span></div><div class="sk-demo-actions"><a class="sk-demo-whatsapp" href="https://wa.me/919305907819?text=Namaste%2C%20mujhe%20SK%20Digital%20Cyber%20Cafe%20par%20Customer%20ID%20banwani%20hai.%20Kripya%20ID%20banwane%20ki%20prakriya%20batayein." target="_blank" rel="noopener">🟠 WhatsApp पर Customer ID बनवाएँ</a><a class="sk-demo-shram" href="https://wa.me/919305907819?text=Namaste%2C%20mujhe%20Shram%20Card%20banwana%20ya%20renewal%20karwana%20hai.%20Kripya%20vivah%20aur%20delivery%20sahayata%20yojanaon%20ki%20patrata%20aur%20aavedan%20ki%20jankari%20batayein." target="_blank" rel="noopener">🛠️ श्रम कार्ड बनवाएँ / रिन्यूअल कराएँ<br><span>शादी और डिलीवरी पर योजना की पात्रता अनुसार सहायता पाएँ</span></a></div></section>
 
-</div>
-<div class="sk-shortcuts">
-<a class="sk-shortcut sk-shortcut-apply" href="customer-account.html"><i>📝</i><span><strong>आवेदन करें / Customer Login</strong><small>Login के बाद एक ही आवेदन प्रक्रिया</small></span></a>
-<a class="sk-shortcut" href="customer.html#trackingPanel"><i>🔎</i><span><strong>आवेदन ट्रैक करें</strong><small>सुरक्षित Token से स्थिति देखें</small></span></a>
-<a class="sk-shortcut" href="services.html"><i>📂</i><span><strong>सभी सेवाएँ</strong><small>सेवाओं की सूची देखें</small></span></a>
-<a class="sk-shortcut" href="contact.html"><i>☎️</i><span><strong>संपर्क / सहायता</strong><small>हमसे सीधे बात करें</small></span></a>
-</div>
-<div class="sk-notice"><b>महत्वपूर्ण सूचना</b><span>आवेदन जमा करने के बाद मिलने वाला सुरक्षित Tracking Token संभालकर रखें। आवेदन की जानकारी केवल उसी Token से देखी जा सकती है।</span></div>
-</div></section>
 <section class="sk-wrap sk-compact-services">
 <div class="sk-section-title"><small>POPULAR SERVICES</small><h2>लोकप्रिय सेवाएँ और योजनाएँ</h2><p>फीस और आवेदन विकल्प देखें; पूरी सूची अलग पेज पर उपलब्ध है</p></div>
 <div class="sk-feature-grid">
@@ -575,4 +670,16 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
  let seen=false;try{seen=Date.now()-Number(localStorage.getItem('skMoneyOfferLastSeen')||0)<86400000;}catch(e){}
  if(!seen)setTimeout(()=>{overlay.style.display='flex';overlay.classList.add('open');},1700);
 })();
-</script></body></html>
+</script><script>
+(function(){
+ const button=document.getElementById('skOtherLoginToggle');
+ const menu=document.getElementById('skOtherLoginMenu');
+ if(!button||!menu)return;
+ const close=()=>{menu.classList.remove('open');button.setAttribute('aria-expanded','false');};
+ button.addEventListener('click',e=>{e.stopPropagation();const open=!menu.classList.contains('open');menu.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));});
+ document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!button.contains(e.target))close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
+})();
+</script>
+</body></html>
