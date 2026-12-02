@@ -1288,9 +1288,7 @@ async function deleteApplication(id) {
 
   const reference = application.application_number || id;
   const confirmed = window.confirm(
-    'क्या आप आवेदन ' + reference + ' को स्थायी रूप से हटाना चाहते हैं?\
-\
-' +
+    'क्या आप आवेदन ' + reference + ' को स्थायी रूप से हटाना चाहते हैं?\n\n' +
     'इससे इससे जुड़े application documents और staff assignments भी हटेंगे। ' +
     'Customer Document Locker की फाइलें सुरक्षित रहेंगी। यह कार्रवाई वापस नहीं की जा सकती।'
   );
@@ -1885,11 +1883,11 @@ async function createStaffAccount() {
 function sendCreatedStaffWhatsApp() {
   const details = createdStaffWhatsAppDetails;
   if (!details) { msg('पहले Staff ID बनाएँ।'); return; }
-  const text = 'नमस्ते ' + details.name + ', आपका SK Digital Cyber Cafe Staff Login तैयार है।
-Staff ID: ' + details.staffId + '
-Password: ' + details.password + '
-Login: https://sk-digital-cyber-cafe.shivangkumar13.workers.dev/staff.html
-कृपया Password किसी अन्य व्यक्ति से साझा न करें।';
+  const text = 'नमस्ते ' + details.name + ', आपका SK Digital Cyber Cafe Staff Login तैयार है।' +
+    '\nStaff ID: ' + details.staffId +
+    '\nPassword: ' + details.password +
+    '\nLogin: https://sk-digital-cyber-cafe.shivangkumar13.workers.dev/staff.html' +
+    '\nकृपया Password किसी अन्य व्यक्ति से साझा न करें।';
   window.open('https://wa.me/91' + details.mobile + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
 }
 
