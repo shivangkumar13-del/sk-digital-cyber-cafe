@@ -384,9 +384,19 @@ body{background:#f7faff;color:#18345a}
 .sk-scheme-lead-row{display:flex;align-items:center;gap:18px;margin:10px 0}
 .sk-scheme-lead-row .sk-scheme-lead{flex:1;margin:0}
 .sk-scheme-side-photo{width:clamp(125px,24%,220px);height:150px;flex:0 0 auto;object-fit:cover;object-position:center 35%;border-radius:14px;border:2px solid #d8e5f5;box-shadow:0 7px 18px #163b6d1a}
-.sk-shramik-card-photo{width:clamp(180px,36%,320px);height:230px;object-fit:contain;background:#f3f6fa;padding:3px;border-radius:14px}
-@media(max-width:700px){.sk-scheme-lead-row{gap:9px}.sk-scheme-side-photo{width:112px;height:108px;border-radius:10px}.sk-scheme-lead-row .sk-shramik-card-photo{width:164px;height:184px;max-width:42%;border-radius:12px}}
-@media(max-width:380px){.sk-scheme-side-photo{width:92px;height:96px}.sk-scheme-lead-row .sk-shramik-card-photo{width:148px;height:166px;max-width:44%}}
+/* Make the Shramik card a prominent, clearly readable feature image */
+.sk-scheme-lead-row:has(.sk-shramik-card-photo){align-items:center;gap:22px;min-height:290px}
+.sk-scheme-lead-row:has(.sk-shramik-card-photo) .sk-scheme-lead{flex:1;min-width:0;font-size:clamp(15px,1.8vw,19px);line-height:1.65}
+.sk-scheme-lead-row .sk-shramik-card-photo{display:block!important;visibility:visible!important;opacity:1!important;width:clamp(280px,42%,410px)!important;max-width:46%!important;height:280px!important;flex:0 0 42%!important;object-fit:contain!important;object-position:center!important;background:#fff!important;padding:8px!important;border:3px solid #c8d8ee!important;border-radius:16px!important;box-shadow:0 10px 26px #173b6828!important}
+@media(max-width:700px){
+ .sk-scheme-lead-row:has(.sk-shramik-card-photo){gap:10px;min-height:230px;align-items:center}
+ .sk-scheme-lead-row:has(.sk-shramik-card-photo) .sk-scheme-lead{font-size:13px;line-height:1.5}
+ .sk-scheme-lead-row .sk-shramik-card-photo{width:48%!important;max-width:48%!important;height:225px!important;flex:0 0 48%!important;padding:4px!important;border-width:2px!important;border-radius:12px!important}
+}
+@media(max-width:380px){
+ .sk-scheme-lead-row:has(.sk-shramik-card-photo){min-height:210px}
+ .sk-scheme-lead-row .sk-shramik-card-photo{width:48%!important;max-width:48%!important;height:205px!important}
+}
 </style>
 </head>
 <body>
