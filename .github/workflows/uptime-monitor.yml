@@ -15,26 +15,36 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Check public website and customer portals
+      - name: Check Cloudflare Worker and Pages production sites
         shell: bash
         run: |
           set -euo pipefail
-          base="https://sk-digital-cyber-cafe.shivangkumar13.workers.dev"
+          bases=(
+            "https://sk-digital-cyber-cafe.shivangkumar13.workers.dev"
+            "https://skdigi.pages.dev"
+          )
           paths=(
             "/"
             "/portal.html"
             "/admin.html"
             "/staff.html"
+            "/staff-dashboard.html"
             "/customer-account.html"
+            "/customer-wallet.html"
             "/special-staff.html"
+            "/special-staff-dashboard.html"
+            "/schemes.html"
+            "/services.html"
           )
-          for path in "${paths[@]}"; do
-            code="$(curl --silent --show-error --location --retry 2 --retry-delay 2 --max-time 20 --output /dev/null --write-out "%{http_code}" "${base}${path}")"
-            if [[ "$code" != "200" ]]; then
-              echo "::error::Health check failed for ${path}: HTTP ${code}"
-              exit 1
-            fi
-            echo "OK ${path} HTTP ${code}"
+          for base in "${bases[@]}"; do
+            for path in "${paths[@]}"; do
+              code="$(curl --silent --show-error --location --retry 2 --retry-delay 2 --max-time 20 --output /dev/null --write-out "%{http_code}" "${base}${path}")"
+              if [[ "$code" != "200" ]]; then
+                echo "::error::Health check failed for ${base}${path}: HTTP ${code}"
+                exit 1
+              fi
+              echo "OK ${base}${path} HTTP ${code}"
+            done
           done
