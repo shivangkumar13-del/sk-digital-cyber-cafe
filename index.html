@@ -484,6 +484,11 @@ body{background:#f7faff;color:#18345a}
 .sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-benefit{background:#fffefaed;border-color:#d9b27e;color:#5c3b25}
 .sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-benefit strong{color:#9b5427}
 .sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-more{background:linear-gradient(120deg,#a64f35,#c17a32);box-shadow:0 4px 0 #814024}
+/* Let the wedding ceremony photo remain visible behind the written details too */
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-unit[data-scheme-theme="wedding"]{background:transparent!important;padding:8px;border:0!important;box-shadow:none!important}
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-unit[data-scheme-theme="wedding"] .sk-scheme-title-row,.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-unit[data-scheme-theme="wedding"] .sk-scheme-lead{background:rgba(255,250,240,.82)!important;backdrop-filter:blur(2px)}
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-unit[data-scheme-theme="wedding"] .sk-scheme-benefit{background:rgba(255,250,240,.78)!important;backdrop-filter:blur(2px);border-color:#d9b27e!important;color:#56351f!important}
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-unit[data-scheme-theme="wedding"] .sk-scheme-benefit strong{color:#9b5427!important}
 .sk-scheme-slide[data-slide-theme="labour"]:before{background:linear-gradient(90deg,#d28b36,#fff2c6,#a86a2c)}
 .sk-scheme-slide[data-slide-theme="wedding"]:before{background:linear-gradient(90deg,#c47b32,#fff0cf,#b44d50)}
 .sk-scheme-slide[data-slide-theme="farmer"]:before{background:linear-gradient(90deg,#43864b,#f7e7a2,#8caa43)}
