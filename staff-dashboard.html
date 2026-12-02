@@ -573,7 +573,7 @@ let customers=[];
 let works=[];
 let payments=[];
 
-const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const money=n=>{const v=Number(n||0),a=Math.abs(v),s=v<0?'-':'';if(a<1000)return s+'₹'+a.toLocaleString('en-IN',{maximumFractionDigits:2});if(a<100000)return s+'₹'+(a/1000).toFixed(a%1000===0?0:1).replace(/\.0$/,'')+'k';if(a<10000000)return s+'₹'+(a/100000).toFixed(a%100000===0?0:1).replace(/\.0$/,'')+'L';return s+'₹'+(a/10000000).toFixed(a%10000000===0?0:1).replace(/\.0$/,'')+'Cr';};
 const el=id=>document.getElementById(id);
 const val=id=>el(id).value.trim();
 const safe=v=>String(v??'-');
