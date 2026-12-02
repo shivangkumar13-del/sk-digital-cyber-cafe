@@ -1014,4 +1014,30 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
 })();
 </script>
 <script src="assets/js/sk-money-highlight.js" defer></script>
+
+<style id="sk-scheme-photo-final-fix">
+/* Final override: photographic backgrounds must win over older background shorthand rules. */
+html body .sk-scheme-slider .sk-scheme-slide[data-slide-theme="labour"]{
+  background:transparent!important;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.04)),url("https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2560&q=95")!important;
+  background-size:cover!important;background-position:center 43%!important;background-repeat:no-repeat!important;
+  border-color:#d69a43!important;
+}
+html body .sk-scheme-slider .sk-scheme-slide[data-slide-theme="wedding"]{
+  background:transparent!important;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2560&q=95")!important;
+  background-size:cover!important;background-position:center 48%!important;background-repeat:no-repeat!important;
+  border-color:#c47b78!important;
+}
+html body .sk-scheme-slider .sk-scheme-slide[data-slide-theme="farmer"]{
+  background:transparent!important;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2560&q=95")!important;
+  background-size:cover!important;background-position:center 52%!important;background-repeat:no-repeat!important;
+  border-color:#66964a!important;
+}
+html body .sk-scheme-slider .sk-scheme-slide[data-slide-theme="labour"]:before,
+html body .sk-scheme-slider .sk-scheme-slide[data-slide-theme="wedding"]:before,
+html body .sk-scheme-slider .sk-scheme-slide[data-slide-theme="farmer"]:before{display:none!important}
+</style>
+
 </body></html>
