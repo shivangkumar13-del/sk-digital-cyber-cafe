@@ -638,6 +638,7 @@ body{background:#f7faff;color:#18345a}
 <div class="sk-people-grid">
 <article class="sk-person-card"><div class="sk-person-photo"><img src="assets/founder-shivang.jpg" alt="Shivang Kumar" loading="lazy"></div><div class="sk-person-info"><span class="sk-person-tag">FOUNDER</span><h3>Shivang Kumar</h3><p>Director &amp; Founder</p></div></article>
 <article class="sk-person-card"><div class="sk-person-photo"><img src="assets/ravi-kumar.jpg" alt="Ravi Kumar" loading="lazy"></div><div class="sk-person-info"><span class="sk-person-tag">CUSTOMER SUPPORT</span><h3>Ravi Kumar</h3><p>Operator</p></div></article>
+<article class="sk-person-card"><div class="sk-person-photo"><img id="suraj-kumar-profile-photo" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Suraj Kumar" loading="lazy"></div><div class="sk-person-info"><span class="sk-person-tag">CUSTOMER SUPPORT</span><h3>Suraj Kumar</h3><p>Operator</p></div></article>
 <article class="sk-person-card"><div class="sk-person-photo"><img src="assets/anuj-kumar.jpg" alt="Anuj Verma" loading="lazy"></div><div class="sk-person-info"><span class="sk-person-tag">TEAM MEMBER</span><h3>Anuj Verma</h3><p>Team Member</p></div></article>
 <article class="sk-person-card"><div class="sk-person-photo"><img src="assets/ayush-singh.jpg" alt="Ayush Singh" loading="lazy"></div><div class="sk-person-info"><span class="sk-person-tag">TEAM MEMBER</span><h3>Ayush Singh</h3><p>Team Member</p></div></article>
 </div>
@@ -1185,4 +1186,8 @@ html body .sk-home-slider-section .sk-farmer-pair-heading span{font-size:12px!im
 }
 </style>
 
+
+<script>
+(async()=>{try{const r=await fetch("assets/suraj-kumar.jpg.b64",{cache:"force-cache"});if(!r.ok)throw new Error("photo not found");const b=(await r.text()).trim();const img=document.getElementById("suraj-kumar-profile-photo");if(img&&b)img.src="data:image/jpeg;base64,"+b;}catch(e){console.warn("Suraj profile photo could not load",e);}})();
+</script>
 </body></html>
