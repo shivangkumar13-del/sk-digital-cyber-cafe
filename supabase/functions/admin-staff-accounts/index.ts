@@ -49,11 +49,65 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const action = body?.action;
     const password = body?.password;
-    if (typeof password !== "string" || password.length < 8 || password.length > 72) {
-      return reply({ error: "Password 8 से 72 अक्षरों का होना चाहिए।" }, 400);
+
+    if (action === "get_photo_urls") {
+      const ids = Array.isArray(body?.staff_user_ids)
+        ? body.staff_user_ids.filter((id: unknown) => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)).slice(0, 200)
+        : [];
+      if (!ids.length) return reply({ success: true, photos: {} });
+      const { data: profiles, error: profilesError } = await adminClient.from("staff_profiles")
+        .select("user_id,photo_path").in("user_id", ids);
+      if (profilesError) return reply({ error: "Staff Photos लोड नहीं हो सकीं।" }, 500);
+      const photos: Record<string, string> = {};
+      for (const profile of profiles || []) {
+        if (!profile.photo_path || !profile.photo_path.startsWith(profile.user_id + "/")) continue;
+        const { data: signed, error: signError } = await adminClient.storage.from("staff-avatars")
+          .createSignedUrl(profile.photo_path, 3600);
+        if (!signError && signed?.signedUrl) photos[profile.user_id] = signed.signedUrl;
+      }
+      return reply({ success: true, photos });
+    }
+
+    if (action === "update_photo") {
+      const staffUserId = String(body?.staff_user_id || "");
+      const photoBase64 = String(body?.photo_base64 || "");
+      const photoMime = String(body?.photo_mime || "");
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(staffUserId)) {
+        return reply({ error: "Valid Staff ID required" }, 400);
+      }
+      if (!["image/jpeg", "image/png", "image/webp"].includes(photoMime)) {
+        return reply({ error: "JPG, PNG या WEBP फोटो ही स्वीकार है।" }, 400);
+      }
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(photoBase64) || photoBase64.length > 2800000) {
+        return reply({ error: "फोटो खाली, गलत या 2 MB से बड़ी है।" }, 400);
+      }
+      const { data: profile, error: profileError } = await adminClient.from("staff_profiles")
+        .select("user_id,photo_path").eq("user_id", staffUserId).maybeSingle();
+      if (profileError || !profile) return reply({ error: "Staff account नहीं मिला।" }, 404);
+      const bytes = Uint8Array.from(atob(photoBase64), c => c.charCodeAt(0));
+      if (bytes.byteLength > 2 * 1024 * 1024) return reply({ error: "फोटो 2 MB से छोटी रखें।" }, 400);
+      const extension = photoMime === "image/jpeg" ? "jpg" : photoMime === "image/png" ? "png" : "webp";
+      const newPath = staffUserId + "/profile-" + crypto.randomUUID() + "." + extension;
+      const { error: uploadError } = await adminClient.storage.from("staff-avatars").upload(newPath, bytes, {
+        contentType: photoMime, cacheControl: "3600", upsert: false,
+      });
+      if (uploadError) return reply({ error: "नई फोटो Upload नहीं हुई: " + uploadError.message }, 400);
+      const { error: saveError } = await adminClient.from("staff_profiles")
+        .update({ photo_path: newPath }).eq("user_id", staffUserId);
+      if (saveError) {
+        await adminClient.storage.from("staff-avatars").remove([newPath]);
+        return reply({ error: "Staff Profile में फोटो सेव नहीं हुई: " + saveError.message }, 500);
+      }
+      if (profile.photo_path && profile.photo_path.startsWith(staffUserId + "/")) {
+        await adminClient.storage.from("staff-avatars").remove([profile.photo_path]);
+      }
+      return reply({ success: true, action: "update_photo" });
     }
 
     if (action === "reset") {
+      if (typeof password !== "string" || password.length < 8 || password.length > 72) {
+        return reply({ error: "Password 8 से 72 अक्षरों का होना चाहिए।" }, 400);
+      }
       const staffUserId = String(body?.staff_user_id || "");
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(staffUserId)) {
         return reply({ error: "Valid Staff ID required" }, 400);
@@ -67,6 +121,9 @@ Deno.serve(async (req) => {
     }
 
     if (action !== "create") return reply({ error: "Invalid action" }, 400);
+    if (typeof password !== "string" || password.length < 8 || password.length > 72) {
+      return reply({ error: "Password 8 से 72 अक्षरों का होना चाहिए।" }, 400);
+    }
     const fullName = String(body?.full_name || "").trim().replace(/\s+/g, " ");
     const mobile = String(body?.mobile || "").replace(/\D/g, "");
     const photoBase64 = String(body?.photo_base64 || "");
@@ -123,7 +180,7 @@ Deno.serve(async (req) => {
 
     const { error: profileError } = await adminClient.from("staff_profiles").insert({
       user_id: user.id, staff_name: fullName, staff_code: staffCode, active: true,
-      login_email: loginEmail, mobile,
+      login_email: loginEmail, mobile, photo_path: uploadedPath,
       permissions: { applications: true, customers: true, services: true, payments: true, daily_summary: true },
     });
     if (profileError) throw new Error("Staff Profile नहीं बनी: " + profileError.message);
