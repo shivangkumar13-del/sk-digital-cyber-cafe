@@ -610,7 +610,8 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
             const isShramikScheme=/भवन एवं अन्य सन्निर्माण|UPBOCW|श्रम विभाग/u.test(s.title||'');
             const shramikCardPhoto='https://www.pmindia.gov.in/wp-content/uploads/2025/12/02.jpg';
             const benefitLines=String(s.benefits||'').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
-            const benefitCards=benefitLines.slice(0,3).map(line=>{
+            const schemeInfo={description:s.description||'',eligibility:s.eligibility||'',documents:s.documents||'',application_steps:s.application_steps||''};
+            const benefitCards=benefitLines.slice(0,3).map((line,benefitIndex)=>{
               const amount=(line.match(/₹[0-9,]+/u)||[])[0]||'योजना लाभ';
               const wedding=/शादी|विवाह|विवाहित/u.test(line);
               const daughter=/पुत्री|बेटी/u.test(line);
@@ -623,20 +624,58 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
                     ? {src:'https://images.pexels.com/photos/15531449/pexels-photo-15531449.jpeg?cs=srgb&dl=pexels-framesbyambro-15531449.jpg&fm=jpg',alt:'पुत्र के लिए प्रतिनिधि तस्वीर'}
                     : null;
               const media=photo&&!(wedding&&isWeddingScheme)?'<div class="sk-scheme-benefit-media"><img src="'+photo.src+'" alt="'+photo.alt+'" loading="lazy"></div>':'';
-              return '<div class="sk-scheme-benefit">'+media+'<strong>'+escHtml(amount)+'</strong>'+escHtml(line)+'</div>';
+              return '<button type="button" class="sk-scheme-benefit" data-benefit-detail="'+benefitIndex+'">'+media+'<strong>'+escHtml(amount)+'</strong>'+escHtml(line)+'<span class="sk-benefit-tap-hint">पूरी जानकारी देखने के लिए दबाएँ →</span></button>';
             }).join('');
             return '<article class="sk-scheme-slide'+(i===0?' active':'')+'" data-scheme-slide="'+i+'">'+
               '<div class="sk-scheme-title-row"><div class="sk-board-logo">'+(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>UP<br>BOCW</span>')+'</div>'+
               '<div class="sk-scheme-title-copy"><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.category||'श्रम विभाग, उत्तर प्रदेश सरकार')+'</p></div></div>'+
               '<div class="sk-scheme-lead-row"><p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+(isShramikScheme?'<img class="sk-scheme-side-photo sk-shramik-card-photo" src="'+shramikCardPhoto+'" alt="प्रधानमंत्री नरेंद्र मोदी" loading="lazy">':isWeddingScheme?'<img class="sk-scheme-side-photo" src="'+weddingPhoto+'" alt="उत्तर प्रदेश के मुख्यमंत्री योगी आदित्यनाथ" loading="lazy">':'')+'</div>'+
-              (s.description?'<p class="sk-scheme-detail-text">'+escHtml(s.description)+'</p>':'')+
               (benefitCards?'<div class="sk-scheme-benefits">'+benefitCards+'</div>':'')+
-              '<div class="sk-scheme-disclaimer">लाभ, सहायता राशि और पात्रता संबंधित सरकारी नियमों एवं शर्तों के अधीन हैं। आवेदन से पहले आधिकारिक जानकारी की पुष्टि करें।</div>'+
               '<div class="sk-scheme-slide-actions"><span class="small">'+(i+1)+' / '+schemes.length+' योजना</span><a class="sk-scheme-more" href="scheme-details.html?id='+encodeURIComponent(s.id)+'">पूरी जानकारी देखें →</a></div></article>';
           });
           schemeHost.innerHTML=cards.join('')+'<div class="sk-scheme-controls"><button type="button" id="skSchemePrev" aria-label="पिछली योजना">‹</button><div class="sk-scheme-dots" id="skSchemeDots">'+schemes.map((s,i)=>'<button type="button" data-scheme-dot="'+i+'" class="'+(i===0?'active':'')+'" aria-label="योजना '+(i+1)+'"></button>').join('')+'</div><button type="button" id="skSchemeNext" aria-label="अगली योजना">›</button></div>';
           let activeIndex=0,autoTimer=null;
           const slides=[...schemeHost.querySelectorAll('[data-scheme-slide]')],dots=[...schemeHost.querySelectorAll('[data-scheme-dot]')];
+          const detailModal=document.createElement('div');
+          detailModal.id='skBenefitDetailModal';
+          detailModal.innerHTML='<div class="sk-benefit-detail-panel" role="dialog" aria-modal="true" aria-labelledby="skBenefitDetailTitle"><button type="button" class="sk-benefit-detail-close" aria-label="बंद करें">×</button><h3 id="skBenefitDetailTitle"></h3><div class="sk-benefit-detail-content"></div></div>';
+          document.body.appendChild(detailModal);
+          const detailTitle=detailModal.querySelector('#skBenefitDetailTitle');
+          const detailContent=detailModal.querySelector('.sk-benefit-detail-content');
+          const closeDetail=()=>{detailModal.classList.remove('open');};
+          detailModal.querySelector('.sk-benefit-detail-close').addEventListener('click',closeDetail);
+          detailModal.addEventListener('click',e=>{if(e.target===detailModal)closeDetail();});
+          document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();});
+          const detailValue=value=>Array.isArray(value)?value.join(' • '):String(value??'').replace(/\\n/g,'\n').trim();
+          const addDetailSection=(heading,value)=>{
+            const content=detailValue(value);if(!content)return '';
+            return '<section class="sk-benefit-detail-section"><h4>'+escHtml(heading)+'</h4><p>'+escHtml(content)+'</p></section>';
+          };
+          slides.forEach((slide,slideIndex)=>{
+            slide.querySelectorAll('[data-benefit-detail]').forEach((box,benefitIndex)=>{
+              box.addEventListener('click',e=>{
+                e.stopPropagation();
+                const scheme=schemes[slideIndex]||{};
+                const lines=String(scheme.benefits||'').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\\s*/,'').trim()).filter(Boolean);
+                const selected=lines[benefitIndex]||box.innerText.trim();
+                detailTitle.textContent=selected;
+                detailContent.innerHTML=addDetailSection('इस लाभ की जानकारी',selected)+
+                  addDetailSection('योजना का विवरण',scheme.description)+
+                  addDetailSection('पात्रता',scheme.eligibility)+
+                  addDetailSection('आवश्यक दस्तावेज़',scheme.documents)+
+                  addDetailSection('आवेदन प्रक्रिया',scheme.application_steps)+
+                  '<p class="sk-benefit-detail-note">लाभ और स्वीकृति संबंधित सरकारी नियमों एवं शर्तों के अधीन हैं।</p>';
+                detailModal.classList.add('open');
+              });
+            });
+            slide.addEventListener('click',e=>{
+              if(e.target.closest('a,button'))return;
+              window.location.href='scheme-details.html?id='+encodeURIComponent((schemes[slideIndex]||{}).id||'');
+            });
+            slide.setAttribute('tabindex','0');
+            slide.setAttribute('aria-label','योजना की पूरी जानकारी खोलें');
+            slide.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===slide){e.preventDefault();window.location.href='scheme-details.html?id='+encodeURIComponent((schemes[slideIndex]||{}).id||'');}});
+          });
           const showSlide=n=>{activeIndex=(n+slides.length)%slides.length;slides.forEach((el,i)=>el.classList.toggle('active',i===activeIndex));dots.forEach((el,i)=>el.classList.toggle('active',i===activeIndex));};
           const restart=()=>{if(autoTimer)clearInterval(autoTimer);if(slides.length>1)autoTimer=setInterval(()=>showSlide(activeIndex+1),6000);};
           schemeHost.querySelector('#skSchemePrev')?.addEventListener('click',()=>{showSlide(activeIndex-1);restart();});
@@ -732,6 +771,23 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
  box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -5px 12px rgba(164,75,8,.15),0 12px 26px rgba(185,91,18,.25),0 4px 0 #c96a17!important;
 }
 .sk-scheme-slide:before{background:linear-gradient(90deg,#a94c08,#ffcf83,#fff7e9,#f18a24)!important}
+
+/* Tap-to-open individual benefit details; keep details inside the selected box popup */
+.sk-scheme-slide{cursor:pointer}
+.sk-scheme-benefit{display:block;width:100%;box-sizing:border-box;border:1px solid #e4a15a;background:linear-gradient(150deg,#fffaf2,#ffe3bf 70%,#ffd09a);color:#63340d;font-family:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 2px 0 #fff,0 4px 0 #d98532,0 7px 12px #9b4b1822;transition:transform .18s,box-shadow .18s}
+.sk-scheme-benefit:hover,.sk-scheme-benefit:focus-visible{transform:translateY(-3px);box-shadow:inset 0 2px 0 #fff,0 6px 0 #d98532,0 12px 18px #9b4b1833;outline:2px solid #a64c08;outline-offset:2px}
+.sk-scheme-benefit:active{transform:translateY(2px);box-shadow:inset 0 2px 0 #fff,0 1px 0 #d98532}
+.sk-benefit-tap-hint{display:block;margin:7px 0 0;color:#9b4b08;font-size:10px;font-weight:900}
+#skBenefitDetailModal{display:none;position:fixed;inset:0;z-index:10050;align-items:center;justify-content:center;padding:16px;background:#17243dcc;backdrop-filter:blur(5px)}
+#skBenefitDetailModal.open{display:flex}
+.sk-benefit-detail-panel{position:relative;width:min(560px,100%);max-height:min(82vh,720px);overflow:auto;box-sizing:border-box;padding:23px 20px 20px;border:1px solid #f1b36f;border-radius:18px;background:linear-gradient(145deg,#fffaf2,#fff 48%,#ffecd4);box-shadow:0 18px 55px #0005,inset 0 2px 0 #fff}
+.sk-benefit-detail-panel h3{margin:0 38px 14px 0;color:#9b4b08;font-size:20px;line-height:1.35}
+.sk-benefit-detail-close{position:absolute;right:12px;top:10px;width:34px;height:34px;border:0;border-radius:50%;background:#a64c08;color:#fff;font-size:23px;cursor:pointer}
+.sk-benefit-detail-section{padding:10px 12px;margin:9px 0;border:1px solid #f2d0a8;border-radius:10px;background:#fff}
+.sk-benefit-detail-section h4{margin:0 0 5px;color:#9b4b08;font-size:13px}
+.sk-benefit-detail-section p{margin:0;color:#334155;font-size:13px;line-height:1.65;white-space:pre-line}
+.sk-benefit-detail-note{margin:12px 0 0;color:#79552f;font-size:11px;line-height:1.5}
+@media(max-width:600px){.sk-benefit-detail-panel{padding:20px 14px 15px}.sk-benefit-detail-panel h3{font-size:17px}.sk-benefit-tap-hint{font-size:9px}}
 </style>
 <div id="skMoneyOfferOverlay" role="dialog" aria-modal="true" aria-labelledby="skMoneyOfferTitle">
  <div id="skMoneyOffer">
