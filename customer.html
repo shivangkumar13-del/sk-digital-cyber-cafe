@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08051c">
+<meta name="theme-color" content="#f5f9ff">
+<meta name="color-scheme" content="light">
 <title>SK Digital Cyber Cafe</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -106,6 +107,28 @@ body:has(#applicationPanel:not(.hidden)) #applicationPanel label{color:#294a78!i
 body:has(#applicationPanel:not(.hidden)) #applicationPanel input,body:has(#applicationPanel:not(.hidden)) #applicationPanel textarea{background:#fff!important;color:#294a78!important;border:1px solid #cfddf0!important}
 body:has(#applicationPanel:not(.hidden)) #applicationPanel .upload-box{border:1px dashed #9db9dd!important;background:#f8fbff!important}
 body:has(#applicationPanel:not(.hidden)) #applicationPanel .small{color:#687f9e!important}
+</style>
+
+<style id="sk-force-light-theme">
+:root{color-scheme:light!important;}
+html,body,body.sk-customer-page{background:#f4f8ff!important;color:#294a78!important;}
+body:before,body:after{display:none!important;content:none!important;}
+.main-shell{background:linear-gradient(145deg,#fff,#f2f7ff)!important;border:1px solid #dce7f6!important;box-shadow:0 8px 28px #294a7818!important;animation:none!important;}
+.brand h1{color:#1746a2!important;text-shadow:0 2px 0 #d8e7fb!important;}
+.brand p{color:#52749b!important;}
+.hero,.panel,.scheme-card,.detail,.services-list,.tracking-panel,.token-box,.upload-box,.scheme-side-card,.service-items span{background:#fff!important;color:#294a78!important;border:1px solid #dce7f6!important;box-shadow:0 5px 18px #294a7812!important;}
+.hero h2,.panel h2,.panel h3,.scheme-card strong,.scheme-side-card strong,.detail b{color:#1746a2!important;}
+.hero p,.panel p,.scheme-card p,.scheme-side-card p,.detail span,.small,footer{color:#607b9c!important;}
+label{color:#294a78!important;}
+input,select,textarea{background:#fff!important;color:#203b60!important;border:1px solid #cbd9eb!important;}
+input::placeholder,textarea::placeholder{color:#8194ad!important;}
+.status-pill{background:#fff4d6!important;color:#805b08!important;}
+.message.error{background:#fff0f1!important;color:#a51e32!important;border:1px solid #f4c6cc!important;}
+.message.success{background:#eaf8ef!important;color:#176b3b!important;border:1px solid #bfe6cd!important;}
+.message.info{background:#edf5ff!important;color:#24568c!important;border:1px solid #c9def8!important;}
+.token-box{border-style:dashed!important;}
+button,.btn,.top-services{color:#fff!important;}
+@media(prefers-color-scheme:dark){html,body,body.sk-customer-page{color-scheme:light!important;background:#f4f8ff!important;color:#294a78!important;}input,select,textarea{background:#fff!important;color:#203b60!important;}}
 </style>
 </head>
 <body class="sk-customer-page">
