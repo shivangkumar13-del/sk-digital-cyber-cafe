@@ -2008,16 +2008,13 @@ async function updateService(id) {
   const chargeInput=document.getElementById('serviceEditCharge-'+id);
   const descriptionInput=document.getElementById('serviceEditDescription-'+id);
   const coinFeeInput=document.getElementById('serviceEditCoinFee-'+id);
-  const coinFeeInput=document.getElementById('serviceEditCoinFee-'+id);
   const activeInput=document.getElementById('serviceEditActive-'+id);
   const name=nameInput?.value.trim()||'';
   const charge=Number(chargeInput?.value);
   const description=descriptionInput?.value.trim()||'';
   const coinFee=Number(coinFeeInput?.value);
-  const coinFee=Number(coinFeeInput?.value);
   if(!name||name.length>120){alert('योजना / सेवा का सही नाम भरें।');return;}
   if(!Number.isFinite(charge)||charge<0||charge>1000000){alert('सही Service Charge भरें।');return;}
-  if(!Number.isInteger(coinFee)||coinFee<1||coinFee>1000000){alert('कम से कम 1 Coin की Application Fee सेट करें।');return;}
   if(!Number.isInteger(coinFee)||coinFee<1||coinFee>1000000){alert('कम से कम 1 Coin की Application Fee सेट करें।');return;}
   const {error}=await db.from('services').update({
     name,
