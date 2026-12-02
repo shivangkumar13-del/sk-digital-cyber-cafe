@@ -750,7 +750,7 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
             const isShramikScheme=/भवन एवं अन्य सन्निर्माण|UPBOCW|श्रम विभाग/u.test(s.title||'');
             const isPMKisan=isPM(s), isFarmerRegistry=isFarmer(s);
             const fallbackSchemeLogo=isPMKisan?'🌾<br>PM KISAN':isFarmerRegistry?'🚜<br>FARMER ID':'UP<br>BOCW';
-            const logo=isPMKisan?'<span class="sk-pmkisan-logo">🇮🇳<b>PM-KISAN</b></span>':isWeddingScheme?'<img src="https://pbs.twimg.com/media/GfxtYRHbcAAYRYD.jpg" alt="मुख्यमंत्री सामूहिक विवाह योजना का आधिकारिक प्रचार-लोगो" loading="lazy">':(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>'+fallbackSchemeLogo+'</span>');
+            const logo=isPMKisan?'<span class="sk-pmkisan-logo"><i>🌾</i><b>PM-KISAN</b><small>प्रधानमंत्री किसान सम्मान निधि</small></span>':isFarmerRegistry?'<span class="sk-farmer-registry-logo"><i>🪪</i><b>FARMER</b><strong>REGISTRY</strong><small>किसान पहचान</small></span>':isWeddingScheme?'<img src="https://pbs.twimg.com/media/GfxtYRHbcAAYRYD.jpg" alt="मुख्यमंत्री सामूहिक विवाह योजना का आधिकारिक प्रचार-लोगो" loading="lazy">':(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>'+fallbackSchemeLogo+'</span>');
             const benefitLines=String(s.benefits||'').replace(/\\\\n/g,'\n').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
             const benefitCards=benefitLines.slice(0,3).map((line,benefitIndex)=>{
               const amount=(line.match(/₹[0-9,]+/u)||[])[0]||'योजना लाभ';
@@ -1145,6 +1145,43 @@ html body .sk-home-slider-section .sk-scheme-slide .sk-group-count{margin-top:6p
  html body .sk-home-slider-section .sk-scheme-title-copy p{font-size:8px!important}
  html body .sk-home-slider-section .sk-scheme-more{padding:6px 8px!important;font-size:9px!important;width:auto!important}
  html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit>.sk-scheme-slide-actions{align-items:flex-start!important}
+}
+</style>
+
+
+<style id="sk-farmer-scheme-branding">
+/* Distinct, high-contrast scheme marks and unmistakable headings. */
+html body .sk-home-slider-section .sk-pmkisan-logo,
+html body .sk-home-slider-section .sk-farmer-registry-logo{
+ width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:1px;border-radius:14px;text-align:center;line-height:1.05;padding:4px;
+ box-sizing:border-box;box-shadow:inset 0 0 0 2px rgba(255,255,255,.8),0 3px 10px rgba(0,0,0,.18);
+}
+html body .sk-home-slider-section .sk-pmkisan-logo{background:linear-gradient(145deg,#fff7d8,#e3f4d8)!important;color:#17652f!important;border:2px solid #e5a52c}
+html body .sk-home-slider-section .sk-pmkisan-logo i,
+html body .sk-home-slider-section .sk-farmer-registry-logo i{font-style:normal;font-size:25px;line-height:1.1}
+html body .sk-home-slider-section .sk-pmkisan-logo b{font-size:11px!important;font-weight:1000;color:#17652f!important;text-shadow:none!important}
+html body .sk-home-slider-section .sk-pmkisan-logo small{font-size:7px;font-weight:900;color:#7c4c19}
+html body .sk-home-slider-section .sk-farmer-registry-logo{background:linear-gradient(145deg,#e8f5ff,#d9f2e4)!important;border:2px solid #1683a5;color:#07527a}
+html body .sk-home-slider-section .sk-farmer-registry-logo b{font-size:10px;font-weight:1000;letter-spacing:.6px;color:#07527a}
+html body .sk-home-slider-section .sk-farmer-registry-logo strong{font-size:10px;font-weight:1000;letter-spacing:.7px;color:#087e59}
+html body .sk-home-slider-section .sk-farmer-registry-logo small{font-size:8px;font-weight:900;color:#3e5264}
+html body .sk-home-slider-section .sk-scheme-title-copy h3{
+ display:inline-block;max-width:100%;padding:5px 10px;margin:0 0 6px!important;
+ border-left:5px solid #e2a12e;border-radius:5px 11px 11px 5px;
+ background:linear-gradient(90deg,rgba(255,255,255,.97),rgba(255,255,255,.72))!important;
+ color:#123f68!important;font-weight:1000!important;
+ text-shadow:none!important;box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+html body .sk-home-slider-section .sk-scheme-title-copy p{display:inline-block;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.9);color:#087e59!important;font-weight:950!important}
+html body .sk-home-slider-section .sk-farmer-pair-heading{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.94);border-left:5px solid #168653;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+html body .sk-home-slider-section .sk-farmer-pair-heading strong{font-size:clamp(18px,2.2vw,25px)!important;font-weight:1000!important;color:#14532d!important}
+html body .sk-home-slider-section .sk-farmer-pair-heading span{font-size:12px!important;color:#344b60!important;font-weight:900!important}
+@media(max-width:650px){
+ html body .sk-home-slider-section .sk-pmkisan-logo i,html body .sk-home-slider-section .sk-farmer-registry-logo i{font-size:18px}
+ html body .sk-home-slider-section .sk-pmkisan-logo b,html body .sk-home-slider-section .sk-farmer-registry-logo b,html body .sk-home-slider-section .sk-farmer-registry-logo strong{font-size:8px!important}
+ html body .sk-home-slider-section .sk-pmkisan-logo small,html body .sk-home-slider-section .sk-farmer-registry-logo small{font-size:6px}
+ html body .sk-home-slider-section .sk-scheme-title-copy h3{padding:3px 5px!important;border-left-width:3px;font-size:12px!important}
 }
 </style>
 
