@@ -52,6 +52,45 @@ body{background:#eaf1fb!important;color:#172b4d}
 .customer-quick-option.wedding .quick-icon{background:#fff1e8}.customer-quick-option.children .quick-icon{background:#eef4ff}.customer-quick-option.farmer .quick-icon{background:#fff8df}
 @media(max-width:520px){.customer-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.customer-quick-option{grid-template-columns:1fr;gap:5px;padding:11px;text-align:center}.customer-quick-option .quick-icon{grid-row:auto;margin:0 auto;width:42px;height:42px;font-size:24px}.customer-quick-option strong{font-size:13px}.customer-quick-option small{font-size:10px}.customer-quick-option b{font-size:10px}}
 </style>
+
+<style id="customer-mobile-compact-dashboard">
+/* Compact customer dashboard: keep profile, wallet shortcut and scheme tiles in the first mobile view */
+.home-wallet-preview{margin:8px 0 10px!important;padding:12px 14px!important;border:1px solid #bcd6f0!important;background:linear-gradient(120deg,#fff,#eef7ff)!important}
+.home-wallet-preview h2{margin:0 0 3px!important;font-size:17px!important}
+.home-wallet-balance{font-size:clamp(20px,5vw,27px);font-weight:950;color:#16834b;white-space:nowrap}
+.home-wallet-actions{justify-content:space-between;margin-top:7px}
+.home-wallet-actions button{padding:9px 12px;font-size:12px}
+#customerQuickApply{margin:8px 0!important;padding:12px!important}
+#customerQuickApply>p.note{margin:3px 0 6px!important}
+#customerQuickApply h2{font-size:17px!important;margin:0!important}
+.customer-quick-grid{margin-top:8px!important;gap:7px!important}
+.customer-quick-option{padding:9px!important;min-height:76px}
+@media(max-width:600px){
+ body{font-size:13px}
+ .wrap{width:97%;margin:7px auto}
+ .head{padding:9px 11px;border-radius:12px;gap:7px}
+ .brand{font-size:16px}.brand small{font-size:8px;letter-spacing:1px}
+ .head .row{gap:6px}.head .row a{font-size:11px}
+ .hero{display:none}
+ #dashboard>.customer-layout{margin-top:7px;gap:7px}
+ #dashboard>.customer-layout>.customer-sidebar{display:none}
+ #dashboard .customer-pages{width:100%}
+ #dashboard .customer-page.active{display:block}
+ #dashboard .customer-page[data-page="home"]>.card{border-radius:13px}
+ #dashboard .customer-page[data-page="home"]>.card:first-child{padding:10px 12px!important;margin-bottom:7px!important}
+ #dashboard .customer-page[data-page="home"]>.card:first-child h2{font-size:17px;margin:0 0 2px}
+ #dashboard .customer-page[data-page="home"]>.card:first-child .stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px;margin:7px 0 0}
+ #dashboard .customer-page[data-page="home"]>.card:first-child .stat{padding:6px 5px;border-radius:8px}
+ #dashboard .customer-page[data-page="home"]>.card:first-child .stat span{font-size:9px;line-height:1.15}
+ #dashboard .customer-page[data-page="home"]>.card:first-child .stat b{font-size:15px}
+ #customerQuickApply .customer-quick-option{grid-template-columns:34px minmax(0,1fr)!important;grid-template-rows:auto auto!important;text-align:left!important;min-height:54px;padding:6px 7px!important;column-gap:7px!important}
+ #customerQuickApply .quick-icon{grid-row:1 / span 2!important;width:32px!important;height:32px!important;font-size:19px!important}
+ #customerQuickApply .customer-quick-option strong{font-size:11px!important}
+ #customerQuickApply .customer-quick-option small{font-size:9px!important;line-height:1.15}
+ #customerQuickApply .customer-quick-option b{display:none}
+ #dashboard .customer-page[data-page="home"]>section.card:not(#customerQuickApply){padding:10px!important;margin:7px 0!important}
+}
+</style>
 </head>
 <body><div class="sk-coin-rate-banner" style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
 <span aria-hidden="true" style="position:absolute;inset:0;z-index:-1;opacity:.2;background-image:radial-gradient(circle at 20px 20px,#ffd76a 0 10px,transparent 11px),radial-gradient(circle at 20px 20px,transparent 11px,#ffe6a0 12px 13px,transparent 14px),radial-gradient(circle at 80px 48px,#ffd76a 0 8px,transparent 9px),radial-gradient(circle at 80px 48px,transparent 9px,#ffe6a0 10px 11px,transparent 12px);background-size:100px 70px"></span>
@@ -260,6 +299,8 @@ function setupCustomerPages(){
  const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;pages[key]=p;main.append(p)});
  
  pages.home.classList.add('active');pages.home.append(summary);
+ const walletPreview=document.createElement('section');walletPreview.className='card home-wallet-preview';walletPreview.innerHTML='<div class="dash-head"><div><h2>💰 आपका Wallet</h2><p class="note">Wallet की पूरी जानकारी एक अलग पेज पर देखें।</p></div><div class="home-wallet-balance" id="homeCashWalletBalance">₹0.00</div></div><div class="row home-wallet-actions"><span class="note">1 Coin = ₹1</span><button type="button" id="openFullWalletBtn">Wallet की पूरी Details →</button></div>';
+ pages.home.append(walletPreview);
  const quickApply=document.createElement('section');quickApply.className='card';quickApply.id='customerQuickApply';
  quickApply.innerHTML=`
   <h2>📝 सरकारी योजनाओं के आवेदन</h2>
@@ -274,9 +315,9 @@ function setupCustomerPages(){
  const navButtons={};defs.forEach(([key,label],i)=>{const b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.className='customer-nav'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));};navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
  const move=(card,key)=>{if(card)pages[key].append(card)};
- const homeWalletCards=[],homeApplicationCards=[],homeChatCards=[];
+ const homeApplicationCards=[],homeChatCards=[];
  cards.forEach(card=>{const h=(card.querySelector('h2')?.textContent||'').toLowerCase();
-  if(h.includes('रुपये वाला wallet'))homeWalletCards.push(card);
+  if(h.includes('रुपये वाला wallet'))move(card,'wallet');
   else if(h.includes('आपके आवेदन'))homeApplicationCards.push(card);
   else if(h.includes('staff से बात करें')||h.includes('staff chat — customer id'))homeChatCards.push(card);
   else if(h.includes('coin transaction'))move(card,'transactions');
@@ -287,13 +328,16 @@ function setupCustomerPages(){
   else if(h.includes('secure document locker'))move(card,'documents');
   else if(h.includes('referral history'))move(card,'rewards');
  });
- // Dashboard order: Profile summary → Main Wallet → Applications → Staff Chat.
- homeWalletCards.forEach(card=>pages.home.append(card));
+ // Dashboard order: Profile → Wallet shortcut → Schemes → Applications → Chat.
+ pages.home.append(quickApply);
  homeApplicationCards.forEach(card=>pages.home.append(card));
  homeChatCards.forEach(card=>pages.home.append(card));
- pages.home.append(quickApply);
  const promo=document.createElement('section');promo.className='card';promo.innerHTML='<h2>⭐ Bonus Wallet</h2><p class="note">यह आपके Free / Promotional Coins का अलग सारांश है। ये रुपये नहीं हैं और इन्हें Main Wallet के Cash Balance में नहीं जोड़ा जाता।</p><div class="stats"><div class="stat"><span>Bonus Coins</span><b id="bonusWalletCoins">0</b></div></div><p class="note">Bonus Wallet का Credit / Debit विवरण Transaction History में देखें।</p>';
  pages.bonus.append(promo);
+ const openWallet=()=>navButtons.wallet.click();
+ const walletButton=el('openFullWalletBtn');if(walletButton)walletButton.addEventListener('click',openWallet);
+ const cashBalance=el('cashWalletBalance'),homeBalance=el('homeCashWalletBalance');
+ if(cashBalance&&homeBalance){const syncWalletBalance=()=>{homeBalance.textContent=cashBalance.textContent||'₹0.00'};syncWalletBalance();new MutationObserver(syncWalletBalance).observe(cashBalance,{childList:true,subtree:true,characterData:true});}
  const services=document.createElement('section');services.className='card';services.innerHTML='<h2>🏛️ सरकारी योजनाएँ और सेवाएँ</h2><p class="note">हर सेवा का अलग पेज खोलें। वहाँ उपलब्ध आवेदन, शुल्क और दस्तावेज की जानकारी देखें।</p><div class="list"><a class="item" href="schemes.html">सरकारी योजनाएँ खोलें →</a><a class="item" href="services.html">सभी सेवाएँ खोलें →</a><a class="item" href="customer.html">नया आवेदन करें →</a></div>';
  pages.services.append(services);
  const workCard=document.createElement('section');workCard.className='card';
