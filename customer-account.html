@@ -205,6 +205,8 @@ const SUPABASE_KEY='sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'sk-digital-customer-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let mode='login', currentUser=null, profile=null, customerReferralThreadId=null;
 const el=id=>document.getElementById(id);
+const compactMoney=value=>{const n=Number(value||0),a=Math.abs(n),s=n<0?'-':'';if(a<1000)return s+'₹'+a.toLocaleString('en-IN',{maximumFractionDigits:2});if(a<100000)return s+'₹'+(a/1000).toFixed(a%1000===0?0:1).replace(/\.0$/,'')+'k';if(a<10000000)return s+'₹'+(a/100000).toFixed(a%100000===0?0:1).replace(/\.0$/,'')+'L';return s+'₹'+(a/10000000).toFixed(a%10000000===0?0:1).replace(/\.0$/,'')+'Cr'};
+
 function message(id,text,type='info'){const x=el(id);x.textContent=text;x.className='msg show '+type}
 async function loadCustomerLoginWhatsApp(){
  try{
@@ -329,17 +331,17 @@ async function loadCashWallet(){
   db.from('customer_wallet_transactions').select('id,transaction_type,amount_inr,balance_after_inr,description,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(100),
   db.from('customer_wallet_topup_requests').select('id,amount_inr,utr,status,admin_note,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50)
  ]);
- el(ids[0]).textContent='₹'+Number(w.data?.balance_inr||0).toFixed(2);
+ el(ids[0]).textContent=compactMoney(w.data?.balance_inr||0);
  const info=el(ids[1]);info.innerHTML='';
  if(p.error)info.textContent=p.error.message;
  else (p.data||[]).filter(x=>x.upi_id||x.account_number).forEach(x=>{const d=document.createElement('div');d.className='item';d.textContent=(x.display_name||x.method)+': '+(x.upi_id||[x.bank_name,x.account_name,x.account_number,x.ifsc].filter(Boolean).join(' • '));info.append(d)});
  if(!info.childElementCount&&!info.textContent)info.textContent='Admin ने अभी Payment Details चालू नहीं किए हैं।';
  const lh=el(ids[2]);lh.innerHTML='';
  if(l.error)lh.textContent=l.error.message;else if(!l.data?.length)lh.textContent='अभी कोई Transaction नहीं है।';
- else l.data.forEach(x=>{const d=document.createElement('div');d.className='item';d.textContent=(x.transaction_type==='debit'?'−':' +')+'₹'+Number(x.amount_inr).toFixed(2)+' | Balance ₹'+Number(x.balance_after_inr).toFixed(2)+' | '+x.description+' | '+new Date(x.created_at).toLocaleString('hi-IN');lh.append(d)});
+ else l.data.forEach(x=>{const d=document.createElement('div');d.className='item';d.textContent=(x.transaction_type==='debit'?'−':' +')+compactMoney(x.amount_inr)+' | Balance '+compactMoney(x.balance_after_inr)+' | '+x.description+' | '+new Date(x.created_at).toLocaleString('hi-IN');lh.append(d)});
  const rh=el(ids[3]);rh.innerHTML='';
  if(r.error)rh.textContent=r.error.message;else if(!r.data?.length)rh.textContent='अभी कोई Add Money Request नहीं है।';
- else r.data.forEach(x=>{const d=document.createElement('div');d.className='item';d.textContent='₹'+Number(x.amount_inr).toFixed(2)+' • '+x.status.toUpperCase()+' • UTR '+x.utr+(x.admin_note?' • Admin: '+x.admin_note:'');rh.append(d)});
+ else r.data.forEach(x=>{const d=document.createElement('div');d.className='item';d.textContent=compactMoney(x.amount_inr)+' • '+x.status.toUpperCase()+' • UTR '+x.utr+(x.admin_note?' • Admin: '+x.admin_note:'');rh.append(d)});
 }
 async function submitCashWalletTopup(){
  const amount=Number(el('cashWalletAmount').value),utr=el('cashWalletUtr').value.trim(),note=el('cashWalletNote').value.trim(),btn=el('cashWalletSubmit');
