@@ -58,9 +58,12 @@ Deno.serve(async (req) => {
 
     if (action === "reset") {
       const { data: profile, error: profileError } = await adminClient.from("customer_profiles")
-        .select("user_id,customer_login_id,full_name").eq("mobile", mobile).maybeSingle();
+        .select("user_id,customer_login_id,full_name,created_by_staff_id").eq("mobile", mobile).maybeSingle();
       if (profileError) return reply({ error: "इस मोबाइल नंबर पर एक से अधिक Customer रिकॉर्ड हैं या जाँच में समस्या है। Admin से संपर्क करें।" }, 409);
       if (!profile) return reply({ error: "इस मोबाइल नंबर से कोई Customer Account नहीं मिला।" }, 404);
+      if (!adminResult.data && profile.created_by_staff_id !== userData.user.id) {
+        return reply({ error: "Staff केवल अपने द्वारा बनाए गए Customer का Password Reset कर सकता है।" }, 403);
+      }
 
       let loginId = mobile;
       const { data: authRecord, error: authReadError } = await adminClient.auth.admin.getUserById(profile.user_id);
