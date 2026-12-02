@@ -1290,8 +1290,7 @@ async function loadStaffWallet(){
  if(wallet.error||ledger.error||requests.error||payoutAccount.error){
   el('staffWalletTransactions').textContent='Wallet load error: '+(wallet.error||ledger.error||requests.error||payoutAccount.error).message;return;
  }
- if(payoutAccount.error){el('staffBankMessage').textContent='Bank Account लोड नहीं हुआ: '+payoutAccount.error.message;}
- else if(payoutAccount.data){
+ if(payoutAccount.data){
   const p=payoutAccount.data;
   el('staffBankHolder').value=p.account_holder_name||'';
   el('staffBankName').value=p.bank_name||'';
@@ -1299,6 +1298,8 @@ async function loadStaffWallet(){
   el('staffBankIfsc').value=p.ifsc_code||'';
   el('staffBankBranch').value=p.branch_name||'';
   el('staffBankMessage').textContent='Saved Bank Account उपलब्ध है। जरूरत पड़ने पर विवरण अपडेट कर सकते हैं।';
+ }else{
+  el('staffBankMessage').textContent='अभी Bank Account सेव नहीं है। Withdrawal से पहले खाता सेव करें।';
  }
  const rows=ledger.data||[];
  const total=(type)=>rows.filter(x=>x.transaction_type===type&&x.direction==='credit').reduce((s,x)=>s+Number(x.amount||0),0);
