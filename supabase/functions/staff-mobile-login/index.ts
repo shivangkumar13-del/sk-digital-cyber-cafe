@@ -20,17 +20,23 @@ Deno.serve(async (req) => {
     if (!url || !anonKey || !serviceKey) return reply({ error: "Server configuration missing" }, 500);
 
     const body = await req.json();
-    const mobile = String(body?.mobile || "").replace(/\D/g, "");
+    const identifier = String(body?.identifier || body?.mobile || "").trim();
+    const mobile = identifier.replace(/\D/g, "");
     const password = body?.password;
-    if (!/^[6-9]\d{9}$/.test(mobile) || typeof password !== "string" || password.length < 1 || password.length > 72) {
-      return reply({ error: "मोबाइल नंबर या Password सही नहीं है।" }, 400);
+    const isMobile = /^[6-9]\d{9}$/.test(identifier);
+    const isStaffCode = /^[A-Za-z0-9_-]{4,32}$/.test(identifier);
+    if ((!isMobile && !isStaffCode) || typeof password !== "string" || password.length < 1 || password.length > 72) {
+      return reply({ error: "Staff ID / मोबाइल नंबर या Password सही नहीं है।" }, 400);
     }
 
     const adminClient = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data: profile, error: profileError } = await adminClient.from("staff_profiles")
-      .select("user_id,login_email,active,mobile").eq("mobile", mobile).maybeSingle();
+    const lookup = isMobile
+      ? await adminClient.from("staff_profiles").select("user_id,login_email,active,mobile,staff_code").eq("mobile", mobile).maybeSingle()
+      : await adminClient.from("staff_profiles").select("user_id,login_email,active,mobile,staff_code").ilike("staff_code", identifier).maybeSingle();
+    const profile = lookup.data;
+    const profileError = lookup.error;
     if (profileError || !profile || profile.active !== true || !profile.login_email) {
       return reply({ error: "मोबाइल नंबर या Password सही नहीं है।" }, 401);
     }
