@@ -608,6 +608,7 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
             const isWeddingScheme=/सामूहिक विवाह|सामूहिक शादी/u.test(s.title||'');
             const weddingPhoto='https://upcmo.up.nic.in/images/ADITYANATH_YOGI_CMUP.jpg';
             const isShramikScheme=/भवन एवं अन्य सन्निर्माण|UPBOCW|श्रम विभाग/u.test(s.title||'');
+            const fallbackSchemeLogo=/PM-KISAN|प्रधानमंत्री किसान/u.test(s.title||'')?'PM<br>KISAN':/किसान रजिस्ट्री|Farmer Registry/u.test(s.title||'')?'FARMER<br>ID':'UP<br>BOCW';
             const shramikCardPhoto='https://www.pmindia.gov.in/wp-content/uploads/2025/12/02.jpg';
             const benefitLines=String(s.benefits||'').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
             const schemeInfo={description:s.description||'',eligibility:s.eligibility||'',documents:s.documents||'',application_steps:s.application_steps||''};
@@ -627,7 +628,7 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
               return '<button type="button" class="sk-scheme-benefit" data-benefit-detail="'+benefitIndex+'">'+media+'<strong>'+escHtml(amount)+'</strong>'+escHtml(line)+'<span class="sk-benefit-tap-hint">पूरी जानकारी देखने के लिए दबाएँ →</span></button>';
             }).join('');
             return '<article class="sk-scheme-slide'+(i===0?' active':'')+'" data-scheme-slide="'+i+'">'+
-              '<div class="sk-scheme-title-row"><div class="sk-board-logo">'+(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>UP<br>BOCW</span>')+'</div>'+
+              '<div class="sk-scheme-title-row"><div class="sk-board-logo">'+(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>'+fallbackSchemeLogo+'</span>')+'</div>'+
               '<div class="sk-scheme-title-copy"><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.category||'श्रम विभाग, उत्तर प्रदेश सरकार')+'</p></div></div>'+
               '<div class="sk-scheme-lead-row"><p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+(isShramikScheme?'<img class="sk-scheme-side-photo sk-shramik-card-photo" src="'+shramikCardPhoto+'" alt="प्रधानमंत्री नरेंद्र मोदी" loading="lazy">':isWeddingScheme?'<img class="sk-scheme-side-photo" src="'+weddingPhoto+'" alt="उत्तर प्रदेश के मुख्यमंत्री योगी आदित्यनाथ" loading="lazy">':'')+'</div>'+
               (benefitCards?'<div class="sk-scheme-benefits">'+benefitCards+'</div>':'')+
