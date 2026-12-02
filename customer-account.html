@@ -331,7 +331,7 @@ function setupCustomerPages(){
  const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;pages[key]=p;main.append(p)});
  
  pages.home.classList.add('active');pages.home.append(summary);
- const walletPreview=document.createElement('section');walletPreview.className='card home-wallet-preview';walletPreview.innerHTML='<div class="dash-head"><div><h2>💰 आपका Wallet</h2><p class="note">Wallet की पूरी जानकारी एक अलग पेज पर देखें।</p></div><div class="home-wallet-balance" id="homeCashWalletBalance">₹0.00</div></div><div class="row home-wallet-actions"><span class="note">1 Coin = ₹1</span><button type="button" id="openFullWalletBtn">Wallet की पूरी Details →</button></div>';
+ const walletPreview=document.createElement('section');walletPreview.className='card home-wallet-preview';walletPreview.innerHTML='<div class="dash-head"><div><h2>💰 आपका Wallet</h2><p class="note">Balance, Recharge और Transaction एक ही पेज पर देखें।</p></div><div class="home-wallet-balance" id="homeCashWalletBalance">₹0.00</div></div><div class="row home-wallet-actions"><span class="note">1 Coin = ₹1</span><div class="row"><button type="button" id="openFullWalletBtn">Wallet Details →</button><button type="button" id="openWalletRechargeBtn" style="background:linear-gradient(120deg,#16834b,#22a565)">＋ Recharge</button></div></div>';
  pages.home.append(walletPreview);
  const quickApply=document.createElement('section');quickApply.className='card';quickApply.id='customerQuickApply';
  quickApply.innerHTML=`
@@ -344,7 +344,7 @@ function setupCustomerPages(){
    <a class="customer-quick-option farmer" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('PM किसान सम्मान निधि')}"><span class="quick-icon">🌾</span><strong>PM किसान</strong><small>किसान सम्मान निधि का आवेदन</small><b>आवेदन करें →</b></a>
   </div>`;
  // Quick Apply card is appended after profile, wallet, applications and chat.
- const navButtons={};defs.forEach(([key,label],i)=>{const b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.className='customer-nav'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));};navButtons[key]=b;side.append(b)});
+ const navButtons={};defs.forEach(([key,label],i)=>{const b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.className='customer-nav'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{if(key==='wallet'){window.location.href='customer-wallet.html';return;}Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));};navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
  const move=(card,key)=>{if(card)pages[key].append(card)};
  const homeApplicationCards=[],homeChatCards=[];
@@ -370,7 +370,7 @@ function setupCustomerPages(){
  const promo=document.createElement('section');promo.className='card';promo.innerHTML='<h2>⭐ Bonus Wallet</h2><p class="note">यह आपके Free / Promotional Coins का अलग सारांश है। ये रुपये नहीं हैं और इन्हें Main Wallet के Cash Balance में नहीं जोड़ा जाता।</p><div class="stats"><div class="stat"><span>Bonus Coins</span><b id="bonusWalletCoins">0</b></div></div><p class="note">Bonus Wallet का Credit / Debit विवरण Transaction History में देखें।</p>';
  pages.bonus.append(promo);
  const openWallet=()=>navButtons.wallet.click();
- const walletButton=el('openFullWalletBtn');if(walletButton)walletButton.addEventListener('click',openWallet);
+ const walletButton=el('openFullWalletBtn'),rechargeButton=el('openWalletRechargeBtn');if(walletButton)walletButton.addEventListener('click',()=>window.location.href='customer-wallet.html');if(rechargeButton)rechargeButton.addEventListener('click',()=>window.location.href='customer-wallet.html');
  const cashBalance=el('cashWalletBalance'),homeBalance=el('homeCashWalletBalance');
  if(cashBalance&&homeBalance){const syncWalletBalance=()=>{homeBalance.textContent=cashBalance.textContent||'₹0.00'};syncWalletBalance();new MutationObserver(syncWalletBalance).observe(cashBalance,{childList:true,subtree:true,characterData:true});}
  const services=document.createElement('section');services.className='card';services.innerHTML='<h2>🏛️ सरकारी योजनाएँ और सेवाएँ</h2><p class="note">हर सेवा का अलग पेज खोलें। वहाँ उपलब्ध आवेदन, शुल्क और दस्तावेज की जानकारी देखें।</p><div class="list"><a class="item" href="schemes.html">सरकारी योजनाएँ खोलें →</a><a class="item" href="services.html">सभी सेवाएँ खोलें →</a><a class="item" href="customer.html?from=customer-account&amp;service=%E0%A4%85%E0%A4%A8%E0%A5%8D%E0%A4%AF%20%E0%A4%B8%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE">नया आवेदन करें →</a></div>';
