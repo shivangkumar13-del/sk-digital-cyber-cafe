@@ -391,7 +391,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <input id="loginCustomerChatThreadId" type="hidden">
   <p id="customerIdRequestSelected" class="small" aria-live="polite"></p>
  </div>
- <div class="card" id="staffQuickCustomerCreate" style="border:2px solid #25c5e7;background:linear-gradient(145deg,#102b4a,#123b55)">
+ <div class="card" id="staffQuickCustomerCreate" style="border:2px solid #b9d7f5;background:linear-gradient(145deg,#ffffff,#f1f7ff)">
   <h3>⚡ तुरंत Customer Login ID बनाएँ</h3>
   <p class="small">नाम, मोबाइल और Password भरें। Customer की Login ID उसका मोबाइल नंबर रहेगा। अकाउंट बनने के बाद WhatsApp पर Login Details भेजें।</p>
   <input id="loginCustomerName" maxlength="100" placeholder="Customer का पूरा नाम">
@@ -593,7 +593,7 @@ function showTab(id,button){
  if(id==='notifications')loadUserNotifications();
  if(id==='staffChat')loadStaffChat();
  if(id==='customerSupportChat')loadStaffCustomerChats();
- if(id==='customers')loadCustomerIdRequests();
+ if(id==='customers'){loadCustomerIdRequests();loadCustomers();}
 }
 
 async function init(){
@@ -607,10 +607,6 @@ async function init(){
  currentUser=data.session.user;
  isAdmin=currentUser.id===ADMIN_ID;
  el('staffEmail').textContent=currentUser.email||'-';
-
- // Keep the account-creation form visible on the first dashboard screen.
- const quickCreate=el('staffQuickCustomerCreate');
- if(quickCreate)el('applications').prepend(quickCreate);
 
  const {data:profile,error:profileError}=await db
   .from('staff_profiles')
@@ -886,7 +882,7 @@ async function loadCustomerIdRequests(){
   if(row.created_customer_user_id){
    const p=profileMap.get(row.created_customer_user_id)||{};
    const status=document.createElement('div');status.style.cssText='margin-top:7px;font-weight:900;color:'+(p.account_status==='Active'?'#16834b':'#a66a00');
-   status.textContent='Customer ID: '+(p.customer_number||'बन गई')+' · '+(p.account_status==='Active'?'🟢 Active — पहली Login पूरी':'🟠 First Login Pending');
+   status.textContent='Customer ID: '+(p.customer_number||'बन गई')+' · '+(p.account_status==='Active'?'🟢 Admin Approved — Active':p.account_status==='Blocked'?'🔴 Blocked':'🟠 Admin Approval Pending');
    box.append(status);
   }else{
    const pick=document.createElement('button');pick.type='button';pick.textContent='इस Request से ID बनाएँ';pick.style.marginTop='8px';
@@ -916,12 +912,12 @@ async function createCustomerLogin(){
   if(error)throw error;
   if(!data?.success)throw new Error(data?.error||'Customer Account नहीं बना।');
   const result=el('customerLoginCreated');result.hidden=false;
-  result.textContent='Customer: '+data.full_name+'\nLogin ID: '+data.login_id+'\nPassword: '+password+'\nमोबाइल: '+mobile+(data.reused_existing_account?'\nमौजूदा Customer Account अपडेट किया गया।':'\nनया Customer Account बनाया गया।')+(data.referral_message?'\n'+data.referral_message:'');
-  const message='नमस्ते '+data.full_name+' जी, आपका SK Digital Cyber Cafe Customer Account बन गया है।\nLogin ID (मोबाइल नंबर): '+data.login_id+'\nPassword: '+password+'\nLogin: '+location.origin+'/customer-account.html\nकृपया Login के बाद अपना Password बदलें/सुरक्षित रखें।';
+  result.textContent='Customer: '+data.full_name+'\nLogin ID: '+data.login_id+'\nPassword: '+password+'\nमोबाइल: '+mobile+'\nस्थिति: Admin Approval Pending\nAdmin की मंजूरी के बाद ही Login चालू होगा।'+(data.referral_message?'\n'+data.referral_message:'');
+  const message='नमस्ते '+data.full_name+' जी, आपका SK Digital Cyber Cafe Customer ID अनुरोध Staff ने बना कर Admin को Approval के लिए भेज दिया है।\nLogin ID (मोबाइल नंबर): '+data.login_id+'\nPassword: '+password+'\nस्थिति: Admin Approval Pending\nAdmin की मंजूरी मिलने के बाद ही Login करें।\nLogin: '+location.origin+'/customer-account.html';
   const link=customerWhatsAppLink(mobile,message);
   const send=document.createElement('a');send.href=link;send.target='_blank';send.rel='noopener';send.textContent='WhatsApp पर Login Details भेजें';send.style.cssText='display:inline-block;margin-top:10px;padding:10px 14px;border-radius:9px;background:#16834b;color:#fff;font-weight:bold;text-decoration:none';
   result.append(document.createElement('br'),send);
-  setCustomerAccountMessage('customerLoginCreateMessage','Customer ID–Password बन गए। नीचे WhatsApp बटन दबाएँ और संदेश Send करें।');
+  setCustomerAccountMessage('customerLoginCreateMessage','Customer ID अनुरोध Admin Approval के लिए भेज दिया गया। मंजूरी के बाद ही Customer Login कर सकेगा। नीचे WhatsApp से विवरण भेज सकते हैं।');
   ['loginCustomerName','loginCustomerMobile','loginCustomerPassword'].forEach(id=>el(id).value='');
   el('loginCustomerChatThreadId').value='';el('customerIdRequestSelected').textContent='';
   await loadCustomerIdRequests();
