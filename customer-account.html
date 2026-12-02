@@ -169,6 +169,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="field"><label>आपने कितना भुगतान किया? (₹)</label><input id="coinPurchaseAmount" type="number" min="1" max="1000000" step="1" placeholder="जैसे 100" oninput="document.getElementById('coinPurchaseRequestedCoins').value=this.value"></div>
 <div class="field"><label>कितने Coins चाहिए? (₹1 = 1 Coin)</label><input id="coinPurchaseRequestedCoins" type="number" min="1" max="1000000" step="1" placeholder="भुगतान राशि के बराबर" readonly></div>
 <div class="field"><label>UPI UTR / Transaction ID</label><input id="coinPurchaseUtr" maxlength="100" placeholder="Payment के बाद मिला UTR / Ref No."></div>
+<div class="field"><label>Payment Transaction Slip / Screenshot (PDF, JPG, PNG • अधिकतम 5 MB)</label><input id="coinPurchaseSlip" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>
 <div class="field"><label>नोट (वैकल्पिक)</label><textarea id="coinPurchaseNote" maxlength="500" placeholder="यदि कोई जानकारी देनी हो"></textarea></div>
 <button id="coinPurchaseSubmitBtn" disabled onclick="submitCoinPurchaseRequest()">Payment Verification Request भेजें</button>
 <div id="coinPurchaseMessage" class="msg"></div>
@@ -437,15 +438,33 @@ async function loadCoinPurchasePaymentDetails(){
 async function submitCoinPurchaseRequest(){
  const amount=Number(el('coinPurchaseAmount').value),coins=Number(el('coinPurchaseRequestedCoins').value);
  const utr=el('coinPurchaseUtr').value.trim(),note=el('coinPurchaseNote').value.trim();
+ const slip=el('coinPurchaseSlip')?.files?.[0];
  if(!Number.isInteger(amount)||amount<1||amount>1000000||!Number.isInteger(coins)||coins!==amount||utr.length<6||utr.length>100){
-  message('coinPurchaseMessage','1 Coin = ₹1 के अनुसार सही पूरी भुगतान राशि, बराबर Coins और UTR/Transaction ID भरें।','error');return;
+  message('coinPurchaseMessage','1 Coin = ₹1 के अनुसार सही भुगतान राशि और UTR/Transaction ID भरें।','error');return;
  }
- if(!confirm('क्या आपने ₹'+amount.toFixed(2)+' का भुगतान किया है और UTR सही है?'))return;
- const {error}=await db.from('customer_coin_purchase_requests').insert({customer_user_id:currentUser.id,amount_inr:amount,requested_coins:coins,utr,customer_note:note||null});
- if(error){message('coinPurchaseMessage','Request जमा नहीं हुई: '+error.message,'error');return}
- ['coinPurchaseAmount','coinPurchaseRequestedCoins','coinPurchaseUtr','coinPurchaseNote'].forEach(id=>el(id).value='');
- message('coinPurchaseMessage','Request जमा हो गई। बैंक/UPI भुगतान Verify होने के बाद Admin Coins जारी करेगा।','ok');
- await loadCoinPurchaseRequests();
+ if(!slip||slip.size>5*1024*1024||!['application/pdf','image/jpeg','image/png'].includes(slip.type)){
+  message('coinPurchaseMessage','Payment Slip अनिवार्य है। केवल PDF/JPG/PNG और अधिकतम 5 MB।','error');return;
+ }
+ if(!confirm('क्या आपने ₹'+amount.toFixed(2)+' का भुगतान किया है और सही Slip/UTR अपलोड किया है?'))return;
+ const btn=el('coinPurchaseSubmitBtn');btn.disabled=true;
+ let path=null;
+ try{
+  const ext=slip.type==='application/pdf'?'pdf':(slip.type==='image/png'?'png':'jpg');
+  path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+  const upload=await db.storage.from('customer-coin-payment-slips').upload(path,slip,{contentType:slip.type,upsert:false});
+  if(upload.error)throw upload.error;
+  const {error}=await db.from('customer_coin_purchase_requests').insert({
+   customer_user_id:currentUser.id,amount_inr:amount,requested_coins:coins,utr,
+   customer_note:note||null,payment_slip_path:path
+  });
+  if(error)throw error;
+  ['coinPurchaseAmount','coinPurchaseRequestedCoins','coinPurchaseUtr','coinPurchaseNote','coinPurchaseSlip'].forEach(id=>{if(el(id))el(id).value=''});
+  message('coinPurchaseMessage','Request और Payment Slip जमा हो गई। Admin बैंक/UPI में भुगतान जाँचकर Approve करेगा, तभी Coins जुड़ेंगे।','ok');
+  await loadCoinPurchaseRequests();
+ }catch(error){
+  if(path)await db.storage.from('customer-coin-payment-slips').remove([path]);
+  message('coinPurchaseMessage','Request जमा नहीं हुई: '+(error.message||'त्रुटि'),'error');
+ }finally{btn.disabled=false;}
 }
 async function loadCoinPurchaseRequests(){
  const host=el('coinPurchaseHistory');host.innerHTML='';
