@@ -1287,7 +1287,7 @@ async function loadStaffWallet(){
   db.from('staff_wallet_withdrawals').select('amount,status,admin_note,transaction_reference,created_at,processed_at').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50),
   db.from('staff_payout_accounts').select('account_holder_name,bank_name,account_number,ifsc_code,branch_name').eq('staff_user_id',currentUser.id).maybeSingle()
  ]);
- if(wallet.error||ledger.error||requests.error||arguments.length===0 && false){
+ if(wallet.error||ledger.error||requests.error||payoutAccount.error){
   el('staffWalletTransactions').textContent='Wallet load error: '+(wallet.error||ledger.error||requests.error||payoutAccount.error).message;return;
  }
  if(payoutAccount.error){el('staffBankMessage').textContent='Bank Account लोड नहीं हुआ: '+payoutAccount.error.message;}
