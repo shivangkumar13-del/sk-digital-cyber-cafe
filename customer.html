@@ -130,6 +130,21 @@ input::placeholder,textarea::placeholder{color:#8194ad!important;}
 button,.btn,.top-services{color:#fff!important;}
 @media(prefers-color-scheme:dark){html,body,body.sk-customer-page{color-scheme:light!important;background:#f4f8ff!important;color:#294a78!important;}input,select,textarea{background:#fff!important;color:#203b60!important;}}
 </style>
+<style id="sk-clean-direct-application">
+.sk-coin-rate-banner,.brand,body>.main-shell>nav,.main-shell>nav,.main-shell>footer{display:none!important}
+.main-shell{width:min(850px,96%)!important;margin:14px auto!important;padding:clamp(12px,3vw,24px)!important;border:1px solid #cfe0f5!important;border-radius:18px!important;background:#fff!important;box-shadow:0 8px 28px #163b6612!important;animation:none!important}
+.portal-grid{display:block!important}.center-column{width:100%!important;max-width:100%!important}
+body.direct-application .hero,body.direct-application #servicePickerPanel,body.direct-application #schemeDetails,body.direct-application #trackingPanel,body.direct-application .side-column{display:none!important}
+#applicationPanel{display:block!important;margin:0 auto!important;max-width:760px!important}
+#applicationPanel h2{color:#174b87!important;font-size:clamp(21px,4vw,28px)!important}
+#applicationPanel label{color:#24466e!important}
+#applicationPanel input,#applicationPanel textarea{background:#fff!important;color:#203b60!important;border:1px solid #cbd9e9!important}
+#applicationPanel .upload-box{background:#f4f8ff!important;border:1px solid #d6e5f6!important}
+#applicationPanel .small{color:#526b89!important}
+#applicationPanel .btn-green{width:100%;min-height:48px;font-size:16px}
+#submissionResult{max-width:760px;margin:16px auto}
+#customerLoginGate{max-width:760px;margin:20px auto}
+</style>
 </head>
 <body class="sk-customer-page">
 <div class="sk-coin-rate-banner" style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
@@ -285,7 +300,7 @@ let selectedScheme = '';
 let latestTrackingToken = '';
 let customerPortalUser = null;
 function requireCustomerLogin(){const gate=$('customerLoginGate');if(gate){$('customerLoginGateText').textContent='आवेदन भरने और दस्तावेज़ जमा करने के लिए पहले Customer Account में Login करें। Secure Token से Tracking बिना Login जारी रहेगी।';gate.classList.remove('hidden');gate.scrollIntoView({behavior:'smooth',block:'center'});}return false;}
-async function initializeCustomerPortalAccess(){try{const {data,error}=await db.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){requireCustomerLogin();return;}const {data:profile,error:profileError}=await db.from('customer_profiles').select('user_id,account_status').eq('user_id',user.id).maybeSingle();if(profileError)throw profileError;if(!profile||profile.account_status!=='Active'){requireCustomerLogin();return;}customerPortalUser=user;$('customerLoginGate')?.classList.add('hidden');const requestedService=new URLSearchParams(window.location.search).get('service');if(requestedService){$('servicePickerPanel')?.classList.add('hidden');$('customerApplySide')?.classList.add('hidden');$('schemeDetails')?.classList.add('hidden');selectScheme(requestedService);await openApplicationForm();}else{$('servicePickerPanel')?.classList.remove('hidden');$('customerApplySide')?.classList.remove('hidden');}}catch(error){console.error('Customer portal access check failed:',error);requireCustomerLogin();}}
+async function initializeCustomerPortalAccess(){try{const {data,error}=await db.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){requireCustomerLogin();return;}const {data:profile,error:profileError}=await db.from('customer_profiles').select('user_id,account_status').eq('user_id',user.id).maybeSingle();if(profileError)throw profileError;if(!profile||profile.account_status!=='Active'){requireCustomerLogin();return;}customerPortalUser=user;$('customerLoginGate')?.classList.add('hidden');document.body.classList.add('direct-application');const requestedService=new URLSearchParams(window.location.search).get('service')||'अन्य सरकारी योजना';$('servicePickerPanel')?.classList.add('hidden');$('customerApplySide')?.classList.add('hidden');$('schemeDetails')?.classList.add('hidden');$('trackingPanel')?.classList.add('hidden');selectScheme(requestedService);await openApplicationForm();}catch(error){console.error('Customer portal access check failed:',error);requireCustomerLogin();}}
 
 const $ = id => document.getElementById(id);
 
@@ -440,30 +455,8 @@ async function openApplicationForm(){
   if(!customerPortalUser){requireCustomerLogin();return;}
   if(!selectedScheme){alert('पहले योजना या सेवा चुनें।');return;}
 
-  const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\s\u200B-\u200D\uFEFF]+/g,'').trim();
-  const aliases={
-    'farmerid':'फार्मरआईडी',
-    'pmकिसानसम्माननिधि':'pmकिसान'
-  };
-  const wanted=aliases[normalize(selectedScheme)]||normalize(selectedScheme);
-  const {data:services,error:serviceError}=await db.from('services').select('name,coin_fee,active').eq('active',true);
-  if(serviceError){alert('सेवा की Coin फीस जाँची नहीं जा सकी। कृपया दोबारा प्रयास करें।');return;}
-  const service=(services||[]).find(s=>normalize(s.name)===wanted);
-  const fee=Number(service?.coin_fee||0);
-  if(!service||!Number.isInteger(fee)||fee<1){
-    alert('इस सेवा की Coin फीस Admin ने अभी तय नहीं की है। आवेदन फिलहाल नहीं खुलेगा।');
-    return;
-  }
-  const {data:balance,error:balanceError}=await db.from('customer_coin_balances')
-    .select('purchased_coins,promotional_coins,wallet_coins')
-    .eq('customer_user_id',customerPortalUser.id).maybeSingle();
-  if(balanceError){alert('आपका Coin Balance जाँचा नहीं जा सका। कृपया दोबारा प्रयास करें।');return;}
-  const available=Number(balance?.purchased_coins||0);
-  if(available<fee){
-    alert('इस आवेदन के लिए '+fee+' Paid Coins चाहिए। आपके पास '+available+' Purchased Coins हैं। पहले Customer Dashboard में Coins खरीदें और Admin Approval लें।');
-    return;
-  }
-
+  const promoEnd=new Date(2026,11,15,23,59,59);
+  const freeOfferActive=new Date()<=promoEnd;
   $('appService').value=selectedScheme;
   let feeNote=$('applicationCoinFeeNotice');
   if(!feeNote){
@@ -471,7 +464,23 @@ async function openApplicationForm(){
     feeNote.style.cssText='padding:12px 14px;margin:10px 0;border:1px solid #b7d7f5;border-radius:12px;background:#eff7ff;color:#123d68;font-weight:800';
     $('applicationPanel').prepend(feeNote);
   }
-  feeNote.textContent='इस आवेदन की फीस: '+fee+' Paid Coins • आपका Purchased Coins Balance: '+available+' • सफल आवेदन जमा होने पर फीस अपने आप कटेगी।';
+  if(freeOfferActive){
+    feeNote.textContent='🎉 विशेष ऑफर: 15 दिसंबर 2026 तक आवेदन बिल्कुल मुफ्त। कोई Coin नहीं कटेगा।';
+  }else{
+    const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\s\u200B-\u200D\uFEFF]+/g,'').trim();
+    const aliases={'farmerid':'फार्मरआईडी','pmकिसानसम्माननिधि':'pmकिसान'};
+    const wanted=aliases[normalize(selectedScheme)]||normalize(selectedScheme);
+    const {data:services,error:serviceError}=await db.from('services').select('name,coin_fee,active').eq('active',true);
+    if(serviceError){alert('सेवा की Coin फीस जाँची नहीं जा सकी। कृपया दोबारा प्रयास करें।');return;}
+    const service=(services||[]).find(s=>normalize(s.name)===wanted);
+    const fee=Number(service?.coin_fee||0);
+    if(!service||!Number.isInteger(fee)||fee<1){alert('इस सेवा की Coin फीस Admin ने अभी तय नहीं की है। आवेदन फिलहाल नहीं खुलेगा।');return;}
+    const {data:balance,error:balanceError}=await db.from('customer_coin_balances').select('purchased_coins').eq('customer_user_id',customerPortalUser.id).maybeSingle();
+    if(balanceError){alert('आपका Coin Balance जाँचा नहीं जा सका। कृपया दोबारा प्रयास करें।');return;}
+    const available=Number(balance?.purchased_coins||0);
+    if(available<fee){alert('इस आवेदन के लिए '+fee+' Paid Coins चाहिए। आपके पास '+available+' Purchased Coins हैं। पहले Customer Dashboard में Coins खरीदें और Admin Approval लें।');return;}
+    feeNote.textContent='इस आवेदन की फीस: '+fee+' Paid Coins • सफल आवेदन जमा होने पर फीस अपने आप कटेगी।';
+  }
   showPanel('applicationPanel');
   await loadRequiredDocumentsForCustomer(selectedScheme);
   $('applicationPanel').scrollIntoView({behavior:'smooth',block:'start'});
@@ -724,7 +733,7 @@ async function submitDirectApplication() {
     pendingApplicationResult = result;
 
     showSubmissionResult(
-      'आवेदन सफलतापूर्वक जमा हो गया। '+Number(result.coins_deducted||0)+' Paid Coins कटे। दस्तावेज़ अपलोड हो रहे हैं...',
+      'आवेदन सफलतापूर्वक जमा हो गया। '+(result.free_offer?'🎉 फ्री ऑफर के तहत कोई Coin नहीं कटा।':Number(result.coins_deducted||0)+' Paid Coins कटे।')+' दस्तावेज़ अपलोड हो रहे हैं...',
       result.tracking_code || ''
     );
 
