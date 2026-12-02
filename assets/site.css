@@ -727,3 +727,32 @@ body:has(>.sk-topbar) .sk-hero{padding-top:14px!important;padding-bottom:18px!im
 
 /* Smooth animated menus and service/scheme card reveals */
 .sk-header .sk-links.open{animation:skMenuDrop .24s ease both;transform-origin:top right}.sk-header .sk-links.open a{opacity:0;animation:skMenuOption .3s ease forwards}.sk-header .sk-links.open a:nth-child(1){animation-delay:.03s}.sk-header .sk-links.open a:nth-child(2){animation-delay:.07s}.sk-header .sk-links.open a:nth-child(3){animation-delay:.11s}.sk-header .sk-links.open a:nth-child(4){animation-delay:.15s}.sk-header .sk-links.open a:nth-child(5){animation-delay:.19s}.sk-header .sk-links a{padding:10px 12px;border-radius:10px}.sk-header .sk-links a:hover{background:#edf5ff;color:#1746a2;transform:translateX(4px)}@keyframes skMenuDrop{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes skMenuOption{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.sk-animated-service-list>.sk-page-card,.sk-page-grid>.sk-page-card{animation:skCardReveal .45s ease both}.sk-animated-service-list>.sk-page-card:nth-child(2),.sk-page-grid>.sk-page-card:nth-child(2){animation-delay:.04s}.sk-animated-service-list>.sk-page-card:nth-child(3),.sk-page-grid>.sk-page-card:nth-child(3){animation-delay:.08s}.sk-animated-service-list>.sk-page-card:nth-child(4),.sk-page-grid>.sk-page-card:nth-child(4){animation-delay:.12s}.sk-animated-service-list>.sk-page-card:nth-child(5),.sk-page-grid>.sk-page-card:nth-child(5){animation-delay:.16s}.sk-animated-service-list>.sk-page-card:nth-child(6),.sk-page-grid>.sk-page-card:nth-child(6){animation-delay:.20s}.sk-animated-service-list>.sk-page-card:nth-child(7),.sk-page-grid>.sk-page-card:nth-child(7){animation-delay:.24s}.sk-animated-service-list>.sk-page-card:nth-child(8),.sk-page-grid>.sk-page-card:nth-child(8){animation-delay:.28s}.sk-animated-service-list>.sk-page-card:nth-child(9),.sk-page-grid>.sk-page-card:nth-child(9){animation-delay:.32s}@keyframes skCardReveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}.sk-public-scheme-image{display:block;width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:12px}.sk-public-scheme-tag{display:inline-flex;padding:6px 10px;border-radius:20px;background:#edf3ff;color:#1746a2;font-size:12px;font-weight:850;margin:5px 0}.sk-scheme-featured{border:1px solid #e7bd54!important;background:linear-gradient(145deg,#fff,#fff9e9)!important;box-shadow:0 12px 28px #9b701d1f!important}@media(prefers-reduced-motion:reduce){.sk-header .sk-links.open,.sk-header .sk-links.open a,.sk-animated-service-list>.sk-page-card,.sk-page-grid>.sk-page-card{animation:none!important;opacity:1}}
+
+
+/* SK Digital light-first palette: remove blue accents site-wide */
+:root{--sk-blue:#23834f;--sk-blue2:#39a96b;--sk-purple:#df8b35;--sk-green:#16834a;--sk-ink:#27352d;--sk-muted:#6b756e;--sk-bg:#fbfaf5;--sk-card:#fff;--sk-line:#e8e5d9;--sk-shadow:0 14px 38px rgba(68,85,56,.09)}
+.sk-topbar{background:#f6f2e8!important;color:#435044!important;border-bottom:1px solid #e8e0ce}
+.sk-header{background:rgba(255,255,255,.96)!important}
+.sk-logo{background:linear-gradient(145deg,#fff,#f6f0e4)!important;color:#a85b1d!important;border:2px solid #e7c18b;box-shadow:0 5px 14px #8a6a3420!important}
+.sk-links a:hover,.sk-page-card a,.sk-feature a,.sk-login-card span{color:#23834f!important}
+.sk-btn,.sk-form-card button,.sk-app-nav button.active{background:linear-gradient(135deg,#24844e,#43a96a)!important;border-color:#24844e!important;color:#fff!important;box-shadow:0 5px 13px #24844e20!important}
+.sk-btn.light{background:#f5f0e5!important;color:#76512b!important;border-color:#e9dcc5!important}
+.sk-app-header{background:linear-gradient(110deg,#fff8ed,#eaf6ec)!important;color:#334536!important;border-bottom:1px solid #e6e1d3}
+.sk-app-nav button.active{color:#fff!important}
+.sk-app-stat{background:linear-gradient(145deg,#fff,#f2f8f0)!important}
+.sk-app-stat strong,.sk-app-stat h2{color:#23834f!important}
+.sk-hero-panel,.sk-page-head{background:linear-gradient(120deg,#fff8ed,#fff 52%,#edf7ed)!important}
+.sk-eyebrow{color:#23834f!important;border-color:#e2eadc!important}
+.sk-gradient{background:linear-gradient(90deg,#23834f,#df8b35,#16834a)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.sk-hero-art{background:linear-gradient(145deg,#fff,#f3f7ed)!important}
+.sk-hero-art span{color:#23834f!important;text-shadow:5px 8px 0 #d9e8d4,0 15px 25px #315b3820!important}
+.sk-shortcut i,.sk-login-card .ico{background:#f2f6ec!important}
+.sk-footer{background:#f2efe5!important;color:#344238!important;border-top:1px solid #e6dfcf}
+.sk-footer a{color:#425347!important}.sk-footer p{color:#657064!important}
+#skChatWidget .sk-chat-action{background:#25834e!important}
+#skChatWidget .sk-chat-code{border-color:#25834e!important;background:#f0f7ed!important;color:#365c40!important}
+.sk-demo-instruction{border-color:#dce8d6!important;background:linear-gradient(110deg,#f4f8ed,#fff 52%,#fff4e7)!important;box-shadow:0 8px 24px #567c4412!important}
+.sk-demo-instruction-copy{color:#344638!important}.sk-demo-instruction-copy strong{color:#25834e!important}
+.sk-header-tagline{background:linear-gradient(125deg,#267e4c,#4ba66b 48%,#d78b3a)!important;border-color:#e9d4a9!important;box-shadow:0 5px 0 #8a693d,0 10px 18px #6d57302a,inset 0 2px 2px #ffffff80!important}
+.sk-header-tagline:after{background:radial-gradient(circle at 12% 15%,#ffffff40,transparent 28%),radial-gradient(circle at 88% 90%,#fff0c433,transparent 32%)!important}
+.sk-demo-login{background:linear-gradient(120deg,#25834e,#d88a35)!important}
