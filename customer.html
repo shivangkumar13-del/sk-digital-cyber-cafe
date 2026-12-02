@@ -86,7 +86,28 @@ button,.btn{background:linear-gradient(135deg,#4b9bf5,#7569ed 58%,#38bfd0)!impor
 
 </style>
 <link rel="stylesheet" href="assets/site.css?v=20261130-panels1">
-<link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"></head>
+<link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"><style id="customer-clean-application-page">
+body:has(#applicationPanel:not(.hidden)) .sk-coin-rate-banner,
+body:has(#applicationPanel:not(.hidden)) .main-shell>.brand,
+body:has(#applicationPanel:not(.hidden)) .main-shell>nav,
+body:has(#applicationPanel:not(.hidden)) .main-shell>.hero,
+body:has(#applicationPanel:not(.hidden)) #customerApplySide,
+body:has(#applicationPanel:not(.hidden)) #servicePickerPanel,
+body:has(#applicationPanel:not(.hidden)) #schemeDetails,
+body:has(#applicationPanel:not(.hidden)) #trackingPanel,
+body:has(#applicationPanel:not(.hidden)) .main-shell>footer{display:none!important}
+body:has(#applicationPanel:not(.hidden)){background:#f4f8ff!important}
+body:has(#applicationPanel:not(.hidden)) .main-shell{width:min(760px,96%)!important;margin:14px auto!important;padding:12px!important;border:0!important;border-radius:18px!important;box-shadow:none!important;background:transparent!important;animation:none!important}
+body:has(#applicationPanel:not(.hidden)) .portal-grid{display:block!important;margin:0!important}
+body:has(#applicationPanel:not(.hidden)) .center-column{width:100%!important}
+body:has(#applicationPanel:not(.hidden)) #applicationPanel{display:block!important;margin:0!important;padding:clamp(16px,4vw,28px)!important;border:1px solid #dbe6f5!important;border-radius:18px!important;background:#fff!important;box-shadow:0 8px 28px #294a7815!important}
+body:has(#applicationPanel:not(.hidden)) #applicationPanel h2{margin-top:0;color:#214f83!important}
+body:has(#applicationPanel:not(.hidden)) #applicationPanel label{color:#294a78!important}
+body:has(#applicationPanel:not(.hidden)) #applicationPanel input,body:has(#applicationPanel:not(.hidden)) #applicationPanel textarea{background:#fff!important;color:#294a78!important;border:1px solid #cfddf0!important}
+body:has(#applicationPanel:not(.hidden)) #applicationPanel .upload-box{border:1px dashed #9db9dd!important;background:#f8fbff!important}
+body:has(#applicationPanel:not(.hidden)) #applicationPanel .small{color:#687f9e!important}
+</style>
+</head>
 <body class="sk-customer-page">
 <div class="sk-coin-rate-banner" style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
 <span aria-hidden="true" style="position:absolute;inset:0;z-index:-1;opacity:.2;background-image:radial-gradient(circle at 20px 20px,#ffd76a 0 10px,transparent 11px),radial-gradient(circle at 20px 20px,transparent 11px,#ffe6a0 12px 13px,transparent 14px),radial-gradient(circle at 80px 48px,#ffd76a 0 8px,transparent 9px),radial-gradient(circle at 80px 48px,transparent 9px,#ffe6a0 10px 11px,transparent 12px);background-size:100px 70px"></span>
@@ -241,7 +262,7 @@ let selectedScheme = '';
 let latestTrackingToken = '';
 let customerPortalUser = null;
 function requireCustomerLogin(){const gate=$('customerLoginGate');if(gate){$('customerLoginGateText').textContent='आवेदन भरने और दस्तावेज़ जमा करने के लिए पहले Customer Account में Login करें। Secure Token से Tracking बिना Login जारी रहेगी।';gate.classList.remove('hidden');gate.scrollIntoView({behavior:'smooth',block:'center'});}return false;}
-async function initializeCustomerPortalAccess(){try{const {data,error}=await db.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){requireCustomerLogin();return;}const {data:profile,error:profileError}=await db.from('customer_profiles').select('user_id,account_status').eq('user_id',user.id).maybeSingle();if(profileError)throw profileError;if(!profile||profile.account_status!=='Active'){requireCustomerLogin();return;}customerPortalUser=user;$('customerLoginGate')?.classList.add('hidden');$('servicePickerPanel')?.classList.remove('hidden');$('customerApplySide')?.classList.remove('hidden');const requestedService=new URLSearchParams(window.location.search).get('service');if(requestedService){selectScheme(requestedService);await openApplicationForm();}}catch(error){console.error('Customer portal access check failed:',error);requireCustomerLogin();}}
+async function initializeCustomerPortalAccess(){try{const {data,error}=await db.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){requireCustomerLogin();return;}const {data:profile,error:profileError}=await db.from('customer_profiles').select('user_id,account_status').eq('user_id',user.id).maybeSingle();if(profileError)throw profileError;if(!profile||profile.account_status!=='Active'){requireCustomerLogin();return;}customerPortalUser=user;$('customerLoginGate')?.classList.add('hidden');const requestedService=new URLSearchParams(window.location.search).get('service');if(requestedService){$('servicePickerPanel')?.classList.add('hidden');$('customerApplySide')?.classList.add('hidden');$('schemeDetails')?.classList.add('hidden');selectScheme(requestedService);await openApplicationForm();}else{$('servicePickerPanel')?.classList.remove('hidden');$('customerApplySide')?.classList.remove('hidden');}}catch(error){console.error('Customer portal access check failed:',error);requireCustomerLogin();}}
 
 const $ = id => document.getElementById(id);
 
