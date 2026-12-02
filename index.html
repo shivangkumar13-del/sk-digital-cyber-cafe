@@ -741,8 +741,9 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
             const benefitLines=String(s.benefits||'').replace(/\\\\n/g,'\n').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
             const benefitCards=benefitLines.slice(0,3).map((line,benefitIndex)=>{
               const amount=(line.match(/₹[0-9,]+/u)||[])[0]||'योजना लाभ';
+              const benefitCopy=amount==='योजना लाभ'?line:line.replace(amount,'').replace(/^[\s:–—-]+|[\s:–—-]+$/g,'').trim();
               const benefitIcon=/पुत्री|बेटी/u.test(line)?'👧':/पुत्र|बेटा|बालक/u.test(line)?'👦':/शादी|विवाह/u.test(line)?'💍':/किस्त|बैंक खाते/u.test(line)?'🏦':/किसान|भूमि|खेत/u.test(line)?'🌾':/पहचान|डिजिटल रिकॉर्ड|रजिस्ट्री/u.test(line)?'🪪':'🎁';
-              return '<button type="button" class="sk-scheme-benefit" data-scheme-index="'+originalIndex+'" data-benefit-detail="'+benefitIndex+'"><span class="sk-benefit-icon" aria-hidden="true">'+benefitIcon+'</span><strong>'+escHtml(amount)+'</strong><span class="sk-benefit-copy">'+escHtml(line)+'</span><span class="sk-benefit-tap-hint">पूरी जानकारी देखने के लिए दबाएँ →</span></button>';
+              return '<button type="button" class="sk-scheme-benefit" data-scheme-index="'+originalIndex+'" data-benefit-detail="'+benefitIndex+'"><span class="sk-benefit-icon" aria-hidden="true">'+benefitIcon+'</span><strong>'+escHtml(amount)+'</strong><span class="sk-benefit-copy">'+escHtml(benefitCopy)+'</span><span class="sk-benefit-tap-hint">पूरी जानकारी देखने के लिए दबाएँ →</span></button>';
             }).join('');
             const theme=isShramikScheme?'labour':isWeddingScheme?'wedding':(isPMKisan||isFarmerRegistry)?'farmer':'';
             const photo=isShramikScheme?'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1500&q=85':isWeddingScheme?'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1500&q=85':(isPMKisan||isFarmerRegistry)?'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1500&q=85':'';
