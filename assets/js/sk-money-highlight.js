@@ -2,7 +2,7 @@
 'use strict';
 if(window.__skMoneyHighlightLoaded)return;window.__skMoneyHighlightLoaded=true;
 const style=document.createElement('style');style.textContent='.sk-money-highlight{color:#c62828!important;font-weight:1000!important;}';document.head.appendChild(style);
-const money=/(?:₹\\s*|Rs\\.?\\s*|INR\\s*)(?:\\d[\\d,]*(?:\\.\\d+)?)/gi;
+const money=/(?:₹\s*|Rs\.?\s*|INR\s*)(?:\d[\d,]*(?:\.\d+)?)/gi;
 function formatTextNode(node){
  if(!node||node.nodeType!==Node.TEXT_NODE||!node.nodeValue)return;
  money.lastIndex=0;if(!money.test(node.nodeValue))return;money.lastIndex=0;
