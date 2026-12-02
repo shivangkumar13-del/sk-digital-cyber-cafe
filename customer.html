@@ -701,7 +701,7 @@ async function submitDirectApplication() {
     pendingApplicationResult = result;
 
     showSubmissionResult(
-      'आवेदन सफलतापूर्वक जमा हो गया। दस्तावेज़ अपलोड हो रहे हैं...',
+      'आवेदन सफलतापूर्वक जमा हो गया। '+Number(result.coins_deducted||0)+' Paid Coins कटे। दस्तावेज़ अपलोड हो रहे हैं...',
       result.tracking_code || ''
     );
 
