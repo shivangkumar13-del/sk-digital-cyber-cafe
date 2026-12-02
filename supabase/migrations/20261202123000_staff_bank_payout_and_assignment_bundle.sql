@@ -4,7 +4,7 @@ create table if not exists public.staff_payout_accounts (
   staff_user_id uuid primary key references public.staff_profiles(user_id) on delete cascade,
   account_holder_name text not null check (length(trim(account_holder_name)) between 2 and 100),
   bank_name text not null check (length(trim(bank_name)) between 2 and 120),
-  account_number text not null check (length(regexp_replace(account_number, '\\s', '', 'g')) between 6 and 24),
+  account_number text not null check (account_number ~ '^[0-9]{6,24}$'),
   ifsc_code text not null check (ifsc_code ~* '^[A-Z]{4}0[A-Z0-9]{6}$'),
   branch_name text not null default '' check (length(branch_name) <= 120),
   created_at timestamptz not null default now(),
