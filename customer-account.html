@@ -91,6 +91,17 @@ body{background:#eaf1fb!important;color:#172b4d}
  #dashboard .customer-page[data-page="home"]>section.card:not(#customerQuickApply){padding:10px!important;margin:7px 0!important}
 }
 </style>
+
+<style id="old-applications-shortcut-style">
+.old-applications-shortcut{margin:8px 0!important;padding:12px!important;border:1px solid #c7d9ec!important;background:linear-gradient(120deg,#fff,#f1f7ff)!important}
+.old-applications-shortcut h2{font-size:17px;margin:0 0 4px}
+.old-applications-shortcut .note{margin:0;font-size:12px}
+.old-applications-shortcut button{white-space:nowrap;padding:10px 12px;font-size:12px}
+.old-application-item{margin:9px 0;padding:12px;border:1px solid #d8e4f0;border-radius:12px}
+.old-application-details{margin-top:10px;padding:10px;border-radius:9px;background:#f5f9ff}
+.old-application-details p{margin:5px 0}
+@media(max-width:520px){.old-applications-shortcut .dash-head{align-items:center;gap:8px}.old-applications-shortcut button{max-width:130px;white-space:normal;font-size:11px}.old-application-item .row{flex-wrap:wrap}.old-application-item .row button{font-size:11px;padding:8px}}
+</style>
 </head>
 <body><div class="sk-coin-rate-banner" style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
 <span aria-hidden="true" style="position:absolute;inset:0;z-index:-1;opacity:.2;background-image:radial-gradient(circle at 20px 20px,#ffd76a 0 10px,transparent 11px),radial-gradient(circle at 20px 20px,transparent 11px,#ffe6a0 12px 13px,transparent 14px),radial-gradient(circle at 80px 48px,#ffd76a 0 8px,transparent 9px),radial-gradient(circle at 80px 48px,transparent 9px,#ffe6a0 10px 11px,transparent 12px);background-size:100px 70px"></span>
@@ -330,7 +341,10 @@ function setupCustomerPages(){
  });
  // Dashboard order: Profile → Wallet shortcut → Schemes → Applications → Chat.
  pages.home.append(quickApply);
- homeApplicationCards.forEach(card=>pages.home.append(card));
+ homeApplicationCards.forEach(card=>pages.applications.append(card));
+ const oldAppsShortcut=document.createElement('section');oldAppsShortcut.className='card old-applications-shortcut';oldAppsShortcut.innerHTML='<div class="dash-head"><div><h2>📁 पुराने आवेदन</h2><p class="note">बिना Tracking Code डाले अपने अकाउंट से जुड़े पुराने आवेदन, उनकी जानकारी और Status देखें।</p></div><button type="button" id="openOldApplicationsBtn">पुराने आवेदन देखें →</button></div>';
+ pages.home.append(oldAppsShortcut);
+ const oldAppsButton=el('openOldApplicationsBtn');if(oldAppsButton)oldAppsButton.addEventListener('click',()=>navButtons.applications.click());
  homeChatCards.forEach(card=>pages.home.append(card));
  const promo=document.createElement('section');promo.className='card';promo.innerHTML='<h2>⭐ Bonus Wallet</h2><p class="note">यह आपके Free / Promotional Coins का अलग सारांश है। ये रुपये नहीं हैं और इन्हें Main Wallet के Cash Balance में नहीं जोड़ा जाता।</p><div class="stats"><div class="stat"><span>Bonus Coins</span><b id="bonusWalletCoins">0</b></div></div><p class="note">Bonus Wallet का Credit / Debit विवरण Transaction History में देखें।</p>';
  pages.bonus.append(promo);
@@ -498,12 +512,24 @@ function printApplicationCopy(app){
 }
 
 async function loadApplications(){
- const {data,error}=await db.from('applications').select('application_number,applicant_name,mobile,address,service,status,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
+ const {data,error}=await db.from('applications').select('application_number,applicant_name,mobile,address,service,status,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
  const box=el('applicationList');if(error){box.textContent='आवेदन लोड नहीं हो सके।';return}
  el('appCount').textContent=(data||[]).length;
  box.innerHTML='';
- if(!data?.length){box.textContent='अभी कोई Account-linked Application नहीं है।';return}
- data.forEach(a=>{const d=document.createElement('div');d.className='item';const b=document.createElement('b');b.textContent=a.service;const s=document.createElement('small');s.textContent='आवेदन: '+a.application_number+' • '+a.status+' • '+new Date(a.created_at).toLocaleDateString('hi-IN');const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';const copy=document.createElement('button');copy.className='secondary';copy.textContent='Application Copy';copy.onclick=()=>printApplicationCopy(a);const repeat=document.createElement('button');repeat.textContent='फिर से Apply करें';repeat.onclick=()=>{window.location.href='customer.html?service='+encodeURIComponent(a.service)};actions.append(copy,repeat);d.append(b,document.createElement('br'),s,actions);box.append(d)})
+ if(!data?.length){box.textContent='इस Customer Account से अभी कोई पुराना आवेदन जुड़ा नहीं है। Tracking Code की जरूरत केवल उन पुराने आवेदनों को सुरक्षित रूप से जोड़ने में पड़ सकती है जो इस Account से लिंक नहीं हैं।';return}
+ data.forEach((a,index)=>{
+  const d=document.createElement('div');d.className='item old-application-item';
+  const b=document.createElement('b');b.textContent=a.service||'आवेदन';
+  const s=document.createElement('small');s.textContent='आवेदन संख्या: '+(a.application_number||'—')+' • स्थिति: '+(a.status||'जाँच में')+' • '+(a.created_at?new Date(a.created_at).toLocaleDateString('hi-IN'):'');
+  const detail=document.createElement('div');detail.className='old-application-details';detail.hidden=true;
+  const fields=[['आवेदक का नाम',a.applicant_name],['मोबाइल नंबर',a.mobile],['पता',a.address],['योजना / सेवा',a.service],['वर्तमान स्थिति',a.status],['आवेदन की तारीख',a.created_at?new Date(a.created_at).toLocaleString('hi-IN'):'—'],['आवेदन संख्या',a.application_number]];
+  fields.forEach(([label,value])=>{if(value){const line=document.createElement('p');line.className='note';const strong=document.createElement('b');strong.textContent=label+': ';line.append(strong,document.createTextNode(String(value)));detail.append(line)}});
+  const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';
+  const toggle=document.createElement('button');toggle.className='secondary';toggle.textContent='पूरी Details देखें';toggle.setAttribute('aria-expanded','false');toggle.onclick=()=>{detail.hidden=!detail.hidden;toggle.textContent=detail.hidden?'पूरी Details देखें':'Details बंद करें';toggle.setAttribute('aria-expanded',String(!detail.hidden))};
+  const copy=document.createElement('button');copy.className='secondary';copy.textContent='Application Copy';copy.onclick=()=>printApplicationCopy(a);
+  const repeat=document.createElement('button');repeat.textContent='फिर से Apply करें';repeat.onclick=()=>{window.location.href='customer.html?service='+encodeURIComponent(a.service||'')};
+  actions.append(toggle,copy,repeat);d.append(b,document.createElement('br'),s,actions,detail);box.append(d);
+ })
 }
 async function loadFamily(){
  const {data,error}=await db.from('customer_family_profiles').select('id,full_name,relationship,date_of_birth').eq('customer_user_id',currentUser.id).order('created_at');
