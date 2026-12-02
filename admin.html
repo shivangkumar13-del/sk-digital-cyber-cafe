@@ -583,7 +583,7 @@ th {
 <div class="card"><h3>💳 Purchased Coin Payment Verification</h3>
 <p class="small">हर UTR को अपने बैंक/UPI रिकॉर्ड में मिलाएँ। केवल Screenshot या Customer के दावे पर Approve न करें। Approved Coins केवल सफल verification पर Ledger में जुड़ेंगे।</p>
 <button class="light" onclick="loadCoinPurchaseRequests()">↻ Refresh Purchase Requests</button>
-<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Paid Amount</th><th>Requested Coins</th><th>UTR / Ref</th><th>Note</th><th>Status / Action</th></tr></thead><tbody id="coinPurchaseAdminRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Paid Amount</th><th>Requested Coins</th><th>UTR / Ref</th><th>Payment Slip</th><th>Note</th><th>Status / Action</th></tr></thead><tbody id="coinPurchaseAdminRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
 </div>
 <div class="card"><h3>Customer Referral History</h3><div class="table-wrap"><table><thead><tr><th>Referrer</th><th>New Customer</th><th>Source</th><th>Status</th><th>Reward Coins</th><th>Date</th></tr></thead><tbody id="referralAdminRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div></div>
 <div class="card"><h3>💸 Referral Payout Requests (Minimum 1,000 Coins)</h3><p class="small">Bank/UPI भुगतान भेजने के बाद ही Paid करें और Transaction Reference दर्ज करें।</p><button class="light" onclick="loadReferralAdmin()">↻ Refresh Payouts</button><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Coins</th><th>Amount</th><th>Payout Details</th><th>Status</th><th>Requested</th><th>Admin Note / Transaction Ref</th><th>Action</th></tr></thead><tbody id="referralPayoutAdminRows"><tr><td colspan="8">Loading...</td></tr></tbody></table></div></div>
@@ -1993,13 +1993,13 @@ async function addService() {
 async function updateService(id) {
   const nameInput=document.getElementById('serviceEditName-'+id);
   const chargeInput=document.getElementById('serviceEditCharge-'+id);
-  const descriptionInput=document.getElementById('serviceEditDescription-'+id);
+  const descriptionInput=document.getElementById('serviceEditDescription-'+id);\n  const coinFeeInput=document.getElementById('serviceEditCoinFee-'+id);
   const activeInput=document.getElementById('serviceEditActive-'+id);
   const name=nameInput?.value.trim()||'';
   const charge=Number(chargeInput?.value);
-  const description=descriptionInput?.value.trim()||'';
+  const description=descriptionInput?.value.trim()||'';\n  const coinFee=Number(coinFeeInput?.value);
   if(!name||name.length>120){alert('योजना / सेवा का सही नाम भरें।');return;}
-  if(!Number.isFinite(charge)||charge<0||charge>1000000){alert('सही Service Charge भरें।');return;}
+  if(!Number.isFinite(charge)||charge<0||charge>1000000){alert('सही Service Charge भरें।');return;}\n  if(!Number.isInteger(coinFee)||coinFee<1||coinFee>1000000){alert('कम से कम 1 Coin की Application Fee सेट करें।');return;}
   const {error}=await db.from('services').update({
     name,
     charge,
@@ -2007,7 +2007,7 @@ async function updateService(id) {
     active:!!activeInput?.checked
   }).eq('id',id);
   if(error){msg('Service update नहीं हुई: '+error.message);return;}
-  msg('योजना का नाम, फीस, विवरण और Status अपडेट हो गए।');
+  msg('योजना का नाम, रुपये की जानकारी, Coin Application Fee, विवरण और Status अपडेट हो गए।');
   await loadServices();
 }
 
@@ -2552,7 +2552,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function loadCoinPurchaseRequests(){
  const host=document.getElementById('coinPurchaseAdminRows');
- const {data,error}=await db.from('customer_coin_purchase_requests').select('id,customer_user_id,amount_inr,requested_coins,utr,customer_note,status,created_at,customer_profiles!customer_coin_purchase_requests_customer_user_id_fkey(full_name,customer_number,mobile)').order('created_at',{ascending:false}).limit(150);
+ const {data,error}=await db.from('customer_coin_purchase_requests').select('id,customer_user_id,amount_inr,requested_coins,utr,customer_note,payment_slip_path,status,created_at,customer_profiles!customer_coin_purchase_requests_customer_user_id_fkey(full_name,customer_number,mobile)').order('created_at',{ascending:false}).limit(150);
  if(error){host.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';return}
  if(!data?.length){host.innerHTML='<tr><td colspan="6">कोई Coin Purchase Request नहीं है।</td></tr>';return}
  host.innerHTML=data.map(r=>{
@@ -2560,10 +2560,10 @@ async function loadCoinPurchaseRequests(){
   const actions=r.status==='pending'
    ? '<button class="green" onclick="approveCoinPurchase(\''+r.id+'\','+Number(r.amount_inr)+','+Number(r.requested_coins)+')">Verify & Approve</button> <button class="secondary" onclick="rejectCoinPurchase(\''+r.id+'\')">Reject</button>'
    : safe(r.status)+(r.approved_coins?' • '+Number(r.approved_coins)+' Coins':'');
-  return '<tr><td>'+safe(customerName)+'<br><small>'+safe(r.customer_profiles?.mobile||'')+'</small></td><td>₹'+Number(r.amount_inr).toFixed(2)+'</td><td>'+Number(r.requested_coins)+'</td><td>'+safe(r.utr)+'</td><td>'+safe(r.customer_note||'—')+'</td><td>'+actions+'</td></tr>';
+  return '<tr><td>'+safe(customerName)+'<br><small>'+safe(r.customer_profiles?.mobile||'')+'</small></td><td>₹'+Number(r.amount_inr).toFixed(2)+'</td><td>'+Number(r.requested_coins)+'</td><td>'+safe(r.utr)+'</td><td>'+slipCell+'</td><td>'+safe(r.customer_note||'—')+'</td><td>'+actions+'</td></tr>';
  }).join('');
 }
-async function approveCoinPurchase(id,amount,requestedCoins){
+async function openCoinPaymentSlip(path){\n const {data,error}=await db.storage.from('customer-coin-payment-slips').createSignedUrl(path,180);\n if(error||!data?.signedUrl){alert('Slip नहीं खुली: '+(error?.message||'Signed URL नहीं बना'));return;}\n window.open(data.signedUrl,'_blank','noopener');\n}\nasync function approveCoinPurchase(id,amount,requestedCoins){
  const verifiedAmount=Number(prompt('Bank/UPI statement में मिला exact amount (₹) दर्ज करें:',amount));
  if(!Number.isFinite(verifiedAmount)||verifiedAmount<=0){alert('सही verified amount दर्ज नहीं किया।');return}
  const approvedCoins=Number(prompt('1 Coin = ₹1। Verified पूरे रुपये के बराबर Coins जारी करें:',verifiedAmount));
