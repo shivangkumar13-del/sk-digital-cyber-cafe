@@ -307,6 +307,10 @@ async function afterLogin(){
  if(error)throw new Error('Customer Profile की जाँच नहीं हो सकी: '+error.message);
  if(!data){await db.auth.signOut();currentUser=null;throw new Error('यह Login Customer Account से जुड़ा नहीं है। कृपया Staff से सही Customer ID और Password लें।');}
  profile=data;
+ if(profile.account_status!=='Active'){
+  await db.auth.signOut();currentUser=null;
+  throw new Error(profile.account_status==='Blocked'?'आपकी Customer ID बंद है। Admin से संपर्क करें।':'आपकी Customer ID Admin Approval के इंतज़ार में है। मंजूरी मिलने के बाद Login करें।');
+ }
  const {error:firstLoginError}=await db.rpc('complete_customer_first_login');
  if(firstLoginError)throw new Error('पहली Login की सुरक्षा जाँच पूरी नहीं हुई: '+firstLoginError.message);
  el('authArea').classList.add('hidden');el('dashboard').classList.remove('hidden');setupCustomerPages();
