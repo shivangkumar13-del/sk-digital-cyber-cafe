@@ -711,6 +711,30 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
           schemeHost.querySelector('#skSchemePrev')?.addEventListener('click',()=>{showSlide(activeIndex-1);restart();});
           schemeHost.querySelector('#skSchemeNext')?.addEventListener('click',()=>{showSlide(activeIndex+1);restart();});
           dots.forEach((el,i)=>el.addEventListener('click',()=>{showSlide(i);restart();}));
+
+          // Swipe anywhere on the visible scheme card: left = next, right = previous.
+          const swipeSurface=schemeHost.querySelector('.sk-scheme-slider')||schemeHost;
+          let swipeStart=null,swipeMoved=false;
+          swipeSurface.style.touchAction='pan-y';
+          swipeSurface.addEventListener('pointerdown',e=>{
+            if(e.pointerType==='mouse' || e.target.closest('#skBenefitDetailModal'))return;
+            swipeStart={x:e.clientX,y:e.clientY};swipeMoved=false;
+          },{passive:true});
+          swipeSurface.addEventListener('pointerup',e=>{
+            if(!swipeStart)return;
+            const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
+            if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.25){
+              swipeMoved=true;
+              showSlide(activeIndex+(dx<0?1:-1));
+              restart();
+              // Prevent the post-swipe tap from opening a benefit or detail page.
+              const blockClick=ev=>{ev.preventDefault();ev.stopPropagation();};
+              swipeSurface.addEventListener('click',blockClick,true);
+              setTimeout(()=>swipeSurface.removeEventListener('click',blockClick,true),0);
+            }
+            swipeStart=null;
+          },{passive:true});
+          swipeSurface.addEventListener('pointercancel',()=>{swipeStart=null;},{passive:true});
           restart();
         }
       }
