@@ -749,14 +749,14 @@ th {
  <div class="sk-page-intro"><div><span class="sk-eyebrow">STAFF PAYOUT & COMMISSION</span><h2>💰 Staff Wallet Management</h2><p class="small">Staff Salary, Bonus, Commission, Wallet Adjustments और Withdrawal Requests।</p></div><button class="light" onclick="loadStaffWalletAdmin()">↻ Refresh</button></div>
  <div class="card">
   <h3>Staff Wallet Balance & Commission Rate</h3>
-  <div class="table-wrap"><table><thead><tr><th>Staff</th><th>Balance</th><th>Commission Rate</th><th>Update</th></tr></thead><tbody id="staffWalletAdminRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th>Staff</th><th>Balance</th><th>कुल Commission</th><th>Commission Rate</th><th>Update</th></tr></thead><tbody id="staffWalletAdminRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
  </div>
  <div class="card">
   <h3>Admin Credit / Debit / Salary / Bonus</h3>
   <p class="small" style="color:#b00020;font-weight:800">Staff Wallet: 1 Coin = ₹1 — Admin यहाँ Balance में रुपये/Coins जोड़ सकता है।</p>
   <label>Staff चुनें</label><select id="staffWalletTarget"><option value="">Staff चुनें</option></select>
   <label>रकम ₹ (1₹ = 1 Coin भेजने की क्षमता)</label><input id="staffWalletAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Amount">
-  <label>Action</label><select id="staffWalletDirection"><option value="credit">Credit — Staff Coins / Salary / Bonus</option><option value="debit">Debit — Correction</option></select>
+  <label>Action</label><select id="staffWalletDirection"><option value="credit">Credit — Wallet / Salary / Bonus</option><option value="commission">Commission — Commission + Main Wallet</option><option value="debit">Debit — Admin Only Return / Correction</option></select>
   <label>कारण</label><input id="staffWalletDescription" maxlength="200" placeholder="जैसे Monthly Salary / Incentive / Advance">
   <button class="green" onclick="adminAdjustStaffWallet()">Wallet Update करें</button><p id="staffWalletAdminMessage" class="small"></p>
  </div>
@@ -2179,9 +2179,9 @@ async function loadStaffWalletAdmin(){
  ]);
  if(wallets.error||ledger.error||withdrawals.error){msg('Staff Wallet Error: '+(wallets.error||ledger.error||withdrawals.error).message);return;}
  const balances=new Map((wallets.data||[]).map(x=>[x.staff_user_id,Number(x.balance)]));
- const active=allStaff.filter(s=>s.active);
+ const active=allStaff.filter(s=>s.active);\n const commissions=new Map();(ledger.data||[]).filter(x=>x.transaction_type==='commission'&&x.direction==='credit').forEach(x=>commissions.set(x.staff_user_id,(commissions.get(x.staff_user_id)||0)+Number(x.amount||0)));
  document.getElementById('staffWalletTarget').innerHTML='<option value="">Staff चुनें</option>'+active.map(s=>'<option value="'+safe(s.user_id)+'">'+safe(s.staff_name||s.staff_code||s.user_id)+'</option>').join('');
- document.getElementById('staffWalletAdminRows').innerHTML=active.map(s=>'<tr><td><b>'+safe(s.staff_name||s.staff_code)+'</b><br><small>'+safe(s.staff_code||'')+'</small></td><td>'+compactMoney(balances.get(s.user_id)||0)+'</td><td><input id="staffRate_'+safe(s.user_id)+'" type="number" min="0" max="100" step="0.5" value="'+Number(s.commission_rate??10)+'" style="width:90px"></td><td><button onclick="saveStaffCommissionRate(\''+safe(s.user_id)+'\')">Save Rate</button></td></tr>').join('')||'<tr><td colspan="4">No active Staff</td></tr>';
+ document.getElementById('staffWalletAdminRows').innerHTML=active.map(s=>'<tr><td><b>'+safe(s.staff_name||s.staff_code)+'</b><br><small>'+safe(s.staff_code||'')+'</small></td><td>'+compactMoney(balances.get(s.user_id)||0)+'</td><td>'+compactMoney(commissions.get(s.user_id)||0)+'</td><td><input id="staffRate_'+safe(s.user_id)+'" type="number" min="0" max="100" step="0.5" value="'+Number(s.commission_rate??10)+'" style="width:90px"></td><td><button onclick="saveStaffCommissionRate(\''+safe(s.user_id)+'\')">Save Rate</button></td></tr>').join('')||'<tr><td colspan="5">No active Staff</td></tr>';
  const names=new Map(allStaff.map(s=>[s.user_id,s.staff_name||s.staff_code||s.user_id]));
  document.getElementById('staffWalletWithdrawalRows').innerHTML=(withdrawals.data||[]).map(r=>'<tr><td>'+safe(names.get(r.staff_user_id)||r.staff_user_id)+'</td><td>'+compactMoney(r.amount)+'</td><td>'+safe(r.payout_details)+'</td><td>'+safe(r.status)+(r.admin_note?'<br><small>'+safe(r.admin_note)+'</small>':'')+'</td><td>'+formatDate(r.created_at)+'</td><td>'+(r.status==='Pending'?'<button class="green" onclick="processStaffWalletWithdrawal(\''+r.id+'\',\'Paid\')">Mark Paid</button> <button class="red" onclick="processStaffWalletWithdrawal(\''+r.id+'\',\'Rejected\')">Reject</button>':'<small>'+safe(r.transaction_reference||'—')+'</small>')+'</td></tr>').join('')||'<tr><td colspan="6">No withdrawal requests</td></tr>';
  document.getElementById('staffWalletLedgerRows').innerHTML=(ledger.data||[]).map(x=>'<tr><td>'+safe(names.get(x.staff_user_id)||x.staff_user_id)+'</td><td>'+safe(x.transaction_type)+'</td><td>'+compactMoney(x.amount)+'</td><td>'+safe(x.direction)+'</td><td>'+safe(x.description)+'</td><td>'+formatDate(x.created_at)+'</td></tr>').join('')||'<tr><td colspan="6">No transactions</td></tr>';
@@ -2198,10 +2198,10 @@ async function saveStaffCommissionRate(staffId){
 async function adminAdjustStaffWallet(){
  const staffId=document.getElementById('staffWalletTarget').value,amount=Number(document.getElementById('staffWalletAdjustAmount').value),direction=document.getElementById('staffWalletDirection').value,description=document.getElementById('staffWalletDescription').value.trim();
  if(!staffId||!Number.isFinite(amount)||amount<=0||!description){msg('Staff, सही Amount और कारण भरें।');return;}
- const {data,error}=await db.rpc('staff_wallet_admin_adjust',{p_staff_user_id:staffId,p_amount:amount,p_direction:direction,p_description:description});
+ const {data,error}= direction==='commission'\n   ? await db.rpc('admin_award_staff_commission',{p_staff_user_id:staffId,p_amount:amount,p_description:description})\n   : await db.rpc('staff_wallet_admin_adjust',{p_staff_user_id:staffId,p_amount:amount,p_direction:direction,p_description:description});
  if(error){msg('Wallet update नहीं हुआ: '+error.message);return;}
  document.getElementById('staffWalletAdjustAmount').value='';document.getElementById('staffWalletDescription').value='';
- msg('Staff Wallet सफलतापूर्वक Update हुआ। नया Balance: '+compactMoney(data?.balance||0));
+ msg((direction==='commission'?'Commission दर्ज हुआ और Main Wallet में जुड़ गया। ':'Staff Wallet सफलतापूर्वक Update हुआ। ')+'नया Balance: '+compactMoney(data?.balance||0));
  await loadStaffWalletAdmin();
 }
 async function processStaffWalletWithdrawal(id,action){
