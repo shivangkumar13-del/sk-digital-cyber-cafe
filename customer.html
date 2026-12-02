@@ -435,9 +435,9 @@ async function openApplicationForm(){
     .select('purchased_coins,promotional_coins,wallet_coins')
     .eq('customer_user_id',customerPortalUser.id).maybeSingle();
   if(balanceError){alert('आपका Coin Balance जाँचा नहीं जा सका। कृपया दोबारा प्रयास करें।');return;}
-  const available=Number(balance?.purchased_coins||0)+Number(balance?.promotional_coins||0)+Number(balance?.wallet_coins||0);
+  const available=Number(balance?.purchased_coins||0);
   if(available<fee){
-    alert('इस आवेदन के लिए '+fee+' Coins चाहिए। आपके पास '+available+' Coins हैं। पहले Customer Dashboard में Coins खरीदें और Admin Approval लें।');
+    alert('इस आवेदन के लिए '+fee+' Paid Coins चाहिए। आपके पास '+available+' Purchased Coins हैं। पहले Customer Dashboard में Coins खरीदें और Admin Approval लें।');
     return;
   }
 
@@ -448,7 +448,7 @@ async function openApplicationForm(){
     feeNote.style.cssText='padding:12px 14px;margin:10px 0;border:1px solid #b7d7f5;border-radius:12px;background:#eff7ff;color:#123d68;font-weight:800';
     $('applicationPanel').prepend(feeNote);
   }
-  feeNote.textContent='इस आवेदन की फीस: '+fee+' Coins • आपका वर्तमान Balance: '+available+' Coins • सफल आवेदन जमा होने पर फीस अपने आप कटेगी।';
+  feeNote.textContent='इस आवेदन की फीस: '+fee+' Paid Coins • आपका Purchased Coins Balance: '+available+' • सफल आवेदन जमा होने पर फीस अपने आप कटेगी।';
   showPanel('applicationPanel');
   await loadRequiredDocumentsForCustomer(selectedScheme);
   $('applicationPanel').scrollIntoView({behavior:'smooth',block:'start'});
