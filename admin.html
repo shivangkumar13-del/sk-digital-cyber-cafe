@@ -1286,7 +1286,9 @@ async function deleteApplication(id) {
 
   const reference = application.application_number || id;
   const confirmed = window.confirm(
-    'क्या आप आवेदन ' + reference + ' को स्थायी रूप से हटाना चाहते हैं?\\n\\n' +
+    'क्या आप आवेदन ' + reference + ' को स्थायी रूप से हटाना चाहते हैं?\
+\
+' +
     'इससे इससे जुड़े application documents और staff assignments भी हटेंगे। ' +
     'Customer Document Locker की फाइलें सुरक्षित रहेंगी। यह कार्रवाई वापस नहीं की जा सकती।'
   );
@@ -1881,7 +1883,11 @@ async function createStaffAccount() {
 function sendCreatedStaffWhatsApp() {
   const details = createdStaffWhatsAppDetails;
   if (!details) { msg('पहले Staff ID बनाएँ।'); return; }
-  const text = 'नमस्ते ' + details.name + ', आपका SK Digital Cyber Cafe Staff Login तैयार है।\nStaff ID: ' + details.staffId + '\nPassword: ' + details.password + '\nLogin: https://sk-digital-cyber-cafe.shivangkumar13.workers.dev/staff.html\nकृपया Password किसी अन्य व्यक्ति से साझा न करें।';
+  const text = 'नमस्ते ' + details.name + ', आपका SK Digital Cyber Cafe Staff Login तैयार है।
+Staff ID: ' + details.staffId + '
+Password: ' + details.password + '
+Login: https://sk-digital-cyber-cafe.shivangkumar13.workers.dev/staff.html
+कृपया Password किसी अन्य व्यक्ति से साझा न करें।';
   window.open('https://wa.me/91' + details.mobile + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
 }
 
@@ -2174,12 +2180,13 @@ async function loadStaffWalletAdmin(){
  if(!allStaff.length) await loadStaff();
  const [wallets,ledger,withdrawals]=await Promise.all([
   db.from('staff_wallets').select('staff_user_id,balance'),
-  db.from('staff_wallet_transactions').select('staff_user_id,transaction_type,amount,direction,description,created_at').order('created_at',{ascending:false}).limit(150),
+  db.from('staff_wallet_transactions').select('staff_user_id,transaction_type,amount,direction,description,created_at').order('created_at',{ascending:false}).limit(1000),
   db.from('staff_wallet_withdrawals').select('id,staff_user_id,amount,payout_details,status,admin_note,transaction_reference,created_at').order('created_at',{ascending:false}).limit(100)
  ]);
  if(wallets.error||ledger.error||withdrawals.error){msg('Staff Wallet Error: '+(wallets.error||ledger.error||withdrawals.error).message);return;}
  const balances=new Map((wallets.data||[]).map(x=>[x.staff_user_id,Number(x.balance)]));
- const active=allStaff.filter(s=>s.active);\n const commissions=new Map();(ledger.data||[]).filter(x=>x.transaction_type==='commission'&&x.direction==='credit').forEach(x=>commissions.set(x.staff_user_id,(commissions.get(x.staff_user_id)||0)+Number(x.amount||0)));
+ const active=allStaff.filter(s=>s.active);
+ const commissions=new Map();(ledger.data||[]).filter(x=>x.transaction_type==='commission'&&x.direction==='credit').forEach(x=>commissions.set(x.staff_user_id,(commissions.get(x.staff_user_id)||0)+Number(x.amount||0)));
  document.getElementById('staffWalletTarget').innerHTML='<option value="">Staff चुनें</option>'+active.map(s=>'<option value="'+safe(s.user_id)+'">'+safe(s.staff_name||s.staff_code||s.user_id)+'</option>').join('');
  document.getElementById('staffWalletAdminRows').innerHTML=active.map(s=>'<tr><td><b>'+safe(s.staff_name||s.staff_code)+'</b><br><small>'+safe(s.staff_code||'')+'</small></td><td>'+compactMoney(balances.get(s.user_id)||0)+'</td><td>'+compactMoney(commissions.get(s.user_id)||0)+'</td><td><input id="staffRate_'+safe(s.user_id)+'" type="number" min="0" max="100" step="0.5" value="'+Number(s.commission_rate??10)+'" style="width:90px"></td><td><button onclick="saveStaffCommissionRate(\''+safe(s.user_id)+'\')">Save Rate</button></td></tr>').join('')||'<tr><td colspan="5">No active Staff</td></tr>';
  const names=new Map(allStaff.map(s=>[s.user_id,s.staff_name||s.staff_code||s.user_id]));
@@ -2198,7 +2205,9 @@ async function saveStaffCommissionRate(staffId){
 async function adminAdjustStaffWallet(){
  const staffId=document.getElementById('staffWalletTarget').value,amount=Number(document.getElementById('staffWalletAdjustAmount').value),direction=document.getElementById('staffWalletDirection').value,description=document.getElementById('staffWalletDescription').value.trim();
  if(!staffId||!Number.isFinite(amount)||amount<=0||!description){msg('Staff, सही Amount और कारण भरें।');return;}
- const {data,error}= direction==='commission'\n   ? await db.rpc('admin_award_staff_commission',{p_staff_user_id:staffId,p_amount:amount,p_description:description})\n   : await db.rpc('staff_wallet_admin_adjust',{p_staff_user_id:staffId,p_amount:amount,p_direction:direction,p_description:description});
+ const {data,error}= direction==='commission'
+   ? await db.rpc('admin_award_staff_commission',{p_staff_user_id:staffId,p_amount:amount,p_description:description})
+   : await db.rpc('staff_wallet_admin_adjust',{p_staff_user_id:staffId,p_amount:amount,p_direction:direction,p_description:description});
  if(error){msg('Wallet update नहीं हुआ: '+error.message);return;}
  document.getElementById('staffWalletAdjustAmount').value='';document.getElementById('staffWalletDescription').value='';
  msg((direction==='commission'?'Commission दर्ज हुआ और Main Wallet में जुड़ गया। ':'Staff Wallet सफलतापूर्वक Update हुआ। ')+'नया Balance: '+compactMoney(data?.balance||0));
