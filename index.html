@@ -380,6 +380,13 @@ body{background:#f7faff;color:#18345a}
 .sk-scheme-benefit>strong{margin-bottom:4px}
 @media(max-width:700px){.sk-scheme-benefit-media{height:88px}.sk-scheme-benefit{padding-bottom:9px!important}}
 </style>
+<style id="sk-scheme-side-photo-style">
+.sk-scheme-lead-row{display:flex;align-items:center;gap:18px;margin:10px 0}
+.sk-scheme-lead-row .sk-scheme-lead{flex:1;margin:0}
+.sk-scheme-side-photo{width:clamp(125px,24%,220px);height:150px;flex:0 0 auto;object-fit:cover;object-position:center 35%;border-radius:14px;border:2px solid #d8e5f5;box-shadow:0 7px 18px #163b6d1a}
+@media(max-width:700px){.sk-scheme-lead-row{gap:9px}.sk-scheme-side-photo{width:112px;height:108px;border-radius:10px}}
+@media(max-width:380px){.sk-scheme-side-photo{width:92px;height:96px}}
+</style>
 </head>
 <body>
 <div class="sk-site-topbar">
@@ -543,6 +550,8 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
         if(!schemes.length){schemeHost.innerHTML='<div class="sk-scheme-slide active"><h3>योजनाएँ जल्द उपलब्ध होंगी</h3><p>नई सरकारी योजनाओं की जानकारी Admin Panel से जोड़ी जाएगी।</p></div>';}
         else{
           const cards=schemes.map((s,i)=>{
+            const isWeddingScheme=/सामूहिक विवाह|सामूहिक शादी/u.test(s.title||'');
+            const weddingPhoto='https://images.pexels.com/photos/32379184/pexels-photo-32379184.jpeg?cs=srgb&dl=pexels-fliqaindia-32379184.jpg&fm=jpg';
             const benefitLines=String(s.benefits||'').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
             const benefitCards=benefitLines.slice(0,3).map(line=>{
               const amount=(line.match(/₹[0-9,]+/u)||[])[0]||'योजना लाभ';
@@ -556,13 +565,13 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
                   : son
                     ? {src:'https://images.pexels.com/photos/15531449/pexels-photo-15531449.jpeg?cs=srgb&dl=pexels-framesbyambro-15531449.jpg&fm=jpg',alt:'पुत्र के लिए प्रतिनिधि तस्वीर'}
                     : null;
-              const media=photo?'<div class="sk-scheme-benefit-media"><img src="'+photo.src+'" alt="'+photo.alt+'" loading="lazy"></div>':'';
+              const media=photo&&!(wedding&&isWeddingScheme)?'<div class="sk-scheme-benefit-media"><img src="'+photo.src+'" alt="'+photo.alt+'" loading="lazy"></div>':'';
               return '<div class="sk-scheme-benefit">'+media+'<strong>'+escHtml(amount)+'</strong>'+escHtml(line)+'</div>';
             }).join('');
             return '<article class="sk-scheme-slide'+(i===0?' active':'')+'" data-scheme-slide="'+i+'">'+
               '<div class="sk-scheme-title-row"><div class="sk-board-logo">'+(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>UP<br>BOCW</span>')+'</div>'+
               '<div class="sk-scheme-title-copy"><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.category||'श्रम विभाग, उत्तर प्रदेश सरकार')+'</p></div></div>'+
-              '<p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+
+              '<div class="sk-scheme-lead-row"><p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+(isWeddingScheme?'<img class="sk-scheme-side-photo" src="'+weddingPhoto+'" alt="भारतीय दूल्हा-दुल्हन" loading="lazy">':'')+'</div>'+
               (s.description?'<p class="sk-scheme-detail-text">'+escHtml(s.description)+'</p>':'')+
               (benefitCards?'<div class="sk-scheme-benefits">'+benefitCards+'</div>':'')+
               '<div class="sk-scheme-disclaimer">लाभ, सहायता राशि और पात्रता संबंधित सरकारी नियमों एवं शर्तों के अधीन हैं। आवेदन से पहले आधिकारिक जानकारी की पुष्टि करें।</div>'+
