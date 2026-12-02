@@ -763,7 +763,7 @@ th {
   <button class="green" onclick="adminAdjustStaffWallet()">Wallet Update करें</button><p id="staffWalletAdminMessage" class="small"></p>
  </div>
  <div class="card">
-  <h3>🏦 Staff Withdrawal Requests</h3>
+  <h3>🏦 Staff Bank Account Withdrawal Requests</h3>
   <div class="table-wrap"><table><thead><tr><th>Staff</th><th>Amount</th><th>UPI / Bank Details</th><th>Status</th><th>Request</th><th>Action</th></tr></thead><tbody id="staffWalletWithdrawalRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
  </div>
  <div class="card"><h3>Recent Staff Wallet Transactions</h3><div class="table-wrap"><table><thead><tr><th>Staff</th><th>Type</th><th>Amount</th><th>Direction</th><th>Description</th><th>Date</th></tr></thead><tbody id="staffWalletLedgerRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div></div>
@@ -1407,18 +1407,15 @@ async function loadAssignments() {
     box.appendChild(status);
 
     const fileLabel = document.createElement('label');
-    fileLabel.textContent = 'Admin Document Staff को भेजें';
+    fileLabel.textContent = 'आवेदन के साथ Staff को भेजने वाले सभी दस्तावेज़ चुनें';
     box.appendChild(fileLabel);
 
     const file = document.createElement('input');
     file.type = 'file';
-    file.id = 'admin-file-' + a.id;
+    file.multiple = true;
+    file.accept = '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp';
+    file.id = 'admin-files-' + a.id;
     box.appendChild(file);
-
-    const upload = document.createElement('button');
-    upload.textContent = 'Upload Document';
-    upload.onclick = () => uploadAdminDocument(a);
-    box.appendChild(upload);
 
     const list = document.createElement('div');
 
@@ -1484,14 +1481,7 @@ async function loadAssignments() {
       await loadAssignments();
     };
     box.append(customerLabel, customerSelect, linkButton);
-    const requestHost = document.createElement('div');
-    requestHost.id = 'admin-doc-requests-' + a.id;
-    box.appendChild(requestHost);
     host.appendChild(box);
-    if (window.SKDocumentRequests) window.SKDocumentRequests.mount({
-      db, hostId: requestHost.id, role: 'admin', userId: currentAdmin.id,
-      applicationId: a.id, customerUserId: a.customer_user_id || null, allowCreate: true
-    });
   });
 
   if (!(ar.data || []).length) {
@@ -1505,6 +1495,16 @@ async function assignApplication(id) {
   if (!staffId) {
     alert('Staff चुनें');
     return;
+  }
+
+  const selectedFiles = Array.from(document.getElementById('admin-files-' + id)?.files || []);
+  const allowedTypes = ['application/pdf','image/jpeg','image/png','image/webp'];
+  if (selectedFiles.length > 20) { msg('एक बार में अधिकतम 20 दस्तावेज़ भेजें।'); return; }
+  for (const file of selectedFiles) {
+    if (!allowedTypes.includes(file.type) || file.size <= 0 || file.size > 10 * 1024 * 1024) {
+      msg('हर दस्तावेज़ PDF/JPG/PNG/WEBP और 10 MB से कम होना चाहिए।');
+      return;
+    }
   }
 
   const instructions =
@@ -1552,7 +1552,51 @@ async function assignApplication(id) {
     return;
   }
 
-  msg('Staff को काम Assign हो गया');
+  const { data: savedAssignment, error: assignmentReadError } = await db.from('work_assignments')
+    .select('id').eq('application_id', id).maybeSingle();
+  if (assignmentReadError || !savedAssignment) {
+    msg('काम Assign हुआ, लेकिन Assignment ID पढ़ी नहीं जा सकी: ' + (assignmentReadError?.message || 'रिकॉर्ड नहीं मिला'));
+    await loadAssignments();
+    return;
+  }
+
+  let sentCount = 0;
+  for (const file of selectedFiles) {
+    const path = id + '/' + crypto.randomUUID() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const uploadResult = await db.storage.from(DOC_BUCKET).upload(path, file, {
+      contentType: file.type, upsert: false
+    });
+    if (uploadResult.error) {
+      msg('काम Assign हो गया, लेकिन ' + file.name + ' Upload नहीं हुआ: ' + uploadResult.error.message);
+      await loadAssignments();
+      return;
+    }
+    const savedDoc = await db.from('application_documents').insert({
+      application_id: id,
+      assignment_id: savedAssignment.id,
+      uploaded_by: currentAdmin.id,
+      uploader_role: 'admin',
+      file_name: file.name,
+      file_path: path,
+      mime_type: file.type,
+      file_size: file.size,
+      document_type: 'Admin Document',
+      notes: 'Admin ने आवेदन के साथ Staff को भेजा',
+      status: 'Pending',
+      visible_to_customer: false
+    });
+    if (savedDoc.error) {
+      await db.storage.from(DOC_BUCKET).remove([path]);
+      msg('काम Assign हुआ, लेकिन ' + file.name + ' का रिकॉर्ड सेव नहीं हुआ: ' + savedDoc.error.message);
+      await loadAssignments();
+      return;
+    }
+    sentCount++;
+  }
+
+  const fileInput = document.getElementById('admin-files-' + id);
+  if (fileInput) fileInput.value = '';
+  msg('Staff को आवेदन Assign हो गया' + (sentCount ? ' और ' + sentCount + ' दस्तावेज़ एक साथ भेज दिए गए।' : '।'));
   loadAssignments();
 }
 
@@ -2199,7 +2243,14 @@ async function loadStaffWalletAdmin(){
  document.getElementById('staffWalletTarget').innerHTML='<option value="">Staff चुनें</option>'+active.map(s=>'<option value="'+safe(s.user_id)+'">'+safe(s.staff_name||s.staff_code||s.user_id)+'</option>').join('');
  document.getElementById('staffWalletAdminRows').innerHTML=active.map(s=>'<tr><td><b>'+safe(s.staff_name||s.staff_code)+'</b><br><small>'+safe(s.staff_code||'')+'</small></td><td>'+compactMoney(balances.get(s.user_id)||0)+'</td><td>'+compactMoney(commissions.get(s.user_id)||0)+'</td><td><input id="staffRate_'+safe(s.user_id)+'" type="number" min="0" max="100" step="0.5" value="'+Number(s.commission_rate??10)+'" style="width:90px"></td><td><button onclick="saveStaffCommissionRate(\''+safe(s.user_id)+'\')">Save Rate</button></td></tr>').join('')||'<tr><td colspan="5">No active Staff</td></tr>';
  const names=new Map(allStaff.map(s=>[s.user_id,s.staff_name||s.staff_code||s.user_id]));
- document.getElementById('staffWalletWithdrawalRows').innerHTML=(withdrawals.data||[]).map(r=>'<tr><td>'+safe(names.get(r.staff_user_id)||r.staff_user_id)+'</td><td>'+compactMoney(r.amount)+'</td><td>'+safe(r.payout_details)+'</td><td>'+safe(r.status)+(r.admin_note?'<br><small>'+safe(r.admin_note)+'</small>':'')+'</td><td>'+formatDate(r.created_at)+'</td><td>'+(r.status==='Pending'?'<button class="green" onclick="processStaffWalletWithdrawal(\''+r.id+'\',\'Paid\')">Mark Paid</button> <button class="red" onclick="processStaffWalletWithdrawal(\''+r.id+'\',\'Rejected\')">Reject</button>':'<small>'+safe(r.transaction_reference||'—')+'</small>')+'</td></tr>').join('')||'<tr><td colspan="6">No withdrawal requests</td></tr>';
+ document.getElementById('staffWalletWithdrawalRows').innerHTML=(withdrawals.data||[]).map(r=>{
+  let bankText=r.payout_details||'—';
+  try{
+   const p=JSON.parse(r.payout_details||'{}');
+   bankText=[p.account_holder_name,p.bank_name,'A/C '+p.account_number,'IFSC '+p.ifsc_code,p.branch_name].filter(Boolean).join(' · ')||bankText;
+  }catch(_){}
+  return '<tr><td>'+safe(names.get(r.staff_user_id)||r.staff_user_id)+'</td><td>'+compactMoney(r.amount)+'</td><td>'+safe(bankText)+'</td><td>'+safe(r.status)+(r.admin_note?'<br><small>'+safe(r.admin_note)+'</small>':'')+'</td><td>'+formatDate(r.created_at)+'</td><td>'+(r.status==='Pending'?'<button class="green" onclick="processStaffWalletWithdrawal(\''+r.id+'\',\'Paid\')">Mark Paid</button> <button class="red" onclick="processStaffWalletWithdrawal(\''+r.id+'\',\'Rejected\')">Reject</button>':'<small>'+safe(r.transaction_reference||'—')+'</small>')+'</td></tr>';
+ }).join('')||'<tr><td colspan="6">No withdrawal requests</td></tr>';
  document.getElementById('staffWalletLedgerRows').innerHTML=(ledger.data||[]).map(x=>'<tr><td>'+safe(names.get(x.staff_user_id)||x.staff_user_id)+'</td><td>'+safe(x.transaction_type)+'</td><td>'+compactMoney(x.amount)+'</td><td>'+safe(x.direction)+'</td><td>'+safe(x.description)+'</td><td>'+formatDate(x.created_at)+'</td></tr>').join('')||'<tr><td colspan="6">No transactions</td></tr>';
  await loadStaffApplicationExpensesAdmin();
 }
