@@ -2580,9 +2580,10 @@ async function loadCoinPurchaseRequests(){
  }).join('');
 }
 async function openCoinPaymentSlip(path){
+ const popup=window.open('about:blank','_blank');
  const {data,error}=await db.storage.from('customer-coin-payment-slips').createSignedUrl(path,180);
- if(error||!data?.signedUrl){alert('Slip नहीं खुली: '+(error?.message||'Signed URL नहीं बना'));return;}
- window.open(data.signedUrl,'_blank','noopener');
+ if(error||!data?.signedUrl){if(popup)popup.close();alert('Slip नहीं खुली: '+(error?.message||'Signed URL नहीं बना'));return;}
+ if(popup)popup.location.href=data.signedUrl;else window.location.href=data.signedUrl;
 }
 async function approveCoinPurchase(id,amount,requestedCoins){
  const verifiedAmount=Number(prompt('Bank/UPI statement में मिला exact amount (₹) दर्ज करें:',amount));
