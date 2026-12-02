@@ -498,12 +498,22 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <p id="staffCoinTransferMessage" class="msg"></p>
  </div>
  <div class="card">
-  <h3>🏦 पैसे निकालने की Request</h3>
+  <h3>🏦 मेरा Bank Account</h3>
+  <p class="small">अपना सही बैंक खाता एक बार सेव करें। Withdrawal Request इसी खाते में भुगतान के लिए Admin को जाएगी।</p>
+  <label>खाताधारक का नाम</label><input id="staffBankHolder" maxlength="100" autocomplete="name" placeholder="बैंक खाते में दर्ज नाम">
+  <label>बैंक का नाम</label><input id="staffBankName" maxlength="120" placeholder="जैसे State Bank of India">
+  <label>Account Number</label><input id="staffBankAccount" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="बैंक खाता नंबर">
+  <label>IFSC Code</label><input id="staffBankIfsc" maxlength="11" autocapitalize="characters" placeholder="जैसे SBIN0001234">
+  <label>Branch (वैकल्पिक)</label><input id="staffBankBranch" maxlength="120" placeholder="शाखा का नाम">
+  <button onclick="saveStaffPayoutAccount()">Bank Account सेव करें</button>
+  <p id="staffBankMessage" class="msg"></p>
+ </div>
+ <div class="card">
+  <h3>💸 पैसे निकालने की Request</h3>
   <input id="staffWithdrawAmount" type="number" min="1" step="0.01" placeholder="रकम ₹">
-  <textarea id="staffWithdrawDetails" maxlength="500" placeholder="अपना UPI ID या Bank Account Details लिखें"></textarea>
-  <button onclick="requestStaffWithdrawal()">Withdrawal Request भेजें</button>
+  <button onclick="requestStaffWithdrawal()">Saved Bank Account में पैसे भेजने की Request</button>
   <p id="staffWithdrawMessage" class="msg"></p>
-  <p class="small">Request Pending रहेगी। Admin द्वारा भुगतान करने और UTR दर्ज करने पर Paid होगी। Reject होने पर रकम Wallet में वापस जुड़ जाएगी।</p>
+  <p class="small">Request के समय रकम Wallet से सुरक्षित रूप से कटेगी। Admin इसी सेव किए गए खाते में भुगतान करके UTR दर्ज करेगा। Reject होने पर रकम Wallet में वापस जुड़ जाएगी।</p>
  </div>
  <div class="card"><h3>Transaction History</h3><div id="staffWalletTransactions">लोड हो रहा है...</div></div>
  <div class="card"><h3>मेरी Withdrawal Requests</h3><div id="staffWalletRequests">लोड हो रहा है...</div></div>
@@ -1271,13 +1281,24 @@ async function loadPayments(){
 
 async function loadStaffWallet(){
  if(!currentUser)return;
- const [wallet,ledger,requests]=await Promise.all([
+ const [wallet,ledger,requests,payoutAccount]=await Promise.all([
   db.from('staff_wallets').select('balance').eq('staff_user_id',currentUser.id).maybeSingle(),
   db.from('staff_wallet_transactions').select('transaction_type,amount,direction,description,created_at').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(1000),
-  db.from('staff_wallet_withdrawals').select('amount,status,admin_note,transaction_reference,created_at,processed_at').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50)
+  db.from('staff_wallet_withdrawals').select('amount,status,admin_note,transaction_reference,created_at,processed_at').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50),
+  db.from('staff_payout_accounts').select('account_holder_name,bank_name,account_number,ifsc_code,branch_name').eq('staff_user_id',currentUser.id).maybeSingle()
  ]);
- if(wallet.error||ledger.error||requests.error){
-  el('staffWalletTransactions').textContent='Wallet load error: '+(wallet.error||ledger.error||requests.error).message;return;
+ if(wallet.error||ledger.error||requests.error||arguments.length===0 && false){
+  el('staffWalletTransactions').textContent='Wallet load error: '+(wallet.error||ledger.error||requests.error||payoutAccount.error).message;return;
+ }
+ if(payoutAccount.error){el('staffBankMessage').textContent='Bank Account लोड नहीं हुआ: '+payoutAccount.error.message;}
+ else if(payoutAccount.data){
+  const p=payoutAccount.data;
+  el('staffBankHolder').value=p.account_holder_name||'';
+  el('staffBankName').value=p.bank_name||'';
+  el('staffBankAccount').value=p.account_number||'';
+  el('staffBankIfsc').value=p.ifsc_code||'';
+  el('staffBankBranch').value=p.branch_name||'';
+  el('staffBankMessage').textContent='Saved Bank Account उपलब्ध है। जरूरत पड़ने पर विवरण अपडेट कर सकते हैं।';
  }
  const rows=ledger.data||[];
  const total=(type)=>rows.filter(x=>x.transaction_type===type&&x.direction==='credit').reduce((s,x)=>s+Number(x.amount||0),0);
@@ -1311,12 +1332,30 @@ async function staffSendCoinsToCustomer(){
  else message('staffCoinTransferMessage',data?.message||'यह Transfer पहले हो चुका है।');
  await loadStaffWallet();
 }
+async function saveStaffPayoutAccount(){
+ const account={
+  staff_user_id:currentUser.id,
+  account_holder_name:val('staffBankHolder').trim(),
+  bank_name:val('staffBankName').trim(),
+  account_number:val('staffBankAccount').replace(/\s+/g,''),
+  ifsc_code:val('staffBankIfsc').trim().toUpperCase(),
+  branch_name:val('staffBankBranch').trim(),
+  updated_at:new Date().toISOString()
+ };
+ if(account.account_holder_name.length<2||account.bank_name.length<2||account.account_number.length<6||account.account_number.length>24||! /^[A-Z]{4}0[A-Z0-9]{6}$/.test(account.ifsc_code)){
+  message('staffBankMessage','खाताधारक का नाम, बैंक, सही Account Number और IFSC भरें।');return;
+ }
+ const {error}=await db.from('staff_payout_accounts').upsert(account,{onConflict:'staff_user_id'});
+ if(error){message('staffBankMessage','Bank Account सेव नहीं हुआ: '+error.message);return;}
+ message('staffBankMessage','Bank Account सफलतापूर्वक सेव हो गया।','green');
+}
 async function requestStaffWithdrawal(){
- const amount=Number(val('staffWithdrawAmount')),details=val('staffWithdrawDetails');
- if(!Number.isFinite(amount)||amount<=0||details.length<5){message('staffWithdrawMessage','सही रकम और UPI / Bank Details भरें।');return;}
- const {error}=await db.rpc('staff_wallet_request_withdrawal',{p_amount:amount,p_payout_details:details});
+ const amount=Number(val('staffWithdrawAmount'));
+ if(!Number.isFinite(amount)||amount<=0){message('staffWithdrawMessage','Withdrawal की सही रकम भरें।');return;}
+ if(!confirm('₹'+amount.toFixed(2)+' की Withdrawal Request आपके सेव किए गए Bank Account में भेजी जाएगी। जारी रखें?'))return;
+ const {error}=await db.rpc('staff_wallet_request_bank_withdrawal',{p_amount:amount});
  if(error){message('staffWithdrawMessage','Request नहीं भेजी गई: '+error.message);return;}
- el('staffWithdrawAmount').value='';message('staffWithdrawMessage','Withdrawal Request भेज दी गई।','green');await loadStaffWallet();
+ el('staffWithdrawAmount').value='';message('staffWithdrawMessage','Withdrawal Request Admin को भेज दी गई।','green');await loadStaffWallet();
 }
 
 function printReceipt(w){
@@ -1474,55 +1513,8 @@ async function loadAssignedWork(){
 
   box.appendChild(info);
 
-  const status=document.createElement('select');
-
-  ['Accepted','Processing','Submitted','Correction'].forEach(s=>{
-   const o=document.createElement('option');
-   o.value=s;
-   o.textContent=s;
-   if(x.status===s)o.selected=true;
-   status.appendChild(o);
-  });
-
-  box.appendChild(status);
-
-  const note=document.createElement('textarea');
-  note.placeholder='काम की जानकारी / Admin के लिए नोट';
-  note.value=x.staff_notes||'';
-  box.appendChild(note);
-
-  const save=document.createElement('button');
-  save.textContent='Progress Update';
-
-  save.onclick=async()=>{
-   save.disabled=true;
-   save.textContent='सेव हो रहा है...';
-
-   const {error}=await db
-    .from('work_assignments')
-    .update({
-     status:status.value,
-     staff_notes:note.value
-    })
-    .eq('id',x.id)
-    .eq('staff_user_id',currentUser.id);
-
-   save.disabled=false;
-   save.textContent='Progress Update';
-
-   if(error){
-    alert('Update Error: '+error.message);
-    return;
-   }
-
-   alert('Progress Admin को भेज दिया गया।');
-   await loadAssignedWork();
-  };
-
-  box.appendChild(save);
-
   const dh=document.createElement('h4');
-  dh.textContent='Customer / Admin Documents';
+  dh.textContent='Admin द्वारा आवेदन के साथ भेजे गए सभी दस्तावेज़';
   box.appendChild(dh);
 
   const docsHere=docs.filter(d=>d.application_id===a.id);
@@ -1551,10 +1543,6 @@ async function loadAssignedWork(){
    row.append(title,b);
    box.appendChild(row);
   });
-
-  const requestHost=document.createElement('div');
-  requestHost.id='staff-doc-requests-'+a.id;
-  box.appendChild(requestHost);
 
   const expenseHeading=document.createElement('h4');
   expenseHeading.textContent='💳 इस ग्राहक के काम का खर्च';
@@ -1610,10 +1598,6 @@ async function loadAssignedWork(){
 
   box.appendChild(upload);
   host.appendChild(box);
-  if(window.SKDocumentRequests)window.SKDocumentRequests.mount({
-   db,hostId:requestHost.id,role:'staff',userId:currentUser.id,
-   applicationId:a.id,customerUserId:a.customer_user_id||null,allowCreate:true
-  });
  });
 }
 
