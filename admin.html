@@ -551,6 +551,13 @@ th {
 <!-- CUSTOMER REFERRAL & COIN MANAGEMENT -->
 <section id="referrals" class="section">
   <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REWARDS</span><h2>🎁 Referral & Coin Management</h2><p class="small">Customer Chat से बनी ID Requests, पहली Login पर ₹20 Bonus Coins और Referral Payouts प्रबंधित करें।</p></div><button class="light" onclick="loadReferralAdmin()">↻ Refresh</button></div>
+  <div class="card" id="staffCustomerApprovalCard">
+    <h3>🛡️ Staff द्वारा बनाई गई Customer ID — Admin Approval</h3>
+    <p class="small">Staff द्वारा बनाई गई नई IDs यहाँ Pending रहेंगी। Approve करते समय Customer और बनाने वाले Staff—दोनों का Bonus अलग-अलग तय करें। Approve होने पर Customer Login Active होगा और Bonus Wallet में जुड़ेगा।</p>
+    <button class="light" type="button" onclick="loadStaffCustomerApprovals()">↻ Pending IDs Refresh</button>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>बनाने वाला Staff</th><th>Customer Bonus (Coins)</th><th>Staff Bonus (₹)</th><th>Action</th></tr></thead><tbody id="staffCustomerApprovalRows"><tr><td colspan="5">Pending IDs लोड हो रही हैं...</td></tr></tbody></table></div>
+    <p id="staffCustomerApprovalMessage" class="small" aria-live="polite"></p>
+  </div>
   <div class="card"><h3>Referral Programme Settings</h3>
     <label><input id="refProgramEnabled" type="checkbox" style="width:auto" checked disabled> Referral Programme चालू है</label>
     <label>हर सफल नए Customer पर Bonus Coins</label><input id="refRewardCoins" type="number" value="20" readonly disabled>
@@ -950,7 +957,7 @@ function showSection(id, button) {
     loadStaff();
   }
   if (id === 'customers') loadCustomers();
-  if (id === 'referrals') loadReferralAdmin();
+  if (id === 'referrals') { loadReferralAdmin(); loadStaffCustomerApprovals(); }
   if (id === 'cashWallet') loadCashWalletAdmin();
   if (id === 'documents') loadDocuments();
   if (id === 'services') loadServices();
@@ -2618,6 +2625,54 @@ async function adminGrantPromotionalCoins(){
  if(error){host.textContent='Coins नहीं दिए गए: '+error.message;return}
  host.textContent=data?.credited?amount+' Promotional Coins सफलतापूर्वक दिए गए।':(data?.message||'Request पूरी हुई।');
  if(data?.credited){document.getElementById('coinGrantAmount').value='';document.getElementById('coinGrantReason').value='';await loadCoinAdmin()}
+}
+
+/* STAFF-CREATED CUSTOMER ID APPROVAL */
+async function loadStaffCustomerApprovals(){
+ const host=document.getElementById('staffCustomerApprovalRows');
+ if(!host)return;
+ host.innerHTML='<tr><td colspan="5">Pending IDs लोड हो रही हैं...</td></tr>';
+ const {data,error}=await db.from('customer_profiles')
+  .select('user_id,customer_number,full_name,mobile,created_by_staff_id,created_at,account_status')
+  .not('created_by_staff_id','is',null)
+  .eq('account_status','Pending')
+  .order('created_at',{ascending:false}).limit(300);
+ if(error){host.innerHTML='<tr><td colspan="5">Error: '+safe(error.message)+'</td></tr>';return;}
+ const rows=data||[];
+ if(!rows.length){host.innerHTML='<tr><td colspan="5">कोई Pending Customer ID नहीं है।</td></tr>';return;}
+ const staffIds=[...new Set(rows.map(x=>x.created_by_staff_id).filter(Boolean))];
+ const {data:staffRows,error:staffError}=await db.from('staff_profiles').select('user_id,staff_name,staff_code').in('user_id',staffIds);
+ const staffMap=new Map((staffRows||[]).map(x=>[x.user_id,x]));
+ host.innerHTML=rows.map(r=>{
+  const st=staffMap.get(r.created_by_staff_id)||{};
+  const staffName=(st.staff_name||st.staff_code||'Staff')+(staffError?'':'');
+  return '<tr>'+
+   '<td><b>'+safe(r.full_name||'Customer')+'</b><br><small>'+safe(r.mobile||'')+' · ID '+safe(r.customer_number||'Pending')+'</small><br><small>'+safe(formatDate(r.created_at))+'</small></td>'+
+   '<td>'+safe(staffName)+'<br><small>'+safe(st.staff_code||'')+'</small></td>'+
+   '<td><input id="scCustomerBonus_'+safe(r.user_id)+'" type="number" min="0" max="100000" step="1" value="0" style="width:110px"></td>'+
+   '<td><input id="scStaffBonus_'+safe(r.user_id)+'" type="number" min="0" max="100000" step="1" value="0" style="width:110px"></td>'+
+   '<td><button class="green" type="button" onclick="approveStaffCustomerId(\''+safe(r.user_id)+'\')">Approve & Bonus दें</button></td>'+
+  '</tr>';
+ }).join('');
+ if(staffError)document.getElementById('staffCustomerApprovalMessage').textContent='Staff नाम लोड नहीं हुए: '+staffError.message;
+}
+async function approveStaffCustomerId(customerUserId){
+ const customerBonus=Number(document.getElementById('scCustomerBonus_'+customerUserId)?.value||0);
+ const staffBonus=Number(document.getElementById('scStaffBonus_'+customerUserId)?.value||0);
+ const host=document.getElementById('staffCustomerApprovalMessage');
+ if(!Number.isInteger(customerBonus)||customerBonus<0||customerBonus>100000||!Number.isFinite(staffBonus)||staffBonus<0||staffBonus>100000){
+  host.textContent='दोनों Bonus सही भरें।';return;
+ }
+ if(!confirm('Customer को '+customerBonus+' Bonus Coins और ID बनाने वाले Staff को ₹'+staffBonus+' Bonus देकर Customer ID Approve करनी है?'))return;
+ host.textContent='Approval और Bonus सुरक्षित किए जा रहे हैं...';
+ const {data,error}=await db.rpc('admin_approve_staff_customer_id',{
+  p_customer_user_id:customerUserId,
+  p_customer_bonus:customerBonus,
+  p_staff_bonus:staffBonus
+ });
+ if(error){host.textContent='Approve नहीं हुआ: '+error.message;return;}
+ host.textContent='Customer ID Active हो गई। Customer Bonus: '+customerBonus+' Coins · Staff Bonus: ₹'+staffBonus+'.';
+ await Promise.all([loadStaffCustomerApprovals(),loadCoinAdmin(),loadStaffWalletAdmin()]);
 }
 
 /* CUSTOMER REFERRAL ADMIN */
