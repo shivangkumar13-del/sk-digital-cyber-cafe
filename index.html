@@ -763,6 +763,7 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
             return '<section class="sk-scheme-unit '+(compact?'sk-scheme-unit-compact':'')+'" data-scheme-theme="'+theme+'" '+(photo?'style="--scheme-photo:url(\''+photo+'\')"':'')+'>'+
               '<div class="sk-scheme-title-row"><div class="sk-board-logo">'+logo+'</div><div class="sk-scheme-title-copy"><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.category||'सरकारी योजना')+'</p></div></div>'+
               '<p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+
+              (s.description?'<p class="sk-scheme-detail-text sk-slider-description">'+escHtml(String(s.description).replace(/\\n/g,' ').slice(0,220))+'</p>':'')+
               (benefitCards?'<div class="sk-scheme-benefits">'+benefitCards+'</div>':'')+
               '<div class="sk-scheme-slide-actions"><a class="sk-scheme-more" href="scheme-details.html?id='+encodeURIComponent(s.id)+'">पूरी जानकारी देखें →</a></div></section>';
           };
@@ -1105,4 +1106,46 @@ html body .sk-home-slider-section .sk-benefit-tap-hint{grid-column:2;margin-top:
 html body .sk-home-slider-section .sk-scheme-title-copy h3,html body .sk-home-slider-section .sk-scheme-title-copy p,html body .sk-home-slider-section .sk-scheme-lead{text-shadow:0 1px 5px rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.7);}
 @media(max-width:650px){html body .sk-home-slider-section .sk-scheme-benefit{min-height:70px;padding:8px 10px!important;}html body .sk-home-slider-section .sk-benefit-icon{width:32px;height:32px;font-size:20px;}}
 </style>
+
+<style id="sk-wide-compact-scheme-sliders">
+/* Wide, compact scheme slides with more visible scheme details. */
+html body .sk-home-slider-section{zoom:.96}
+html body .sk-home-slider-section .sk-scheme-slider{width:100%;min-height:0!important}
+html body .sk-home-slider-section .sk-scheme-slide{min-height:250px!important;height:auto!important;padding:clamp(12px,1.8vw,22px)!important;border-radius:16px!important;overflow:hidden}
+html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit:not(.sk-scheme-unit-compact){display:grid!important;grid-template-columns:minmax(0,1.02fr) minmax(280px,.98fr);grid-template-rows:auto auto 1fr auto;column-gap:clamp(12px,2vw,24px);row-gap:5px;align-items:start;width:100%;max-width:none;padding:0!important}
+html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit>.sk-scheme-title-row{grid-column:1;grid-row:1;margin:0 0 5px!important}
+html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit>.sk-scheme-lead{grid-column:1;grid-row:2;margin:4px 0!important;font-size:clamp(12px,1.25vw,15px)!important;line-height:1.48!important}
+html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit>.sk-slider-description{grid-column:1;grid-row:3;margin:3px 0!important;font-size:12px!important;line-height:1.5!important}
+html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit>.sk-scheme-benefits{grid-column:2;grid-row:1 / span 3;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;margin:0!important;align-content:center}
+html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit>.sk-scheme-slide-actions{grid-column:1;grid-row:4;margin:7px 0 0!important}
+html body .sk-home-slider-section .sk-scheme-benefit{min-height:76px!important;padding:8px!important;grid-template-columns:30px minmax(0,1fr)!important;column-gap:6px!important}
+html body .sk-home-slider-section .sk-benefit-icon{width:28px!important;height:28px!important;font-size:18px!important}
+html body .sk-home-slider-section .sk-scheme-benefit strong{font-size:14px!important}
+html body .sk-home-slider-section .sk-benefit-copy{font-size:11px!important;line-height:1.35!important}
+html body .sk-home-slider-section .sk-benefit-tap-hint{font-size:8px!important}
+html body .sk-home-slider-section .sk-scheme-title-copy h3{font-size:clamp(15px,1.7vw,21px)!important;line-height:1.25!important}
+html body .sk-home-slider-section .sk-board-logo{width:62px!important;height:62px!important;flex-basis:62px!important}
+html body .sk-home-slider-section .sk-scheme-more{padding:8px 13px!important;font-size:12px!important}
+html body .sk-home-slider-section .sk-scheme-slide .sk-group-count{margin-top:6px!important}
+@media(max-width:650px){
+ html body .sk-home-slider-section{zoom:.94}
+ html body .sk-home-slider-section .sk-scheme-slide{min-height:0!important;padding:10px!important}
+ html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit:not(.sk-scheme-unit-compact){grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);column-gap:7px;row-gap:3px}
+ html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit>.sk-scheme-title-row{gap:6px!important}
+ html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit>.sk-scheme-lead{font-size:10px!important;line-height:1.35!important}
+ html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit>.sk-slider-description{font-size:9px!important;line-height:1.35!important}
+ html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit>.sk-scheme-benefits{grid-template-columns:1fr;gap:5px!important}
+ html body .sk-home-slider-section .sk-scheme-benefit{min-height:58px!important;padding:5px!important;grid-template-columns:23px minmax(0,1fr)!important;column-gap:4px!important}
+ html body .sk-home-slider-section .sk-benefit-icon{width:22px!important;height:22px!important;font-size:15px!important}
+ html body .sk-home-slider-section .sk-scheme-benefit strong{font-size:11px!important}
+ html body .sk-home-slider-section .sk-benefit-copy{font-size:9px!important;line-height:1.25!important}
+ html body .sk-home-slider-section .sk-benefit-tap-hint{font-size:7px!important}
+ html body .sk-home-slider-section .sk-board-logo{width:40px!important;height:40px!important;flex-basis:40px!important}
+ html body .sk-home-slider-section .sk-scheme-title-copy h3{font-size:11px!important}
+ html body .sk-home-slider-section .sk-scheme-title-copy p{font-size:8px!important}
+ html body .sk-home-slider-section .sk-scheme-more{padding:6px 8px!important;font-size:9px!important;width:auto!important}
+ html body .sk-home-slider-section .sk-scheme-slide>.sk-scheme-unit>.sk-scheme-slide-actions{align-items:flex-start!important}
+}
+</style>
+
 </body></html>
