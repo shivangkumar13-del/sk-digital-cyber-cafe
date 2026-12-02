@@ -428,6 +428,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <h3>ग्राहक सूची</h3>
   <input id="cSearch" placeholder="ग्राहक खोजें" oninput="renderCustomers()">
   <div id="cList"></div>
+  <h3 style="margin-top:18px">मेरे द्वारा बनाई गई Customer IDs</h3><div id="staffCreatedCustomerProfiles">Customer सूची लोड हो रही है...</div>
  </div>
 </section>
 
@@ -971,7 +972,18 @@ async function addCustomer(){
  await loadCustomers();
 }
 
+async function loadStaffCreatedCustomerProfiles(){
+ const host=el('staffCreatedCustomerProfiles');if(!host||!currentUser)return;
+ const {data,error}=await db.from('customer_profiles')
+  .select('user_id,full_name,mobile,customer_number,account_status,created_at')
+  .eq('created_by_staff_id',currentUser.id).order('created_at',{ascending:false}).limit(1000);
+ if(error){host.textContent='Customer ID सूची नहीं खुली: '+error.message;return;}
+ if(!data?.length){host.textContent='अभी आपके Staff ID से कोई Customer ID नहीं बनी है।';return;}
+ host.innerHTML=data.map(c=>'<div class="item"><b>'+safe(c.full_name||'Customer')+'</b><p>Customer ID: '+safe(c.customer_number||'—')+' · मोबाइल: '+safe(c.mobile||'—')+'<br>स्थिति: '+safe(c.account_status||'Pending')+' · '+new Date(c.created_at).toLocaleDateString('hi-IN')+'</p></div>').join('');
+}
+
 async function loadCustomers(){
+ await loadStaffCreatedCustomerProfiles();
  let q=db.from('customers')
   .select('*')
   .order('created_at',{ascending:false});
@@ -1261,7 +1273,7 @@ async function loadStaffWallet(){
  if(!currentUser)return;
  const [wallet,ledger,requests]=await Promise.all([
   db.from('staff_wallets').select('balance').eq('staff_user_id',currentUser.id).maybeSingle(),
-  db.from('staff_wallet_transactions').select('transaction_type,amount,direction,description,created_at').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(100),
+  db.from('staff_wallet_transactions').select('transaction_type,amount,direction,description,created_at').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(1000),
   db.from('staff_wallet_withdrawals').select('amount,status,admin_note,transaction_reference,created_at,processed_at').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50)
  ]);
  if(wallet.error||ledger.error||requests.error){
@@ -1283,7 +1295,7 @@ async function loadStaffWallet(){
 async function loadStaffCoinTransferCustomers(){
  const select=el('staffCoinCustomer');if(!select)return;
  const previous=select.value;
- const {data,error}=await db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(1000);
+ const {data,error}=await db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').eq('created_by_staff_id',currentUser.id).order('full_name').limit(1000);
  if(error){message('staffCoinTransferMessage','Customer list लोड नहीं हुई: '+error.message);return;}
  select.innerHTML='<option value="">Customer चुनें</option>';
  (data||[]).forEach(c=>{const option=document.createElement('option');option.value=c.user_id;option.textContent=(c.full_name||'Customer')+' — '+(c.customer_number||c.mobile||'');select.append(option)});
