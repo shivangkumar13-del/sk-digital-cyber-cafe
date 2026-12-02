@@ -302,7 +302,7 @@ function hidePanel(id){
 }
 
 function filterServiceCards(){
-  const clean=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\\s\\u200B-\\u200D\\uFEFF]+/g,'').trim();
+  const clean=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\s\u200B-\u200D\uFEFF]+/g,'').trim();
   const query=clean($('serviceSearch')?.value);
   const cards=[...document.querySelectorAll('#schemeGrid .scheme-card')];
   let visible=0;
