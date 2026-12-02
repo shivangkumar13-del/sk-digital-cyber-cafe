@@ -35,4 +35,5 @@ function openShramService(kind){const config={ 'new-card':['नया श्र�
 $('applicationForm').addEventListener('submit',e=>{e.preventDefault();createApplication(false)});$('savePending').addEventListener('click',()=>createApplication(true));$('refreshBtn').addEventListener('click',async()=>{await loadApps();toast('Dashboard Refresh हो गया।')});$('listRefresh').addEventListener('click',loadApps);$('changePasswordBtn').addEventListener('click',()=>$('passwordArea').style.display=$('passwordArea').style.display==='none'?'block':'none');$('profileSavePassword').addEventListener('click',async()=>{const p=$('profileNewPassword').value;if(p.length<8){toast('Password कम से कम 8 अक्षर का रखें।');return}const {error}=await db.auth.updateUser({password:p});if(error){toast('Password नहीं बदला: '+error.message);return}$('profileNewPassword').value='';toast('Password बदल गया।')});init();
 </script><script src="assets/document-requests.js?v=20261201"></script>
 <script src="assets/back-navigation.js?v=20261201"></script>
+<script src="assets/js/sk-money-highlight.js" defer></script>
 </body></html>
