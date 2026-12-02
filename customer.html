@@ -417,7 +417,7 @@ async function openApplicationForm(){
   if(!customerPortalUser){requireCustomerLogin();return;}
   if(!selectedScheme){alert('पहले योजना या सेवा चुनें।');return;}
 
-  const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\\s\\u200B-\\u200D\\uFEFF]+/g,'').trim();
+  const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\s\u200B-\u200D\uFEFF]+/g,'').trim();
   const aliases={
     'farmerid':'फार्मरआईडी',
     'pmकिसानसम्माननिधि':'pmकिसान'
@@ -468,7 +468,7 @@ async function loadRequiredDocumentsForCustomer(serviceName){
  if(!rows.length){
   const {data:schemes}=await db.from('public_schemes').select('documents').ilike('title',serviceName).limit(1);
   const raw=schemes?.[0]?.documents||'';
-  const names=String(raw).split(/[\\n,;]+/).map(x=>x.replace(/^[-•*\\s]+/,'').trim()).filter(Boolean);
+  const names=String(raw).split(/[\\n,;]+/).map(x=>x.replace(/^[-•*\s]+/,'').trim()).filter(Boolean);
   if(names.length)rows=names.map((document_name,i)=>({document_name,is_required:true,sort_order:i}));
  }
  if(!rows.length){
