@@ -498,6 +498,68 @@ body{background:#f7faff;color:#18345a}
 .sk-scheme-unit-compact .sk-scheme-more{padding:8px 10px;font-size:11px}
 .sk-group-count{justify-content:flex-end;margin-top:8px}
 @media(max-width:650px){.sk-farmer-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.sk-scheme-slide.sk-scheme-combined{padding:14px 9px}.sk-farmer-pair-heading{align-items:flex-start;flex-direction:column;gap:2px;margin-bottom:7px}.sk-scheme-unit-compact{padding:6px!important}.sk-scheme-unit-compact .sk-board-logo{width:42px;height:42px;flex-basis:42px}.sk-scheme-unit-compact .sk-scheme-title-row{gap:5px}.sk-scheme-unit-compact .sk-scheme-title-copy h3{font-size:12px}.sk-scheme-unit-compact .sk-scheme-title-copy p{font-size:10px}.sk-scheme-unit-compact .sk-scheme-lead{font-size:10px}.sk-scheme-unit-compact .sk-scheme-benefit{font-size:10px;padding:6px}.sk-scheme-unit-compact .sk-benefit-tap-hint{font-size:9px}}
+</style>
+<style>
+/* Full-HD photographic scheme slider; keep real photographs visible, no flat colour fills */
+.sk-scheme-slide[data-slide-theme="labour"]{
+ background-image:linear-gradient(90deg,rgba(255,255,255,.28),rgba(255,255,255,.10)),url("https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2560&q=95")!important;
+ background-size:cover!important;background-position:center 43%!important;background-repeat:no-repeat!important;
+}
+.sk-scheme-slide[data-slide-theme="wedding"]{
+ background-image:linear-gradient(90deg,rgba(255,255,255,.24),rgba(255,255,255,.08)),url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2560&q=95")!important;
+ background-size:cover!important;background-position:center 48%!important;background-repeat:no-repeat!important;
+}
+.sk-scheme-slide[data-slide-theme="farmer"]{
+ background-image:linear-gradient(90deg,rgba(255,255,255,.20),rgba(255,255,255,.07)),url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2560&q=95")!important;
+ background-size:cover!important;background-position:center 52%!important;background-repeat:no-repeat!important;
+}
+.sk-scheme-slide[data-slide-theme="labour"]:before,.sk-scheme-slide[data-slide-theme="wedding"]:before,.sk-scheme-slide[data-slide-theme="farmer"]:before{display:none!important}
+.sk-scheme-slide[data-slide-theme="labour"],.sk-scheme-slide[data-slide-theme="wedding"],.sk-scheme-slide[data-slide-theme="farmer"]{
+ border:1px solid rgba(255,255,255,.8)!important;
+ box-shadow:0 18px 42px rgba(20,20,20,.30),inset 0 1px 0 rgba(255,255,255,.8)!important;
+ transform-style:preserve-3d;perspective:1200px;
+}
+.sk-scheme-slide[data-slide-theme="labour"] .sk-scheme-title-row,
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-title-row,
+.sk-scheme-slide[data-slide-theme="farmer"] .sk-scheme-title-row,
+.sk-scheme-slide[data-slide-theme="labour"] .sk-scheme-lead,
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-lead,
+.sk-scheme-slide[data-slide-theme="farmer"] .sk-scheme-lead,
+.sk-scheme-slide[data-slide-theme="labour"] .sk-scheme-benefits,
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-benefits,
+.sk-scheme-slide[data-slide-theme="farmer"] .sk-scheme-benefits,
+.sk-scheme-slide[data-slide-theme="labour"] .sk-scheme-slide-actions,
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-slide-actions,
+.sk-scheme-slide[data-slide-theme="farmer"] .sk-scheme-slide-actions{
+ filter:drop-shadow(0 2px 3px rgba(0,0,0,.28));
+}
+.sk-scheme-slide[data-slide-theme="labour"] .sk-scheme-benefit strong,
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-benefit strong,
+.sk-scheme-slide[data-slide-theme="farmer"] .sk-scheme-benefit strong,
+.sk-scheme-unit-compact .sk-scheme-benefit strong{
+ color:#d00000!important;font-weight:1000!important;text-shadow:0 1px 0 #fff,0 2px 5px rgba(80,0,0,.24)!important;
+}
+.sk-scheme-slide[data-slide-theme="labour"] .sk-scheme-benefit,
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-benefit,
+.sk-scheme-slide[data-slide-theme="farmer"] .sk-scheme-benefit{
+ background:rgba(255,255,255,.88)!important;border:1px solid rgba(255,255,255,.95)!important;
+ box-shadow:0 8px 18px rgba(0,0,0,.22),inset 0 1px 0 #fff!important;
+}
+.sk-scheme-slide[data-slide-theme="labour"] .sk-scheme-title-copy h3,
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-title-copy h3,
+.sk-scheme-slide[data-slide-theme="farmer"] .sk-scheme-title-copy h3{color:#24170d!important;text-shadow:0 1px 2px #fff,0 2px 7px rgba(255,255,255,.8)}
+.sk-scheme-slide[data-slide-theme="labour"] .sk-scheme-lead,
+.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-lead,
+.sk-scheme-slide[data-slide-theme="farmer"] .sk-scheme-lead{color:#21180f!important;text-shadow:0 1px 2px rgba(255,255,255,.95)}
+.sk-scheme-unit-compact{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(2px);box-shadow:0 12px 24px rgba(0,0,0,.26),inset 0 1px 0 #fff!important}
+.sk-scheme-unit-compact .sk-scheme-benefit strong{color:#d00000!important;font-weight:1000!important}
+.sk-pmkisan-logo{background:transparent!important;color:#17632e!important;text-shadow:0 2px 5px #fff}
+.sk-pmkisan-logo b{color:#b40000!important;text-shadow:0 1px 3px #fff}
+.sk-scheme-slide[data-slide-theme="labour"]:hover,.sk-scheme-slide[data-slide-theme="wedding"]:hover,.sk-scheme-slide[data-slide-theme="farmer"]:hover{box-shadow:0 24px 48px rgba(0,0,0,.36),inset 0 1px 0 #fff!important}
+@media(max-width:650px){
+ .sk-scheme-slide[data-slide-theme="labour"],.sk-scheme-slide[data-slide-theme="wedding"],.sk-scheme-slide[data-slide-theme="farmer"]{background-position:center!important}
+ .sk-scheme-slide[data-slide-theme="labour"] .sk-scheme-benefit,.sk-scheme-slide[data-slide-theme="wedding"] .sk-scheme-benefit,.sk-scheme-slide[data-slide-theme="farmer"] .sk-scheme-benefit{background:rgba(255,255,255,.92)!important}
+}
 </style></head>
 <body>
 <div class="sk-site-topbar">
