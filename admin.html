@@ -2199,7 +2199,9 @@ async function saveStaffCommissionRate(staffId){
 async function adminAdjustStaffWallet(){
  const staffId=document.getElementById('staffWalletTarget').value,amount=Number(document.getElementById('staffWalletAdjustAmount').value),direction=document.getElementById('staffWalletDirection').value,description=document.getElementById('staffWalletDescription').value.trim();
  if(!staffId||!Number.isFinite(amount)||amount<=0||!description){msg('Staff, सही Amount और कारण भरें।');return;}
- const {data,error}= direction==='commission'\n   ? await db.rpc('admin_award_staff_commission',{p_staff_user_id:staffId,p_amount:amount,p_description:description})\n   : await db.rpc('staff_wallet_admin_adjust',{p_staff_user_id:staffId,p_amount:amount,p_direction:direction,p_description:description});
+ const {data,error}= direction==='commission'
+   ? await db.rpc('admin_award_staff_commission',{p_staff_user_id:staffId,p_amount:amount,p_description:description})
+   : await db.rpc('staff_wallet_admin_adjust',{p_staff_user_id:staffId,p_amount:amount,p_direction:direction,p_description:description});
  if(error){msg('Wallet update नहीं हुआ: '+error.message);return;}
  document.getElementById('staffWalletAdjustAmount').value='';document.getElementById('staffWalletDescription').value='';
  msg((direction==='commission'?'Commission दर्ज हुआ और Main Wallet में जुड़ गया। ':'Staff Wallet सफलतापूर्वक Update हुआ। ')+'नया Balance: '+compactMoney(data?.balance||0));
