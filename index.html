@@ -372,6 +372,14 @@ body{background:#f7faff;color:#18345a}
  .sk-demo-actions{grid-template-columns:1fr}
 }
 </style>
+<style id="sk-scheme-benefit-photos">
+.sk-scheme-benefit{overflow:hidden;padding:0 0 11px!important}
+.sk-scheme-benefit-media{width:100%;height:112px;margin:0 0 9px;overflow:hidden;background:#edf3fa}
+.sk-scheme-benefit-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 38%}
+.sk-scheme-benefit>strong,.sk-scheme-benefit{padding-left:11px;padding-right:11px}
+.sk-scheme-benefit>strong{margin-bottom:4px}
+@media(max-width:700px){.sk-scheme-benefit-media{height:88px}.sk-scheme-benefit{padding-bottom:9px!important}}
+</style>
 </head>
 <body>
 <div class="sk-site-topbar">
@@ -538,7 +546,18 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
             const benefitLines=String(s.benefits||'').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
             const benefitCards=benefitLines.slice(0,3).map(line=>{
               const amount=(line.match(/₹[0-9,]+/u)||[])[0]||'योजना लाभ';
-              return '<div class="sk-scheme-benefit"><strong>'+escHtml(amount)+'</strong>'+escHtml(line)+'</div>';
+              const wedding=/शादी|विवाह|विवाहित/u.test(line);
+              const daughter=/पुत्री|बेटी/u.test(line);
+              const son=/पुत्र|बेटा/u.test(line);
+              const photo=wedding
+                ? {src:'https://images.pexels.com/photos/32379184/pexels-photo-32379184.jpeg?cs=srgb&dl=pexels-fliqaindia-32379184.jpg&fm=jpg',alt:'भारतीय दूल्हा-दुल्हन की शादी की तस्वीर'}
+                : daughter
+                  ? {src:'https://images.pexels.com/photos/5009301/pexels-photo-5009301.jpeg?cs=srgb&dl=pexels-dharmesh-padsala-3266923-5009301.jpg&fm=jpg',alt:'पुत्री के लिए प्रतिनिधि तस्वीर'}
+                  : son
+                    ? {src:'https://images.pexels.com/photos/15531449/pexels-photo-15531449.jpeg?cs=srgb&dl=pexels-framesbyambro-15531449.jpg&fm=jpg',alt:'पुत्र के लिए प्रतिनिधि तस्वीर'}
+                    : null;
+              const media=photo?'<div class="sk-scheme-benefit-media"><img src="'+photo.src+'" alt="'+photo.alt+'" loading="lazy"></div>':'';
+              return '<div class="sk-scheme-benefit">'+media+'<strong>'+escHtml(amount)+'</strong>'+escHtml(line)+'</div>';
             }).join('');
             return '<article class="sk-scheme-slide'+(i===0?' active':'')+'" data-scheme-slide="'+i+'">'+
               '<div class="sk-scheme-title-row"><div class="sk-board-logo">'+(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>UP<br>BOCW</span>')+'</div>'+
