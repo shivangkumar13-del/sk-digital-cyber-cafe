@@ -1,6 +1,10 @@
 -- A previous FOR ALL policy also allowed active staff to DELETE their own
 -- applications. Keep staff read/create/update access, but reserve DELETE for admins.
 drop policy if exists "Staff own applications" on public.applications;
+drop policy if exists "Staff view own applications" on public.applications;
+drop policy if exists "Staff insert own applications" on public.applications;
+drop policy if exists "Staff update own applications" on public.applications;
+drop policy if exists "Active admins can insert applications" on public.applications;
 
 create policy "Staff view own applications"
 on public.applications
