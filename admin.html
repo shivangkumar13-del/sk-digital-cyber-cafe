@@ -2573,7 +2573,7 @@ document.addEventListener('DOMContentLoaded', () => {
 async function loadCoinPurchaseRequests(){
  const host=document.getElementById('coinPurchaseAdminRows');
  const {data,error}=await db.from('customer_coin_purchase_requests').select('id,customer_user_id,amount_inr,requested_coins,utr,customer_note,payment_slip_path,status,approved_coins,created_at,customer_profiles!customer_coin_purchase_requests_customer_user_id_fkey(full_name,customer_number,mobile)').order('created_at',{ascending:false}).limit(150);
- if(error){host.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';return}
+ if(error){host.innerHTML='<tr><td colspan="7">'+safe(error.message)+'</td></tr>';return}
  if(!data?.length){host.innerHTML='<tr><td colspan="7">कोई Coin Purchase Request नहीं है।</td></tr>';return}
  host.innerHTML=data.map(r=>{
   const customerName=(r.customer_profiles?.full_name||'Customer')+' / '+(r.customer_profiles?.customer_number||'');
