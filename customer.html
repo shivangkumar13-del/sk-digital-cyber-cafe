@@ -415,11 +415,40 @@ function selectScheme(scheme){
 
 async function openApplicationForm(){
   if(!customerPortalUser){requireCustomerLogin();return;}
-  if(!selectedScheme){
-    alert('पहले योजना या सेवा चुनें।');
+  if(!selectedScheme){alert('पहले योजना या सेवा चुनें।');return;}
+
+  const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\\s\\u200B-\\u200D\\uFEFF]+/g,'').trim();
+  const aliases={
+    'farmerid':'फार्मरआईडी',
+    'pmकिसानसम्माननिधि':'pmकिसान'
+  };
+  const wanted=aliases[normalize(selectedScheme)]||normalize(selectedScheme);
+  const {data:services,error:serviceError}=await db.from('services').select('name,coin_fee,active').eq('active',true);
+  if(serviceError){alert('सेवा की Coin फीस जाँची नहीं जा सकी। कृपया दोबारा प्रयास करें।');return;}
+  const service=(services||[]).find(s=>normalize(s.name)===wanted);
+  const fee=Number(service?.coin_fee||0);
+  if(!service||!Number.isInteger(fee)||fee<1){
+    alert('इस सेवा की Coin फीस Admin ने अभी तय नहीं की है। आवेदन फिलहाल नहीं खुलेगा।');
     return;
   }
+  const {data:balance,error:balanceError}=await db.from('customer_coin_balances')
+    .select('purchased_coins,promotional_coins,wallet_coins')
+    .eq('customer_user_id',customerPortalUser.id).maybeSingle();
+  if(balanceError){alert('आपका Coin Balance जाँचा नहीं जा सका। कृपया दोबारा प्रयास करें।');return;}
+  const available=Number(balance?.purchased_coins||0)+Number(balance?.promotional_coins||0)+Number(balance?.wallet_coins||0);
+  if(available<fee){
+    alert('इस आवेदन के लिए '+fee+' Coins चाहिए। आपके पास '+available+' Coins हैं। पहले Customer Dashboard में Coins खरीदें और Admin Approval लें।');
+    return;
+  }
+
   $('appService').value=selectedScheme;
+  let feeNote=$('applicationCoinFeeNotice');
+  if(!feeNote){
+    feeNote=document.createElement('div');feeNote.id='applicationCoinFeeNotice';
+    feeNote.style.cssText='padding:12px 14px;margin:10px 0;border:1px solid #b7d7f5;border-radius:12px;background:#eff7ff;color:#123d68;font-weight:800';
+    $('applicationPanel').prepend(feeNote);
+  }
+  feeNote.textContent='इस आवेदन की फीस: '+fee+' Coins • आपका वर्तमान Balance: '+available+' Coins • सफल आवेदन जमा होने पर फीस अपने आप कटेगी।';
   showPanel('applicationPanel');
   await loadRequiredDocumentsForCustomer(selectedScheme);
   $('applicationPanel').scrollIntoView({behavior:'smooth',block:'start'});
