@@ -83,8 +83,11 @@ Deno.serve(async (req) => {
     }
 
     if (action !== "create") return reply({ error: "Invalid action" }, 400);
+    if (!staffResult.data) return reply({ error: "नई Customer ID केवल Active Staff बना सकता है।" }, 403);
     const fullName = String(body?.full_name || "").trim();
+    const address = String(body?.address || "").trim();
     if (fullName.length < 2 || fullName.length > 100) return reply({ error: "Customer का पूरा नाम भरें।" }, 400);
+    if (address.length > 500) return reply({ error: "पता 500 अक्षरों से छोटा रखें।" }, 400);
 
     const chatThreadId = typeof body?.chat_thread_id === "string" ? body.chat_thread_id : "";
     let referralThread: any = null;
@@ -116,44 +119,48 @@ Deno.serve(async (req) => {
     const { data: existing, error: existingError } = await adminClient.from("customer_profiles")
       .select("user_id,customer_login_id,full_name").eq("mobile", mobile).maybeSingle();
     if (existingError) return reply({ error: "मोबाइल नंबर की जाँच नहीं हो सकी; संभव है यह नंबर एक से अधिक खातों में हो।" }, 409);
-    if (referralThread && existing) {
-      return reply({ error: "इस मोबाइल नंबर पर Customer Account पहले से मौजूद है। Duplicate ID या Referral Reward नहीं बनाया जाएगा। पहले मौजूदा Customer की जाँच करें।" }, 409);
-    }
+    if (existing) return reply({ error: "इस मोबाइल नंबर पर Customer Account पहले से मौजूद है। Duplicate ID नहीं बनाई जाएगी। Admin से मौजूदा Customer की जाँच करवाएँ।" }, 409);
 
-    // Customer Login ID is the registered 10-digit mobile number.
+    // Create the login now, but keep the profile Pending until Admin approval.
     const loginId = mobile;
     const email = `${mobile}@skdigital.test`;
-    let authUser;
-    if (existing) {
-      const { data: existingAuth, error: existingAuthError } = await adminClient.auth.admin.getUserById(existing.user_id);
-      if (existingAuthError || !existingAuth.user) return reply({ error: "मौजूदा Customer Account नहीं मिला।" }, 404);
-      const { data, error } = await adminClient.auth.admin.updateUserById(existing.user_id, {
-        email, email_confirm: true, password,
-        user_metadata: { ...(existingAuth.user.user_metadata || {}), account_type: "customer", full_name: fullName, mobile, customer_login_id: loginId },
-      });
-      if (error || !data.user) return reply({ error: "मौजूदा Customer Account अपडेट नहीं हुआ।", detail: error?.message }, 500);
-      authUser = data.user;
-    } else {
-      const { data, error } = await adminClient.auth.admin.createUser({
-        email, email_confirm: true, password,
-        user_metadata: { account_type: "customer", full_name: fullName, mobile, customer_login_id: loginId },
-      });
-      if (error || !data.user) return reply({ error: "Customer Account नहीं बन पाया।", detail: error?.message }, 500);
-      authUser = data.user;
+    const { data: authData, error: authCreateError } = await adminClient.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      password,
+      user_metadata: {
+        account_type: "customer",
+        full_name: fullName,
+        mobile,
+        customer_login_id: loginId,
+        created_by_staff_id: userData.user.id,
+      },
+    });
+    if (authCreateError || !authData.user) {
+      return reply({ error: "Customer Login ID नहीं बन पाई।", detail: authCreateError?.message }, 500);
     }
+    const authUser = authData.user;
 
     const { data: savedProfile, error: saveError } = await adminClient.from("customer_profiles")
-      .update({ customer_login_id: loginId, full_name: fullName, mobile })
+      .update({
+        customer_login_id: loginId,
+        full_name: fullName,
+        mobile,
+        address: address || null,
+        created_by_staff_id: userData.user.id,
+        account_status: "Pending",
+      })
       .eq("user_id", authUser.id)
-      .select("customer_number,customer_login_id,full_name")
+      .select("customer_number,customer_login_id,full_name,account_status")
       .single();
     if (saveError || !savedProfile) {
+      await adminClient.auth.admin.deleteUser(authUser.id);
       return reply({ error: "Customer Profile सेव नहीं हुई।", detail: saveError?.message }, 500);
     }
 
     let referralRewardEligible = false;
     if (referralThread) {
-      if (!existing) {
+      {
         const { data: linkedProfile, error: linkError } = await adminClient.from("customer_profiles")
           .update({ referred_by_user_id: referralThread.customer_user_id, referral_code_applied_at: new Date().toISOString() })
           .eq("user_id", authUser.id).is("referred_by_user_id", null)
@@ -180,10 +187,12 @@ Deno.serve(async (req) => {
     return reply({
       success: true, action: "create", login_id: savedProfile.customer_login_id,
       customer_number: savedProfile.customer_number, full_name: savedProfile.full_name, mobile,
-      reused_existing_account: !!existing,
+      reused_existing_account: false,
+      account_status: "Pending",
+      approval_message: "Customer ID Admin Approval Pending है। Admin के Approve करने के बाद ही Login चालू होगा।",
       referral_reward_eligible: referralRewardEligible,
       referral_message: referralRewardEligible
-        ? "यह नया Customer पहली बार Login करके Active होगा तो Referrer को ₹20 Bonus Coins मिलेंगे।"
+        ? "Admin Approval के बाद Customer पहली Login करेगा तो Referrer को ₹20 Bonus Coins मिलेंगे।"
         : (referralThread ? "मौजूदा Customer Account मिला; Referral Reward नहीं दिया जाएगा।" : null),
     });
   } catch (error) {
