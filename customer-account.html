@@ -826,6 +826,7 @@ async function loadPayoutRequests(){
 
 async function signOut(){await db.auth.signOut();currentUser=null;profile=null;el('dashboard').classList.add('hidden');el('authArea').classList.remove('hidden');setMode('login')}
 (async()=>{const {data}=await db.auth.getSession();if(data.session){currentUser=data.session.user;try{await afterLogin()}catch(e){message('authMessage',e.message,'error')}}})();
+</script>
 <div id="customerOfferModal" role="dialog" aria-modal="true" aria-labelledby="customerOfferTitle">
  <div class="offer-box">
   <div class="offer-spark">🎉 🇮🇳 🎉</div>
