@@ -1551,29 +1551,19 @@ async function loadAssignedWork(){
   ['सरकारी फीस','पोर्टल / आवेदन शुल्क','फोटो / प्रिंट / स्कैन','यात्रा खर्च','अन्य खर्च'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;expenseCategory.appendChild(o);});
   const expenseAmount=document.createElement('input');expenseAmount.type='number';expenseAmount.min='0.01';expenseAmount.step='0.01';expenseAmount.placeholder='खर्च की रकम ₹ / Coins';
   const expenseNotes=document.createElement('textarea');expenseNotes.maxLength=500;expenseNotes.placeholder='खर्च का विवरण / रसीद नंबर';
-  const expenseReceipt=document.createElement('input');expenseReceipt.type='file';expenseReceipt.accept='.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
-  const expenseReceiptLabel=document.createElement('label');expenseReceiptLabel.textContent='खर्च की रसीद / भुगतान प्रमाण (वैकल्पिक)';
   const expenseSave=document.createElement('button');expenseSave.textContent='Staff Wallet से खर्च दर्ज करें';
   expenseSave.onclick=async()=>{
-   const amount=Number(expenseAmount.value),receipt=expenseReceipt.files?.[0];
+   const amount=Number(expenseAmount.value);
    if(!Number.isFinite(amount)||amount<=0){alert('खर्च की सही रकम भरें।');return;}
-   if(receipt&&(!['application/pdf','image/jpeg','image/png'].includes(receipt.type)||receipt.size<=0||receipt.size>5*1024*1024)){alert('रसीद PDF/JPG/PNG हो और 5 MB से कम हो।');return;}
    if(!confirm('₹'+amount.toFixed(2)+' इस ग्राहक के काम के लिए आपके Staff Wallet से काटे जाएँगे। जारी रखें?'))return;
    expenseSave.disabled=true;expenseSave.textContent='खर्च सेव हो रहा है...';
-   let receiptPath=null;
-   if(receipt){
-    const safeName=receipt.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90);
-    receiptPath=a.id+'/'+crypto.randomUUID()+'_expense_'+safeName;
-    const uploaded=await db.storage.from(DOC_BUCKET).upload(receiptPath,receipt,{upsert:false,contentType:receipt.type});
-    if(uploaded.error){expenseSave.disabled=false;expenseSave.textContent='Staff Wallet से खर्च दर्ज करें';alert('रसीद Upload नहीं हुई: '+uploaded.error.message);return;}
-   }
-   const {data,error}=await db.rpc('staff_submit_application_expense',{p_assignment_id:x.id,p_category:expenseCategory.value,p_amount:amount,p_notes:expenseNotes.value.trim(),p_receipt_path:receiptPath});
+   const {data,error}=await db.rpc('staff_submit_application_expense',{p_assignment_id:x.id,p_category:expenseCategory.value,p_amount:amount,p_notes:expenseNotes.value.trim(),p_receipt_path:null});
    expenseSave.disabled=false;expenseSave.textContent='Staff Wallet से खर्च दर्ज करें';
-   if(error){if(receiptPath)await db.storage.from(DOC_BUCKET).remove([receiptPath]);alert('खर्च दर्ज नहीं हुआ: '+error.message);return;}
+   if(error){alert('खर्च दर्ज नहीं हुआ: '+error.message);return;}
    alert('खर्च दर्ज हो गया। Wallet से रकम कट गई और Admin Review में भेज दिया गया।');
    await Promise.all([loadAssignedWork(),loadStaffWallet()]);
   };
-  box.append(expenseHeading,expenseCategory,expenseAmount,expenseNotes,expenseReceiptLabel,expenseReceipt,expenseSave);
+  box.append(expenseHeading,expenseCategory,expenseAmount,expenseNotes,expenseSave);
   const myExpenses=expenses.filter(e=>e.assignment_id===x.id);
   myExpenses.forEach(e=>{
    const row=document.createElement('p');row.className='small';
