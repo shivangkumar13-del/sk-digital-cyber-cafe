@@ -388,15 +388,35 @@ body{background:#f7faff;color:#18345a}
 /* Shramik card sits below its description, centered, with no decorative frame */
 .sk-scheme-lead-row:has(.sk-shramik-card-photo){display:flex;flex-direction:column;align-items:stretch;gap:12px;min-height:0}
 .sk-scheme-lead-row:has(.sk-shramik-card-photo) .sk-scheme-lead{width:100%;flex:0 0 auto;min-width:0;font-size:clamp(15px,1.8vw,19px);line-height:1.65}
-.sk-scheme-lead-row .sk-shramik-card-photo{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:440px!important;height:220px!important;flex:0 0 auto!important;align-self:center!important;object-fit:contain!important;object-position:center!important;background:transparent!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.sk-scheme-lead-row .sk-shramik-card-photo{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:360px!important;height:155px!important;flex:0 0 auto!important;align-self:center!important;object-fit:contain!important;object-position:center!important;background:transparent!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 @media(max-width:700px){
  .sk-scheme-lead-row:has(.sk-shramik-card-photo){gap:8px;min-height:0}
  .sk-scheme-lead-row:has(.sk-shramik-card-photo) .sk-scheme-lead{font-size:14px;line-height:1.55}
- .sk-scheme-lead-row .sk-shramik-card-photo{width:100%!important;max-width:390px!important;height:205px!important}
+ .sk-scheme-lead-row .sk-shramik-card-photo{width:100%!important;max-width:330px!important;height:140px!important}
 }
 @media(max-width:380px){
- .sk-scheme-lead-row .sk-shramik-card-photo{height:190px!important}
+ .sk-scheme-lead-row .sk-shramik-card-photo{height:130px!important}
 }
+
+/* Compact scheme slider height and official leadership portraits */
+.sk-scheme-slider{min-height:250px!important}
+.sk-scheme-slide{min-height:250px!important;padding:17px 20px!important}
+.sk-scheme-title-row{margin-bottom:9px!important}
+.sk-scheme-lead{margin:7px 0!important;line-height:1.48!important}
+.sk-scheme-benefits{margin:9px 0!important;gap:8px!important}
+.sk-scheme-benefit{padding:8px!important}
+.sk-scheme-slide-actions{margin-top:10px!important}
+.sk-scheme-side-photo:not(.sk-shramik-card-photo){width:clamp(105px,17%,155px)!important;height:145px!important;object-fit:contain!important;object-position:center!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+@media(max-width:650px){
+ .sk-scheme-slider{min-height:0!important}
+ .sk-scheme-slide{min-height:0!important;padding:13px 11px!important}
+ .sk-scheme-title-row{margin-bottom:7px!important}
+ .sk-scheme-lead-row{gap:8px!important}
+ .sk-scheme-side-photo:not(.sk-shramik-card-photo){width:100px!important;height:112px!important}
+ .sk-scheme-benefits{margin:7px 0!important}
+ .sk-scheme-benefit{padding:8px!important}
+}
+
 </style>
 </head>
 <body>
@@ -562,9 +582,9 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
         else{
           const cards=schemes.map((s,i)=>{
             const isWeddingScheme=/सामूहिक विवाह|सामूहिक शादी/u.test(s.title||'');
-            const weddingPhoto='https://images.unsplash.com/photo-1665960213530-3fb10da1f25e?fm=jpg&ixlib=rb-4.1.0&q=85&w=1200';
+            const weddingPhoto='https://upcmo.up.nic.in/images/ADITYANATH_YOGI_CMUP.jpg';
             const isShramikScheme=/भवन एवं अन्य सन्निर्माण|UPBOCW|श्रम विभाग/u.test(s.title||'');
-            const shramikCardPhoto='https://jbsa01.blob.core.windows.net/jb-public/article%2Fimages%2F1a22e807-29e9-47e1-92d7-509d80fbf684_1-z3As_pMe1JdRw6dwSCHclMEeN2Fq0mn.webp';
+            const shramikCardPhoto='https://www.pmindia.gov.in/wp-content/uploads/2025/12/02.jpg';
             const benefitLines=String(s.benefits||'').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
             const benefitCards=benefitLines.slice(0,3).map(line=>{
               const amount=(line.match(/₹[0-9,]+/u)||[])[0]||'योजना लाभ';
@@ -584,7 +604,7 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
             return '<article class="sk-scheme-slide'+(i===0?' active':'')+'" data-scheme-slide="'+i+'">'+
               '<div class="sk-scheme-title-row"><div class="sk-board-logo">'+(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>UP<br>BOCW</span>')+'</div>'+
               '<div class="sk-scheme-title-copy"><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.category||'श्रम विभाग, उत्तर प्रदेश सरकार')+'</p></div></div>'+
-              '<div class="sk-scheme-lead-row"><p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+(isShramikScheme?'<img class="sk-scheme-side-photo sk-shramik-card-photo" src="'+shramikCardPhoto+'" alt="उत्तर प्रदेश श्रमिक कार्ड का नमूना" loading="lazy">':isWeddingScheme?'<img class="sk-scheme-side-photo" src="'+weddingPhoto+'" alt="भारतीय दूल्हा-दुल्हन की शादी की तस्वीर" loading="lazy">':'')+'</div>'+
+              '<div class="sk-scheme-lead-row"><p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+(isShramikScheme?'<img class="sk-scheme-side-photo sk-shramik-card-photo" src="'+shramikCardPhoto+'" alt="प्रधानमंत्री नरेंद्र मोदी" loading="lazy">':isWeddingScheme?'<img class="sk-scheme-side-photo" src="'+weddingPhoto+'" alt="उत्तर प्रदेश के मुख्यमंत्री योगी आदित्यनाथ" loading="lazy">':'')+'</div>'+
               (s.description?'<p class="sk-scheme-detail-text">'+escHtml(s.description)+'</p>':'')+
               (benefitCards?'<div class="sk-scheme-benefits">'+benefitCards+'</div>':'')+
               '<div class="sk-scheme-disclaimer">लाभ, सहायता राशि और पात्रता संबंधित सरकारी नियमों एवं शर्तों के अधीन हैं। आवेदन से पहले आधिकारिक जानकारी की पुष्टि करें।</div>'+
