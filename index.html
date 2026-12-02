@@ -471,7 +471,34 @@ body{background:#f7faff;color:#18345a}
 }
 
 </style>
-</head>
+
+<style>
+/* Scheme slider: full-photo themes and paired PM-KISAN/Farmer Registry slide */
+.sk-scheme-slide[data-slide-theme="labour"],.sk-scheme-slide[data-slide-theme="wedding"],.sk-scheme-slide[data-slide-theme="farmer"]{background-image:linear-gradient(90deg,#fffdf2ee,#fffaf0d9 58%,#fff8e8bb),var(--scheme-photo);background-size:cover;background-position:center;border-color:#e8c98e}
+.sk-scheme-unit[data-scheme-theme="labour"],.sk-scheme-unit[data-scheme-theme="wedding"],.sk-scheme-unit[data-scheme-theme="farmer"]{background:linear-gradient(115deg,#fffdf4ed,#fff8e8dc),var(--scheme-photo);background-size:cover;background-position:center;border-radius:14px;padding:8px}
+.sk-scheme-slide[data-slide-theme="labour"]:before{background:linear-gradient(90deg,#d28b36,#fff2c6,#a86a2c)}
+.sk-scheme-slide[data-slide-theme="wedding"]:before{background:linear-gradient(90deg,#c47b32,#fff0cf,#b44d50)}
+.sk-scheme-slide[data-slide-theme="farmer"]:before{background:linear-gradient(90deg,#43864b,#f7e7a2,#8caa43)}
+.sk-scheme-title-copy h3{color:#603d19}.sk-scheme-title-copy p{color:#805326}
+.sk-pmkisan-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:100%;font-size:20px;color:#27733b;background:linear-gradient(145deg,#fff,#e8f6d9)}
+.sk-pmkisan-logo b{font-size:10px;line-height:1.1;color:#17632e;text-align:center}
+.sk-scheme-combined{background-image:linear-gradient(90deg,#fffdf1eF,#fff9e8dd),var(--scheme-photo)}
+.sk-farmer-pair-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;color:#315c2e}
+.sk-farmer-pair-heading strong{font-size:clamp(16px,2vw,22px)}.sk-farmer-pair-heading span{font-size:11px;font-weight:800}
+.sk-farmer-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sk-scheme-unit-compact{min-width:0;border:1px solid #e5d4a7;box-shadow:0 5px 16px #6c58201a}
+.sk-scheme-unit-compact .sk-scheme-title-row{gap:8px;margin-bottom:8px}
+.sk-scheme-unit-compact .sk-board-logo{width:54px;height:54px;flex-basis:54px}
+.sk-scheme-unit-compact .sk-scheme-title-copy h3{font-size:clamp(14px,1.7vw,18px)}
+.sk-scheme-unit-compact .sk-scheme-lead{font-size:12px;line-height:1.5;margin:6px 0}
+.sk-scheme-unit-compact .sk-scheme-benefits{grid-template-columns:1fr;gap:6px;margin:8px 0}
+.sk-scheme-unit-compact .sk-scheme-benefit{padding:8px;font-size:11px}
+.sk-scheme-unit-compact .sk-scheme-benefit strong{font-size:14px}
+.sk-scheme-unit-compact .sk-scheme-slide-actions{margin-top:8px}
+.sk-scheme-unit-compact .sk-scheme-more{padding:8px 10px;font-size:11px}
+.sk-group-count{justify-content:flex-end;margin-top:8px}
+@media(max-width:650px){.sk-farmer-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.sk-scheme-slide.sk-scheme-combined{padding:14px 9px}.sk-farmer-pair-heading{align-items:flex-start;flex-direction:column;gap:2px;margin-bottom:7px}.sk-scheme-unit-compact{padding:6px!important}.sk-scheme-unit-compact .sk-board-logo{width:42px;height:42px;flex-basis:42px}.sk-scheme-unit-compact .sk-scheme-title-row{gap:5px}.sk-scheme-unit-compact .sk-scheme-title-copy h3{font-size:12px}.sk-scheme-unit-compact .sk-scheme-title-copy p{font-size:10px}.sk-scheme-unit-compact .sk-scheme-lead{font-size:10px}.sk-scheme-unit-compact .sk-scheme-benefit{font-size:10px;padding:6px}.sk-scheme-unit-compact .sk-benefit-tap-hint{font-size:9px}}
+</style></head>
 <body>
 <div class="sk-site-topbar">
   <div class="sk-site-topbar-inner">
@@ -633,37 +660,43 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
         const schemes=schemeData||[];
         if(!schemes.length){schemeHost.innerHTML='<div class="sk-scheme-slide active"><h3>योजनाएँ जल्द उपलब्ध होंगी</h3><p>नई सरकारी योजनाओं की जानकारी Admin Panel से जोड़ी जाएगी।</p></div>';}
         else{
-          const cards=schemes.map((s,i)=>{
+          const isPM = s => /PM-KISAN|प्रधानमंत्री किसान/u.test(s.title||'');
+          const isFarmer = s => /किसान रजिस्ट्री|Farmer Registry/u.test(s.title||'');
+          const slideGroups=[];
+          for(let n=0;n<schemes.length;n++){
+            if(isPM(schemes[n])){
+              const pair=[{scheme:schemes[n],index:n}];
+              if(n+1<schemes.length&&isFarmer(schemes[n+1]))pair.push({scheme:schemes[n+1],index:n+1});
+              slideGroups.push(pair); if(pair.length===2)n++;
+            }else if(!isFarmer(schemes[n])) slideGroups.push([{scheme:schemes[n],index:n}]);
+          }
+          const renderSchemeCard=(s,originalIndex,compact=false)=>{
             const isWeddingScheme=/सामूहिक विवाह|सामूहिक शादी/u.test(s.title||'');
-            const weddingPhoto='https://upcmo.up.nic.in/images/ADITYANATH_YOGI_CMUP.jpg';
             const isShramikScheme=/भवन एवं अन्य सन्निर्माण|UPBOCW|श्रम विभाग/u.test(s.title||'');
-            const fallbackSchemeLogo=/PM-KISAN|प्रधानमंत्री किसान/u.test(s.title||'')?'PM<br>KISAN':/किसान रजिस्ट्री|Farmer Registry/u.test(s.title||'')?'FARMER<br>ID':'UP<br>BOCW';
-            const shramikCardPhoto='https://www.pmindia.gov.in/wp-content/uploads/2025/12/02.jpg';
+            const isPMKisan=isPM(s), isFarmerRegistry=isFarmer(s);
+            const fallbackSchemeLogo=isPMKisan?'🌾<br>PM KISAN':isFarmerRegistry?'🚜<br>FARMER ID':'UP<br>BOCW';
+            const logo=isPMKisan?'<span class="sk-pmkisan-logo">🇮🇳<b>PM-KISAN</b></span>':(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>'+fallbackSchemeLogo+'</span>');
             const benefitLines=String(s.benefits||'').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
-            const schemeInfo={description:s.description||'',eligibility:s.eligibility||'',documents:s.documents||'',application_steps:s.application_steps||''};
             const benefitCards=benefitLines.slice(0,3).map((line,benefitIndex)=>{
               const amount=(line.match(/₹[0-9,]+/u)||[])[0]||'योजना लाभ';
-              const wedding=/शादी|विवाह|विवाहित/u.test(line);
-              const daughter=/पुत्री|बेटी/u.test(line);
-              const son=/पुत्र|बेटा/u.test(line);
-              const photo=wedding
-                ? {src:'https://images.pexels.com/photos/32379184/pexels-photo-32379184.jpeg?cs=srgb&dl=pexels-fliqaindia-32379184.jpg&fm=jpg',alt:'भारतीय दूल्हा-दुल्हन की शादी की तस्वीर'}
-                : daughter
-                  ? {src:'https://images.pexels.com/photos/5009301/pexels-photo-5009301.jpeg?cs=srgb&dl=pexels-dharmesh-padsala-3266923-5009301.jpg&fm=jpg',alt:'पुत्री के लिए प्रतिनिधि तस्वीर'}
-                  : son
-                    ? {src:'https://images.pexels.com/photos/15531449/pexels-photo-15531449.jpeg?cs=srgb&dl=pexels-framesbyambro-15531449.jpg&fm=jpg',alt:'पुत्र के लिए प्रतिनिधि तस्वीर'}
-                    : null;
-              const media=photo&&!(wedding&&isWeddingScheme)?'<div class="sk-scheme-benefit-media"><img src="'+photo.src+'" alt="'+photo.alt+'" loading="lazy"></div>':'';
-              return '<button type="button" class="sk-scheme-benefit" data-benefit-detail="'+benefitIndex+'">'+media+'<strong>'+escHtml(amount)+'</strong>'+escHtml(line)+'<span class="sk-benefit-tap-hint">पूरी जानकारी देखने के लिए दबाएँ →</span></button>';
+              return '<button type="button" class="sk-scheme-benefit" data-scheme-index="'+originalIndex+'" data-benefit-detail="'+benefitIndex+'"><strong>'+escHtml(amount)+'</strong>'+escHtml(line)+'<span class="sk-benefit-tap-hint">पूरी जानकारी देखने के लिए दबाएँ →</span></button>';
             }).join('');
-            return '<article class="sk-scheme-slide'+(i===0?' active':'')+'" data-scheme-slide="'+i+'">'+
-              '<div class="sk-scheme-title-row"><div class="sk-board-logo">'+(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>'+fallbackSchemeLogo+'</span>')+'</div>'+
-              '<div class="sk-scheme-title-copy"><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.category||'श्रम विभाग, उत्तर प्रदेश सरकार')+'</p></div></div>'+
-              '<div class="sk-scheme-lead-row"><p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+(isShramikScheme?'<img class="sk-scheme-side-photo sk-shramik-card-photo" src="'+shramikCardPhoto+'" alt="प्रधानमंत्री नरेंद्र मोदी" loading="lazy">':isWeddingScheme?'<img class="sk-scheme-side-photo" src="'+weddingPhoto+'" alt="उत्तर प्रदेश के मुख्यमंत्री योगी आदित्यनाथ" loading="lazy">':'')+'</div>'+
+            const theme=isShramikScheme?'labour':isWeddingScheme?'wedding':(isPMKisan||isFarmerRegistry)?'farmer':'';
+            const photo=isShramikScheme?'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1500&q=85':isWeddingScheme?'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1500&q=85':(isPMKisan||isFarmerRegistry)?'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1500&q=85':'';
+            return '<section class="sk-scheme-unit '+(compact?'sk-scheme-unit-compact':'')+'" data-scheme-theme="'+theme+'" '+(photo?'style="--scheme-photo:url(\''+photo+'\')"':'')+'>'+
+              '<div class="sk-scheme-title-row"><div class="sk-board-logo">'+logo+'</div><div class="sk-scheme-title-copy"><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.category||'सरकारी योजना')+'</p></div></div>'+
+              '<p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+
               (benefitCards?'<div class="sk-scheme-benefits">'+benefitCards+'</div>':'')+
-              '<div class="sk-scheme-slide-actions"><span class="small">'+(i+1)+' / '+schemes.length+' योजना</span><a class="sk-scheme-more" href="scheme-details.html?id='+encodeURIComponent(s.id)+'">पूरी जानकारी देखें →</a></div></article>';
+              '<div class="sk-scheme-slide-actions"><a class="sk-scheme-more" href="scheme-details.html?id='+encodeURIComponent(s.id)+'">पूरी जानकारी देखें →</a></div></section>';
+          };
+          const cards=slideGroups.map((group,slideIndex)=>{
+            const combined=group.length===2;
+            const theme=combined?'farmer':(/भवन एवं अन्य सन्निर्माण|UPBOCW|श्रम विभाग/u.test(group[0].scheme.title||'')?'labour':/सामूहिक विवाह|सामूहिक शादी/u.test(group[0].scheme.title||'')?'wedding':'');
+            return '<article class="sk-scheme-slide '+(slideIndex===0?'active':'')+(combined?' sk-scheme-combined':'')+'" data-scheme-slide="'+slideIndex+'" data-slide-theme="'+theme+'">'+
+              (combined?'<div class="sk-farmer-pair-heading"><strong>किसानों के लिए योजनाएँ</strong><span>दोनों योजनाओं की जानकारी एक साथ</span></div><div class="sk-farmer-pair">'+group.map(x=>renderSchemeCard(x.scheme,x.index,true)).join('')+'</div>':renderSchemeCard(group[0].scheme,group[0].index,false))+
+              '<div class="sk-scheme-slide-actions sk-group-count"><span class="small">'+(slideIndex+1)+' / '+slideGroups.length+' स्लाइड</span></div></article>';
           });
-          schemeHost.innerHTML=cards.join('')+'<div class="sk-scheme-controls"><button type="button" id="skSchemePrev" aria-label="पिछली योजना">‹</button><div class="sk-scheme-dots" id="skSchemeDots">'+schemes.map((s,i)=>'<button type="button" data-scheme-dot="'+i+'" class="'+(i===0?'active':'')+'" aria-label="योजना '+(i+1)+'"></button>').join('')+'</div><button type="button" id="skSchemeNext" aria-label="अगली योजना">›</button></div>';
+          schemeHost.innerHTML=cards.join('')+'<div class="sk-scheme-controls"><button type="button" id="skSchemePrev" aria-label="पिछली योजना">‹</button><div class="sk-scheme-dots" id="skSchemeDots">'+slideGroups.map((g,i)=>'<button type="button" data-scheme-dot="'+i+'" class="'+(i===0?'active':'')+'" aria-label="स्लाइड '+(i+1)+'"></button>').join('')+'</div><button type="button" id="skSchemeNext" aria-label="अगली योजना">›</button></div>';
           let activeIndex=0,autoTimer=null;
           const slides=[...schemeHost.querySelectorAll('[data-scheme-slide]')],dots=[...schemeHost.querySelectorAll('[data-scheme-dot]')];
           const detailModal=document.createElement('div');
@@ -682,10 +715,12 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
             return '<section class="sk-benefit-detail-section"><h4>'+escHtml(heading)+'</h4><p>'+escHtml(content)+'</p></section>';
           };
           slides.forEach((slide,slideIndex)=>{
-            slide.querySelectorAll('[data-benefit-detail]').forEach((box,benefitIndex)=>{
+            slide.querySelectorAll('[data-benefit-detail]').forEach(box=>{
               box.addEventListener('click',e=>{
                 e.stopPropagation();
-                const scheme=schemes[slideIndex]||{};
+                const schemeIndex=Number(box.dataset.schemeIndex||0);
+                const benefitIndex=Number(box.dataset.benefitDetail||0);
+                const scheme=schemes[schemeIndex]||{};
                 const lines=String(scheme.benefits||'').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\\s*/,'').trim()).filter(Boolean);
                 const selected=lines[benefitIndex]||box.innerText.trim();
                 detailTitle.textContent=selected;
@@ -700,11 +735,12 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
             });
             slide.addEventListener('click',e=>{
               if(e.target.closest('a,button'))return;
-              window.location.href='scheme-details.html?id='+encodeURIComponent((schemes[slideIndex]||{}).id||'');
+              const firstIndex=slideGroups[slideIndex]?.[0]?.index??0;
+              window.location.href='scheme-details.html?id='+encodeURIComponent((schemes[firstIndex]||{}).id||'');
             });
             slide.setAttribute('tabindex','0');
             slide.setAttribute('aria-label','योजना की पूरी जानकारी खोलें');
-            slide.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===slide){e.preventDefault();window.location.href='scheme-details.html?id='+encodeURIComponent((schemes[slideIndex]||{}).id||'');}});
+            slide.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===slide){e.preventDefault();const firstIndex=slideGroups[slideIndex]?.[0]?.index??0;window.location.href='scheme-details.html?id='+encodeURIComponent((schemes[firstIndex]||{}).id||'');}});
           });
           const showSlide=n=>{activeIndex=(n+slides.length)%slides.length;slides.forEach((el,i)=>el.classList.toggle('active',i===activeIndex));dots.forEach((el,i)=>el.classList.toggle('active',i===activeIndex));};
           const restart=()=>{if(autoTimer)clearInterval(autoTimer);if(slides.length>1)autoTimer=setInterval(()=>showSlide(activeIndex+1),6000);};
