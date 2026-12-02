@@ -738,10 +738,11 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
             const isPMKisan=isPM(s), isFarmerRegistry=isFarmer(s);
             const fallbackSchemeLogo=isPMKisan?'🌾<br>PM KISAN':isFarmerRegistry?'🚜<br>FARMER ID':'UP<br>BOCW';
             const logo=isPMKisan?'<span class="sk-pmkisan-logo">🇮🇳<b>PM-KISAN</b></span>':(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>'+fallbackSchemeLogo+'</span>');
-            const benefitLines=String(s.benefits||'').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
+            const benefitLines=String(s.benefits||'').replace(/\\\\n/g,'\n').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
             const benefitCards=benefitLines.slice(0,3).map((line,benefitIndex)=>{
               const amount=(line.match(/₹[0-9,]+/u)||[])[0]||'योजना लाभ';
-              return '<button type="button" class="sk-scheme-benefit" data-scheme-index="'+originalIndex+'" data-benefit-detail="'+benefitIndex+'"><strong>'+escHtml(amount)+'</strong>'+escHtml(line)+'<span class="sk-benefit-tap-hint">पूरी जानकारी देखने के लिए दबाएँ →</span></button>';
+              const benefitIcon=/पुत्री|बेटी/u.test(line)?'👧':/पुत्र|बेटा|बालक/u.test(line)?'👦':/शादी|विवाह/u.test(line)?'💍':/किस्त|बैंक खाते/u.test(line)?'🏦':/किसान|भूमि|खेत/u.test(line)?'🌾':/पहचान|डिजिटल रिकॉर्ड|रजिस्ट्री/u.test(line)?'🪪':'🎁';
+              return '<button type="button" class="sk-scheme-benefit" data-scheme-index="'+originalIndex+'" data-benefit-detail="'+benefitIndex+'"><span class="sk-benefit-icon" aria-hidden="true">'+benefitIcon+'</span><strong>'+escHtml(amount)+'</strong><span class="sk-benefit-copy">'+escHtml(line)+'</span><span class="sk-benefit-tap-hint">पूरी जानकारी देखने के लिए दबाएँ →</span></button>';
             }).join('');
             const theme=isShramikScheme?'labour':isWeddingScheme?'wedding':(isPMKisan||isFarmerRegistry)?'farmer':'';
             const photo=isShramikScheme?'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1500&q=85':isWeddingScheme?'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1500&q=85':(isPMKisan||isFarmerRegistry)?'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1500&q=85':'';
@@ -1078,5 +1079,16 @@ html body .sk-home-slider-section .sk-scheme-slider .sk-scheme-slide .sk-scheme-
 }
 html body .sk-home-slider-section .sk-scheme-slider .sk-scheme-slide .sk-scheme-unit:before,
 html body .sk-home-slider-section .sk-scheme-slider .sk-scheme-slide .sk-scheme-unit:after{background:none!important}
+</style>
+
+<style id="sk-slider-benefit-icons-and-copy">
+/* Restore the small visual cues inside benefit cards without adding a colour layer to the photo. */
+html body .sk-home-slider-section .sk-scheme-benefit{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:9px;align-items:center;text-align:left;min-height:82px;padding:10px 12px!important;background:rgba(255,255,255,.94)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:12px!important;box-shadow:0 3px 12px rgba(0,0,0,.14)!important;color:#24364b!important;}
+html body .sk-home-slider-section .sk-benefit-icon{grid-row:1 / span 3;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid #e5eaf0;font-size:23px;line-height:1;}
+html body .sk-home-slider-section .sk-scheme-benefit strong{display:block;margin:0 0 2px;color:#125b43!important;font-size:16px;line-height:1.25;}
+html body .sk-home-slider-section .sk-benefit-copy{display:block;color:#26384b;font-size:12px;font-weight:750;line-height:1.45;}
+html body .sk-home-slider-section .sk-benefit-tap-hint{grid-column:2;margin-top:4px;color:#53677d;font-size:9px;font-weight:800;}
+html body .sk-home-slider-section .sk-scheme-title-copy h3,html body .sk-home-slider-section .sk-scheme-title-copy p,html body .sk-home-slider-section .sk-scheme-lead{text-shadow:0 1px 5px rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.7);}
+@media(max-width:650px){html body .sk-home-slider-section .sk-scheme-benefit{min-height:70px;padding:8px 10px!important;}html body .sk-home-slider-section .sk-benefit-icon{width:32px;height:32px;font-size:20px;}}
 </style>
 </body></html>
