@@ -384,6 +384,7 @@ body{background:#f7faff;color:#18345a}
 .sk-scheme-lead-row{display:flex;align-items:center;gap:18px;margin:10px 0}
 .sk-scheme-lead-row .sk-scheme-lead{flex:1;margin:0}
 .sk-scheme-side-photo{width:clamp(125px,24%,220px);height:150px;flex:0 0 auto;object-fit:cover;object-position:center 35%;border-radius:14px;border:2px solid #d8e5f5;box-shadow:0 7px 18px #163b6d1a}
+.sk-shramik-card-photo{object-fit:contain;background:#f3f6fa;padding:4px}
 @media(max-width:700px){.sk-scheme-lead-row{gap:9px}.sk-scheme-side-photo{width:112px;height:108px;border-radius:10px}}
 @media(max-width:380px){.sk-scheme-side-photo{width:92px;height:96px}}
 </style>
@@ -551,7 +552,9 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
         else{
           const cards=schemes.map((s,i)=>{
             const isWeddingScheme=/सामूहिक विवाह|सामूहिक शादी/u.test(s.title||'');
-            const weddingPhoto='https://images.pexels.com/photos/32379184/pexels-photo-32379184.jpeg?cs=srgb&dl=pexels-fliqaindia-32379184.jpg&fm=jpg';
+            const weddingPhoto='https://images.unsplash.com/photo-1665960213530-3fb10da1f25e?fm=jpg&ixlib=rb-4.1.0&q=85&w=1200';
+            const isShramikScheme=/भवन एवं अन्य सन्निर्माण|UPBOCW|श्रम विभाग/u.test(s.title||'');
+            const shramikCardPhoto='https://jbsa01.blob.core.windows.net/jb-public/article%2Fimages%2F1a22e807-29e9-47e1-92d7-509d80fbf684_1-z3As_pMe1JdRw6dwSCHclMEeN2Fq0mn.webp';
             const benefitLines=String(s.benefits||'').replace(/\\n/g,'\n').split('\n').map(x=>x.replace(/^[•*-]\s*/, '').trim()).filter(Boolean);
             const benefitCards=benefitLines.slice(0,3).map(line=>{
               const amount=(line.match(/₹[0-9,]+/u)||[])[0]||'योजना लाभ';
@@ -571,7 +574,7 @@ skChatEl('skChatMobile').addEventListener('input',function(){this.value=this.val
             return '<article class="sk-scheme-slide'+(i===0?' active':'')+'" data-scheme-slide="'+i+'">'+
               '<div class="sk-scheme-title-row"><div class="sk-board-logo">'+(s.image_url?'<img src="'+escHtml(s.image_url)+'" alt="'+escHtml(s.title)+'" loading="lazy">':'<span>UP<br>BOCW</span>')+'</div>'+
               '<div class="sk-scheme-title-copy"><h3>'+escHtml(s.title)+'</h3><p>'+escHtml(s.category||'श्रम विभाग, उत्तर प्रदेश सरकार')+'</p></div></div>'+
-              '<div class="sk-scheme-lead-row"><p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+(isWeddingScheme?'<img class="sk-scheme-side-photo" src="'+weddingPhoto+'" alt="भारतीय दूल्हा-दुल्हन" loading="lazy">':'')+'</div>'+
+              '<div class="sk-scheme-lead-row"><p class="sk-scheme-lead">'+escHtml(s.summary||'योजना की जानकारी देखें।')+'</p>'+(isShramikScheme?'<img class="sk-scheme-side-photo sk-shramik-card-photo" src="'+shramikCardPhoto+'" alt="उत्तर प्रदेश श्रमिक कार्ड का नमूना" loading="lazy">':isWeddingScheme?'<img class="sk-scheme-side-photo" src="'+weddingPhoto+'" alt="भारतीय दूल्हा-दुल्हन की शादी की तस्वीर" loading="lazy">':'')+'</div>'+
               (s.description?'<p class="sk-scheme-detail-text">'+escHtml(s.description)+'</p>':'')+
               (benefitCards?'<div class="sk-scheme-benefits">'+benefitCards+'</div>':'')+
               '<div class="sk-scheme-disclaimer">लाभ, सहायता राशि और पात्रता संबंधित सरकारी नियमों एवं शर्तों के अधीन हैं। आवेदन से पहले आधिकारिक जानकारी की पुष्टि करें।</div>'+
