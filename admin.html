@@ -644,8 +644,10 @@ th {
     <label>Service Name</label>
     <input id="serviceName" placeholder="Service का नाम">
 
-    <label>Service Charge (₹)</label>
+    <label>Service Charge (₹) (जानकारी हेतु)</label>
     <input id="servicePrice" type="number" min="0" placeholder="Charge">
+    <label>Customer Application Fee (Coins) *</label>
+    <input id="serviceCoinFee" type="number" min="1" max="1000000" step="1" placeholder="जैसे 100 Coins">
 
     <label>Service Description</label>
     <textarea id="serviceDescription" placeholder="Service की जानकारी"></textarea>
@@ -1286,7 +1288,9 @@ async function deleteApplication(id) {
 
   const reference = application.application_number || id;
   const confirmed = window.confirm(
-    'क्या आप आवेदन ' + reference + ' को स्थायी रूप से हटाना चाहते हैं?\\n\\n' +
+    'क्या आप आवेदन ' + reference + ' को स्थायी रूप से हटाना चाहते हैं?\
+\
+' +
     'इससे इससे जुड़े application documents और staff assignments भी हटेंगे। ' +
     'Customer Document Locker की फाइलें सुरक्षित रहेंगी। यह कार्रवाई वापस नहीं की जा सकती।'
   );
@@ -1881,7 +1885,11 @@ async function createStaffAccount() {
 function sendCreatedStaffWhatsApp() {
   const details = createdStaffWhatsAppDetails;
   if (!details) { msg('पहले Staff ID बनाएँ।'); return; }
-  const text = 'नमस्ते ' + details.name + ', आपका SK Digital Cyber Cafe Staff Login तैयार है।\nStaff ID: ' + details.staffId + '\nPassword: ' + details.password + '\nLogin: https://sk-digital-cyber-cafe.shivangkumar13.workers.dev/staff.html\nकृपया Password किसी अन्य व्यक्ति से साझा न करें।';
+  const text = 'नमस्ते ' + details.name + ', आपका SK Digital Cyber Cafe Staff Login तैयार है।
+Staff ID: ' + details.staffId + '
+Password: ' + details.password + '
+Login: https://sk-digital-cyber-cafe.shivangkumar13.workers.dev/staff.html
+कृपया Password किसी अन्य व्यक्ति से साझा न करें।';
   window.open('https://wa.me/91' + details.mobile + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
 }
 
@@ -1948,8 +1956,10 @@ async function loadServices() {
       <div class="service-admin-head"><b>${safe(s.name || 'Service')}</b><span class="service-state ${s.active === false ? 'inactive' : 'active'}">${s.active === false ? 'Inactive' : 'Active'}</span></div>
       <label for="serviceEditName-${safe(s.id)}">योजना / सेवा का नाम</label>
       <input id="serviceEditName-${safe(s.id)}" maxlength="120" value="${safe(s.name || '')}">
-      <label for="serviceEditCharge-${safe(s.id)}">Service Charge (₹)</label>
+      <label for="serviceEditCharge-${safe(s.id)}">Service Charge (₹) (जानकारी हेतु)</label>
       <input id="serviceEditCharge-${safe(s.id)}" type="number" min="0" max="1000000" step="0.01" value="${safe(s.charge ?? 0)}">
+      <label for="serviceEditCoinFee-${safe(s.id)}">Customer Application Fee (Coins) *</label>
+      <input id="serviceEditCoinFee-${safe(s.id)}" type="number" min="1" max="1000000" step="1" value="${safe(s.coin_fee ?? 0)}" placeholder="Coin Fee सेट करें">
       <label for="serviceEditDescription-${safe(s.id)}">Description</label>
       <textarea id="serviceEditDescription-${safe(s.id)}" maxlength="500">${safe(s.description || '')}</textarea>
       <label class="service-active-toggle"><input id="serviceEditActive-${safe(s.id)}" type="checkbox" ${s.active === false ? '' : 'checked'}> Customer Portal पर उपलब्ध रखें</label>
@@ -1963,15 +1973,17 @@ async function addService() {
   const price = Number(document.getElementById('servicePrice').value);
   const description =
     document.getElementById('serviceDescription').value.trim();
+  const coinFee = Number(document.getElementById('serviceCoinFee').value);
 
-  if (!name || !Number.isFinite(price) || price < 0) {
-    alert('Service Name और सही Charge भरें');
+  if (!name || !Number.isFinite(price) || price < 0 || !Number.isInteger(coinFee) || coinFee < 1 || coinFee > 1000000) {
+    alert('Service Name, सही रुपये की फीस और कम से कम 1 Coin Application Fee भरें');
     return;
   }
 
   const { error } = await db.from('services').insert({
     name,
     charge: price,
+    coin_fee: coinFee,
     description,
     active: true,
     sort_order: 0
@@ -1985,6 +1997,7 @@ async function addService() {
   msg('Service Added');
   document.getElementById('serviceName').value = '';
   document.getElementById('servicePrice').value = '';
+  document.getElementById('serviceCoinFee').value = '';
   document.getElementById('serviceDescription').value = '';
 
   loadServices();
@@ -1993,16 +2006,23 @@ async function addService() {
 async function updateService(id) {
   const nameInput=document.getElementById('serviceEditName-'+id);
   const chargeInput=document.getElementById('serviceEditCharge-'+id);
-  const descriptionInput=document.getElementById('serviceEditDescription-'+id);\n  const coinFeeInput=document.getElementById('serviceEditCoinFee-'+id);
+  const descriptionInput=document.getElementById('serviceEditDescription-'+id);
+  const coinFeeInput=document.getElementById('serviceEditCoinFee-'+id);
+  const coinFeeInput=document.getElementById('serviceEditCoinFee-'+id);
   const activeInput=document.getElementById('serviceEditActive-'+id);
   const name=nameInput?.value.trim()||'';
   const charge=Number(chargeInput?.value);
-  const description=descriptionInput?.value.trim()||'';\n  const coinFee=Number(coinFeeInput?.value);
+  const description=descriptionInput?.value.trim()||'';
+  const coinFee=Number(coinFeeInput?.value);
+  const coinFee=Number(coinFeeInput?.value);
   if(!name||name.length>120){alert('योजना / सेवा का सही नाम भरें।');return;}
-  if(!Number.isFinite(charge)||charge<0||charge>1000000){alert('सही Service Charge भरें।');return;}\n  if(!Number.isInteger(coinFee)||coinFee<1||coinFee>1000000){alert('कम से कम 1 Coin की Application Fee सेट करें।');return;}
+  if(!Number.isFinite(charge)||charge<0||charge>1000000){alert('सही Service Charge भरें।');return;}
+  if(!Number.isInteger(coinFee)||coinFee<1||coinFee>1000000){alert('कम से कम 1 Coin की Application Fee सेट करें।');return;}
+  if(!Number.isInteger(coinFee)||coinFee<1||coinFee>1000000){alert('कम से कम 1 Coin की Application Fee सेट करें।');return;}
   const {error}=await db.from('services').update({
     name,
     charge,
+    coin_fee:coinFee,
     description,
     active:!!activeInput?.checked
   }).eq('id',id);
@@ -2221,7 +2241,7 @@ async function processStaffWalletWithdrawal(id,action){
 async function loadCustomerPayoutRequests(){
  const host=document.getElementById('customerPayoutRows');
  const {data,error}=await db.from('customer_payout_requests').select('id,customer_user_id,amount,customer_note,status,admin_note,transaction_reference,created_at,processed_at,customer_profiles!customer_payout_requests_customer_user_id_fkey(full_name,mobile,customer_number),customer_payout_methods!customer_payout_requests_payout_method_id_fkey(method_type,account_holder_name,upi_id,bank_name,account_number,ifsc_code)').order('created_at',{ascending:false}).limit(100);
- if(error){host.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';return}
+ if(error){host.innerHTML='<tr><td colspan="7">'+safe(error.message)+'</td></tr>';return}
  host.innerHTML=(data||[]).map(r=>{
   const p=r.customer_profiles||{},m=r.customer_payout_methods||{};
   const detail=m.method_type==='UPI'?'UPI: '+safe(m.upi_id||'-'):'Bank: '+safe(m.bank_name||'-')+'<br>A/C: <span id="payout-acct-'+r.id+'" data-account="'+safe(m.account_number||'')+'">****'+safe(String(m.account_number||'').slice(-4))+'</span> <button class="light" type="button" onclick="revealPayoutAccount(\''+r.id+'\')">Show</button><br>IFSC: '+safe(m.ifsc_code||'-');
@@ -2552,18 +2572,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function loadCoinPurchaseRequests(){
  const host=document.getElementById('coinPurchaseAdminRows');
- const {data,error}=await db.from('customer_coin_purchase_requests').select('id,customer_user_id,amount_inr,requested_coins,utr,customer_note,payment_slip_path,status,created_at,customer_profiles!customer_coin_purchase_requests_customer_user_id_fkey(full_name,customer_number,mobile)').order('created_at',{ascending:false}).limit(150);
+ const {data,error}=await db.from('customer_coin_purchase_requests').select('id,customer_user_id,amount_inr,requested_coins,utr,customer_note,payment_slip_path,status,approved_coins,created_at,customer_profiles!customer_coin_purchase_requests_customer_user_id_fkey(full_name,customer_number,mobile)').order('created_at',{ascending:false}).limit(150);
  if(error){host.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';return}
- if(!data?.length){host.innerHTML='<tr><td colspan="6">कोई Coin Purchase Request नहीं है।</td></tr>';return}
+ if(!data?.length){host.innerHTML='<tr><td colspan="7">कोई Coin Purchase Request नहीं है।</td></tr>';return}
  host.innerHTML=data.map(r=>{
   const customerName=(r.customer_profiles?.full_name||'Customer')+' / '+(r.customer_profiles?.customer_number||'');
+  const slipCell=r.payment_slip_path?'<button class="light" onclick="openCoinPaymentSlip(\''+safe(r.payment_slip_path)+'\')">View Slip</button>':'Slip Missing';
   const actions=r.status==='pending'
    ? '<button class="green" onclick="approveCoinPurchase(\''+r.id+'\','+Number(r.amount_inr)+','+Number(r.requested_coins)+')">Verify & Approve</button> <button class="secondary" onclick="rejectCoinPurchase(\''+r.id+'\')">Reject</button>'
    : safe(r.status)+(r.approved_coins?' • '+Number(r.approved_coins)+' Coins':'');
   return '<tr><td>'+safe(customerName)+'<br><small>'+safe(r.customer_profiles?.mobile||'')+'</small></td><td>₹'+Number(r.amount_inr).toFixed(2)+'</td><td>'+Number(r.requested_coins)+'</td><td>'+safe(r.utr)+'</td><td>'+slipCell+'</td><td>'+safe(r.customer_note||'—')+'</td><td>'+actions+'</td></tr>';
  }).join('');
 }
-async function openCoinPaymentSlip(path){\n const {data,error}=await db.storage.from('customer-coin-payment-slips').createSignedUrl(path,180);\n if(error||!data?.signedUrl){alert('Slip नहीं खुली: '+(error?.message||'Signed URL नहीं बना'));return;}\n window.open(data.signedUrl,'_blank','noopener');\n}\nasync function approveCoinPurchase(id,amount,requestedCoins){
+async function openCoinPaymentSlip(path){
+ const {data,error}=await db.storage.from('customer-coin-payment-slips').createSignedUrl(path,180);
+ if(error||!data?.signedUrl){alert('Slip नहीं खुली: '+(error?.message||'Signed URL नहीं बना'));return;}
+ window.open(data.signedUrl,'_blank','noopener');
+}
+async function approveCoinPurchase(id,amount,requestedCoins){
  const verifiedAmount=Number(prompt('Bank/UPI statement में मिला exact amount (₹) दर्ज करें:',amount));
  if(!Number.isFinite(verifiedAmount)||verifiedAmount<=0){alert('सही verified amount दर्ज नहीं किया।');return}
  const approvedCoins=Number(prompt('1 Coin = ₹1। Verified पूरे रुपये के बराबर Coins जारी करें:',verifiedAmount));
