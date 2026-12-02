@@ -241,7 +241,7 @@ let selectedScheme = '';
 let latestTrackingToken = '';
 let customerPortalUser = null;
 function requireCustomerLogin(){const gate=$('customerLoginGate');if(gate){$('customerLoginGateText').textContent='आवेदन भरने और दस्तावेज़ जमा करने के लिए पहले Customer Account में Login करें। Secure Token से Tracking बिना Login जारी रहेगी।';gate.classList.remove('hidden');gate.scrollIntoView({behavior:'smooth',block:'center'});}return false;}
-async function initializeCustomerPortalAccess(){try{const {data,error}=await db.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){requireCustomerLogin();return;}const {data:profile,error:profileError}=await db.from('customer_profiles').select('user_id,account_status').eq('user_id',user.id).maybeSingle();if(profileError)throw profileError;if(!profile||profile.account_status!=='Active'){requireCustomerLogin();return;}customerPortalUser=user;$('customerLoginGate')?.classList.add('hidden');$('servicePickerPanel')?.classList.remove('hidden');$('customerApplySide')?.classList.remove('hidden');const requestedService=new URLSearchParams(window.location.search).get('service');if(requestedService)selectScheme(requestedService);}catch(error){console.error('Customer portal access check failed:',error);requireCustomerLogin();}}
+async function initializeCustomerPortalAccess(){try{const {data,error}=await db.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){requireCustomerLogin();return;}const {data:profile,error:profileError}=await db.from('customer_profiles').select('user_id,account_status').eq('user_id',user.id).maybeSingle();if(profileError)throw profileError;if(!profile||profile.account_status!=='Active'){requireCustomerLogin();return;}customerPortalUser=user;$('customerLoginGate')?.classList.add('hidden');$('servicePickerPanel')?.classList.remove('hidden');$('customerApplySide')?.classList.remove('hidden');const requestedService=new URLSearchParams(window.location.search).get('service');if(requestedService){selectScheme(requestedService);await openApplicationForm();}}catch(error){console.error('Customer portal access check failed:',error);requireCustomerLogin();}}
 
 const $ = id => document.getElementById(id);
 
@@ -983,11 +983,6 @@ if (document.readyState === 'loading') {
   loadPublicServicePricing();
 }
 
-const requestedService = new URLSearchParams(window.location.search).get('service');
-if (requestedService) {
-  selectScheme(requestedService);
-  openApplicationForm();
-}
 
 /* =====================================
    END - SK DIGITAL CYBER CAFE PORTAL
