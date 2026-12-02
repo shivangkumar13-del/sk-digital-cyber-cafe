@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2878c8">
+<title>Wallet & Recharge | SK Digital Cyber Cafe</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--blue:#2878c8;--ink:#17345a;--green:#16834b;--muted:#62758d;--line:#dce6f1}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#edf5ff,#fff 55%,#effcf4);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+.top{height:7px;background:linear-gradient(90deg,#f28c28 0 33.3%,#fff 33.3% 66.6%,var(--green) 66.6%)}
+.wrap{width:min(960px,94%);margin:18px auto}.head,.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px #1d477010}.head{padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:950;font-size:20px}.brand small{display:block;font-size:10px;letter-spacing:1.5px;color:var(--muted)}
+a{color:var(--blue);font-weight:800;text-decoration:none}.btn,button{border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(120deg,var(--blue),#5b68d8);color:#fff;font-weight:850;cursor:pointer}.btn.light,button.light{background:#edf4fc;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:wait}
+.hero{margin:15px 0;padding:21px;border-radius:18px;background:linear-gradient(120deg,#e8f1ff,#f4fff7);border:1px solid var(--line)}.hero h1{margin:0 0 5px;font-size:clamp(23px,4vw,32px)}.hero p{margin:0;color:var(--muted);line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{padding:18px;margin-bottom:14px}.card h2{font-size:19px;margin:0 0 12px}.balance{font-size:clamp(30px,7vw,42px);font-weight:950;color:var(--green);margin:7px 0}.note{font-size:12px;color:var(--muted);line-height:1.6}.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:850;margin-bottom:6px}.field input,.field textarea{width:100%;padding:12px;border:1px solid #cfdae8;border-radius:10px;font:inherit;color:var(--ink);background:#fff}.field textarea{min-height:70px}.list{display:grid;gap:8px}.item{padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfdff;overflow-wrap:anywhere}.msg{display:none;padding:11px;border-radius:10px;margin:10px 0;font-size:13px}.msg.show{display:block}.msg.ok{background:#ecfff3;color:#17613a}.msg.error{background:#fff0f0;color:#a42c2c}.msg.info{background:#eef6ff;color:#24568d}.tag{display:inline-block;padding:4px 8px;border-radius:30px;background:#eaf3ff;color:#24568d;font-size:11px;font-weight:900}.actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{width:96%;margin:9px auto}.card{padding:14px}.head{padding:11px}.brand{font-size:17px}}
+</style>
+</head>
+<body><div class="top"></div><main class="wrap">
+<header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe<small>CUSTOMER WALLET & RECHARGE</small></div><div class="actions"><a class="btn light" href="customer-account.html">← Dashboard</a><button class="light" type="button" onclick="signOut()">Logout</button></div></header>
+<section class="hero"><h1>💰 Wallet & Recharge</h1><p>अपना उपलब्ध बैलेंस देखें, UPI/Bank से भुगतान करके Recharge Request भेजें और सभी पुराने Transactions इसी पेज पर देखें। Admin द्वारा भुगतान सत्यापित होने के बाद ही बैलेंस बढ़ेगा।</p></section>
+<div class="grid">
+<section class="card"><h2>आपका Wallet Balance</h2><div id="walletBalance" class="balance">₹0.00</div><span class="tag">Main Wallet • INR</span><p class="note">यह आपका वास्तविक रुपये वाला Wallet है। Promotional Coins इससे अलग हैं।</p><button class="light" type="button" onclick="refreshWallet()">↻ Balance Refresh करें</button></section>
+<section class="card"><h2>🏦 Payment Details</h2><p class="note">नीचे दिए गए सक्रिय UPI/Bank विवरण पर भुगतान करें। भुगतान के बाद UTR/Transaction ID भरकर Request जमा करें।</p><div id="paymentInfo" class="list">Payment Details लोड हो रहे हैं...</div></section>
+</div>
+<section class="card"><h2>➕ Wallet Recharge करें</h2><div class="field"><label>Recharge Amount (₹)</label><input id="amount" type="number" min="1" max="1000000" step="0.01" placeholder="जैसे 200"></div><div class="field"><label>UPI UTR / Transaction ID</label><input id="utr" maxlength="100" placeholder="Payment के बाद मिला UTR / Reference Number"></div><div class="field"><label>नोट (वैकल्पिक)</label><textarea id="note" maxlength="500" placeholder="कोई अतिरिक्त जानकारी"></textarea></div><button id="submitBtn" type="button" onclick="submitTopup()">Payment करके Recharge Request Submit करें</button><div id="formMessage" class="msg" role="status" aria-live="polite"></div><p class="note">ध्यान दें: केवल भुगतान विवरण जमा करने से तुरंत पैसा नहीं जुड़ेगा। Admin UPI/Bank में भुगतान मिलान करके Approve करेगा। एक घंटे में अधिकतम 5 Requests भेजी जा सकती हैं।</p></section>
+<div class="grid"><section class="card"><h2>📜 Wallet Transactions</h2><div id="transactions" class="list">Transactions लोड हो रहे हैं...</div></section><section class="card"><h2>🧾 Recharge Request History</h2><div id="requests" class="list">Requests लोड हो रही हैं...</div></section></div>
+</main>
+<script>
+const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co';
+const SUPABASE_KEY='sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'sk-digital-customer-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let currentUser=null;
+const el=id=>document.getElementById(id);
+const money=v=>'₹'+Number(v||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function showMessage(text,type='info'){const m=el('formMessage');m.textContent=text;m.className='msg show '+type}
+function addItem(host,title,detail,meta){const d=document.createElement('div');d.className='item';const b=document.createElement('b');b.textContent=title;const p=document.createElement('div');p.textContent=detail||'';const small=document.createElement('small');small.className='note';small.textContent=meta||'';d.append(b,p,small);host.append(d)}
+async function init(){
+ const {data,error}=await db.auth.getUser();if(error||!data.user){location.replace('customer-account.html');return}
+ currentUser=data.user;
+ const {data:profile,error:pe}=await db.from('customer_profiles').select('account_status').eq('user_id',currentUser.id).maybeSingle();
+ if(pe||!profile||profile.account_status!=='Active'){await db.auth.signOut();location.replace('customer-account.html');return}
+ await refreshWallet();
+}
+async function refreshWallet(){
+ if(!currentUser)return;
+ const [w,p,l,r]=await Promise.all([
+  db.from('customer_wallets').select('balance_inr').eq('customer_user_id',currentUser.id).maybeSingle(),
+  db.from('payment_settings').select('method,display_name,upi_id,bank_name,account_name,account_number,ifsc').eq('active',true).order('method').limit(5),
+  db.from('customer_wallet_transactions').select('id,transaction_type,amount_inr,balance_after_inr,description,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(100),
+  db.from('customer_wallet_topup_requests').select('id,amount_inr,utr,status,admin_note,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50)
+ ]);
+ el('walletBalance').textContent=money(w.data?.balance_inr||0);
+ const pi=el('paymentInfo');pi.innerHTML='';
+ if(p.error){addItem(pi,'Payment Details उपलब्ध नहीं',p.error.message,'कृपया Admin से संपर्क करें')}
+ else (p.data||[]).filter(x=>x.upi_id||x.account_number).forEach(x=>addItem(pi,x.display_name||x.method||'Payment',x.upi_id?'UPI ID: '+x.upi_id:[x.bank_name,x.account_name?'Account Name: '+x.account_name:'',x.account_number?'Account No.: '+x.account_number:'',x.ifsc?'IFSC: '+x.ifsc:''].filter(Boolean).join(' • '),''));
+ if(!pi.childElementCount)addItem(pi,'Payment Details अभी चालू नहीं हैं','Admin ने अभी UPI/Bank विवरण सक्रिय नहीं किए हैं।','');
+ const th=el('transactions');th.innerHTML='';
+ if(l.error)addItem(th,'Transaction History लोड नहीं हुई',l.error.message,'');
+ else if(!l.data?.length)addItem(th,'अभी कोई Transaction नहीं है','','');
+ else l.data.forEach(x=>addItem(th,(x.transaction_type==='debit'?'− ':'+ ')+money(x.amount_inr),'Balance: '+money(x.balance_after_inr)+' • '+(x.description||''),new Date(x.created_at).toLocaleString('hi-IN')));
+ const rh=el('requests');rh.innerHTML='';
+ if(r.error)addItem(rh,'Recharge History लोड नहीं हुई',r.error.message,'');
+ else if(!r.data?.length)addItem(rh,'अभी कोई Recharge Request नहीं है','','');
+ else r.data.forEach(x=>addItem(rh,money(x.amount_inr)+' • '+String(x.status||'Pending').toUpperCase(),'UTR: '+x.utr+(x.admin_note?' • Admin: '+x.admin_note:''),new Date(x.created_at).toLocaleString('hi-IN')));
+}
+async function submitTopup(){
+ const amount=Number(el('amount').value),utr=el('utr').value.trim(),note=el('note').value.trim(),btn=el('submitBtn');
+ if(!Number.isFinite(amount)||amount<1||amount>1000000||utr.length<6||utr.length>100){showMessage('सही Recharge राशि और UTR/Transaction ID भरें।','error');return}
+ if(!confirm('क्या आपने ₹'+amount.toFixed(2)+' का भुगतान कर दिया है? Admin सत्यापन के बाद ही Wallet Balance बढ़ेगा।'))return;
+ btn.disabled=true;
+ try{
+  const {error}=await db.rpc('submit_customer_wallet_topup',{p_amount:amount,p_utr:utr,p_note:note||null});
+  if(error)throw error;
+  ['amount','utr','note'].forEach(id=>el(id).value='');
+  showMessage('Recharge Request सफलतापूर्वक जमा हो गई। Admin के Approve करने के बाद Wallet Balance अपडेट होगा।','ok');
+  await refreshWallet();
+ }catch(e){showMessage('Request जमा नहीं हुई: '+(e.message||'कृपया दोबारा कोशिश करें।'),'error')}
+ finally{btn.disabled=false}
+}
+async function signOut(){await db.auth.signOut();location.replace('customer-account.html')}
+init();
+</script></body></html>
