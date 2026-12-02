@@ -102,6 +102,25 @@ body{background:#eaf1fb!important;color:#172b4d}
 .old-application-details p{margin:5px 0}
 @media(max-width:520px){.old-applications-shortcut .dash-head{align-items:center;gap:8px}.old-applications-shortcut button{max-width:130px;white-space:normal;font-size:11px}.old-application-item .row{flex-wrap:wrap}.old-application-item .row button{font-size:11px;padding:8px}}
 </style>
+<style id="customer-free-offer-promo">
+#customerOfferTicker{display:none;overflow:hidden;margin:0 0 12px;border-radius:13px;border:1px solid #f2c56c;background:linear-gradient(100deg,#fff3d7,#fffaf0,#eaf8ef);color:#854600;box-shadow:0 5px 16px #a66b1b18}
+#dashboard:not(.hidden) #customerOfferTicker{display:block}
+#customerOfferTicker .ticker-label{display:inline-block;padding:10px 12px;background:#16834b;color:#fff;font-weight:950;white-space:nowrap}
+#customerOfferTicker .ticker-window{display:block;overflow:hidden;padding:10px 0;white-space:nowrap}
+#customerOfferTicker .ticker-track{display:inline-block;min-width:max-content;padding-left:100%;font-weight:900;animation:customerOfferScroll 23s linear infinite}
+#customerOfferTicker:hover .ticker-track{animation-play-state:paused}
+@keyframes customerOfferScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+#customerOfferModal{display:none;position:fixed;inset:0;z-index:99999;background:#102b50b8;align-items:center;justify-content:center;padding:18px}
+#customerOfferModal.show{display:flex}
+#customerOfferModal .offer-box{position:relative;width:min(440px,100%);padding:25px 20px 20px;border-radius:22px;text-align:center;background:linear-gradient(145deg,#fff,#f1f8ff);border:2px solid #f4c15e;box-shadow:0 22px 70px #071b35a6;animation:offerPop .35s ease-out}
+#customerOfferModal .offer-spark{font-size:38px}
+#customerOfferModal h2{margin:8px 0;color:#174b87;font-size:clamp(23px,6vw,30px);line-height:1.25}
+#customerOfferModal .offer-free{display:inline-block;margin:10px 0;padding:9px 17px;border-radius:999px;background:#16834b;color:#fff;font-size:21px;font-weight:950}
+#customerOfferModal p{color:#526b89;line-height:1.6;margin:8px 0 16px}
+#customerOfferModal button{min-width:150px;background:linear-gradient(120deg,#16834b,#22a565);font-size:15px}
+@keyframes offerPop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#customerOfferTicker .ticker-track{animation:none;padding-left:10px;white-space:normal}}
+</style>
 </head>
 <body><div class="sk-coin-rate-banner" style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
 <span aria-hidden="true" style="position:absolute;inset:0;z-index:-1;opacity:.2;background-image:radial-gradient(circle at 20px 20px,#ffd76a 0 10px,transparent 11px),radial-gradient(circle at 20px 20px,transparent 11px,#ffe6a0 12px 13px,transparent 14px),radial-gradient(circle at 80px 48px,#ffd76a 0 8px,transparent 9px),radial-gradient(circle at 80px 48px,transparent 9px,#ffe6a0 10px 11px,transparent 12px);background-size:100px 70px"></span>
@@ -142,6 +161,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 </div><p class="note">Wallet Coins, Purchased Coins और Free / Promotional Coins का हिसाब अलग रहेगा। हर Coin का मूल्य ₹1 है।</p></section>
 </div>
 <section id="dashboard" class="hidden">
+<div id="customerOfferTicker" role="region" aria-label="विशेष मुफ्त आवेदन ऑफर"><span class="ticker-label">🎉 SPECIAL OFFER</span><span class="ticker-window"><span class="ticker-track">15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही अपना आवेदन जमा करें • SK Digital Cyber Cafe की ओर से विशेष सुविधा • &nbsp;&nbsp;&nbsp; 15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही अपना आवेदन जमा करें •</span></span></div>
 <div class="card"><div class="dash-head"><div><h2 id="welcome">नमस्ते!</h2><p class="note" id="customerNumber">Customer ID: —</p></div><button class="secondary" onclick="signOut()">Logout</button></div>
 <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="stat"><span>Wallet Coins (1 Coin = ₹1)</span><b id="walletCoins">0</b></div><div class="stat"><span>Purchased Coins</span><b id="purchasedCoins">0</b></div><div class="stat"><span>Free / Promotional Coins</span><b id="promoCoins">0</b></div><div class="stat"><span>Total Applications</span><b id="appCount">0</b></div></div>
 </div>
@@ -383,6 +403,7 @@ async function afterLogin(){
  if(firstLoginError)throw new Error('पहली Login की सुरक्षा जाँच पूरी नहीं हुई: '+firstLoginError.message);
  el('authArea').classList.add('hidden');el('dashboard').classList.remove('hidden');setupCustomerPages();
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
+  showCustomerOffer();
  el('customerNumber').textContent='Customer Login ID: '+(profile.customer_login_id||profile.customer_number||'—');
  await Promise.all([loadCashWallet(),loadBalances(),loadCoinHistory(),loadCoinPurchasePaymentDetails(),loadCoinPurchaseRequests(),loadApplications(),loadFamily(),loadReferrals(),loadCustomerReferralChat(),loadCustomerGeneralChat(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
  if(window.SKDocumentRequests)await window.SKDocumentRequests.mount({db,hostId:'customerDocumentRequests',role:'customer',userId:currentUser.id});
@@ -805,7 +826,17 @@ async function loadPayoutRequests(){
 
 async function signOut(){await db.auth.signOut();currentUser=null;profile=null;el('dashboard').classList.add('hidden');el('authArea').classList.remove('hidden');setMode('login')}
 (async()=>{const {data}=await db.auth.getSession();if(data.session){currentUser=data.session.user;try{await afterLogin()}catch(e){message('authMessage',e.message,'error')}}})();
-</script><script src="assets/document-requests.js?v=20261201"></script>
+<div id="customerOfferModal" role="dialog" aria-modal="true" aria-labelledby="customerOfferTitle">
+ <div class="offer-box">
+  <div class="offer-spark">🎉 🇮🇳 🎉</div>
+  <h2 id="customerOfferTitle">SK Digital Cyber Cafe</h2>
+  <div class="offer-free">आवेदन बिल्कुल FREE!</div>
+  <p><b>15 दिसंबर 2026 तक</b><br>सभी ऑनलाइन आवेदन पर विशेष ऑफर। इस अवधि में आवेदन जमा करने पर कोई Application Coin नहीं कटेगा।</p>
+  <button type="button" onclick="closeCustomerOffer()">ठीक है, आवेदन करें</button>
+ </div>
+</div>
+<script>function showCustomerOffer(){const end=new Date(2026,11,15,23,59,59);if(new Date()>end)return;let seen=false;try{seen=sessionStorage.getItem("skCustomerFreeOfferSeen2026")==="1"}catch(e){}if(!seen){document.getElementById("customerOfferModal")?.classList.add("show");try{sessionStorage.setItem("skCustomerFreeOfferSeen2026","1")}catch(e){}}}function closeCustomerOffer(){document.getElementById("customerOfferModal")?.classList.remove("show")}</script>
+<script src="assets/document-requests.js?v=20261201"></script>
 <script src="assets/back-navigation.js?v=20261201"></script>
 <script src="assets/js/sk-money-highlight.js" defer></script>
 </body></html>
