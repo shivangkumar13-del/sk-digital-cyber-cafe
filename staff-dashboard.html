@@ -1343,7 +1343,7 @@ async function saveStaffPayoutAccount(){
   branch_name:val('staffBankBranch').trim(),
   updated_at:new Date().toISOString()
  };
- if(account.account_holder_name.length<2||account.bank_name.length<2||account.account_number.length<6||account.account_number.length>24||! /^[A-Z]{4}0[A-Z0-9]{6}$/.test(account.ifsc_code)){
+ if(account.account_holder_name.length<2||account.bank_name.length<2||! /^[0-9]{6,24}$/.test(account.account_number)||! /^[A-Z]{4}0[A-Z0-9]{6}$/.test(account.ifsc_code)){
   message('staffBankMessage','खाताधारक का नाम, बैंक, सही Account Number और IFSC भरें।');return;
  }
  const {error}=await db.from('staff_payout_accounts').upsert(account,{onConflict:'staff_user_id'});
