@@ -270,21 +270,28 @@ function setupCustomerPages(){
    <a class="customer-quick-option children" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('बच्चों की योजना')}"><span class="quick-icon">👧</span><strong>बच्चों का आवेदन</strong><small>बच्चों से जुड़ी योजना का आवेदन</small><b>आवेदन करें →</b></a>
    <a class="customer-quick-option farmer" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('PM किसान सम्मान निधि')}"><span class="quick-icon">🌾</span><strong>PM किसान</strong><small>किसान सम्मान निधि का आवेदन</small><b>आवेदन करें →</b></a>
   </div>`;
- pages.home.append(quickApply);
+ // Quick Apply card is appended after profile, wallet, applications and chat.
  const navButtons={};defs.forEach(([key,label],i)=>{const b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.className='customer-nav'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));};navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
  const move=(card,key)=>{if(card)pages[key].append(card)};
+ const homeWalletCards=[],homeApplicationCards=[],homeChatCards=[];
  cards.forEach(card=>{const h=(card.querySelector('h2')?.textContent||'').toLowerCase();
-  if(h.includes('रुपये वाला wallet'))move(card,'wallet');
+  if(h.includes('रुपये वाला wallet'))homeWalletCards.push(card);
+  else if(h.includes('आपके आवेदन'))homeApplicationCards.push(card);
+  else if(h.includes('staff से बात करें')||h.includes('staff chat — customer id'))homeChatCards.push(card);
   else if(h.includes('coin transaction'))move(card,'transactions');
   else if(h.includes('purchased coins'))move(card,'wallet');
   else if(h.includes('bank / upi'))move(card,'wallet');
-  else if(h.includes('share karo')||h.includes('staff chat')||h.includes('referral coins'))move(card,'rewards');
+  else if(h.includes('share karo')||h.includes('referral coins'))move(card,'rewards');
   else if(h.includes('family profiles'))move(card,'family');
-  else if(h.includes('आपके आवेदन'))move(card,'applications');
   else if(h.includes('secure document locker'))move(card,'documents');
   else if(h.includes('referral history'))move(card,'rewards');
  });
+ // Dashboard order: Profile summary → Main Wallet → Applications → Staff Chat.
+ homeWalletCards.forEach(card=>pages.home.append(card));
+ homeApplicationCards.forEach(card=>pages.home.append(card));
+ homeChatCards.forEach(card=>pages.home.append(card));
+ pages.home.append(quickApply);
  const promo=document.createElement('section');promo.className='card';promo.innerHTML='<h2>⭐ Bonus Wallet</h2><p class="note">यह आपके Free / Promotional Coins का अलग सारांश है। ये रुपये नहीं हैं और इन्हें Main Wallet के Cash Balance में नहीं जोड़ा जाता।</p><div class="stats"><div class="stat"><span>Bonus Coins</span><b id="bonusWalletCoins">0</b></div></div><p class="note">Bonus Wallet का Credit / Debit विवरण Transaction History में देखें।</p>';
  pages.bonus.append(promo);
  const services=document.createElement('section');services.className='card';services.innerHTML='<h2>🏛️ सरकारी योजनाएँ और सेवाएँ</h2><p class="note">हर सेवा का अलग पेज खोलें। वहाँ उपलब्ध आवेदन, शुल्क और दस्तावेज की जानकारी देखें।</p><div class="list"><a class="item" href="schemes.html">सरकारी योजनाएँ खोलें →</a><a class="item" href="services.html">सभी सेवाएँ खोलें →</a><a class="item" href="customer.html">नया आवेदन करें →</a></div>';
