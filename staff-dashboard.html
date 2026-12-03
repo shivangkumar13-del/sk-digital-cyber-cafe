@@ -311,11 +311,9 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
 <link rel="preconnect" href="https://vbanawzfmubiezizuntg.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="//vbanawzfmubiezizuntg.supabase.co">
-<style id="permanent-free-mode">#payments,#staffWallet,.stat:has(#totalFee),.stat:has(#totalPaid),.stat:has(#totalDue),.stat:has(#totalExpense){display:none!important}.sk-app-nav button[onclick*="showTab('payments'"],.sk-app-nav button[onclick*="showTab('staffWallet'"]{display:none!important}#wFee,#wExpense,#wPaid,label:has(+ #wFee),label:has(+ #wExpense),label:has(+ #wPaid){display:none!important}</style>
-<style id="permanent-free-mode">#payments,#staffWallet,.stat:has(#totalFee),.stat:has(#totalPaid),.stat:has(#totalDue),.stat:has(#totalExpense),.stat:has(#rDue){display:none!important}.sk-app-nav button[onclick*="showTab('payments'"],.sk-app-nav button[onclick*="showTab('staffWallet'"]{display:none!important}#wFee,#wExpense,#wPaid,label:has(+ #wFee),label:has(+ #wExpense),label:has(+ #wPaid){display:none!important}</style>
+
+
 <style id="disable-all-money-panels">
-.sk-app-nav button[onclick*="showTab('payments'"],.sk-app-nav button[onclick*="showTab('staffWallet'"]{display:none!important}
-#payments,#staffWallet{display:none!important}
 </style></head>
 <body class="sk-staff-page">
 
@@ -346,13 +344,6 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  <p id="mainMsg" class="msg"></p>
 </div>
 
-<div class="card">
- <div class="grid">
-  <div class="stat"><span>कुल काम की फीस</span><strong id="totalFee">₹0</strong></div>
-  <div class="stat"><span>जमा रकम</span><strong id="totalPaid">₹0</strong></div>
-  <div class="stat"><span>बाकी रकम</span><strong id="totalDue">₹0</strong></div>
-  <div class="stat"><span>कुल खर्च</span><strong id="totalExpense">₹0</strong></div>
- </div>
 </div>
 
 <nav class="tabs no-print sk-app-nav" aria-label="Team Workspace Navigation">
@@ -360,8 +351,6 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <button class="active" onclick="showTab('applications',this)">📄 आवेदन</button>
   <button onclick="showTab('assigned',this)">📁 Assigned Tasks</button>
   <button onclick="showTab('closedWorks',this)">✅ पूरे हुए काम</button>
-  <button onclick="showTab('work',this)">🧾 काम का हिसाब</button>
-  <button onclick="showTab('payments',this)">💳 भुगतान</button>
   <button onclick="showTab('reports',this)">📊 रिपोर्ट</button>
  </div>
  <div class="nav-group"><span class="nav-group-title">ग्राहक सेवा</span>
@@ -371,7 +360,6 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  <div class="nav-group"><span class="nav-group-title">संपर्क और खाता</span>
   <button onclick="showTab('staffChat',this)">✉️ Control Center Chat</button>
   <button onclick="showTab('notifications',this)">🔔 Notifications</button>
-  <button onclick="showTab('staffWallet',this)">🪙 मेरा Wallet</button>
  </div>
 </nav>
 
@@ -475,93 +463,6 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  </div>
 </section>
 
-<section id="work" class="section">
- <div class="card">
-  <h3>नया काम दर्ज करें</h3>
-  <input id="wName" placeholder="ग्राहक का नाम">
-  <input id="wMobile" placeholder="मोबाइल नंबर">
-  <input id="wService" placeholder="कौन-सा काम किया">
-  <input id="wFee" type="number" min="0" step="0.01" placeholder="कुल फीस ₹">
-  <input id="wExpense" type="number" min="0" step="0.01" placeholder="खर्च ₹">
-  <input id="wPaid" type="number" min="0" step="0.01" placeholder="जमा रकम ₹">
-  <textarea id="wNotes" placeholder="अन्य जानकारी"></textarea>
-  <button onclick="addWork()">काम सेव करें</button>
-  <p id="wMsg" class="msg"></p>
- </div>
- <div class="card">
-  <h3>काम की सूची</h3>
-  <input id="wSearch" placeholder="नाम, मोबाइल या काम खोजें" oninput="renderWork()">
-  <div id="wList"></div>
- </div>
-</section>
-
-<section id="payments" class="section">
- <div class="card">
-  <h3>भुगतान दर्ज करें</h3>
-  <select id="pWork"><option value="">काम चुनें</option></select>
-  <input id="pName" placeholder="ग्राहक का नाम">
-  <input id="pAmount" type="number" min="0.01" step="0.01" placeholder="जमा रकम ₹">
-  <select id="pMode">
-   <option>Cash</option>
-   <option>Online</option>
-   <option>UPI</option>
-   <option>Bank</option>
-  </select>
-  <input id="pNotes" placeholder="भुगतान की जानकारी">
-  <button onclick="addPayment()">भुगतान सेव करें</button>
-  <p id="pMsg" class="msg"></p>
- </div>
- <div class="card">
-  <h3>भुगतान हिस्ट्री</h3>
-  <div id="pList"></div>
- </div>
-</section>
-
-<section id="staffWallet" class="section">
- <div class="card">
-  <h3>💰 मेरा Wallet</h3>
-  <p class="small">यह एक Team Wallet है। Coins, Wallet और Commission की सुविधाएँ बंद हैं। केंद्र सेवा सहायता हमेशा निःशुल्क है।</p>
-  <div class="grid">
-   <div class="stat"><span>Available Balance (₹ / Coins)</span><strong id="staffWalletBalance">₹0</strong></div>
-   <div class="stat"><span>कुल Commission</span><strong id="staffWalletCommission">₹0</strong></div>
-   <div class="stat"><span>Admin Payment / Wallet Top-up</span><strong id="staffWalletAdminCredit">₹0</strong></div>
-   <div class="stat"><span>कुल आवेदन खर्च</span><strong id="staffWalletExpenses">₹0</strong></div>
-   <div class="stat"><span>कुल Withdrawal</span><strong id="staffWalletWithdrawn">₹0</strong></div>
-  </div>
-  <div class="small" id="staffWalletCoinEquivalent">Coin भेजने योग्य Balance: 0 Coins</div>
-  <button onclick="loadStaffWallet()">↻ Refresh Wallet</button>
- </div>
- <div class="card">
-  <h3>🪙 Customer को Coins भेजें</h3>
-  <p class="small">आपके Wallet से Coins कटेंगे और Customer के Wallet में जुड़ेंगे। 1 Coin = ₹1। Balance से अधिक Coins नहीं भेजे जा सकते।</p>
-  <label>Customer चुनें</label><select id="staffCoinCustomer"><option value="">Customer चुनें</option></select>
-  <label>कितने Coins भेजने हैं?</label><input id="staffCoinAmount" type="number" min="1" max="1000000" step="1" placeholder="जैसे 50">
-  <label>कारण</label><input id="staffCoinReason" maxlength="200" placeholder="जैसे Customer Payment / Service Credit">
-  <button onclick="staffSendCoinsToCustomer()">Customer को Coins भेजें</button>
-  <p id="staffCoinTransferMessage" class="msg"></p>
- </div>
- <div class="card">
-  <h3>🏦 मेरा Bank Account</h3>
-  <p class="small">अपना सही बैंक खाता एक बार सेव करें। Withdrawal Request Control Center को जाएगी।</p>
-  <label>खाताधारक का नाम</label><input id="staffBankHolder" maxlength="100" autocomplete="name" placeholder="बैंक खाते में दर्ज नाम">
-  <label>बैंक का नाम</label><input id="staffBankName" maxlength="120" placeholder="जैसे State Bank of India">
-  <label>Account Number</label><input id="staffBankAccount" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="बैंक खाता नंबर">
-  <label>IFSC Code</label><input id="staffBankIfsc" maxlength="11" autocapitalize="characters" placeholder="जैसे SBIN0001234">
-  <label>Branch (वैकल्पिक)</label><input id="staffBankBranch" maxlength="120" placeholder="शाखा का नाम">
-  <button onclick="saveStaffPayoutAccount()">Bank Account सेव करें</button>
-  <p id="staffBankMessage" class="msg"></p>
- </div>
- <div class="card">
-  <h3>💸 पैसे निकालने की Request</h3>
-  <input id="staffWithdrawAmount" type="number" min="1" step="0.01" placeholder="रकम ₹">
-  <button onclick="requestStaffWithdrawal()">Saved Bank Account में पैसे भेजने की Request</button>
-  <p id="staffWithdrawMessage" class="msg"></p>
-  <p class="small">Request के समय रकम Wallet से सुरक्षित रूप से कटेगी। Admin इसी सेव किए गए खाते में भुगतान करके UTR दर्ज करेगा। Reject होने पर रकम Wallet में वापस जुड़ जाएगी।</p>
- </div>
- <div class="card"><h3>Transaction History</h3><div id="staffWalletTransactions">लोड हो रहा है...</div></div>
- <div class="card"><h3>मेरी Withdrawal Requests</h3><div id="staffWalletRequests">लोड हो रहा है...</div></div>
-</section>
-
 <section id="reports" class="section">
  <div class="card">
   <h3>काम और आवेदन रिपोर्ट</h3>
@@ -569,7 +470,6 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
    <div class="stat"><span>कुल काम</span><strong id="rCount">0</strong></div>
    <div class="stat"><span>कुल आवेदन</span><strong id="rApps">0</strong></div>
    <div class="stat"><span>कुल ग्राहक</span><strong id="rCustomers">0</strong></div>
-   <div class="stat"><span>बाकी उधारी</span><strong id="rDue">₹0</strong></div>
   </div>
   <p class="small">रिपोर्ट में पूरे हुए काम, लंबित आवेदन और ग्राहक रिकॉर्ड दिखेंगे।</p>
   <button onclick="window.print()">रिपोर्ट / रसीद प्रिंट करें</button>
@@ -625,10 +525,7 @@ let isAdmin=false;
 let applications=[];
 let customers=[];
 let staffCreatedProfiles=[];
-let works=[];
-let payments=[];
 
-const money=n=>{const v=Number(n||0),a=Math.abs(v),s=v<0?'-':'';if(a<1000)return s+'₹'+a.toLocaleString('en-IN',{maximumFractionDigits:2});if(a<100000)return s+'₹'+(a/1000).toFixed(a%1000===0?0:1).replace(/\.0$/,'')+'k';if(a<10000000)return s+'₹'+(a/100000).toFixed(a%100000===0?0:1).replace(/\.0$/,'')+'L';return s+'₹'+(a/10000000).toFixed(a%10000000===0?0:1).replace(/\.0$/,'')+'Cr';};
 const el=id=>document.getElementById(id);
 const val=id=>el(id).value.trim();
 const safe=v=>String(v??'-');
@@ -645,7 +542,6 @@ function showTab(id,button){
  button.classList.add('active');
  if(id==='assigned')loadAssignedWork();
  if(id==='closedWorks')loadClosedWorks();
- if(id==='staffWallet')loadStaffWallet();
  if(id==='notifications')loadUserNotifications();
  if(id==='staffChat')loadStaffChat();
  if(id==='customerSupportChat')loadStaffCustomerChats();
@@ -690,7 +586,6 @@ async function init(){
 
  await refreshAll();
  await loadCustomerIdRequests();
- await loadStaffWallet();
  await loadAssignedWork();
  await loadUserNotifications();
  await loadStaffChat();
@@ -1124,381 +1019,6 @@ function renderCustomers(){
  });
 }
 
-async function addWork(){
- const name=val('wName');
- const service=val('wService');
-
- const fee=0;
- const expense=0;
- const paid=0;
-
- if(!name||!service){
-  message('wMsg','नाम और काम भरना जरूरी है।');
-  return;
- }
-
- if(fee<0||expense<0||paid<0||paid>fee){
-  message('wMsg','रकम जाँचें। जमा रकम फीस से अधिक नहीं हो सकती।');
-  return;
- }
-
- const {error}=await db.from('work_entries').insert([{
-  staff_user_id:currentUser.id,
-  customer_name:name,
-  mobile:val('wMobile'),
-  service,
-  total_fee:fee,
-  expense,
-  paid,
-  status:paid>=fee?'Done':'Pending',
-  notes:val('wNotes')
- }]);
-
- if(error){
-  message('wMsg','Error: '+error.message);
-  return;
- }
-
- ['wName','wMobile','wService','wFee','wExpense','wPaid','wNotes']
-  .forEach(id=>el(id).value='');
-
- message('wMsg','काम का हिसाब सेव हो गया।','green');
- await loadWorks();
-}
-
-async function loadWorks(){
- let q=db.from('work_entries')
-  .select('*')
-  .order('created_at',{ascending:false});
-
- const {data,error}=await ownerFilter(q);
-
- if(error){
-  el('wList').textContent='Error: '+error.message;
-  return;
- }
-
- works=data||[];
- renderWork();
- updateWorkOptions();
-}
-
-function renderWork(){
- const term=val('wSearch').toLowerCase();
- const list=el('wList');
- list.innerHTML='';
-
- const rows=works.filter(w=>
-  [w.customer_name,w.mobile,w.service].some(x=>
-   String(x||'').toLowerCase().includes(term)
-  )
- );
-
- if(!rows.length){
-  list.textContent='कोई काम नहीं मिला।';
-  return;
- }
-
- rows.forEach(w=>{
-
-  const box=document.createElement('div');
-  box.className='item';
-
-  const title=document.createElement('strong');
-  title.textContent=safe(w.customer_name)+' — '+safe(w.service);
-
-  const info=document.createElement('p');
-  info.textContent=
-   'मोबाइल: '+safe(w.mobile)+
-   '\nस्थिति: '+safe(w.status);
-
-  const btn=document.createElement('button');
-  btn.textContent='रसीद प्रिंट';
-  btn.onclick=()=>printReceipt(w);
-
-  box.append(title,info,btn);
-  list.appendChild(box);
- });
-}
-
-function updateWorkOptions(){
- const select=el('pWork');
-
- select.innerHTML=
-  '<option value="">काम चुनें (वैकल्पिक)</option>';
-
- works.forEach(w=>{
-  const op=document.createElement('option');
-  op.value=w.id;
-
-  op.textContent=w.customer_name+' - '+w.service;
-
-  select.appendChild(op);
- });
-}
-
-async function addPayment(){
- const amount=Number(val('pAmount')||0);
-
- if(amount<=0){
-  message('pMsg','सही भुगतान राशि भरें।');
-  return;
- }
-
- const work=works.find(w=>w.id===val('pWork'));
-
- if(work && amount>
-  Number(work.total_fee)-Number(work.paid)){
-  message('pMsg','भुगतान बाकी रकम से अधिक है।');
-  return;
- }
-
- const name=val('pName')||
-  (work?work.customer_name:'');
-
- if(!name){
-  message('pMsg','ग्राहक का नाम भरें या काम चुनें।');
-  return;
- }
-
- const {error}=await db.from('staff_payments').insert([{
-  staff_user_id:currentUser.id,
-  work_id:work?work.id:null,
-  customer_name:name,
-  amount,
-  payment_mode:val('pMode'),
-  notes:val('pNotes')
- }]);
-
- if(error){
-  message('pMsg','Error: '+error.message);
-  return;
- }
-
- if(work){
-  const newPaid=Number(work.paid||0)+amount;
-
-  const {error:updateError}=await db.from('work_entries')
-   .update({
-    paid:newPaid,
-    status:newPaid>=Number(work.total_fee)?'Done':'Pending'
-   })
-   .eq('id',work.id);
-
-  if(updateError){
-   message(
-    'pMsg',
-    'भुगतान सेव हुआ, लेकिन काम का बकाया अपडेट नहीं हुआ: '+
-    updateError.message
-   );
-
-   await loadWorks();
-   await loadPayments();
-   return;
-  }
- }
-
- el('pAmount').value='';
- el('pName').value='';
- el('pNotes').value='';
-
- message('pMsg','भुगतान सफलतापूर्वक सेव हुआ।','green');
-
- await loadWorks();
- await loadPayments();
-}
-
-async function loadPayments(){
- let q=db.from('staff_payments')
-  .select('*')
-  .order('created_at',{ascending:false});
-
- const {data,error}=await ownerFilter(q);
-
- if(error){
-  el('pList').textContent='Error: '+error.message;
-  return;
- }
-
- payments=data||[];
-
- const list=el('pList');
- list.innerHTML='';
-
- if(!payments.length){
-  list.textContent='अभी कोई भुगतान नहीं है।';
-  return;
- }
-
- payments.forEach(p=>{
-  const box=document.createElement('div');
-  box.className='item';
-
-  const title=document.createElement('strong');
-  title.textContent=
-   safe(p.customer_name)+' — '+money(p.amount);
-
-  const info=document.createElement('p');
-  info.textContent=
-   'माध्यम: '+safe(p.payment_mode)+
-   '\nतारीख: '+new Date(p.created_at).toLocaleString('hi-IN')+
-   '\nजानकारी: '+safe(p.notes);
-
-  box.append(title,info);
-  list.appendChild(box);
- });
-}
- 
-
-async function loadStaffWallet(){
- if(!currentUser)return;
- const [wallet,ledger,requests,payoutAccount]=await Promise.all([
-  db.from('staff_wallets').select('balance').eq('staff_user_id',currentUser.id).maybeSingle(),
-  db.from('staff_wallet_transactions').select('transaction_type,amount,direction,description,created_at').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(1000),
-  db.from('staff_wallet_withdrawals').select('amount,status,admin_note,transaction_reference,created_at,processed_at').eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50),
-  db.from('staff_payout_accounts').select('account_holder_name,bank_name,account_number,ifsc_code,branch_name').eq('staff_user_id',currentUser.id).maybeSingle()
- ]);
- if(wallet.error||ledger.error||requests.error||payoutAccount.error){
-  el('staffWalletTransactions').textContent='Wallet load error: '+(wallet.error||ledger.error||requests.error||payoutAccount.error).message;return;
- }
- if(payoutAccount.data){
-  const p=payoutAccount.data;
-  el('staffBankHolder').value=p.account_holder_name||'';
-  el('staffBankName').value=p.bank_name||'';
-  el('staffBankAccount').value=p.account_number||'';
-  el('staffBankIfsc').value=p.ifsc_code||'';
-  el('staffBankBranch').value=p.branch_name||'';
-  el('staffBankMessage').textContent='Saved Bank Account उपलब्ध है। जरूरत पड़ने पर विवरण अपडेट कर सकते हैं।';
- }else{
-  el('staffBankMessage').textContent='अभी Bank Account सेव नहीं है। Withdrawal से पहले खाता सेव करें।';
- }
- const rows=ledger.data||[];
- const total=(type)=>rows.filter(x=>x.transaction_type===type&&x.direction==='credit').reduce((s,x)=>s+Number(x.amount||0),0);
- const available=Number(wallet.data?.balance||0);
- el('staffWalletBalance').textContent=money(available);
- el('staffWalletCoinEquivalent').textContent='Coin भेजने योग्य Balance: '+Math.floor(available)+' Coins (₹'+available.toFixed(2)+')';
- el('staffWalletCommission').textContent=money(total('commission'));
- el('staffWalletAdminCredit').textContent=money(total('admin_credit'));
- el('staffWalletExpenses').textContent=money(rows.filter(x=>x.transaction_type==='admin_debit'&&x.direction==='debit'&&String(x.description||'').startsWith('Customer application expense:')).reduce((s,x)=>s+Number(x.amount||0),0));
- el('staffWalletWithdrawn').textContent=money(rows.filter(x=>x.transaction_type==='withdrawal'&&x.direction==='debit').reduce((s,x)=>s+Number(x.amount||0),0));
- el('staffWalletTransactions').innerHTML=rows.map(x=>'<div class="item"><strong>'+safe(x.description)+'</strong><p>'+money(x.amount)+' · '+(x.direction==='credit'?'जमा':'निकासी')+' · '+new Date(x.created_at).toLocaleString('hi-IN')+'</p></div>').join('')||'अभी कोई Transaction नहीं है।';
- el('staffWalletRequests').innerHTML=(requests.data||[]).map(x=>'<div class="item"><strong>'+money(x.amount)+' · '+safe(x.status)+'</strong><p>'+new Date(x.created_at).toLocaleString('hi-IN')+' '+safe(x.transaction_reference||x.admin_note||'')+'</p></div>').join('')||'अभी कोई Withdrawal Request नहीं है।';
- await loadStaffCoinTransferCustomers();
-}
-async function loadStaffCoinTransferCustomers(){
- const select=el('staffCoinCustomer');if(!select)return;
- const previous=select.value;
- const {data,error}=await db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').eq('created_by_staff_id',currentUser.id).order('full_name').limit(1000);
- if(error){message('staffCoinTransferMessage','Customer list लोड नहीं हुई: '+error.message);return;}
- select.innerHTML='<option value="">Customer चुनें</option>';
- (data||[]).forEach(c=>{const option=document.createElement('option');option.value=c.user_id;option.textContent=(c.full_name||'Customer')+' — '+(c.customer_number||c.mobile||'');select.append(option)});
- if(previous)select.value=previous;
-}
-async function staffSendCoinsToCustomer(){
- const customer=val('staffCoinCustomer'),amount=Number(val('staffCoinAmount')),reason=val('staffCoinReason');
- if(!customer||!Number.isInteger(amount)||amount<1||amount>1000000||reason.trim().length<3){message('staffCoinTransferMessage','Customer, सही Coins की संख्या और कारण भरें।');return;}
- if(!confirm('क्या Customer को '+amount+' Coins (₹'+amount+') भेजने हैं? आपके Wallet से यही Coins कटेंगे।'))return;
- const {data,error}=await db.rpc('staff_transfer_customer_wallet_coins',{p_customer_user_id:customer,p_amount:amount,p_reason:reason.trim(),p_request_id:crypto.randomUUID()});
- if(error){message('staffCoinTransferMessage','Coins नहीं भेजे गए: '+error.message);return;}
- if(data?.transferred){el('staffCoinAmount').value='';el('staffCoinReason').value='';message('staffCoinTransferMessage',amount+' Coins Customer के Wallet में भेज दिए गए।','green');}
- else message('staffCoinTransferMessage',data?.message||'यह Transfer पहले हो चुका है।');
- await loadStaffWallet();
-}
-async function saveStaffPayoutAccount(){
- const account={
-  staff_user_id:currentUser.id,
-  account_holder_name:val('staffBankHolder').trim(),
-  bank_name:val('staffBankName').trim(),
-  account_number:val('staffBankAccount').replace(/\s+/g,''),
-  ifsc_code:val('staffBankIfsc').trim().toUpperCase(),
-  branch_name:val('staffBankBranch').trim(),
-  updated_at:new Date().toISOString()
- };
- if(account.account_holder_name.length<2||account.bank_name.length<2||! /^[0-9]{6,24}$/.test(account.account_number)||! /^[A-Z]{4}0[A-Z0-9]{6}$/.test(account.ifsc_code)){
-  message('staffBankMessage','खाताधारक का नाम, बैंक, सही Account Number और IFSC भरें।');return;
- }
- const {error}=await db.from('staff_payout_accounts').upsert(account,{onConflict:'staff_user_id'});
- if(error){message('staffBankMessage','Bank Account सेव नहीं हुआ: '+error.message);return;}
- message('staffBankMessage','Bank Account सफलतापूर्वक सेव हो गया।','green');
-}
-async function requestStaffWithdrawal(){
- const amount=Number(val('staffWithdrawAmount'));
- if(!Number.isFinite(amount)||amount<=0){message('staffWithdrawMessage','Withdrawal की सही रकम भरें।');return;}
- if(!confirm('₹'+amount.toFixed(2)+' की Withdrawal Request आपके सेव किए गए Bank Account में भेजी जाएगी। जारी रखें?'))return;
- const {error}=await db.rpc('staff_wallet_request_bank_withdrawal',{p_amount:amount});
- if(error){message('staffWithdrawMessage','Request नहीं भेजी गई: '+error.message);return;}
- el('staffWithdrawAmount').value='';message('staffWithdrawMessage','Withdrawal Request Control Center को भेज दी गई।','green');await loadStaffWallet();
-}
-
-function printReceipt(w){
- const due=Number(w.total_fee||0)-Number(w.paid||0);
- const win=window.open('','_blank');
-
- if(!win){
-  alert('Receipt खोलने के लिए Popup की अनुमति दें।');
-  return;
- }
-
- win.document.write(`
- <!DOCTYPE html>
- <html>
- <head>
- <title>SK Digital Receipt</title>
- <style>
- body{font-family:Arial;padding:25px;color:#123}
- h2{text-align:center;color:#0756a5}
- hr{margin:20px 0}
- p{padding:5px}
- </style>
- <link rel="stylesheet" href="assets/mobile-compact.css?v=20261203">
-</head>
- <body>
- <h2>SK DIGITAL CYBER CAFE</h2>
- <h3 style="text-align:center">काम का विवरण</h3>
- <hr>
- <p>ग्राहक: ${escapeHtml(w.customer_name)}</p>
- <p>मोबाइल: ${escapeHtml(w.mobile)}</p>
- <p>काम: ${escapeHtml(w.service)}</p>
- <p>केंद्र सेवा सहायता निःशुल्क है</p>
- <p>तारीख: ${new Date(w.created_at).toLocaleString('hi-IN')}</p>
- <hr>
- <p>धन्यवाद!</p>
- <script>window.onload=()=>window.print();<\/script>
- <script src="assets/back-navigation.js?v=20261201"><\\/script>
-<script src="assets/js/sk-money-highlight.js" defer><\\/script>
-
-<script>
-/* Browser Back से dashboard छोड़ते ही session समाप्त करके homepage खोलें. */
-(function(){
- if(window.__skDashboardExitInstalled)return;
- window.__skDashboardExitInstalled=true;
- let leaving=false;
- try{history.pushState({skDashboardExit:true},'',window.location.href)}catch(e){}
- window.addEventListener('popstate',async function(){
-  if(leaving)return;
-  leaving=true;
-  try{await db.auth.signOut()}catch(e){}
-  location.replace('/');
- });
-})();
-</script>
-</body>
- </html>
- `);
-
- win.document.close();
-}
-
-function escapeHtml(value){
- return String(value??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- }[c]));
-}
-
 // ADMIN ASSIGNED WORK
 async function loadUserNotifications(){
  const host=el('userNotifications');
@@ -1852,35 +1372,16 @@ async function refreshAll(){
  await Promise.all([
   loadApplications(),
   loadCustomers(),
-  loadWorks(),
-  loadPayments()
  ]);
 
  updateReports();
 }
 
 function updateReports(){
- const fee=works.reduce(
-  (s,w)=>s+Number(w.total_fee||0),0
- );
-
- const paid=works.reduce(
-  (s,w)=>s+Number(w.paid||0),0
- );
-
- const expense=works.reduce(
-  (s,w)=>s+Number(w.expense||0),0
- );
-
- el('totalFee').textContent=money(fee);
- el('totalPaid').textContent=money(paid);
- el('totalDue').textContent=money(Math.max(0,fee-paid));
- el('totalExpense').textContent=money(expense);
-
- el('rCount').textContent=works.length;
- el('rApps').textContent=applications.length;
- el('rCustomers').textContent=customers.length;
- el('rDue').textContent=money(Math.max(0,fee-paid));
+ const rCount=el('rCount'),rApps=el('rApps'),rCustomers=el('rCustomers');
+ if(rCount)rCount.textContent=applications.length;
+ if(rApps)rApps.textContent=applications.length;
+ if(rCustomers)rCustomers.textContent=customers.length;
 }
 
 async function logout(){
