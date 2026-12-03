@@ -120,13 +120,28 @@ body{background:#eaf1fb!important;color:#172b4d}
  #dashboard .customer-layout{grid-template-columns:1fr}
  #dashboard .customer-sidebar{display:none!important;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;top:auto;background:#edf5ff;border:2px solid #8bb8e8;padding:10px;border-radius:14px}
  #dashboard .customer-sidebar.menu-open{display:grid!important}
- #dashboard .customer-sidebar .nav-title{color:#174b87}
  #dashboard .customer-sidebar .customer-nav{background:#fff;color:#24466e;border:1px solid #cbdcf0}
  #dashboard .customer-sidebar .customer-nav.active{background:#2878c8;color:#fff}
- #dashboard .customer-persistent-header{gap:6px;padding:6px 0}
+ #dashboard .customer-persistent-header{padding:6px 0}
  #dashboard #customerHeaderOffer .customer-header-offer-label{font-size:9px;padding:8px 6px}
  #dashboard #customerHeaderOffer .customer-header-offer-track{font-size:10px}
- #dashboard .customer-menu-trigger{padding:8px 10px;font-size:12px}
+}
+.customer-signed-in-hide{display:none!important}
+#dashboard>.card .stats{display:block!important;margin:8px 0!important}
+#dashboard>.card .stats>a.customer-wallet-summary{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:10px 12px;border:1px solid #bcd6f0;border-radius:12px;background:linear-gradient(110deg,#eef6ff,#fff);color:#17345a;text-decoration:none}
+#dashboard>.card .stats>a.customer-wallet-summary .stat{flex:1;min-width:0;padding:4px 6px;border:0;border-right:1px solid #d7e5f3;border-radius:0;background:transparent;text-align:center}
+#dashboard>.card .stats>a.customer-wallet-summary .stat:last-child{border-right:0}
+#dashboard>.card .stats>a.customer-wallet-summary .stat span{font-size:10px;line-height:1.2}
+#dashboard>.card .stats>a.customer-wallet-summary .stat b{font-size:17px}
+#dashboard>.card .dash-head{align-items:center}
+#dashboard>.card .dash-head>div{min-width:0;flex:1}
+#dashboard>.card .customer-menu-trigger{padding:9px 13px;white-space:nowrap}
+@media(max-width:520px){
+ #dashboard>.card{padding:10px 12px!important}
+ #dashboard>.card .stats>a.customer-wallet-summary{padding:7px 5px;gap:2px}
+ #dashboard>.card .stats>a.customer-wallet-summary .stat{padding:3px 2px}
+ #dashboard>.card .stats>a.customer-wallet-summary .stat span{font-size:8px}
+ #dashboard>.card .stats>a.customer-wallet-summary .stat b{font-size:14px}
 }
 </style>
 <style id="customer-free-offer-promo">
@@ -195,7 +210,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <section id="dashboard" class="hidden">
 <div id="customerOfferTicker" role="region" aria-label="विशेष मुफ्त आवेदन ऑफर"><span class="ticker-label">🎉 SPECIAL OFFER</span><span class="ticker-window"><span class="ticker-track">15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही अपना आवेदन जमा करें • SK Digital Cyber Cafe की ओर से विशेष सुविधा • &nbsp;&nbsp;&nbsp; 15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही अपना आवेदन जमा करें •</span></span></div>
 <div class="card"><div class="dash-head"><div><h2 id="welcome">नमस्ते!</h2><p class="note" id="customerNumber">Customer ID: —</p></div><button class="secondary" onclick="signOut()">Logout</button></div>
-<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="stat"><span>Wallet Coins (1 Coin = ₹1)</span><b id="walletCoins">0</b></div><div class="stat"><span>Purchased Coins</span><b id="purchasedCoins">0</b></div><div class="stat"><span>Free / Promotional Coins</span><b id="promoCoins">0</b></div><div class="stat"><span>Total Applications</span><b id="appCount">0</b></div></div>
+<div class="stats"><a class="customer-wallet-summary" href="customer-wallet.html" aria-label="Wallet की पूरी जानकारी खोलें"><div class="stat"><span>Wallet Coins (1 Coin = ₹1)</span><b id="walletCoins">0</b></div><div class="stat"><span>Purchased Coins</span><b id="purchasedCoins">0</b></div><div class="stat"><span>Free / Promotional Coins</span><b id="promoCoins">0</b></div><div class="stat"><span>Total Applications</span><b id="appCount">0</b></div></a></div>
 </div>
 <section class="card" id="cashWalletCard">
 <h2>💰 रुपये वाला Wallet</h2>
@@ -355,20 +370,23 @@ async function submitAuth(){
 
 function setupCustomerPages(){
  const dash=el('dashboard');if(dash.dataset.pagesReady==='1')return;dash.dataset.pagesReady='1';
- const summary=dash.firstElementChild;
+ const legacyOffer=el('customerOfferTicker');if(legacyOffer)legacyOffer.remove();
+ const summary=dash.querySelector(':scope > .card');
  const persistentHeader=document.createElement('div');persistentHeader.className='customer-persistent-header';
  const offer=document.createElement('div');offer.id='customerHeaderOffer';offer.setAttribute('role','region');offer.setAttribute('aria-label','Special Offer');
  offer.innerHTML='<span class="customer-header-offer-label">🎉 SPECIAL OFFER</span><span class="customer-header-offer-window"><span class="customer-header-offer-track">15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें • SK Digital Cyber Cafe की विशेष सुविधा • &nbsp;&nbsp;&nbsp; 15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें •</span></span>';
- const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.textContent='☰ Menu';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
- persistentHeader.append(offer,menuToggle);
+ persistentHeader.append(offer);
  const layout=document.createElement('div');layout.className='customer-layout';
- const side=document.createElement('nav');side.id='customerSidebarMenu';side.className='customer-sidebar';side.innerHTML='<div class="nav-title">MENU</div>';
+ const side=document.createElement('nav');side.id='customerSidebarMenu';side.className='customer-sidebar';side.innerHTML='';
+ const dashHead=summary?.querySelector('.dash-head');
+ const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.textContent='☰ Menu';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
+ if(dashHead){const logoutButton=dashHead.querySelector('button[onclick="signOut()"]');dashHead.insertBefore(menuToggle,logoutButton||null);}
  menuToggle.addEventListener('click',()=>{const open=side.classList.toggle('menu-open');menuToggle.setAttribute('aria-expanded',String(open));});
  const main=document.createElement('div');main.className='customer-pages';layout.append(side,main);
  const defs=[['home','🏠 Dashboard'],['wallet','💰 Customer Wallet'],['bonus','⭐ Bonus Wallet'],['transactions','📜 Transaction History'],['services','🏛️ योजनाएँ / Services'],['applications','📁 पुराने आवेदन'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','🎁 Referral & Rewards']];
  const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;pages[key]=p;main.append(p)});
  
- pages.home.classList.add('active');pages.home.append(summary);
+ pages.home.classList.add('active');
  const walletPreview=document.createElement('section');walletPreview.className='card home-wallet-preview';walletPreview.innerHTML='<div class="dash-head"><div><h2>💰 आपका Wallet</h2><p class="note">Balance, Recharge और Transaction एक ही पेज पर देखें।</p></div><div class="home-wallet-balance" id="homeCashWalletBalance">₹0.00</div></div><div class="row home-wallet-actions"><span class="note">1 Coin = ₹1</span><div class="row"><a class="btn" id="openFullWalletBtn" href="./customer-wallet.html">Wallet Details →</a><a class="btn" id="openWalletRechargeBtn" href="./customer-wallet.html#rechargeSection" style="background:linear-gradient(120deg,#16834b,#22a565)">＋ Recharge</a></div></div>';
  pages.home.append(walletPreview);
  const quickApply=document.createElement('section');quickApply.className='card';quickApply.id='customerQuickApply';
@@ -420,7 +438,8 @@ function setupCustomerPages(){
  const tx=pages.transactions.querySelector('#coinHistoryList');if(tx){const label=document.createElement('p');label.className='note';label.textContent='Coin transaction history (Purchased और Promotional Coins अलग-अलग दर्ज)';tx.before(label)}
  const walletBalance=el('cashWalletBalance');if(walletBalance){const note=document.createElement('p');note.className='note';note.textContent='Main Wallet — रुपये में उपलब्ध बैलेंस';walletBalance.closest('.stats')?.before(note)}
  const oldGrid=dash.querySelector(':scope > .grid');if(oldGrid&&!oldGrid.children.length)oldGrid.remove();
- dash.append(persistentHeader,layout);
+ const siteHeader=document.querySelector('body > .wrap > .head');if(siteHeader)siteHeader.classList.add('customer-signed-in-hide');
+ dash.insertBefore(persistentHeader,layout);dash.append(layout);
  const goHome=()=>navButtons.home.click();
  const logout=dash.querySelector('button[onclick="signOut()"]');if(logout)logout.addEventListener('click',goHome);
  const bonus=el('promoCoins');if(bonus)el('bonusWalletCoins').textContent=bonus.textContent;
