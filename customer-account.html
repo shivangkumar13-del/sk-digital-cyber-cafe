@@ -303,10 +303,9 @@ body{background:#eaf1fb!important;color:#172b4d}
 <section class="card" id="newCustomerIdRequestCard"><h2>नए Customer ID की Request</h2>
 <div style="padding:16px;border-radius:16px;background:linear-gradient(120deg,#092b50,#116b49);color:#fff;text-align:center">
  <div style="font-size:13px;font-weight:900;letter-spacing:1px">नए ग्राहक की ID बनवाने के लिए</div>
- <div style="font-size:42px;font-weight:1000;color:#ffd85b;text-shadow:0 3px 0 #8b4c00">निःशुल्क</div>
- <div style="font-size:12px">कोई बोनस या कमीशन नहीं</div>
+ 
 </div>
-<p class="note">किसी नए ग्राहक की Customer ID बनवाने के लिए उसका नाम और मोबाइल नंबर भरकर टीम को अनुरोध भेजें। इस सुविधा पर कोई Referral Reward या भुगतान नहीं है।</p>
+<p class="note">किसी नए ग्राहक की Customer ID बनवाने के लिए उसका नाम और मोबाइल नंबर भरकर टीम को अनुरोध भेजें। टीम आपकी Customer ID Request पर आपसे संपर्क करेगी।</p>
 <div class="field"><label>नए Customer का पूरा नाम</label><input id="referredCustomerName" maxlength="100" placeholder="दोस्त का पूरा नाम"></div>
 <div class="field"><label>नए Customer का मोबाइल नंबर</label><input id="referredCustomerMobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर"></div>
 <button id="customerReferralRequestBtn" onclick="startCustomerReferralChat()">टीम को Customer ID अनुरोध भेजें</button>
@@ -839,7 +838,7 @@ async function requestReferralPayout(){
  await loadReferrals();
 }
 function shareHomepageOffer(){
- const text='SK Digital Cyber Cafe की केंद्र सेवा सहायता हमेशा निःशुल्क है। Customer ID बनवाने या सरकारी योजनाओं की जानकारी के लिए हमारी टीम से संपर्क करें। सरकारी पोर्टल शुल्क, यदि लागू हो, अलग रहेगा। '+location.origin+'/';
+ const text='SK Digital Cyber Cafe पर Customer ID बनवाने और सरकारी योजनाओं की जानकारी के लिए हमारी टीम से संपर्क करें। '+location.origin+'/';
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
 }
 let customerGeneralThreadId=null, customerGeneralChatTimer=null;
