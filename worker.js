@@ -33,7 +33,7 @@ export default {
     }
 
     if (request.method === "OPTIONS") {
-      return json({ ok: true }, 204, origin);
+      return json({ ok: true }, 200, origin);
     }
     if (request.method !== "POST") {
       return json({ ok: false, error: "Method not allowed" }, 405, origin);
