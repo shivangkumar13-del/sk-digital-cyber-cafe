@@ -35,7 +35,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 .customer-page .grid{margin-top:0!important}
 @media(max-width:760px){.customer-layout{grid-template-columns:1fr}.customer-sidebar{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.customer-sidebar .nav-title{grid-column:1/-1}.customer-nav{font-size:12px;padding:10px 8px}.wrap{width:96%}}
 </style>
-<link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"><link rel="stylesheet" href="assets/dashboard-ux.css?v=20261201c"><script defer src="assets/dashboard-ux.js?v=20261201c"></script>
+<link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"><link rel="stylesheet" href="assets/dashboard-ux.css?v=20261201c">
 <link rel="stylesheet" href="assets/login-ux.css?v=20261201">
 
 <style id="customer-quick-apply-boxes">
@@ -439,7 +439,7 @@ function setupCustomerPages(){
  const walletBalance=el('cashWalletBalance');if(walletBalance){const note=document.createElement('p');note.className='note';note.textContent='Main Wallet — रुपये में उपलब्ध बैलेंस';walletBalance.closest('.stats')?.before(note)}
  const oldGrid=dash.querySelector(':scope > .grid');if(oldGrid&&!oldGrid.children.length)oldGrid.remove();
  const siteHeader=document.querySelector('body > .wrap > .head');if(siteHeader)siteHeader.classList.add('customer-signed-in-hide');
- dash.insertBefore(persistentHeader,layout);dash.append(layout);
+ dash.append(persistentHeader,layout);
  const goHome=()=>navButtons.home.click();
  const logout=dash.querySelector('button[onclick="signOut()"]');if(logout)logout.addEventListener('click',goHome);
  const bonus=el('promoCoins');if(bonus)el('bonusWalletCoins').textContent=bonus.textContent;
