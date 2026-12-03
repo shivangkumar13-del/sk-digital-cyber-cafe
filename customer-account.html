@@ -502,7 +502,7 @@ function setupCustomerPages(){
   try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached&&Array.isArray(cached.rows))renderSchemes(cached.rows);}catch(_){}
   const loadingTimer=setTimeout(()=>{
    if(host.querySelector('.scheme-loading'))host.innerHTML='<p class="note">योजनाएँ अभी लोड नहीं हो पाईं। इंटरनेट जाँचें या <a href="schemes.html">सभी योजनाएँ देखें</a>।</p>';
-  },8000);
+  },2000);
   db.from('public_schemes').select('id,title,category,summary,featured,sort_order').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).limit(30).then(({data,error})=>{
    clearTimeout(loadingTimer);
    if(error)throw error;
