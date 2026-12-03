@@ -373,6 +373,7 @@ th {
   <button onclick="showSection('assignments',this)">Team Tasks</button>
   <button onclick="showSection('staff',this)">Team</button><button onclick="showSection('specialStaff',this);loadSpecialStaffAdmin();loadSpecialStaffOptions();loadSpecialAppsAdmin()">⭐ Service Desk</button>
   <button onclick="showSection('customers',this)">Customers</button>
+  <button onclick="showSection('siteHealth',this);runSiteHealthCheck()">🩺 Website Health Monitor</button>
   <button onclick="showSection('siteVisitors',this);loadSiteVisitors()">🌐 Live Visitors & Login Monitor</button>
   <button onclick="showSection('workRequests',this);loadPublicServiceRequests()">📝 काम / शिकायत अनुरोध</button>
   <button onclick="showSection('referrals',this);loadStaffCustomerApprovals()">🛡️ Customer ID Approval</button>
@@ -718,6 +719,12 @@ th {
 <div class="card"><h3>📌 Service Desk को काम दें</h3><div class="form-grid"><label>Service Desk चुनें<select id="assignSpecialTarget"><option value="">Service Desk चुनें</option></select></label><label>ग्राहक का नाम<input id="assignSpecialName" maxlength="120"></label><label>ग्राहक मोबाइल<input id="assignSpecialMobile" maxlength="20"></label><label>योजना / सेवा<select id="assignSpecialScheme" required><option value="">योजना / सेवा चुनें</option></select></label><label>काम का प्रकार<select id="assignSpecialCategory"><option value="general">सामान्य काम</option><option value="shram_card">श्रम कार्ड / श्रम विभाग</option></select></label></div><label>निर्देश<textarea id="assignSpecialNote" rows="2" maxlength="1000"></textarea></label><button class="green" onclick="assignSpecialStaffWork()">Assign Work</button><p id="assignSpecialMessage" class="small"></p></div><div class="card"><div class="sk-manage-head"><h3>Special Team Directory</h3><button class="light" onclick="loadSpecialStaffAdmin()">↻ Refresh</button></div><div class="sk-manage-tools"><input id="specialStaffManagementSearch" type="search" placeholder="नाम, ID या मोबाइल खोजें..." oninput="filterSpecialStaffAdmin()"><select id="specialStaffManagementStatus" onchange="filterSpecialStaffAdmin()"><option value="">सभी Service Desk सदस्य</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="specialStaffManagementCount" class="sk-manage-count">0 Special Staff</span></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Mobile</th><th>Status</th><th>Controls</th></tr></thead><tbody id="specialStaffRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div></div>
 <div class="card"><h3>📥 Service Desk से आए आवेदन</h3><p class="small">ये आवेदन योजना के नाम के अनुसार अलग-अलग समूहों में दिखेंगे।</p><button class="light" onclick="loadSpecialAppsAdmin()">↻ Refresh Applications</button><div id="specialAppsIncomingRows">आवेदन लोड हो रहे हैं...</div></div><div class="card"><h3>📌 Admin द्वारा Special Staff को Assign किए गए काम</h3><p class="small">ये काम, Service Desk द्वारा Admin को भेजे गए आवेदनों से अलग रहेंगे।</p><div id="specialAppsAssignedRows">काम लोड हो रहे हैं...</div></div><div class="card"><h3>🗂️ Special Staff के अपने आवेदन</h3><div id="specialAppsOwnRows">आवेदन लोड हो रहे हैं...</div></div>
 </section>
+<!-- WEBSITE HEALTH MONITOR -->
+<section id="siteHealth" class="section">
+ <div class="sk-page-intro"><div><span class="sk-eyebrow">SYSTEM STATUS</span><h2>🩺 Website Health Monitor</h2><p class="small">Database, योजना सूची, Guest Request, Documents और मुख्य पेज की जाँच। यह live check है, अनुमान नहीं।</p></div><button class="light" onclick="runSiteHealthCheck()">↻ जाँच फिर करें</button></div>
+ <div class="card"><div id="siteHealthSummary" class="small">Health Check चलाएँ।</div><div id="siteHealthResults" class="grid" style="margin-top:12px"></div><p id="siteHealthCheckedAt" class="small"></p></div>
+</section>
+
 <!-- LIVE VISITOR AND LOGIN MONITOR -->
 <section id="siteVisitors" class="section">
  <div class="sk-page-intro"><div><span class="sk-eyebrow">SECURITY & ACTIVITY</span><h2>🌐 Live Visitors & Login Monitor</h2><p class="small">Visitor heartbeat हर 45 सेकंड पर अपडेट होता है। Online का अर्थ पिछले 2 मिनट में सक्रिय session है।</p></div><button class="light" onclick="loadSiteVisitors()">↻ Refresh</button></div>
@@ -928,6 +935,7 @@ function showSection(id, button) {
   if (id === 'referrals') loadStaffCustomerApprovals();
   if (id === 'workRequests') loadPublicServiceRequests();
   if (id === 'siteVisitors') loadSiteVisitors();
+  if (id === 'siteHealth') runSiteHealthCheck();
   if (id === 'documents') loadDocuments();
   if (id === 'services') loadServices();
   if (id === 'publicSchemesAdmin') { loadPublicSchemesAdmin(); loadApplicationRequirements(); loadHomepageCtaSlider(); }
@@ -2962,6 +2970,39 @@ async function loadSiteVisitors(){
  const refresh=()=>{const panel=document.getElementById('siteVisitors');if(panel?.classList.contains('active')&&currentAdmin)loadSiteVisitors()};
  if(!window.__skSiteVisitorsPoll){window.__skSiteVisitorsPoll=setInterval(refresh,20000);}
 })();</script>
+<script>
+async function runSiteHealthCheck(){
+ const host=document.getElementById('siteHealthResults'),summary=document.getElementById('siteHealthSummary'),time=document.getElementById('siteHealthCheckedAt');
+ if(!host||!summary)return;
+ summary.textContent='जाँच चल रही है...';host.replaceChildren();
+ const results=[];
+ async function test(label,fn){
+  const start=performance.now();
+  try{const detail=await fn();results.push({label,ok:true,detail:detail||'सही',ms:Math.round(performance.now()-start)})}
+  catch(e){results.push({label,ok:false,detail:String(e.message||e),ms:Math.round(performance.now()-start)})}
+ }
+ await Promise.all([
+  test('Database Connection',async()=>{const {error}=await db.from('site_settings').select('setting_key').limit(1);if(error)throw error;return 'Supabase Database reachable'}),
+  test('Government Schemes',async()=>{const {count,error}=await db.from('public_schemes').select('id',{count:'exact',head:true}).eq('active',true);if(error)throw error;return (count??0)+' Active योजनाएँ'}),
+  test('Applications Table',async()=>{const {count,error}=await db.from('applications').select('id',{count:'exact',head:true});if(error)throw error;return (count??0)+' आवेदन रिकॉर्ड'}),
+  test('Guest Request Queue',async()=>{const {count,error}=await db.from('public_service_requests').select('id',{count:'exact',head:true});if(error)throw error;return (count??0)+' काम / शिकायत अनुरोध'}),
+  test('Document Storage',async()=>{const {data,error}=await db.storage.from('application-documents').list('',{limit:1});if(error)throw error;return 'Private bucket reachable'}),
+  test('Homepage Response',async()=>{const response=await fetch('/index.html',{method:'HEAD',cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);return 'HTTP '+response.status}),
+  test('Public Request Page',async()=>{const response=await fetch('/public-request.html',{method:'HEAD',cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);return 'HTTP '+response.status})
+ ]);
+ const good=results.filter(x=>x.ok).length;
+ summary.textContent=good+'/'+results.length+' checks सफल · '+(good===results.length?'कोई समस्या नहीं मिली।':'कुछ जाँचों में ध्यान देने योग्य समस्या मिली।');
+ results.forEach(r=>{
+  const card=document.createElement('div');card.className='card';card.style.borderLeft='4px solid '+(r.ok?'#16834b':'#c43b3b');
+  const title=document.createElement('b');title.textContent=(r.ok?'✓ ':'⚠ ')+r.label;
+  const detail=document.createElement('p');detail.className='small';detail.textContent=r.detail;
+  const timing=document.createElement('small');timing.textContent=r.ms+' ms';
+  card.append(title,detail,timing);host.append(card);
+ });
+ if(time)time.textContent='Last checked: '+new Date().toLocaleString('hi-IN');
+}
+</script>
+
 </body>
   </html>
    
