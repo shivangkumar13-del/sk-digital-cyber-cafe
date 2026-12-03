@@ -581,6 +581,13 @@ window.addEventListener('load',async()=>{
   });
 
   await initializeCustomerPortalAccess();
+  if(customerPortalUser){
+    // Keep a dedicated Back entry so Android/browser Back returns to the signed-in Customer Dashboard.
+    history.pushState({skApplyBackToDashboard:true},'',window.location.href);
+    window.addEventListener('popstate',()=>{
+      location.replace('customer-account.html?return=dashboard');
+    },{once:true});
+  }
   console.log('SK Digital Customer Portal Ready');
 });
 
