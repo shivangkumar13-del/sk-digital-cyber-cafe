@@ -53,3 +53,5 @@
  .sk-mobile-menu-search input{min-height:38px!important}
 }
 @media(prefers-reduced-motion:reduce){.sk-mobile-nav-toggle{transition:none!important}}
+
+@media(max-width:850px){.mobile-more-panel{display:none;position:fixed;z-index:40;left:10px;right:10px;bottom:68px;max-height:58vh;overflow:auto;padding:9px;border:1px solid #dce6f2;border-radius:16px;background:#fff;box-shadow:0 12px 34px #173b6430;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mobile-more-panel.open{display:grid}.mobile-more-panel button{display:flex;align-items:center;gap:7px;min-height:40px;padding:8px;border:1px solid #e6edf5;border-radius:10px;background:#f8fbff;color:#24466f;text-align:left;font-size:11px;font-weight:800}.mobile-more-panel button span{font-size:15px}.mobile-nav #mobileMoreToggle{color:#1746a2;font-weight:950}}
