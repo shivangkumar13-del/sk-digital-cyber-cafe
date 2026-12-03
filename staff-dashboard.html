@@ -1512,7 +1512,8 @@ async function loadAssignedWork(){
 
  const [ar,dr,er]=await Promise.all([
   db.from('applications').select('*').in('id',ids),
-  db.from('application_documents').select('*').in('application_id',ids).order('created_at',{ascending:false}),
+  // Staff document access is scoped to the assigned work item.
+  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('assignment_id',assignments.map(x=>x.id)).order('created_at',{ascending:false}),
   db.from('staff_application_expenses').select('*').in('assignment_id',assignments.map(x=>x.id)).order('created_at',{ascending:false})
  ]);
 
@@ -1573,7 +1574,7 @@ async function loadAssignedWork(){
   dh.textContent='ग्राहक के मूल दस्तावेज़ + Admin द्वारा भेजे गए सभी दस्तावेज़';
   box.appendChild(dh);
 
-  const docsHere=docs.filter(d=>d.application_id===a.id);
+  const docsHere=docs.filter(d=>d.assignment_id===x.id || d.application_id===a.id);
 
   if(!docsHere.length){
    const p=document.createElement('p');
