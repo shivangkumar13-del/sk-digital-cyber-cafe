@@ -625,7 +625,7 @@ async function afterLogin(){
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
   showCustomerOffer();
  el('customerNumber').textContent='Customer Login ID: '+(profile.customer_login_id||profile.customer_number||'—');
- await Promise.all([loadCashWallet(),loadBalances(),loadCoinHistory(),loadCoinPurchasePaymentDetails(),loadCoinPurchaseRequests(),loadApplications(),loadFamily(),loadReferrals(),loadCustomerReferralChat(),loadCustomerGeneralChat(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
+ await Promise.all([loadApplications(),loadFamily(),loadCustomerReferralChat(),loadCustomerGeneralChat(),loadLockerDocuments(),loadPreviousDocuments()]);
  if(window.SKDocumentRequests)await window.SKDocumentRequests.mount({db,hostId:'customerDocumentRequests',role:'customer',userId:currentUser.id});
  const applyParams=new URLSearchParams(window.location.search);if(applyParams.get('next')==='apply'){const service=applyParams.get('service')||'श्रमिक कार्ड';history.replaceState(history.state,'',window.location.pathname);location.assign('customer.html?service='+encodeURIComponent(service));return;}
  customerGeneralChatTimer=setInterval(()=>{if(document.visibilityState==='visible'&&currentUser)loadCustomerGeneralChat()},10000);
@@ -912,7 +912,7 @@ async function startCustomerReferralChat(){
  btn.disabled=false;
  if(error||!data?.success){message('referralMessage',data?.error||error?.message||'Request नहीं भेजी गई।','error');return}
  customerReferralThreadId=data.thread.id;
- message('referralMessage','Customer ID Request टीम को भेज दी गई। टीम ID बनाएगी। Customer ID सक्रिय होने पर कोई बोनस नहीं मिलेगा।','ok');
+ message('referralMessage','Customer ID Request टीम को भेज दी गई। टीम ID बनाएगी। आपकी Customer ID टीम द्वारा तैयार करके दी जाएगी।','ok');
  el('referredCustomerName').value='';el('referredCustomerMobile').value='';
  await loadCustomerReferralChat();
 }
