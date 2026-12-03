@@ -331,6 +331,7 @@ th {
  #servicePrice,#serviceCoinFee,.service-admin-item input[id^="serviceEditCharge-"],.service-admin-item input[id^="serviceEditCoinFee-"],label[for^="serviceEditCharge-"],label[for^="serviceEditCoinFee-"]{display:none!important}
  </style>
 <style id="permanent-free-mode">#cashWallet,#payments,#staffWallet,#customerPayouts,#referrals > .card:not(#staffCustomerApprovalCard),#settings .card:has(#settingPaymentNote){display:none!important}.sk-app-nav button[onclick*="showSection('referrals'"],.sk-app-nav button[onclick*="showSection('cashWallet'"],.sk-app-nav button[onclick*="showSection('payments'"],.sk-app-nav button[onclick*="showSection('staffWallet'"],.sk-app-nav button[onclick*="showSection('customerPayouts'"]{display:none!important}#servicePrice,#serviceCoinFee,.service-admin-item input[id^="serviceEditCharge-"],.service-admin-item input[id^="serviceEditCoinFee-"],label[for^="serviceEditCharge-"],label[for^="serviceEditCoinFee-"]{display:none!important}</style>
+<style id="permanent-free-mode">#cashWallet,#payments,#staffWallet,#customerPayouts,#referrals > .card:not(#staffCustomerApprovalCard),#settings .card:has(#settingPaymentNote){display:none!important}.sk-app-nav button[onclick*="showSection('referrals'"],.sk-app-nav button[onclick*="showSection('cashWallet'"],.sk-app-nav button[onclick*="showSection('payments'"],.sk-app-nav button[onclick*="showSection('staffWallet'"],.sk-app-nav button[onclick*="showSection('customerPayouts'"]{display:none!important}#servicePrice,#serviceCoinFee,.service-admin-item input[id^="serviceEditCharge-"],.service-admin-item input[id^="serviceEditCoinFee-"],label[for^="serviceEditCharge-"],label[for^="serviceEditCoinFee-"]{display:none!important}</style>
 </head>
 
 <body class="sk-admin-page">
@@ -586,12 +587,12 @@ th {
 
 <!-- CUSTOMER REFERRAL & COIN MANAGEMENT -->
 <section id="referrals" class="section">
-  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REWARDS</span><h2>🎁 Referral & Coin Management</h2><p class="small">Customer Chat से बनी ID Requests, पहली Login पर ₹20 Bonus Coins और Referral Payouts प्रबंधित करें।</p></div><button class="light" onclick="loadReferralAdmin()">↻ Refresh</button></div>
+  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REWARDS</span><h2>🎁 Customer ID Approval</h2><p class="small">Customer Chat से आई नई Customer ID Requests की जाँच और सक्रियकरण करें। कोई बोनस या कमीशन नहीं दिया जाएगा।</p></div><button class="light" onclick="loadReferralAdmin()">↻ Refresh</button></div>
   <div class="card" id="staffCustomerApprovalCard">
     <h3>🛡️ Team द्वारा बनाई Customer ID — Approval</h3>
     <p class="small">टीम द्वारा बनाई नई IDs यहाँ Pending रहेंगी। Approve करते समय Customer और ID बनाने वाले सदस्य—दोनों का Bonus अलग-अलग तय करें। Approve होने पर Customer Login Active होगा और Bonus Wallet में जुड़ेगा।</p>
     <button class="light" type="button" onclick="loadStaffCustomerApprovals()">↻ Pending IDs Refresh</button>
-    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>बनाने वाला Staff</th><th>Customer Bonus (Coins)</th><th>Staff Bonus (₹)</th><th>Action</th></tr></thead><tbody id="staffCustomerApprovalRows"><tr><td colspan="5">Pending IDs लोड हो रही हैं...</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>बनाने वाला Staff</th><th>Action</th></tr></thead><tbody id="staffCustomerApprovalRows"><tr><td colspan="5">Pending IDs लोड हो रही हैं...</td></tr></tbody></table></div>
     <p id="staffCustomerApprovalMessage" class="small" aria-live="polite"></p>
   </div>
   <div class="card"><h3>Referral Programme Settings</h3>
@@ -3168,22 +3169,22 @@ async function loadStaffCustomerApprovals(){
  if(staffError)document.getElementById('staffCustomerApprovalMessage').textContent='Staff नाम लोड नहीं हुए: '+staffError.message;
 }
 async function approveStaffCustomerId(customerUserId){
- const customerBonus=Number(document.getElementById('scCustomerBonus_'+customerUserId)?.value||0);
- const staffBonus=Number(document.getElementById('scStaffBonus_'+customerUserId)?.value||0);
+ const customerBonus=0;
+ const staffBonus=0;
  const host=document.getElementById('staffCustomerApprovalMessage');
  if(!Number.isInteger(customerBonus)||customerBonus<0||customerBonus>100000||!Number.isFinite(staffBonus)||staffBonus<0||staffBonus>100000){
   host.textContent='दोनों Bonus सही भरें।';return;
  }
- if(!confirm('Customer को '+customerBonus+' Bonus Coins और ID ID बनाने वाले सदस्य को ₹'+staffBonus+' Bonus देकर Customer ID Approve करनी है?'))return;
- host.textContent='Approval और Bonus सुरक्षित किए जा रहे हैं...';
+ if(!confirm('Customer ID सक्रिय करनी है? कोई Coin, बोनस या भुगतान नहीं दिया जाएगा।'))return;
+ host.textContent='Customer ID सक्रिय की जा रही है...';
  const {data,error}=await db.rpc('admin_approve_staff_customer_id',{
   p_customer_user_id:customerUserId,
   p_customer_bonus:customerBonus,
   p_staff_bonus:staffBonus
  });
  if(error){host.textContent='Approve नहीं हुआ: '+error.message;return;}
- host.textContent='Customer ID Active हो गई। Customer Bonus: '+customerBonus+' Coins · Staff Bonus: ₹'+staffBonus+'.';
- await Promise.all([loadStaffCustomerApprovals(),loadCoinAdmin(),loadStaffWalletAdmin()]);
+ host.textContent='Customer ID सक्रिय हो गई। कोई बोनस या कमीशन नहीं दिया गया।';
+ await loadStaffCustomerApprovals();
 }
 
 /* CUSTOMER REFERRAL ADMIN */
