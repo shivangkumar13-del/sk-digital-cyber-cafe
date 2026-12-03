@@ -754,7 +754,7 @@ th {
  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REQUESTS</span><h2>📝 काम करवाने के अनुरोध और शिकायतें</h2><p class="small">बिना Customer ID के आए काम और शिकायत के अनुरोध यहाँ मिलेंगे। Request Number से रिकॉर्ड पहचानें।</p></div><button class="light" onclick="loadPublicServiceRequests()">↻ Refresh</button></div>
  <div class="card">
   <div class="sk-manage-tools"><input id="publicRequestSearch" type="search" placeholder="Request Number, नाम, मोबाइल या काम खोजें..." oninput="filterPublicServiceRequests()"><select id="publicRequestStatusFilter" onchange="filterPublicServiceRequests()"><option value="">सभी Status</option><option>New</option><option>Contacted</option><option>Assigned</option><option>Converted</option><option>Closed</option><option>Spam</option></select><span id="publicRequestCount" class="sk-manage-count">0 अनुरोध</span></div>
-  <div class="table-wrap"><table><thead><tr><th>Request / तारीख</th><th>प्रकार</th><th>ग्राहक</th><th>काम / शिकायत</th><th>विवरण</th><th>Status</th><th>Admin Note</th><th>Action</th></tr></thead><tbody id="publicServiceRequestRows"><tr><td colspan="8">अनुरोध लोड हो रहे हैं...</td></tr></tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th>Request / तारीख</th><th>प्रकार</th><th>ग्राहक</th><th>काम / शिकायत</th><th>विवरण</th><th>Status</th><th>Staff Assign</th><th>Admin Note</th><th>Action</th></tr></thead><tbody id="publicServiceRequestRows"><tr><td colspan="9">अनुरोध लोड हो रहे हैं...</td></tr></tbody></table></div>
  </div>
  <div class="card"><p class="small">Customer का Tracking Token Admin Table में नहीं दिखाया जाता। अनुरोध को वास्तविक Application में बदलने पर Customer ID से अलग से जोड़ें।</p><a href="public-request.html" target="_blank" rel="noopener">Public Request Form खोलें →</a></div>
 </section>
@@ -2898,13 +2898,14 @@ async function loadSpecialStaffOptions(){const sel=document.getElementById('assi
 </script>
 <script>
 let allPublicServiceRequests=[];
+let allRequestStaff=[];
 function filterPublicServiceRequests(){
  const q=(document.getElementById('publicRequestSearch')?.value||'').trim().toLowerCase();
  const status=document.getElementById('publicRequestStatusFilter')?.value||'';
  const rows=allPublicServiceRequests.filter(r=>(!status||r.status===status)&&(!q||[r.request_number,r.full_name,r.mobile,r.service_name,r.details,r.request_type].join(' ').toLowerCase().includes(q)));
  const count=document.getElementById('publicRequestCount');if(count)count.textContent=rows.length+' / '+allPublicServiceRequests.length+' अनुरोध';
  const host=document.getElementById('publicServiceRequestRows');if(!host)return;host.replaceChildren();
- if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='कोई अनुरोध नहीं मिला।';tr.append(td);host.append(tr);return;}
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=9;td.textContent='कोई अनुरोध नहीं मिला।';tr.append(td);host.append(tr);return;}
  rows.forEach(r=>{
   const tr=document.createElement('tr');
   const add=(value)=>{const td=document.createElement('td');td.textContent=value||'—';tr.append(td);return td};
@@ -2917,21 +2918,28 @@ function filterPublicServiceRequests(){
   const statusCell=document.createElement('td'),select=document.createElement('select');
   ['New','Contacted','Assigned','Converted','Closed','Spam'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;option.selected=r.status===value;select.append(option)});
   statusCell.append(select);tr.append(statusCell);
+  const assignCell=document.createElement('td'),staffSelect=document.createElement('select');
+  const none=document.createElement('option');none.value='';none.textContent='Staff चुनें';staffSelect.append(none);
+  allRequestStaff.forEach(st=>{const option=document.createElement('option');option.value=st.user_id;option.textContent=st.staff_name||st.staff_code||'Staff';option.selected=r.assigned_staff_id===st.user_id;staffSelect.append(option)});
+  assignCell.append(staffSelect);tr.append(assignCell);
   const noteCell=document.createElement('td'),note=document.createElement('textarea');note.rows=2;note.maxLength=1000;note.placeholder='आंतरिक नोट';note.value=r.admin_note||'';noteCell.append(note);tr.append(noteCell);
-  const actionCell=document.createElement('td'),save=document.createElement('button');save.type='button';save.className='green';save.textContent='Save';save.addEventListener('click',()=>updatePublicServiceRequest(r.id,select.value,note.value));actionCell.append(save);tr.append(actionCell);
+  const actionCell=document.createElement('td'),save=document.createElement('button');save.type='button';save.className='green';save.textContent='Save';save.addEventListener('click',()=>updatePublicServiceRequest(r.id,select.value,note.value,staffSelect.value));actionCell.append(save);tr.append(actionCell);
   host.append(tr);
  });
 }
 async function loadPublicServiceRequests(){
  const host=document.getElementById('publicServiceRequestRows');if(!host)return;
- host.innerHTML='<tr><td colspan="8">अनुरोध लोड हो रहे हैं...</td></tr>';
- const {data,error}=await db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,admin_note,customer_user_id,created_at').order('created_at',{ascending:false}).limit(500);
- if(error){host.innerHTML='<tr><td colspan="8">लोड नहीं हुआ: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
- allPublicServiceRequests=data||[];filterPublicServiceRequests();
+ host.innerHTML='<tr><td colspan="9">अनुरोध लोड हो रहे हैं...</td></tr>';
+ const [requests,staff]=await Promise.all([
+  db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,admin_note,customer_user_id,assigned_staff_id,created_at').order('created_at',{ascending:false}).limit(500),
+  db.from('staff_profiles').select('user_id,staff_name,staff_code').eq('active',true).order('staff_name')
+ ]);
+ if(requests.error||staff.error){host.innerHTML='<tr><td colspan="9">लोड नहीं हुआ: '+String((requests.error||staff.error).message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
+ allPublicServiceRequests=requests.data||[];allRequestStaff=staff.data||[];filterPublicServiceRequests();
 }
-async function updatePublicServiceRequest(id,status,admin_note){
+async function updatePublicServiceRequest(id,status,admin_note,assigned_staff_id){
  if(!status){alert('Status चुनें।');return}
- const {error}=await db.from('public_service_requests').update({status,admin_note:admin_note.trim()||null,updated_at:new Date().toISOString()}).eq('id',id);
+ const {error}=await db.from('public_service_requests').update({status,admin_note:admin_note.trim()||null,assigned_staff_id:assigned_staff_id||null,updated_at:new Date().toISOString()}).eq('id',id);
  if(error){alert('अनुरोध Update नहीं हुआ: '+error.message);return}
  await loadPublicServiceRequests();
 }
