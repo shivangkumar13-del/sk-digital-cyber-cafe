@@ -985,7 +985,7 @@ function showSection(id, button) {
   if (id === 'dashboard') loadDashboard();
   if (id === 'specialStaff') loadAdminAssignmentServices();
   if (id === 'applications') loadApps();
-  if (id === 'assignments') loadAssignments();
+  if (id === 'assignments') { loadAssignments(); loadAssignmentHistory(); }
   if (id === 'staff') {
     loadStaff();
   }
@@ -1326,23 +1326,35 @@ async function deleteApplication(id) {
 /* ASSIGNMENTS AND DOCUMENTS */
 
 async function loadAssignmentHistory(){
- const host=document.getElementById('assignmentHistoryRows');if(!host)return;
- host.innerHTML='<tr><td colspan="6">History लोड हो रही है...</td></tr>';
- const [wr,ar,sr]=await Promise.all([
-  db.from('work_assignments').select('id,application_id,staff_user_id,status,staff_notes,official_url,scheme_title,created_at,updated_at').order('created_at',{ascending:false}).limit(250),
-  db.from('applications').select('id,application_number,applicant_name,mobile,service').limit(250),
-  db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(200)
- ]);
- const error=wr.error||ar.error||sr.error;
- if(error){host.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';return}
- const apps=ar.data||[],staff=sr.data||[];
- host.innerHTML=(wr.data||[]).map(w=>{
-  const app=apps.find(x=>x.id===w.application_id),person=staff.find(x=>x.user_id===w.staff_user_id);
-  const status=String(w.status||'Assigned');
-  const label=status.toLowerCase()==='returned'?'↩ Returned':status;
-  const url=w.official_url?'<a href="'+safe(w.official_url)+'" target="_blank" rel="noopener">Official Link</a>':safe(w.scheme_title||app?.service||'-');
-  return '<tr><td>'+safe(app?.application_number||'Application')+' — '+safe(app?.applicant_name||'-')+'<br><small>'+safe(app?.mobile||'-')+'</small></td><td>'+safe(person?.staff_name||'Staff')+' ('+safe(person?.staff_code||'-')+')</td><td>'+safe(formatDate(w.created_at))+'</td><td>'+safe(formatDate(w.updated_at))+'</td><td>'+safe(label)+(w.staff_notes?'<br><small>'+safe(w.staff_notes)+'</small>':'')+'</td><td>'+url+'</td></tr>';
- }).join('')||'<tr><td colspan="6">अभी कोई Staff Assignment History नहीं है।</td></tr>';
+ const host=document.getElementById('assignmentHistoryRows');
+ if(!host)return;
+ host.innerHTML='<tr><td colspan="6">Staff Work History लोड हो रही है...</td></tr>';
+ try{
+  const [wr,ar,sr,cr]=await Promise.all([
+   db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,status,staff_notes,admin_notes,official_url,scheme_title,created_at,updated_at').order('created_at',{ascending:false}).limit(500),
+   db.from('applications').select('id,application_number,applicant_name,mobile,service,customer_user_id').limit(500),
+   db.from('staff_profiles').select('user_id,staff_name,full_name,name,staff_code,mobile').limit(300),
+   db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').limit(500)
+  ]);
+  const error=wr.error||ar.error||sr.error||cr.error;
+  if(error)throw error;
+  const apps=ar.data||[],staff=sr.data||[],customers=cr.data||[];
+  const rows=wr.data||[];
+  host.innerHTML=rows.map(w=>{
+   const app=apps.find(x=>x.id===w.application_id);
+   const person=staff.find(x=>x.user_id===w.staff_user_id);
+   const customer=customers.find(x=>x.user_id===(app?.customer_user_id||''));
+   const status=String(w.status||'Assigned');
+   const label=status.toLowerCase()==='returned'?'↩ Returned':status;
+   const title=app?.application_number||('Work '+String(w.id||'').slice(0,8));
+   const customerName=app?.applicant_name||customer?.full_name||'ग्राहक नाम उपलब्ध नहीं';
+   const official=w.official_url?'<a href="'+safe(w.official_url)+'" target="_blank" rel="noopener">Official Link</a>':safe(w.scheme_title||app?.service||'-');
+   const notes=[w.staff_notes,w.admin_notes].filter(Boolean).join(' | ');
+   return '<tr><td><b>'+safe(title)+'</b> — '+safe(customerName)+'<br><small>'+safe(app?.mobile||customer?.mobile||'-')+'</small></td><td>'+safe(person?.staff_name||person?.full_name||person?.name||'Staff')+' ('+safe(person?.staff_code||'-')+')</td><td>'+safe(w.created_at?new Date(w.created_at).toLocaleString('hi-IN'):'-')+'</td><td>'+safe(w.updated_at?new Date(w.updated_at).toLocaleString('hi-IN'):'-')+'</td><td><b>'+safe(label)+'</b>'+(notes?'<br><small>'+safe(notes)+'</small>':'')+'</td><td>'+official+'</td></tr>';
+  }).join('')||'<tr><td colspan="6">अभी कोई Staff Work History उपलब्ध नहीं है।</td></tr>';
+ }catch(error){
+  host.innerHTML='<tr><td colspan="6">History नहीं खुली: '+safe(error?.message||'Unknown error')+' <button class="light" onclick="loadAssignmentHistory()">दोबारा कोशिश करें</button></td></tr>';
+ }
 }
 
 async function loadAssignments() {
