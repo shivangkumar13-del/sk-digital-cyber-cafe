@@ -1058,7 +1058,7 @@ async function loadClosedWorks(){
  const host=el('closedWorksList'); if(!host||!currentUser)return;
  host.textContent='Closed काम लोड हो रहे हैं...';
  const {data:assignments,error}=await db.from('work_assignments')
-  .select('id,application_id,staff_user_id,status,created_at,updated_at,government_fee,work_fee,staff_reward_coins,approved_at,official_url,scheme_title')
+  .select('id,application_id,staff_user_id,status,created_at,updated_at,approved_at,official_url,scheme_title')
   .eq('staff_user_id',currentUser.id).in('status',['Completed','Done','Closed'])
   .order('approved_at',{ascending:false}).limit(300);
  if(error){host.textContent='Closed काम लोड नहीं हुए: '+error.message;return;}
