@@ -176,7 +176,7 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 <nav style="display:flex;gap:9px;flex-wrap:wrap;justify-content:center;padding:10px 4px 16px;border-bottom:1px solid #e3e9f2"><a class="sk-btn light" href="index.html">← होम</a><a class="sk-btn light" href="services.html">सेवाएँ</a><a class="sk-btn light" href="schemes.html">योजनाएँ</a><a class="sk-btn light" href="portal.html">पोर्टल</a><a class="sk-btn light" href="customer-account.html">👤 Customer Login</a></nav>
 <section class="hero">
  <h2>आपका स्वागत है!</h2>
- <p>अपनी योजना या सेवा चुनें, आवेदन की जानकारी भरें और सभी जरूरी दस्तावेज एक साथ अपलोड करके जमा करें।</p>
+ <p>योजना चुनें, जानकारी भरें और दस्तावेज़ जमा करें।</p>
 </section>
 
 <div class="portal-grid">
@@ -223,7 +223,7 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 </section>
 
 <section class="panel hidden" id="applicationPanel">
- <h2>📝 आवेदन और दस्तावेज एक साथ जमा करें</h2>
+ <h2>📝 आवेदन जमा करें</h2>
  <div id="applicationMessage" class="message"></div>
  <label>चुनी गई योजना / सेवा</label>
  <input id="appService" readonly>
@@ -236,14 +236,14 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
  <label>अतिरिक्त जानकारी</label>
  <textarea id="appMessage" maxlength="1000" placeholder="यदि कोई जानकारी हो"></textarea>
  <div class="upload-box">
-  <h3>📎 सभी जरूरी दस्तावेज चुनें</h3>
+  <h3>📎 दस्तावेज़ चुनें</h3>
   <p class="small">PDF, JPG, PNG • हर फाइल अधिकतम 5 MB • एक साथ कई फाइलें चुन सकते हैं।</p>
-  <div id="documentUploadList" aria-live="polite"><p class="small">सेवा चुनने पर Admin द्वारा तय सभी जरूरी दस्तावेज यहाँ दिखाई देंगे।</p></div>
+  <div id="documentUploadList" aria-live="polite"><p class="small">सेवा के अनुसार जरूरी दस्तावेज़ यहाँ दिखेंगे।</p></div>
   <label>दस्तावेज संबंधी जानकारी</label>
   <textarea id="documentNotes" maxlength="500" placeholder="दस्तावेजों के बारे में जानकारी (वैकल्पिक)"></textarea>
  </div>
- <p class="small">एक ही बटन दबाने पर आवेदन जमा होगा और चुने गए दस्तावेज उसी आवेदन से जोड़े जाएँगे।</p>
- <button class="btn-green" id="submitApplicationBtn" onclick="submitDirectApplication()">आवेदन + दस्तावेज एक साथ जमा करें</button>
+ <p class="small">आवेदन और चुने गए दस्तावेज़ एक साथ जमा होंगे।</p>
+ <button class="btn-green" id="submitApplicationBtn" onclick="submitDirectApplication()">आवेदन जमा करें</button>
 </section>
 
 <section class="panel hidden" id="submissionResult">
