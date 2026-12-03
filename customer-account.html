@@ -103,6 +103,14 @@ body{background:#eaf1fb!important;color:#172b4d}
 .old-application-details{margin-top:10px;padding:10px;border-radius:9px;background:#f5f9ff}
 .old-application-details p{margin:5px 0}
 @media(max-width:520px){.old-applications-shortcut .dash-head{align-items:center;gap:8px}.old-applications-shortcut button{max-width:130px;white-space:normal;font-size:11px}.old-application-item .row{flex-wrap:wrap}.old-application-item .row button{font-size:11px;padding:8px}}
+/* Compact special-offer ticker in the signed-in dashboard header */
+#customerHeaderOffer{display:flex;align-items:center;gap:8px;overflow:hidden;margin:0 0 10px;border:1px solid #efc66c;border-radius:11px;background:linear-gradient(100deg,#fff0ce,#fffaf0,#e9f8ef);color:#754000;box-shadow:0 3px 12px #a66b1b14;min-width:0}
+#customerHeaderOffer .customer-header-offer-label{padding:8px 10px;background:#16834b;color:#fff;font-size:11px;font-weight:950;white-space:nowrap}
+#customerHeaderOffer .customer-header-offer-window{display:block;overflow:hidden;white-space:nowrap;min-width:0;padding:8px 0}
+#customerHeaderOffer .customer-header-offer-track{display:inline-block;min-width:max-content;font-size:12px;font-weight:850;animation:customerHeaderOfferMove 25s linear infinite}
+#customerHeaderOffer:hover .customer-header-offer-track{animation-play-state:paused}
+@keyframes customerHeaderOfferMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#customerHeaderOffer .customer-header-offer-track{animation:none;white-space:normal;min-width:0}}
 /* Header-based customer menu for compact mobile navigation */
 .customer-menu-trigger{display:none;align-items:center;gap:7px;padding:9px 13px;border:2px solid #2878c8;border-radius:12px;background:linear-gradient(120deg,#e8f2ff,#fff)!important;color:#174b87!important;font-weight:950;box-shadow:0 3px 0 #c8dcf4!important}
 .customer-menu-trigger[aria-expanded="true"]{background:linear-gradient(120deg,#2878c8,#4f80d8)!important;color:#fff!important}
@@ -344,6 +352,11 @@ function setupCustomerPages(){
  const dash=el('dashboard');if(dash.dataset.pagesReady==='1')return;dash.dataset.pagesReady='1';
  const summary=dash.firstElementChild;
  const dashHead=dash.querySelector(':scope > .card .dash-head');
+ if(dashHead&&!el('customerHeaderOffer')){
+  const offer=document.createElement('div');offer.id='customerHeaderOffer';offer.setAttribute('role','region');offer.setAttribute('aria-label','Special Offer');
+  offer.innerHTML='<span class="customer-header-offer-label">🎉 SPECIAL OFFER</span><span class="customer-header-offer-window"><span class="customer-header-offer-track">15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें • SK Digital Cyber Cafe की विशेष सुविधा • &nbsp;&nbsp;&nbsp; 15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें •</span></span>';
+  dashHead.parentElement.insertBefore(offer,dashHead);
+ }
  if(dashHead&&!el('customerMenuToggle')){
   const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.textContent='☰ Customer Menu';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
   menuToggle.addEventListener('click',()=>{const open=side.classList.toggle('menu-open');menuToggle.setAttribute('aria-expanded',String(open));});
