@@ -514,7 +514,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <section id="staffWallet" class="section">
  <div class="card">
   <h3>💰 मेरा Wallet</h3>
-  <p class="small">यह एक Team Wallet है। Control Center से मिले Coins से ग्राहक के सरकारी शुल्क और अन्य खर्च इसी Wallet से कटेंगे। Final Work मंजूर होने पर Commission भी इसी Wallet में जुड़ता है।</p>
+  <p class="small">यह एक Team Wallet है। Coins, Wallet और Commission की सुविधाएँ बंद हैं। केंद्र सेवा सहायता हमेशा निःशुल्क है।</p>
   <div class="grid">
    <div class="stat"><span>Available Balance (₹ / Coins)</span><strong id="staffWalletBalance">₹0</strong></div>
    <div class="stat"><span>कुल Commission</span><strong id="staffWalletCommission">₹0</strong></div>
@@ -1437,7 +1437,7 @@ function printReceipt(w){
  <p>ग्राहक: ${escapeHtml(w.customer_name)}</p>
  <p>मोबाइल: ${escapeHtml(w.mobile)}</p>
  <p>काम: ${escapeHtml(w.service)}</p>
- <p>कुल फीस: ${money(w.total_fee)}</p>
+ <p>केंद्र सेवा सहायता निःशुल्क है</p>
  <p>जमा रकम: ${money(w.paid)}</p>
  <p>बाकी रकम: ${money(due)}</p>
  <p>तारीख: ${new Date(w.created_at).toLocaleString('hi-IN')}</p>
@@ -1555,7 +1555,7 @@ async function loadClosedWorks(){
   const app=(ar.data||[]).find(v=>v.id===x.application_id); if(!app)return;
   const box=document.createElement('div');box.className='item';
   const title=document.createElement('h4');title.textContent=(app.application_number||'Application')+' · '+app.applicant_name+' · '+app.service;
-  const info=document.createElement('p');info.textContent='मोबाइल: '+app.mobile+'\nStatus: '+x.status+'\nसरकारी पोर्टल शुल्क लागू हो तो अलग से देय होगा; केंद्र सेवा शुल्क निःशुल्क है+'\nAdmin Approval: '+(x.approved_at?new Date(x.approved_at).toLocaleString('hi-IN'):'-');
+  const info=document.createElement('p');info.textContent='मोबाइल: '+app.mobile+'\nStatus: '+x.status+'\nसरकारी पोर्टल शुल्क, यदि लागू हो, अलग रहेगा; केंद्र सेवा निःशुल्क है\nAdmin Approval: '+(x.approved_at?new Date(x.approved_at).toLocaleString('hi-IN'):'-');
   box.append(title,info);
   const docs=(dr.data||[]).filter(d=>d.assignment_id===x.id);
   const dh=document.createElement('b');dh.textContent='सभी दस्तावेज़ और Slips';box.appendChild(dh);
