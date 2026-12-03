@@ -354,6 +354,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  <div class="nav-group"><span class="nav-group-title">काम और आवेदन</span>
   <button class="active" onclick="showTab('applications',this)">📄 आवेदन</button>
   <button onclick="showTab('assigned',this)">📁 Admin के काम</button>
+  <button onclick="showTab('closedWorks',this)">✅ पूरे हुए काम</button>
   <button onclick="showTab('work',this)">🧾 काम का हिसाब</button>
   <button onclick="showTab('payments',this)">💳 भुगतान</button>
   <button onclick="showTab('reports',this)">📊 रिपोर्ट</button>
@@ -403,6 +404,15 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <p class="small"><b>ध्यान दें:</b> सरकारी फीस, काम की फीस और मिलने वाले Coins Admin पहले से तय करेगा। आपको केवल सरकारी पोर्टल पर आवेदन जमा करके Final Slip अपलोड करनी है।</p>
   <button onclick="loadAssignedWork()">Refresh</button>
   <div id="assignedList">लोड हो रहा है...</div>
+ </div>
+</section>
+
+<section id="closedWorks" class="section">
+ <div class="card">
+  <h3>✅ Closed / Admin Approved काम</h3>
+  <p class="small">यहाँ Approved आवेदन, ग्राहक के दस्तावेज़, Admin Slip, Staff Final Slip और फीस/Coins का पूरा रिकॉर्ड रहेगा।</p>
+  <button onclick="loadClosedWorks()">↻ Refresh Closed Work</button>
+  <div id="closedWorksList">Closed काम लोड हो रहे हैं...</div>
  </div>
 </section>
 
@@ -1481,6 +1491,42 @@ async function loadUserNotifications(){
    card.appendChild(button);
   }
   host.appendChild(card);
+ });
+}
+
+async function loadClosedWorks(){
+ const host=el('closedWorksList'); if(!host||!currentUser)return;
+ host.textContent='Closed काम लोड हो रहे हैं...';
+ const {data:assignments,error}=await db.from('work_assignments')
+  .select('id,application_id,staff_user_id,status,created_at,updated_at,government_fee,work_fee,staff_reward_coins,approved_at,official_url,scheme_title')
+  .eq('staff_user_id',currentUser.id).in('status',['Completed','Done','Closed'])
+  .order('approved_at',{ascending:false}).limit(300);
+ if(error){host.textContent='Closed काम लोड नहीं हुए: '+error.message;return;}
+ if(!assignments?.length){host.textContent='अभी कोई Approved / Closed काम नहीं है।';return;}
+ const ids=assignments.map(x=>x.application_id), assignmentIds=assignments.map(x=>x.id);
+ const [ar,dr]=await Promise.all([
+  db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at').in('id',ids),
+  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').in('assignment_id',assignmentIds).order('created_at',{ascending:false})
+ ]);
+ if(ar.error||dr.error){host.textContent='Closed रिकॉर्ड लोड नहीं हुए: '+(ar.error||dr.error).message;return;}
+ host.innerHTML='';
+ assignments.forEach(x=>{
+  const app=(ar.data||[]).find(v=>v.id===x.application_id); if(!app)return;
+  const box=document.createElement('div');box.className='item';
+  const title=document.createElement('h4');title.textContent=(app.application_number||'Application')+' · '+app.applicant_name+' · '+app.service;
+  const info=document.createElement('p');info.textContent='मोबाइल: '+app.mobile+'\nStatus: '+x.status+'\nसरकारी फीस ₹'+Number(x.government_fee||0).toFixed(2)+' · काम फीस ₹'+Number(x.work_fee||0).toFixed(2)+' · मिले Coins '+Number(x.staff_reward_coins||0)+'\nAdmin Approval: '+(x.approved_at?new Date(x.approved_at).toLocaleString('hi-IN'):'-');
+  box.append(title,info);
+  const docs=(dr.data||[]).filter(d=>d.assignment_id===x.id);
+  const dh=document.createElement('b');dh.textContent='सभी दस्तावेज़ और Slips';box.appendChild(dh);
+  if(!docs.length){const empty=document.createElement('p');empty.textContent='इस आवेदन के साथ कोई दस्तावेज़ रिकॉर्ड नहीं है।';box.appendChild(empty);}
+  docs.forEach(d=>{
+   const row=document.createElement('div');row.className='actions';
+   const name=document.createElement('span');name.textContent=(d.file_name||'Document')+' · '+(d.document_type||'Document')+' · '+(d.uploader_role||'');
+   const open=document.createElement('button');open.textContent='खोलें';open.onclick=()=>openStaffDoc(d);
+   row.append(name,open);box.appendChild(row);
+  });
+  if(x.official_url){const link=document.createElement('a');link.href=x.official_url;link.target='_blank';link.rel='noopener';link.textContent=(x.scheme_title||'सरकारी पोर्टल')+' खोलें';box.appendChild(link);}
+  host.appendChild(box);
  });
 }
 
