@@ -4,7 +4,7 @@
  if(!window.supabase||typeof window.supabase.createClient!=='function')return;
 
  const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co';
- const SUPABASE_KEY='sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
+ const SUPABASE_KEY='sb_publishable_MB4tOykr7to-2joVAgii_WhZj0B9';
  const VISITOR_ENDPOINT='https://sk-digital-cyber-cafe.shivangkumar13.workers.dev/api/visitor';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  let sessionId;
