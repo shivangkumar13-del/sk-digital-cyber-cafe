@@ -223,8 +223,9 @@ body{background:#eaf1fb!important;color:#172b4d}
 #customerQuickApply .customer-scheme-actions a:active{transform:scale(.97)}
 @media(max-width:600px){#customerQuickApply .customer-scheme-actions{gap:5px;margin-top:5px}#customerQuickApply .customer-scheme-actions a{min-height:29px;padding:6px 3px;font-size:10px}}
 </style>
+<style id="permanent-free-mode">.sk-coin-rate-banner,#cashWalletCard,#dashboard .card:has(#coinHistoryList),#dashboard .card:has(#coinPurchaseAmount),#dashboard .card:has(#payoutRequestAmount),#dashboard .card:has(#referralCoinsEarned),#referralPayoutCard{display:none!important}</style>
 </head>
-<body><div class="sk-coin-rate-banner" style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
+<body><div class="sk-coin-rate-banner" hidden style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
 <span aria-hidden="true" style="position:absolute;inset:0;z-index:-1;opacity:.2;background-image:radial-gradient(circle at 20px 20px,#ffd76a 0 10px,transparent 11px),radial-gradient(circle at 20px 20px,transparent 11px,#ffe6a0 12px 13px,transparent 14px),radial-gradient(circle at 80px 48px,#ffd76a 0 8px,transparent 9px),radial-gradient(circle at 80px 48px,transparent 9px,#ffe6a0 10px 11px,transparent 12px);background-size:100px 70px"></span>
 <div style="position:relative;text-shadow:0 2px 3px #52000c">🪙 1 COIN = ₹1 (एक कॉइन = एक रुपया) 🪙</div>
 <div style="position:relative;margin-top:3px;font-size:clamp(11px,2.3vw,15px);font-weight:800;letter-spacing:0;text-shadow:0 1px 2px #52000c">Coins पाने के लिए Login करें • Real पैसा कमाएँ</div>
@@ -263,13 +264,13 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="item">📄 <b>Application History</b><br><small>अपने सभी आवेदन और उनकी स्थिति देखें</small></div>
 <div class="item">🗂️ <b>Document Locker</b><br><small>अपने दस्तावेज सुरक्षित रूप से रखें और दोबारा उपयोग करें</small></div>
 <div class="item">👨‍👩‍👧 <b>Family Profiles</b><br><small>परिवार के सदस्यों के अलग-अलग प्रोफाइल</small></div>
-<div class="item">🎁 <b>Referral Rewards</b><br><small>Chat Box से दोस्त की नई Customer ID बनवाएँ और पहली Login पर Bonus Coins पाएँ</small></div>
+<div class="item">🎁 <b>Customer ID सहायता</b><br><small>ज़रूरत होने पर टीम से नई Customer ID बनवाने की जानकारी लें</small></div>
 </div><p class="note">Wallet Coins, Purchased Coins और Free / Promotional Coins का हिसाब अलग रहेगा। हर Coin का मूल्य ₹1 है।</p></section>
 </div>
 <section id="dashboard" class="hidden">
-<div id="customerOfferTicker" role="region" aria-label="विशेष मुफ्त आवेदन ऑफर"><span class="ticker-label">🎉 SPECIAL OFFER</span><span class="ticker-window"><span class="ticker-track">15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही अपना आवेदन जमा करें • SK Digital Cyber Cafe की ओर से विशेष सुविधा • &nbsp;&nbsp;&nbsp; 15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही अपना आवेदन जमा करें •</span></span></div>
+<div id="customerOfferTicker" role="region" aria-label="विशेष मुफ्त आवेदन ऑफर"><span class="ticker-label">🎉 SPECIAL OFFER</span><span class="ticker-window"><span class="ticker-track">सभी केंद्र सेवाएँ हमेशा निःशुल्क • कोई Coin या Wallet नहीं • सरकारी पोर्टल शुल्क लागू होने पर अलग रहेगा •</span></span></div>
 <div class="card"><div class="dash-head"><div><h2 id="welcome">नमस्ते!</h2><p class="note" id="customerNumber">Customer ID: —</p></div><button class="secondary" onclick="signOut()">Logout</button></div>
-<div class="stats"><a class="customer-wallet-summary" href="customer-wallet.html" aria-label="Wallet की पूरी जानकारी खोलें"><div class="stat"><span>Wallet Coins (1 Coin = ₹1)</span><b id="walletCoins">0</b></div><div class="stat"><span>Purchased Coins</span><b id="purchasedCoins">0</b></div><div class="stat"><span>Free / Promotional Coins</span><b id="promoCoins">0</b></div><div class="stat"><span>Total Applications</span><b id="appCount">0</b></div></a></div>
+<div class="stats"><div class="stat"><span>कुल आवेदन</span><b id="appCount">0</b></div></div>
 </div>
 <section class="card" id="cashWalletCard">
 <h2>💰 रुपये वाला Wallet</h2>
@@ -318,16 +319,16 @@ body{background:#eaf1fb!important;color:#172b4d}
 <button onclick="submitCustomerPayoutRequest()">Payment Request भेजें</button><div id="payoutRequestMessage" class="msg"></div>
 <h3>Payment Request History</h3><div id="payoutRequestHistory" class="list">लोड हो रहा है...</div>
 </section>
-<section class="card"><h2>🎁 Share Karo, ₹20 Kamao!</h2>
+<section class="card" id="newCustomerIdRequestCard"><h2>नए Customer ID की Request</h2>
 <div style="padding:16px;border-radius:16px;background:linear-gradient(120deg,#092b50,#116b49);color:#fff;text-align:center">
  <div style="font-size:13px;font-weight:900;letter-spacing:1px">हर सफल नए Customer पर</div>
  <div style="font-size:42px;font-weight:1000;color:#ffd85b;text-shadow:0 3px 0 #8b4c00">₹20 💰</div>
  <div style="font-size:12px">1 Coin = ₹1 • 20 Bonus Coins</div>
 </div>
-<p class="note">दोस्त को Homepage WhatsApp पर Share करें। फिर उसका नाम और मोबाइल नीचे भरकर Staff से Customer ID बनवाने की Request भेजें। Staff ID बनाएगा; नए Customer की पहली सफल Login और Active होने पर ही आपको 20 Bonus Coins मिलेंगे। सिर्फ Share करने पर Coins नहीं मिलते। Referral Link या Code की जरूरत नहीं है।</p>
+<p class="note">किसी नए ग्राहक की Customer ID बनवाने के लिए उसका नाम और मोबाइल नंबर भरकर टीम को अनुरोध भेजें। इस सुविधा पर कोई Referral Reward या भुगतान नहीं है।</p>
 <div class="field"><label>नए Customer का पूरा नाम</label><input id="referredCustomerName" maxlength="100" placeholder="दोस्त का पूरा नाम"></div>
 <div class="field"><label>नए Customer का मोबाइल नंबर</label><input id="referredCustomerMobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर"></div>
-<button id="customerReferralRequestBtn" onclick="startCustomerReferralChat()">💬 टीम को ID Request भेजें</button>
+<button id="customerReferralRequestBtn" onclick="startCustomerReferralChat()">टीम को Customer ID अनुरोध भेजें</button>
 <button class="secondary" style="margin-top:8px" onclick="shareHomepageOffer()">WhatsApp पर Offer Share करें</button>
 <div id="referralMessage" class="msg"></div>
 </section>
@@ -347,7 +348,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="field"><label>टीम को संदेश</label><textarea id="customerReferralChatInput" maxlength="4000" placeholder="अपना संदेश लिखें..."></textarea></div>
 <button id="customerReferralChatSend" onclick="sendCustomerReferralChat()" disabled>संदेश भेजें</button>
 </section>
-<section class="card"><h2>🪙 Referral Coins & Payout</h2>
+<section class="card" id="referralPayoutCard"><h2>Referral Coins & Payout</h2>
 <div class="stats"><div class="stat"><span>कुल Referral Coins</span><b id="referralCoinsEarned">0</b></div><div class="stat"><span>अभी Payout योग्य</span><b id="referralCoinsAvailable">0</b></div></div>
 <p class="note">हर योग्य नए Customer पर 20 Coins। 1,000 Referral Coins पूरे होने पर ₹1,000 या उससे अधिक का payout request भेज सकते हैं। Admin जाँच और approval के बाद बैंक/UPI से भुगतान करेगा। Purchased Coins इस हिसाब में शामिल नहीं हैं।</p>
 <button id="referralPayoutRequestBtn" onclick="requestReferralPayout()">₹1,000+ Referral Payout Request</button>
