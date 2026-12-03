@@ -1693,9 +1693,7 @@ async function loadAssignedWork(){
 
   const feeSummary=document.createElement('div');
   feeSummary.className='item';
-  feeSummary.textContent='तय रकम: सरकारी फीस ₹'+Number(x.government_fee||0).toFixed(2)
-    +' · काम की फीस ₹'+Number(x.work_fee||0).toFixed(2)
-    +' · Approval पर मिलने वाले Coins '+Number(x.staff_reward_coins||0);
+  feeSummary.textContent='केंद्र सेवा सहायता निःशुल्क है। सरकारी पोर्टल शुल्क लागू हो तो अलग रहेगा.'
   box.appendChild(feeSummary);
 
   const label=document.createElement('label');
