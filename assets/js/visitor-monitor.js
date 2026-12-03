@@ -12,7 +12,7 @@
  }catch(e){sessionId=crypto.randomUUID();}
  let running=false;
  async function heartbeat(){
-  if(running||document.visibilityState==='prerender')return;
+  if(running||document.visibilityState!=='visible')return;
   running=true;
   try{
    await client.rpc('record_site_visit',{p_session_id:sessionId,p_page_path:location.pathname});
