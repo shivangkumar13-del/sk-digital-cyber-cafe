@@ -922,7 +922,7 @@ const client=window.supabase?.createClient('https://vbanawzfmubiezizuntg.supabas
         }
       }
     }
-    const {data,error}=await client.from('services').select('name,charge,active,sort_order').order('sort_order',{ascending:true});
+    const {data,error}=await client.from('services').select('name,active,sort_order').order('sort_order',{ascending:true});
     if(error)throw error;
     const clean=value=>String(value||'').normalize('NFKC').replaceAll(' ','').toLocaleLowerCase('hi-IN');
     const catalog=new Map((data||[]).map(item=>[clean(item.name),item]));
