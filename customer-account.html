@@ -553,11 +553,12 @@ function setupCustomerPages(){
  homeApplicationCards.forEach(card=>pages.applications.append(card));
  const oldAppsShortcut=document.createElement('section');oldAppsShortcut.className='card old-applications-shortcut';oldAppsShortcut.innerHTML='<div class="dash-head"><div><h2>📁 पुराने आवेदन</h2><p class="note">अपने पुराने आवेदन और उनका Status देखें।</p></div><button type="button" id="openOldApplicationsBtn">आवेदन खोलें →</button></div>';
  pages.home.append(oldAppsShortcut);
- const oldAppsButton=el('openOldApplicationsBtn');if(oldAppsButton)oldAppsButton.onclick=(event)=>{
+ const oldAppsButton=oldAppsShortcut.querySelector('#openOldApplicationsBtn');
+ oldAppsButton?.addEventListener('click',(event)=>{
   event.preventDefault();
   event.stopPropagation();
   openCustomerPage('applications');
- };
+ });
  homeChatCards.forEach(card=>pages.home.append(card));
  const promo=document.createElement('section');promo.className='card';promo.innerHTML='<h2>⭐ Bonus Wallet</h2><p class="note">यह आपके Free / Promotional Coins का अलग सारांश है। ये रुपये नहीं हैं और इन्हें Main Wallet के Cash Balance में नहीं जोड़ा जाता।</p><div class="stats"><div class="stat"><span>Bonus Coins</span><b id="bonusWalletCoins">0</b></div></div><p class="note">Bonus Wallet का Credit / Debit विवरण Transaction History में देखें।</p>';
  pages.bonus.append(promo);
