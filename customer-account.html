@@ -394,6 +394,11 @@ function setupCustomerPages(){
  });
  const legacyOffer=el('customerOfferTicker');if(legacyOffer)legacyOffer.remove();
  const summary=dash.querySelector(':scope > .card');
+ const profileHead=summary?.querySelector('.dash-head');
+ if(profileHead&&!el('profileRechargeBtn')){
+  const recharge=document.createElement('a');recharge.id='profileRechargeBtn';recharge.className='btn';recharge.href='customer-wallet.html#rechargeSection';recharge.textContent='＋ Recharge';recharge.style.cssText='display:inline-flex;align-items:center;justify-content:center;margin-left:8px;text-decoration:none;background:linear-gradient(120deg,#16834b,#22a565);color:#fff;border-radius:11px;padding:8px 12px;font-weight:900';
+  const logout=profileHead.querySelector('button[onclick="signOut()"]');profileHead.insertBefore(recharge,logout||null);
+ }
  const persistentHeader=document.createElement('div');persistentHeader.className='customer-persistent-header';
  const offer=document.createElement('div');offer.id='customerHeaderOffer';offer.setAttribute('role','region');offer.setAttribute('aria-label','Special Offer');
  offer.innerHTML='<span class="customer-header-offer-label">🎉 SPECIAL OFFER</span><span class="customer-header-offer-window"><span class="customer-header-offer-track">15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें • SK Digital Cyber Cafe की विशेष सुविधा • &nbsp;&nbsp;&nbsp; 15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें •</span></span>';
@@ -484,7 +489,18 @@ function setupCustomerPages(){
   const label=(node.textContent||'').replace(/[☰⌄⌃›→]/g,'').replace(/\\s+/g,' ').trim().toLowerCase();
   if(label==='customer menu'||label==='customer menu navigation')node.remove();
  });
- document.querySelectorAll('.customer-menu-trigger,#customerMenuToggle').forEach(node=>{if(node!==menuToggle)node.remove()});
+ const removeLegacyCustomerMenu=()=>{
+  document.querySelectorAll('button,a,summary,[role="button"],.customer-menu-trigger,#customerMenuToggle').forEach(node=>{
+   if(node===menuToggle||node.contains(menuToggle))return;
+   const label=((node.getAttribute('aria-label')||'')+' '+(node.getAttribute('title')||'')+' '+(node.textContent||'')).replace(/[☰⌄⌃›→＋]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase();
+   if(label.includes('customer menu'))node.remove();
+  });
+ };
+ removeLegacyCustomerMenu();
+ if(!dash.dataset.menuCleanupObserver){
+  dash.dataset.menuCleanupObserver='1';
+  new MutationObserver(()=>removeLegacyCustomerMenu()).observe(dash,{childList:true,subtree:true});
+ }
  const goHome=()=>navButtons.home.click();
  const logout=dash.querySelector('button[onclick="signOut()"]');if(logout)logout.addEventListener('click',goHome);
  const bonus=el('promoCoins');if(bonus)el('bonusWalletCoins').textContent=bonus.textContent;
