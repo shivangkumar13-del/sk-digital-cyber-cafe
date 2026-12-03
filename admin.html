@@ -3314,6 +3314,43 @@ async function loadSpecialStaffOptions(){const sel=document.getElementById('assi
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',compactAdminManagement);else compactAdminManagement();
 })();
 </script><script defer src="assets/mobile-navigation.js?v=20261203"></script>
+
+<script>
+/* Keep signed-in users inside their dashboard until they explicitly log out. */
+(function(){
+ if(window.__skDashboardBackGuardInstalled)return;
+ window.__skDashboardBackGuardInstalled=true;
+ let active=false, dashboardUrl=window.location.href, checking=false;
+ function arm(){
+  if(active)return;
+  active=true;
+  dashboardUrl=window.location.href;
+  try{history.pushState({skDashboardStay:true},'',dashboardUrl)}catch(e){}
+ }
+ async function stillSignedIn(){
+  try{
+   const result=await db.auth.getSession();
+   return !!result?.data?.session;
+  }catch(e){return false}
+ }
+ window.addEventListener('popstate',async function(){
+  if(checking)return;
+  checking=true;
+  const signedIn=await stillSignedIn();
+  if(signedIn){
+   try{history.pushState({skDashboardStay:true},'',dashboardUrl)}catch(e){}
+  }else{
+   active=false;
+  }
+  checking=false;
+ });
+ db.auth.getSession().then(function(r){if(r?.data?.session)arm()}).catch(function(){});
+ db.auth.onAuthStateChange(function(event,session){
+  if(session && (event==='SIGNED_IN'||event==='INITIAL_SESSION'))arm();
+  if(event==='SIGNED_OUT')active=false;
+ });
+})();
+</script>
 </body>
   </html>
    
