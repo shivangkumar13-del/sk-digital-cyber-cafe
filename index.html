@@ -1283,7 +1283,7 @@ html body .sk-home-slider-section .sk-farmer-pair-heading span{font-size:12px!im
   ['student','छात्र','छात्रवृत्ति','विद्यार्थी','scholarship'],
   ['maternity','मातृत्व','प्रसूति','गर्भवती','delivery']
  ];
- const norm=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\\u200B-\\u200D\\uFEFF]/g,'').replace(/[^\\p{L}\\p{N}\\s]/gu,' ').replace(/\\s+/g,' ').trim();
+ const norm=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[^\w\s\u0900-\u097F]/g,' ').replace(/\s+/g,' ').trim();
  function editDistance(a,b){
   if(Math.abs(a.length-b.length)>1)return 2;
   let prev=Array.from({length:b.length+1},(_,i)=>i);
