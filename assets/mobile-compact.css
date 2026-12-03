@@ -1,0 +1,55 @@
+/* SK Digital compact mobile layout: preserve readable text, reduce oversized cards and scroll. */
+@media(max-width:700px){
+ html{scroll-behavior:smooth}
+ body{font-size:14px;line-height:1.45}
+ main,.wrap,.container,.sk-wrap{max-width:100%;width:100%;padding-left:10px!important;padding-right:10px!important}
+ .card,.panel,.section,.sk-page-card,.sk-feature,.sk-hero-panel,.sk-page-head{padding:12px!important;margin-bottom:9px!important;border-radius:14px!important}
+ .grid,.grid2,.grid3,.cards,.sk-page-grid,.sk-animated-service-list{gap:8px!important;margin-top:8px!important}
+ h1{font-size:clamp(20px,5.5vw,27px)!important;line-height:1.2!important}
+ h2{font-size:clamp(17px,4.7vw,22px)!important;line-height:1.25!important}
+ h3{font-size:16px!important;line-height:1.25!important}
+ p{margin:5px 0 8px!important;line-height:1.45!important}
+ .btn,button,a.button{min-height:38px;padding:8px 12px!important;font-size:13px!important}
+ input,select,textarea{min-height:40px;padding:8px 10px!important;font-size:14px!important}
+ .stat,.sk-app-stat,.metric,.summary-card{padding:9px!important;border-radius:11px!important}
+ .section-head{gap:7px!important;margin:8px 0!important;flex-wrap:wrap}
+ .table-wrap,.table-responsive{max-width:100%;overflow-x:auto}
+ .sk-header{padding-top:5px!important;padding-bottom:5px!important}
+ .sk-header .sk-nav{gap:6px!important}
+ .sk-header .sk-menu{min-height:38px!important;padding:7px 11px!important}
+ .sk-home-cta-slider-wrap{padding-top:10px!important;padding-bottom:5px!important}
+ .sk-home-cta-slide{min-height:160px!important;padding:12px!important;gap:9px!important;border-radius:17px!important}
+ .sk-home-cta-art{width:58px!important;height:58px!important;font-size:34px!important}
+ .sk-home-cta-copy strong{font-size:18px!important}
+ .sk-home-cta-copy span{font-size:12px!important}
+ .sk-home-cta-copy small{font-size:11px!important}
+ .sk-home-cta-button{padding:8px 11px!important;font-size:12px!important}
+ .sk-public-schemes-grid{gap:7px!important}
+ .sk-public-scheme-card{padding:9px!important;min-height:0!important}
+ .sk-public-scheme-image{height:76px!important}
+ .customer-quick-grid{gap:7px!important}
+ .customer-quick-option{padding:9px!important;border-radius:12px!important}
+ .customer-layout{gap:8px!important;margin-top:8px!important}
+ .customer-page>.card,.customer-page>.grid{margin-bottom:8px!important}
+ .sk-app-header{padding:10px 12px!important;min-height:0!important}
+ .sk-app-header h2{font-size:17px!important}
+ .sk-app-header p{font-size:11px!important;margin:2px 0!important}
+ .sk-app-nav,.tabs{gap:6px!important}
+ .sk-app-nav button,.tabs button{min-height:38px!important;padding:7px 10px!important;font-size:12px!important}
+ .form-actions{gap:7px!important;flex-wrap:wrap}
+ .form-actions>*{flex:1 1 auto}
+}
+/* Menu-led navigation: keep all sections accessible without a long wall of buttons. */
+.sk-mobile-nav-toggle{display:none}
+@media(max-width:760px){
+ .sk-mobile-nav-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;margin:7px 0;padding:9px 13px;border:1px solid #cbd9ea;border-radius:12px;background:linear-gradient(110deg,#fff,#eef5ff);color:#164a8a;font-weight:850;box-shadow:0 3px 9px #244b7510}
+ .sk-admin-page .sk-app-nav,.sk-staff-page .tabs,.customer-sidebar{display:none!important}
+ .sk-admin-page .sk-app-nav.sk-menu-expanded,.sk-staff-page .tabs.sk-menu-expanded,.customer-sidebar.sk-menu-expanded{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;max-height:58vh!important;overflow:auto!important;padding:9px!important;border:1px solid #d9e3ef!important;border-radius:14px!important;background:#fff!important;box-shadow:0 10px 26px #173b6418!important}
+ .customer-sidebar.sk-menu-expanded{display:grid!important;grid-template-columns:1fr!important;background:#12365d!important}
+ .sk-admin-page .sk-app-nav.sk-menu-expanded button,.sk-admin-page .sk-app-nav.sk-menu-expanded a,.sk-staff-page .tabs.sk-menu-expanded button,.customer-sidebar.sk-menu-expanded .customer-nav{width:100%!important;text-align:left!important;justify-content:flex-start!important;min-height:39px!important;padding:8px 11px!important}
+ .sk-admin-page .sk-app-nav{position:static!important;max-height:none!important;overflow:visible!important}
+ .sk-dash-menu-search{margin:5px 0!important;padding:0!important}
+ .sk-mobile-menu-search{position:static!important;display:block!important;box-shadow:none!important;border:0!important;padding:5px 0!important}
+ .sk-mobile-menu-search input{min-height:38px!important}
+}
+@media(prefers-reduced-motion:reduce){.sk-mobile-nav-toggle{transition:none!important}}
