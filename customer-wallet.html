@@ -13,19 +13,56 @@
 a{color:var(--blue);font-weight:800;text-decoration:none}.btn,button{border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(120deg,var(--blue),#5b68d8);color:#fff;font-weight:850;cursor:pointer}.btn.light,button.light{background:#edf4fc;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:wait}
 .hero{margin:15px 0;padding:21px;border-radius:18px;background:linear-gradient(120deg,#e8f1ff,#f4fff7);border:1px solid var(--line)}.hero h1{margin:0 0 5px;font-size:clamp(23px,4vw,32px)}.hero p{margin:0;color:var(--muted);line-height:1.6}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{padding:18px;margin-bottom:14px}.card h2{font-size:19px;margin:0 0 12px}.balance{font-size:clamp(30px,7vw,42px);font-weight:950;color:var(--green);margin:7px 0}.note{font-size:12px;color:var(--muted);line-height:1.6}.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:850;margin-bottom:6px}.field input,.field textarea{width:100%;padding:12px;border:1px solid #cfdae8;border-radius:10px;font:inherit;color:var(--ink);background:#fff}.field textarea{min-height:70px}.list{display:grid;gap:8px}.item{padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfdff;overflow-wrap:anywhere}.msg{display:none;padding:11px;border-radius:10px;margin:10px 0;font-size:13px}.msg.show{display:block}.msg.ok{background:#ecfff3;color:#17613a}.msg.error{background:#fff0f0;color:#a42c2c}.msg.info{background:#eef6ff;color:#24568d}.tag{display:inline-block;padding:4px 8px;border-radius:30px;background:#eaf3ff;color:#24568d;font-size:11px;font-weight:900}.actions{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{width:96%;margin:9px auto}.card{padding:14px}.head{padding:11px}.brand{font-size:17px}}
+.wallet-title{margin:9px 0 10px;padding:10px 13px;border-radius:13px;background:linear-gradient(110deg,#eaf3ff,#f2fff6);border:1px solid var(--line)}
+.wallet-title h1{font-size:21px;margin:0 0 3px}.wallet-title p{font-size:12px;color:var(--muted);margin:0;line-height:1.4}
+.wallet-balance-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 4px 14px #1d477008}
+.wallet-balance-strip .balance{font-size:25px;margin:0;line-height:1.15}.wallet-balance-strip button{padding:7px 10px;font-size:12px}
+.recharge-card{padding:13px;margin-bottom:10px}.recharge-card h2{font-size:17px;margin:0 0 8px}
+.payment-options-wrap{padding:9px;margin-bottom:10px;border:1px solid #cbdcf0;border-radius:12px;background:linear-gradient(110deg,#eef6ff,#fff)}
+.payment-options-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.payment-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.payment-options .item{padding:8px;border-radius:9px;font-size:12px;background:#fff;min-width:0}
+.payment-options .item b{font-size:12px;display:block;margin-bottom:2px}
+.payment-options .item div{font-size:12px;overflow-wrap:anywhere}
+.payment-options .item .note{font-size:10px}
+.recharge-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.recharge-fields .field{margin:0;min-width:0}.recharge-fields .field-full{grid-column:1/-1}
+.recharge-fields .field label{font-size:12px;margin-bottom:4px}
+.recharge-fields .field input,.recharge-fields .field textarea{padding:8px 9px;font-size:13px;min-height:38px}
+.recharge-fields .field textarea{min-height:48px}
+.recharge-card #submitBtn{margin-top:9px;padding:9px 13px;font-size:13px}
+.recharge-card>.note{margin:6px 0 0;font-size:10px}
+.wallet-history-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.wallet-history-grid .card{padding:11px;margin:0}.wallet-history-grid h2{font-size:15px;margin:0 0 7px}
+.wallet-history-grid .item{padding:8px;font-size:12px}
+@media(max-width:650px){.wrap{width:96%;margin:7px auto}.card{padding:11px}.head{padding:9px}.brand{font-size:16px}.wallet-title{margin:7px 0;padding:9px 11px}.wallet-title h1{font-size:19px}.wallet-balance-strip{padding:8px 11px;margin-bottom:8px}.payment-options{grid-template-columns:repeat(2,minmax(0,1fr))}.recharge-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.wallet-history-grid{grid-template-columns:1fr}.recharge-card{padding:10px}}
+@media(max-width:380px){.payment-options,.recharge-fields{grid-template-columns:1fr}.recharge-fields .field-full{grid-column:auto}}
 </style>
 <link rel="stylesheet" href="assets/mobile-compact.css?v=20261203">
 </head>
 <body><div class="top"></div><main class="wrap">
 <header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe<small>CUSTOMER WALLET & RECHARGE</small></div><div class="actions"><a class="btn light" href="customer-account.html">← Dashboard</a><button class="light" type="button" onclick="signOut()">Logout</button></div></header>
-<section class="hero"><h1>💰 Wallet & Recharge</h1><p>अपना उपलब्ध बैलेंस देखें, UPI/Bank से भुगतान करके Recharge Request भेजें और सभी पुराने Transactions इसी पेज पर देखें। Admin द्वारा भुगतान सत्यापित होने के बाद ही बैलेंस बढ़ेगा।</p></section>
-<div class="grid">
-<section class="card"><h2>आपका Wallet Balance</h2><div id="walletBalance" class="balance">₹0.00</div><span class="tag">Main Wallet • INR</span><p class="note">यह आपका वास्तविक रुपये वाला Wallet है। Promotional Coins इससे अलग हैं।</p><button class="light" type="button" onclick="refreshWallet()">↻ Balance Refresh करें</button></section>
-<section class="card"><h2>🏦 Payment Details</h2><p class="note">नीचे दिए गए सक्रिय UPI/Bank विवरण पर भुगतान करें। भुगतान के बाद UTR/Transaction ID भरकर Request जमा करें।</p><div id="paymentInfo" class="list">Payment Details लोड हो रहे हैं...</div></section>
+<section class="wallet-title"><h1>💰 Wallet & Recharge</h1><p>भुगतान विवरण देखकर Recharge Request भेजें। Admin सत्यापन के बाद ही बैलेंस बढ़ेगा।</p></section>
+<section class="wallet-balance-strip"><div><span class="note">Available Wallet Balance</span><div id="walletBalance" class="balance">₹0.00</div><span class="tag">Main Wallet • INR</span></div><button class="light" type="button" onclick="refreshWallet()">↻ Refresh</button></section>
+<section class="card recharge-card" id="rechargeSection">
+ <h2>➕ Recharge करें</h2>
+ <div class="payment-options-wrap">
+  <div class="payment-options-heading"><strong>🏦 भुगतान के विकल्प</strong><span class="note">नीचे दिए UPI / Bank पर भुगतान करें</span></div>
+  <div id="paymentInfo" class="payment-options list">Payment Details लोड हो रहे हैं...</div>
+ </div>
+ <div class="recharge-fields">
+  <div class="field"><label>Recharge Amount (₹)</label><input id="amount" type="number" min="1" max="1000000" step="0.01" placeholder="जैसे 200"></div>
+  <div class="field"><label>UPI UTR / Transaction ID</label><input id="utr" maxlength="100" placeholder="भुगतान के बाद UTR"></div>
+  <div class="field field-full"><label>नोट (वैकल्पिक)</label><textarea id="note" maxlength="500" placeholder="कोई अतिरिक्त जानकारी"></textarea></div>
+ </div>
+ <button id="submitBtn" type="button" onclick="submitTopup()">Payment करके Recharge Request Submit करें</button>
+ <div id="formMessage" class="msg" role="status" aria-live="polite"></div>
+ <p class="note">भुगतान जमा करने से तुरंत पैसा नहीं जुड़ेगा। Admin UPI/Bank में भुगतान मिलान करके Approve करेगा। एक घंटे में अधिकतम 5 Requests भेजी जा सकती हैं।</p>
+</section>
+<div class="wallet-history-grid">
+ <section class="card"><h2>📜 Wallet Transactions</h2><div id="transactions" class="list">Transactions लोड हो रहे हैं...</div></section>
+ <section class="card"><h2>🧾 Recharge Request History</h2><div id="requests" class="list">Requests लोड हो रही हैं...</div></section>
 </div>
-<section class="card" id="rechargeSection"><h2>➕ Wallet Recharge करें</h2><div class="field"><label>Recharge Amount (₹)</label><input id="amount" type="number" min="1" max="1000000" step="0.01" placeholder="जैसे 200"></div><div class="field"><label>UPI UTR / Transaction ID</label><input id="utr" maxlength="100" placeholder="Payment के बाद मिला UTR / Reference Number"></div><div class="field"><label>नोट (वैकल्पिक)</label><textarea id="note" maxlength="500" placeholder="कोई अतिरिक्त जानकारी"></textarea></div><button id="submitBtn" type="button" onclick="submitTopup()">Payment करके Recharge Request Submit करें</button><div id="formMessage" class="msg" role="status" aria-live="polite"></div><p class="note">ध्यान दें: केवल भुगतान विवरण जमा करने से तुरंत पैसा नहीं जुड़ेगा। Admin UPI/Bank में भुगतान मिलान करके Approve करेगा। एक घंटे में अधिकतम 5 Requests भेजी जा सकती हैं।</p></section>
-<div class="grid"><section class="card"><h2>📜 Wallet Transactions</h2><div id="transactions" class="list">Transactions लोड हो रहे हैं...</div></section><section class="card"><h2>🧾 Recharge Request History</h2><div id="requests" class="list">Requests लोड हो रही हैं...</div></section></div>
 </main>
 <script>
 const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co';
