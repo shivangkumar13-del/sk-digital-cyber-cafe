@@ -50,6 +50,8 @@ body{background:#eaf1fb!important;color:#172b4d}
 .customer-quick-option b{font-size:12px;color:#176a48;margin-top:6px}
 .customer-quick-option.labour{border-left:4px solid #16834b}.customer-quick-option.wedding{border-left:4px solid #df8a52}.customer-quick-option.children{border-left:4px solid #5684c8}.customer-quick-option.farmer{border-left:4px solid #b28a27}
 .customer-quick-option.wedding .quick-icon{background:#fff1e8}.customer-quick-option.children .quick-icon{background:#eef4ff}.customer-quick-option.farmer .quick-icon{background:#fff8df}
+.customer-all-schemes{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:15px 16px;border:1px solid #b9d3f2;border-radius:14px;background:linear-gradient(110deg,#eaf3ff,#f5fbff);color:#145da0;text-decoration:none;font-weight:900;text-align:center;box-shadow:0 5px 14px #1d477010}
+.customer-all-schemes:hover,.customer-all-schemes:focus-visible{background:#e1efff;outline:2px solid #2878c8;outline-offset:2px}
 @media(max-width:520px){.customer-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.customer-quick-option{grid-template-columns:1fr;gap:5px;padding:11px;text-align:center}.customer-quick-option .quick-icon{grid-row:auto;margin:0 auto;width:42px;height:42px;font-size:24px}.customer-quick-option strong{font-size:13px}.customer-quick-option small{font-size:10px}.customer-quick-option b{font-size:10px}}
 </style>
 
@@ -346,7 +348,8 @@ function setupCustomerPages(){
    <a class="customer-quick-option wedding" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('मुख्यमंत्री सामूहिक विवाह योजना')}"><span class="quick-icon">💍</span><strong>सामूहिक विवाह</strong><small>विवाह योजना का आवेदन</small><b>आवेदन करें →</b></a>
    <a class="customer-quick-option children" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('बच्चों की योजना')}"><span class="quick-icon">👧</span><strong>बच्चों का आवेदन</strong><small>बच्चों से जुड़ी योजना का आवेदन</small><b>आवेदन करें →</b></a>
    <a class="customer-quick-option farmer" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('PM किसान सम्मान निधि')}"><span class="quick-icon">🌾</span><strong>PM किसान</strong><small>किसान सम्मान निधि का आवेदन</small><b>आवेदन करें →</b></a>
-  </div>`;
+  </div>
+  <a class="customer-all-schemes" href="schemes.html">📚 छात्रवृत्ति सहित सभी योजनाओं की सूची देखें →</a>`;
  // Quick Apply card is appended after profile, wallet, applications and chat.
  const navButtons={};defs.forEach(([key,label],i)=>{let b;if(key==='wallet'){b=document.createElement('a');b.href='./customer-wallet.html';b.style.display='block';b.style.textDecoration='none';}else{b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));};}b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
