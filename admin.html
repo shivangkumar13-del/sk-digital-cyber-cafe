@@ -1222,48 +1222,7 @@ function printDigitalReceipt(id){
  '<div class="note">यह पावती SK Digital Cyber Cafe द्वारा अपने पोर्टल में दर्ज कार्य पूर्णता का रिकॉर्ड है। यह किसी सरकारी विभाग द्वारा जारी रसीद, प्रमाणपत्र या स्वीकृति नहीं है। सरकारी आवेदन/प्रमाणपत्र की वैधता संबंधित सरकारी विभाग के रिकॉर्ड से ही सुनिश्चित होगी।</div>',
  '<div class="sign"><span>ग्राहक प्रति</span><span>SK Digital Cyber Cafe<br>अधिकृत हस्ताक्षर</span></div></main>',
  '<button class="print" onclick="window.print()">Print / Save PDF</button><script>
-let allSiteVisitors=[];
-function filterSiteVisitors(){
- const q=(document.getElementById('siteVisitorsSearch')?.value||'').trim().toLowerCase();
- const role=document.getElementById('siteVisitorsRole')?.value||'';
- const now=Date.now();
- const rows=allSiteVisitors.filter(v=>(!role||v.visitor_role===role)&&(!q||[v.display_name,v.user_id,v.ip_address,v.country_code,v.region_name,v.city_name,v.page_path,v.visitor_role,v.user_agent].join(' ').toLowerCase().includes(q)));
- const count=document.getElementById('siteVisitorsCount');if(count)count.textContent=rows.length+' / '+allSiteVisitors.length+' sessions';
- const host=document.getElementById('siteVisitorsRows');if(!host)return;host.replaceChildren();
- if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='कोई Visitor Session नहीं मिला।';tr.append(td);host.append(tr);return;}
- rows.forEach(v=>{
-  const tr=document.createElement('tr');
-  const add=(value)=>{const td=document.createElement('td');td.textContent=value||'—';tr.append(td);return td};
-  const online=now-new Date(v.last_seen_at).getTime()<=120000;
-  add((online?'🟢 Online':'⚪ Offline')+' · '+(v.visitor_role||'Guest'));
-  add((v.display_name||'—')+(v.user_id?' · '+v.user_id.slice(0,8):''));
-  add(v.ip_address||'IP उपलब्ध नहीं');
-  add([v.city_name,v.region_name,v.country_code].filter(Boolean).join(', ')||'Location उपलब्ध नहीं');
-  add(v.page_path||'/');
-  add(v.last_login_at?new Date(v.last_login_at).toLocaleString('hi-IN'):'Guest / Login नहीं');
-  add(new Date(v.last_seen_at).toLocaleString('hi-IN'));
-  add(v.user_agent||'—');
-  host.append(tr);
- });
-}
-async function loadSiteVisitors(){
- const host=document.getElementById('siteVisitorsRows');if(!host)return;
- host.innerHTML='<tr><td colspan="8">Visitor data लोड हो रहा है...</td></tr>';
- const {data,error}=await db.from('site_visitors').select('session_id,user_id,visitor_role,display_name,page_path,ip_address,country_code,region_name,city_name,user_agent,started_at,last_seen_at,last_login_at').gte('last_seen_at',new Date(Date.now()-24*60*60*1000).toISOString()).order('last_seen_at',{ascending:false}).limit(500);
- if(error){host.innerHTML='<tr><td colspan="8">Visitor Monitor लोड नहीं हुआ: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
- allSiteVisitors=data||[];
- const now=Date.now(),online=allSiteVisitors.filter(v=>now-new Date(v.last_seen_at).getTime()<=120000);
- const logged=online.filter(v=>!!v.user_id),guests=online.filter(v=>!v.user_id);
- document.getElementById('siteVisitorsOnlineCount').textContent=online.length;
- document.getElementById('siteVisitorsDayCount').textContent=allSiteVisitors.length;
- document.getElementById('siteVisitorsLoggedInCount').textContent=logged.length;
- document.getElementById('siteVisitorsGuestCount').textContent=guests.length;
- filterSiteVisitors();
-}
-(function(){
- const refresh=()=>{const panel=document.getElementById('siteVisitors');if(panel?.classList.contains('active')&&currentAdmin)loadSiteVisitors()};
- if(!window.__skSiteVisitorsPoll){window.__skSiteVisitorsPoll=setInterval(refresh,20000);}
-})();
+
 </script>
 
 </body></html>'].join('');
@@ -2965,6 +2924,48 @@ async function updatePublicServiceRequest(id,status,admin_note){
 }
 </script>
 <script defer src="assets/js/visitor-monitor.js?v=20261203"></script>
+<script>let allSiteVisitors=[];
+function filterSiteVisitors(){
+ const q=(document.getElementById('siteVisitorsSearch')?.value||'').trim().toLowerCase();
+ const role=document.getElementById('siteVisitorsRole')?.value||'';
+ const now=Date.now();
+ const rows=allSiteVisitors.filter(v=>(!role||v.visitor_role===role)&&(!q||[v.display_name,v.user_id,v.ip_address,v.country_code,v.region_name,v.city_name,v.page_path,v.visitor_role,v.user_agent].join(' ').toLowerCase().includes(q)));
+ const count=document.getElementById('siteVisitorsCount');if(count)count.textContent=rows.length+' / '+allSiteVisitors.length+' sessions';
+ const host=document.getElementById('siteVisitorsRows');if(!host)return;host.replaceChildren();
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='कोई Visitor Session नहीं मिला।';tr.append(td);host.append(tr);return;}
+ rows.forEach(v=>{
+  const tr=document.createElement('tr');
+  const add=(value)=>{const td=document.createElement('td');td.textContent=value||'—';tr.append(td);return td};
+  const online=now-new Date(v.last_seen_at).getTime()<=120000;
+  add((online?'🟢 Online':'⚪ Offline')+' · '+(v.visitor_role||'Guest'));
+  add((v.display_name||'—')+(v.user_id?' · '+v.user_id.slice(0,8):''));
+  add(v.ip_address||'IP उपलब्ध नहीं');
+  add([v.city_name,v.region_name,v.country_code].filter(Boolean).join(', ')||'Location उपलब्ध नहीं');
+  add(v.page_path||'/');
+  add(v.last_login_at?new Date(v.last_login_at).toLocaleString('hi-IN'):'Guest / Login नहीं');
+  add(new Date(v.last_seen_at).toLocaleString('hi-IN'));
+  add(v.user_agent||'—');
+  host.append(tr);
+ });
+}
+async function loadSiteVisitors(){
+ const host=document.getElementById('siteVisitorsRows');if(!host)return;
+ host.innerHTML='<tr><td colspan="8">Visitor data लोड हो रहा है...</td></tr>';
+ const {data,error}=await db.from('site_visitors').select('session_id,user_id,visitor_role,display_name,page_path,ip_address,country_code,region_name,city_name,user_agent,started_at,last_seen_at,last_login_at').gte('last_seen_at',new Date(Date.now()-24*60*60*1000).toISOString()).order('last_seen_at',{ascending:false}).limit(500);
+ if(error){host.innerHTML='<tr><td colspan="8">Visitor Monitor लोड नहीं हुआ: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
+ allSiteVisitors=data||[];
+ const now=Date.now(),online=allSiteVisitors.filter(v=>now-new Date(v.last_seen_at).getTime()<=120000);
+ const logged=online.filter(v=>!!v.user_id),guests=online.filter(v=>!v.user_id);
+ document.getElementById('siteVisitorsOnlineCount').textContent=online.length;
+ document.getElementById('siteVisitorsDayCount').textContent=allSiteVisitors.length;
+ document.getElementById('siteVisitorsLoggedInCount').textContent=logged.length;
+ document.getElementById('siteVisitorsGuestCount').textContent=guests.length;
+ filterSiteVisitors();
+}
+(function(){
+ const refresh=()=>{const panel=document.getElementById('siteVisitors');if(panel?.classList.contains('active')&&currentAdmin)loadSiteVisitors()};
+ if(!window.__skSiteVisitorsPoll){window.__skSiteVisitorsPoll=setInterval(refresh,20000);}
+})();</script>
 </body>
   </html>
    
