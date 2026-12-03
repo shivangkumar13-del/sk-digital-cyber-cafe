@@ -112,17 +112,24 @@ body{background:#eaf1fb!important;color:#172b4d}
 @keyframes customerHeaderOfferMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){#customerHeaderOffer .customer-header-offer-track{animation:none;white-space:normal;min-width:0}}
 /* Persistent customer header: the same Menu and offer stay visible on every dashboard page */
-.customer-persistent-header{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:9px;padding:7px 0;background:#eaf1fb}
+.customer-persistent-header{position:sticky;top:0;z-index:1000;padding:7px 0;background:#eaf1fb}
+.customer-header-controls{display:flex;align-items:center;gap:9px;min-width:0}
 #customerHeaderOffer{flex:1;margin:0;min-width:0}
-.customer-menu-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;padding:9px 16px;border:2px solid #2878c8;border-radius:12px;background:linear-gradient(120deg,#e8f2ff,#fff)!important;color:#174b87!important;font-weight:950;box-shadow:0 3px 0 #c8dcf4!important}
-.customer-menu-trigger[aria-expanded="true"]{background:linear-gradient(120deg,#2878c8,#4f80d8)!important;color:#fff!important}
+.customer-menu-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;padding:9px 16px;border:2px solid #2878c8;border-radius:12px;background:linear-gradient(120deg,#e8f2ff,#fff)!important;color:#174b87!important;font-weight:950;box-shadow:0 3px 0 #c8dcf4!important;transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+.customer-menu-trigger:active{transform:scale(.96)}
+.customer-menu-trigger[aria-expanded="true"]{background:linear-gradient(120deg,#2878c8,#4f80d8)!important;color:#fff!important;box-shadow:0 4px 14px #2878c855!important}
+.customer-menu-trigger .menu-chevron{display:inline-block;transition:transform .28s ease}
+.customer-persistent-header.menu-open .customer-menu-trigger .menu-chevron{transform:rotate(180deg)}
+#dashboard .customer-persistent-header .customer-sidebar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;top:auto;margin-top:0;padding:0 10px;border:0;border-radius:14px;background:#edf5ff;box-shadow:0 8px 24px #174b8718;gap:7px;max-height:0;opacity:0;overflow:hidden;transform:translateY(-8px);pointer-events:none;transition:max-height .38s ease,opacity .25s ease,transform .3s ease,padding .3s ease,margin .3s ease}
+#dashboard .customer-persistent-header.menu-open .customer-sidebar{max-height:520px;opacity:1;transform:translateY(0);pointer-events:auto;padding:10px;margin-top:8px;border:1px solid #b9d2ef}
+#dashboard .customer-persistent-header .customer-sidebar .customer-nav{background:#fff;color:#24466e;border:1px solid #cbdcf0;border-radius:10px;transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
+#dashboard .customer-persistent-header .customer-sidebar .customer-nav:active{transform:scale(.98)}
+#dashboard .customer-persistent-header .customer-sidebar .customer-nav.active{background:#2878c8;color:#fff;box-shadow:0 3px 9px #2878c833}
 @media(max-width:760px){
  #dashboard .customer-layout{grid-template-columns:1fr}
- #dashboard .customer-sidebar{display:none!important;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;top:auto;background:#edf5ff;border:2px solid #8bb8e8;padding:10px;border-radius:14px}
- #dashboard .customer-sidebar.menu-open{display:grid!important}
- #dashboard .customer-sidebar .customer-nav{background:#fff;color:#24466e;border:1px solid #cbdcf0}
- #dashboard .customer-sidebar .customer-nav.active{background:#2878c8;color:#fff}
  #dashboard .customer-persistent-header{padding:6px 0}
+ #dashboard .customer-header-controls{gap:6px}
+ #dashboard .customer-menu-trigger{padding:8px 11px;font-size:12px}
  #dashboard #customerHeaderOffer .customer-header-offer-label{font-size:9px;padding:8px 6px}
  #dashboard #customerHeaderOffer .customer-header-offer-track{font-size:10px}
 }
@@ -375,14 +382,13 @@ function setupCustomerPages(){
  const persistentHeader=document.createElement('div');persistentHeader.className='customer-persistent-header';
  const offer=document.createElement('div');offer.id='customerHeaderOffer';offer.setAttribute('role','region');offer.setAttribute('aria-label','Special Offer');
  offer.innerHTML='<span class="customer-header-offer-label">🎉 SPECIAL OFFER</span><span class="customer-header-offer-window"><span class="customer-header-offer-track">15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें • SK Digital Cyber Cafe की विशेष सुविधा • &nbsp;&nbsp;&nbsp; 15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें •</span></span>';
- persistentHeader.append(offer);
  const layout=document.createElement('div');layout.className='customer-layout';
  const side=document.createElement('nav');side.id='customerSidebarMenu';side.className='customer-sidebar';side.innerHTML='';
- const dashHead=summary?.querySelector('.dash-head');
- const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.textContent='☰ Menu';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
- if(dashHead){const logoutButton=dashHead.querySelector('button[onclick="signOut()"]');dashHead.insertBefore(menuToggle,logoutButton||null);}
- menuToggle.addEventListener('click',()=>{const open=side.classList.toggle('menu-open');menuToggle.setAttribute('aria-expanded',String(open));});
- const main=document.createElement('div');main.className='customer-pages';layout.append(side,main);
+ const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.innerHTML='<span>☰ Menu</span><span class="menu-chevron" aria-hidden="true">⌄</span>';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
+ menuToggle.addEventListener('click',()=>{const open=persistentHeader.classList.toggle('menu-open');side.classList.toggle('menu-open',open);menuToggle.setAttribute('aria-expanded',String(open));menuToggle.querySelector('.menu-chevron').textContent=open?'⌃':'⌄';});
+ const headerControls=document.createElement('div');headerControls.className='customer-header-controls';headerControls.append(offer,menuToggle);
+ persistentHeader.append(headerControls,side);
+ const main=document.createElement('div');main.className='customer-pages';layout.append(main);
  const defs=[['home','🏠 Dashboard'],['wallet','💰 Customer Wallet'],['bonus','⭐ Bonus Wallet'],['transactions','📜 Transaction History'],['services','🏛️ योजनाएँ / Services'],['applications','📁 पुराने आवेदन'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','🎁 Referral & Rewards']];
  const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;pages[key]=p;main.append(p)});
  
@@ -401,7 +407,7 @@ function setupCustomerPages(){
   </div>
   <a class="customer-all-schemes" href="schemes.html">📚 छात्रवृत्ति सहित सभी योजनाओं की सूची देखें →</a>`;
  // Quick Apply card is appended after profile, wallet, applications and chat.
- const navButtons={};defs.forEach(([key,label],i)=>{let b;if(key==='wallet'){b=document.createElement('a');b.href='./customer-wallet.html';b.style.display='block';b.style.textDecoration='none';}else{b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));side.classList.remove('menu-open');const mt=el('customerMenuToggle');if(mt){mt.setAttribute('aria-expanded','false');side.classList.remove('menu-open');}};}b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
+ const navButtons={};defs.forEach(([key,label],i)=>{let b;if(key==='wallet'){b=document.createElement('a');b.href='./customer-wallet.html';b.style.display='block';b.style.textDecoration='none';}else{b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));side.classList.remove('menu-open');const mt=el('customerMenuToggle');if(mt){mt.setAttribute('aria-expanded','false');persistentHeader.classList.remove('menu-open');side.classList.remove('menu-open');mt.querySelector('.menu-chevron').textContent='⌄';}};}b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
  const move=(card,key)=>{if(card)pages[key].append(card)};
  const homeApplicationCards=[],homeChatCards=[];
