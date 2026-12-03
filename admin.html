@@ -2090,7 +2090,6 @@ function filterDocuments() {
 
 async function loadStaff() {
   const host = document.getElementById('staffRows');
-  const select = document.getElementById('paymentStaff');
   const { data, error } = await db.from('staff_profiles')
     .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions,photo_path')
     .order('staff_name');
@@ -2138,9 +2137,6 @@ function renderAdminStaff(){
       </td>
     </tr>
   `).join('') || '<tr><td colspan="6">No Staff</td></tr>';
-  const select = document.getElementById('paymentStaff');
-  if (select) select.innerHTML = '<option value="">Staff चुनें</option>' +
-    allStaff.filter(s => s.active).map(s => `<option value="${safe(s.user_id)}">${safe(s.staff_name || s.staff_code || 'Staff')}</option>`).join('');
 }
 
 async function changeStaffPhoto(event, staffId) {
@@ -2458,7 +2454,7 @@ async function saveHomepageNotice(){
   if(output)output.textContent='Homepage Notice सफलतापूर्वक Save हो गई।';
 }
 
-/* PAYMENTS */
+/* APPLICATION REQUIREMENTS */
 
 async function loadApplicationRequirements(){
  const host=document.getElementById('applicationRequirementRows');if(!host)return;
