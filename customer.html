@@ -344,7 +344,7 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 <section class="panel hidden" id="submissionResult">
  <h2>✅ आवेदन जमा होने की जानकारी</h2>
  <div id="submissionResultMessage" class="message success"></div>
- <p>आपका 5 अंकों का Tracking Code:</p>
+ <p>आपका 8 अंकों का Tracking Code:</p>
  <div class="token-box"><div class="token-value" id="newTrackingToken"></div></div>
  <p class="small">यह कोड केवल संदर्भ के लिए है। निजी आवेदन विवरण देखने के लिए सुरक्षित 64-अक्षरों वाला Access Token आवश्यक है।</p>
  <button class="btn-purple" onclick="showTracking()">आवेदन की स्थिति देखें</button>
@@ -352,9 +352,9 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 
 <section class="panel" id="trackingPanel">
  <h2>🔎 आवेदन की स्थिति देखें</h2>
- <p class="small">आवेदन जमा होने पर मिला 5 अंकों का Tracking Code डालें। इससे केवल आवेदन की सामान्य स्थिति दिखेगी। निजी दस्तावेज़/फाइल के लिए सुरक्षित Access Token जरूरी रहेगा।</p>
- <label>5 अंकों का Tracking Code</label>
- <input id="trackingToken" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="जैसे 58241">
+ <p class="small">आवेदन जमा होने पर मिला Tracking Code डालें (पुराने 5 और नए 8 अंकों के कोड मान्य हैं)। इससे केवल आवेदन की सामान्य स्थिति दिखेगी। निजी दस्तावेज़/फाइल के लिए सुरक्षित Access Token जरूरी रहेगा।</p>
+ <label>Tracking Code (5 या 8 अंक)</label>
+ <input id="trackingToken" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="जैसे 58241376">
  <button class="btn-purple" id="trackButton" onclick="trackApplication()">स्थिति देखें</button>
  <div id="trackingMessage" class="message"></div>
  <div id="trackingResult" class="hidden">
@@ -697,7 +697,7 @@ window.addEventListener('load',async()=>{
   const token=$('trackingToken');
 
   token.addEventListener('input',function(){
-    this.value=this.value.replace(/\D/g,'').slice(0,5);
+    this.value=this.value.replace(/\D/g,'').slice(0,8);
   });
 
   await initializeCustomerPortalAccess();
@@ -1031,8 +1031,8 @@ function getTrackingOutput() {
 async function trackApplication() {
   const token = $('trackingToken')?.value.trim() || '';
 
-  if (!/^\d{5}$/.test(token)) {
-    showMessage('trackingMessage', 'कृपया सही 5 अंकों का Tracking Code डालें।', 'error');
+  if (!/^(?:\d{5}|\d{8})$/.test(token)) {
+    showMessage('trackingMessage', 'कृपया 5 या 8 अंकों का सही Tracking Code डालें।', 'error');
     return;
   }
 
