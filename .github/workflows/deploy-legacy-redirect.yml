@@ -6,8 +6,10 @@ on:
       - main
     paths:
       - "worker-redirect.js"
-      - ".github/workflows/deploy-legacy-redirect.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
@@ -16,13 +18,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy redirect to the legacy Worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub Actions secrets."
-            exit 1
-          fi
-          npx --yes wrangler@4 deploy worker-redirect.js --name sk-digital-cyber-cafe --compatibility-date 2026-11-29
+      - name: Deploy redirect as a separate legacy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: "d138206fe4fbefd56ebf8f39c1fc365d"
+          wranglerVersion: "4.170.0"
+          command: deploy worker-redirect.js --name sk-digital-cyber-cafe-legacy-redirect --compatibility-date 2026-11-29
