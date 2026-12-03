@@ -628,57 +628,43 @@ function showSubmissionResult(message, code = '') {
 }
 
 async function uploadPendingCustomerFiles() {
-  if (!pendingUploadToken || !pendingUploadFiles.length) {
-    return { success: true, uploaded: 0 };
-  }
+  if (!pendingUploadFiles.length) return { success: true, uploaded: 0 };
+  const applicationId = pendingApplicationResult?.application_id;
+  if (!applicationId) return { success: false, uploaded: 0, error: 'Application ID नहीं मिला। कृपया Admin से संपर्क करें।' };
+
+  const { data: sessionData, error: sessionError } = await db.auth.getSession();
+  const accessToken = sessionData?.session?.access_token;
+  if (sessionError || !accessToken) return { success: false, uploaded: 0, error: 'Customer Login session समाप्त हो गया है। दोबारा Login करके Retry करें।' };
 
   let uploaded = 0;
-
   while (pendingUploadIndex < pendingUploadFiles.length) {
-    const uploadItem=pendingUploadFiles[pendingUploadIndex];
-    const file=uploadItem.file||uploadItem;
-    const formData=new FormData();
-    formData.append('token',pendingUploadToken);
-    formData.append('file',file);
-    formData.append('document_type',uploadItem.documentType||'Customer Document');
+    const uploadItem = pendingUploadFiles[pendingUploadIndex];
+    const file = uploadItem.file || uploadItem;
+    const formData = new FormData();
+    formData.append('application_id', applicationId);
+    formData.append('file', file);
+    formData.append('document_type', uploadItem.documentType || 'Customer Document');
     formData.append('notes', $('documentNotes')?.value.trim() || '');
 
     try {
-      const response = await fetch(
-        SUPABASE_URL + '/functions/v1/customer-documents',
-        {
-          method: 'POST',
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: 'Bearer ' + SUPABASE_KEY
-          },
-          body: formData
-        }
-      );
-
+      const response = await fetch(SUPABASE_URL + '/functions/v1/customer-documents', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken },
+        body: formData
+      });
       const result = await response.json().catch(() => ({}));
-
-      if (!response.ok || result.success === false) {
-        throw new Error(result.error || result.message || 'Document upload failed');
-      }
-
+      if (!response.ok || result.success !== true) throw new Error(result.error || result.message || 'Document upload failed');
       pendingUploadIndex++;
       uploaded++;
-
+      const statusNodes = document.querySelectorAll('.document-upload-status');
+      if (statusNodes[pendingUploadIndex - 1]) statusNodes[pendingUploadIndex - 1].textContent = '✓ अपलोड पूरा';
     } catch (error) {
       console.error('Customer document upload error:', error);
-
-      return {
-        success: false,
-        uploaded,
-        error: error.message || 'Document upload failed'
-      };
+      return { success: false, uploaded, error: error.message || 'Document upload failed' };
     }
   }
-
   pendingUploadFiles = [];
   pendingUploadIndex = 0;
-
   return { success: true, uploaded };
 }
 
