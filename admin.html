@@ -870,6 +870,12 @@ th {
     <label>Contact Mobile</label>
     <input id="settingMobile" placeholder="Mobile Number">
 
+    <label>Website WhatsApp Contact Number</label>
+    <input id="settingContactWhatsApp" inputmode="tel" placeholder="10 अंकों का WhatsApp नंबर">
+    <label>Website Calling Contact Number</label>
+    <input id="settingContactCall" inputmode="tel" placeholder="10 अंकों का Calling नंबर">
+    <p class="small">इन नंबरों से Homepage और Contact पेज के WhatsApp/Calling बटन चलेंगे। खाली रखने पर बटन/नंबर दिखाई नहीं देंगे। Admin कभी भी यहाँ बदल सकता है।</p>
+
     <label>Customer Login / Forgot Password WhatsApp Number</label>
     <input id="settingCustomerLoginWhatsApp" inputmode="tel" placeholder="10 अंकों का मोबाइल या 91 के साथ नंबर">
     <p class="small">यह नंबर Customer Login पेज पर ID–Password बनवाने और Password Reset सहायता के लिए दिखेगा। Staff से जुड़ा यही WhatsApp संपर्क Admin यहाँ बदल सकता है।</p>
@@ -2876,6 +2882,8 @@ async function loadSettings() {
   document.getElementById('settingShopName').value = settingText(settings.shop_name);
   document.getElementById('settingMobile').value = settingText(settings.mobile);
   document.getElementById('settingCustomerLoginWhatsApp').value = settingText(settings.customer_login_whatsapp);
+  document.getElementById('settingContactWhatsApp').value = settingText(settings.contact_whatsapp);
+  document.getElementById('settingContactCall').value = settingText(settings.contact_call);
   document.getElementById('settingAddress').value = settingText(settings.address);
   document.getElementById('settingPaymentNote').value = settingText(settings.payment_instructions);
   const rows = pay.data || [];
@@ -2901,6 +2909,8 @@ async function saveSiteSettings() {
     ['shop_name', document.getElementById('settingShopName').value.trim()],
     ['mobile', document.getElementById('settingMobile').value.trim()],
     ['customer_login_whatsapp', document.getElementById('settingCustomerLoginWhatsApp').value.replace(/[^0-9]/g, '')],
+    ['contact_whatsapp', document.getElementById('settingContactWhatsApp').value.replace(/[^0-9]/g, '')],
+    ['contact_call', document.getElementById('settingContactCall').value.replace(/[^0-9]/g, '')],
     ['address', document.getElementById('settingAddress').value.trim()]
   ].map(([setting_key, setting_value]) => ({
     setting_key,
