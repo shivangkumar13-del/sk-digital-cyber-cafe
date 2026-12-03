@@ -265,7 +265,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 </style>
 </head>
 <body><div class="topstripe"></div><div class="wrap">
-<header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="customer.html?from=customer-account">Apply / Track</a><a href="index.html">Home</a></div></header>
+<header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="public-request.html">Apply / Track</a><a href="index.html">Home</a></div></header>
 <section class="hero"><h1>आपका अपना Customer Dashboard</h1><p>अपना आवेदन, दस्तावेज, परिवार के सदस्य, टीम से आवेदन सहायता एक ही जगह लें। नया अकाउंट बनाने के बाद भी पुराना Secure Tracking Token सिस्टम चलता रहेगा।</p></section>
 <div id="authArea" class="grid">
 <section class="card">
@@ -336,7 +336,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 </section>
 
 <section class="card"><h2>👨‍👩‍👧 Family Profiles</h2><div class="field"><label>सदस्य का नाम</label><input id="familyName" maxlength="100" placeholder="परिवार के सदस्य का नाम"></div><div class="field"><label>रिश्ता</label><input id="familyRelation" maxlength="50" placeholder="जैसे पिता / माता / पत्नी"></div><div class="field"><label>जन्म तारीख (वैकल्पिक)</label><input id="familyDob" type="date"></div><button onclick="addFamily()">सदस्य जोड़ें</button><div id="familyList" class="list" style="margin-top:12px"></div></section>
-<section class="card"><h2>📑 आपके आवेदन</h2><div class="field"><label>पुराने आवेदन का Secure Tracking Token जोड़ें</label><input id="linkTrackingToken" maxlength="64" placeholder="64 अक्षरों वाला Tracking Token" autocomplete="off"><button style="margin-top:8px" onclick="linkOldApplication()">पुराना Application जोड़ें</button><p class="note">सुरक्षा के लिए Tracking Token के साथ आपके Customer Account का मोबाइल नंबर भी मिलाया जाएगा। केवल मोबाइल नंबर से कोई आवेदन नहीं खुलेगा।</p></div><div id="linkApplicationMessage" class="msg"></div><div id="applicationList" class="list"><p class="note">लोड हो रहा है...</p></div><a class="btn" style="display:inline-block;margin-top:12px" href="customer.html?from=customer-account&amp;service=%E0%A4%85%E0%A4%A8%E0%A5%8D%E0%A4%AF%20%E0%A4%B8%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE">नया आवेदन करें</a></section>
+<section class="card"><h2>📑 आपके आवेदन</h2><div class="field"><label>पुराने आवेदन का Secure Tracking Token जोड़ें</label><input id="linkTrackingToken" maxlength="64" placeholder="64 अक्षरों वाला Tracking Token" autocomplete="off"><button style="margin-top:8px" onclick="linkOldApplication()">पुराना Application जोड़ें</button><p class="note">सुरक्षा के लिए Tracking Token के साथ आपके Customer Account का मोबाइल नंबर भी मिलाया जाएगा। केवल मोबाइल नंबर से कोई आवेदन नहीं खुलेगा।</p></div><div id="linkApplicationMessage" class="msg"></div><div id="applicationList" class="list"><p class="note">लोड हो रहा है...</p></div><a class="btn" style="display:inline-block;margin-top:12px" href="public-request.html?service=%E0%A4%85%E0%A4%A8%E0%A5%8D%E0%A4%AF%20%E0%A4%B8%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE">नया आवेदन करें</a></section>
 
 <section class="card">
 <h2>🗂️ Secure Document Locker</h2>
@@ -503,7 +503,7 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
     const desc=document.createElement('small');desc.textContent=scheme.summary||scheme.category||'योजना की जानकारी और आवेदन';
     const actions=document.createElement('div');actions.className='customer-scheme-actions';
     const info=document.createElement('a');info.className='scheme-info-action';info.href='scheme-details.html?id='+encodeURIComponent(scheme.id);info.textContent='जानकारी';
-    const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='customer.html?from=customer-account&service='+encodeURIComponent(scheme.title||'अन्य सरकारी योजना');apply.textContent='आवेदन करें';
+    const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='public-request.html?service='+encodeURIComponent(scheme.title||'अन्य सरकारी योजना');apply.textContent='आवेदन करें';
     actions.append(info,apply);card.append(icon,title,desc,actions);frag.append(card);
    });
    host.replaceChildren(frag);
@@ -547,12 +547,12 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
  });
  homeChatCards.forEach(card=>pages.home.append(card));
   // केवल आवेदन, दस्तावेज़, योजनाएँ और सहायता पेज रखे गए हैं.
-const services=document.createElement('section');services.className='card';services.innerHTML='<h2>🏛️ सरकारी योजनाएँ और सेवाएँ</h2><p class="note">हर सेवा का अलग पेज खोलें। वहाँ उपलब्ध आवेदन, शुल्क और दस्तावेज की जानकारी देखें।</p><div class="list"><a class="item" href="schemes.html">सरकारी योजनाएँ खोलें →</a><a class="item" href="services.html">सभी सेवाएँ खोलें →</a><a class="item" href="customer.html?from=customer-account&amp;service=%E0%A4%85%E0%A4%A8%E0%A5%8D%E0%A4%AF%20%E0%A4%B8%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE">नया आवेदन करें →</a></div>';
+const services=document.createElement('section');services.className='card';services.innerHTML='<h2>🏛️ सरकारी योजनाएँ और सेवाएँ</h2><p class="note">हर सेवा का अलग पेज खोलें। वहाँ उपलब्ध आवेदन, शुल्क और दस्तावेज की जानकारी देखें।</p><div class="list"><a class="item" href="schemes.html">सरकारी योजनाएँ खोलें →</a><a class="item" href="services.html">सभी सेवाएँ खोलें →</a><a class="item" href="public-request.html?service=%E0%A4%85%E0%A4%A8%E0%A5%8D%E0%A4%AF%20%E0%A4%B8%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE">नया आवेदन करें →</a></div>';
  pages.services.append(services);
  const workCard=document.createElement('section');workCard.className='card';
- workCard.innerHTML='<h2>➕ ग्राहक के रूप में नया काम दें</h2><p class="note">यहाँ से कोई भी सेवा या योजना चुनें, अपनी जानकारी भरें और जरूरी दस्तावेज अपलोड करके आवेदन जमा करें। Login चालू रहने पर आवेदन अपने Customer Account से जुड़ जाएगा और Admin के Pending Applications में दिखाई देगा।</p><a class="btn" href="customer.html?from=customer-account">अभी नया काम दें / आवेदन करें →</a>';
+ workCard.innerHTML='<h2>➕ ग्राहक के रूप में नया काम दें</h2><p class="note">यहाँ से कोई भी सेवा या योजना चुनें, अपनी जानकारी भरें और जरूरी दस्तावेज अपलोड करके आवेदन जमा करें। Login चालू रहने पर आवेदन अपने Customer Account से जुड़ जाएगा और Admin के Pending Applications में दिखाई देगा।</p><a class="btn" href="public-request.html">अभी नया काम दें / आवेदन करें →</a>';
  pages.services.append(workCard);
- const newWorkNav=document.createElement('button');newWorkNav.type='button';newWorkNav.className='customer-nav';newWorkNav.textContent='➕ नया काम दें';newWorkNav.onclick=()=>{window.location.href='customer.html?from=customer-account&service='+encodeURIComponent('अन्य सरकारी योजना')};side.append(newWorkNav);
+ const newWorkNav=document.createElement('button');newWorkNav.type='button';newWorkNav.className='customer-nav';newWorkNav.textContent='➕ नया काम दें';newWorkNav.onclick=()=>{window.location.href='public-request.html?service='+encodeURIComponent('अन्य सरकारी योजना')};side.append(newWorkNav);
 
  const oldGrid=dash.querySelector(':scope > .grid');if(oldGrid&&!oldGrid.children.length)oldGrid.remove();
  const siteHeader=document.querySelector('body > .wrap > .head');if(siteHeader)siteHeader.classList.add('customer-signed-in-hide');
@@ -600,7 +600,7 @@ async function afterLogin(){
  if(profileAddressNode)profileAddressNode.textContent=profile.address?'पता: '+profile.address:'';
  await Promise.all([loadApplications(),loadFamily(),loadCustomerReferralChat(),loadCustomerGeneralChat(),loadLockerDocuments(),loadPreviousDocuments()]);
  if(window.SKDocumentRequests)await window.SKDocumentRequests.mount({db,hostId:'customerDocumentRequests',role:'customer',userId:currentUser.id});
- const applyParams=new URLSearchParams(window.location.search);if(applyParams.get('next')==='apply'){const service=applyParams.get('service')||'श्रमिक कार्ड';history.replaceState(history.state,'',window.location.pathname);location.assign('customer.html?service='+encodeURIComponent(service));return;}
+ const applyParams=new URLSearchParams(window.location.search);if(applyParams.get('next')==='apply'){const service=applyParams.get('service')||'श्रमिक कार्ड';history.replaceState(history.state,'',window.location.pathname);location.assign('public-request.html?service='+encodeURIComponent(service));return;}
  customerGeneralChatTimer=setInterval(()=>{if(document.visibilityState==='visible'&&currentUser)loadCustomerGeneralChat()},10000);
 }
 
@@ -647,7 +647,7 @@ async function loadApplications(){
   const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';
   const toggle=document.createElement('button');toggle.className='secondary';toggle.textContent='पूरी Details देखें';toggle.setAttribute('aria-expanded','false');toggle.onclick=()=>{detail.hidden=!detail.hidden;toggle.textContent=detail.hidden?'पूरी Details देखें':'Details बंद करें';toggle.setAttribute('aria-expanded',String(!detail.hidden))};
   const copy=document.createElement('button');copy.className='secondary';copy.textContent='Application Copy';copy.onclick=()=>printApplicationCopy(a);
-  const repeat=document.createElement('button');repeat.textContent='फिर से Apply करें';repeat.onclick=()=>{window.location.href='customer.html?service='+encodeURIComponent(a.service||'')};
+  const repeat=document.createElement('button');repeat.textContent='फिर से Apply करें';repeat.onclick=()=>{window.location.href='public-request.html?service='+encodeURIComponent(a.service||'')};
   const uploadBox=document.createElement('div');uploadBox.className='old-application-details';uploadBox.style.marginTop='10px';
   const uploadTitle=document.createElement('b');uploadTitle.textContent='📎 इसी आवेदन में छूटे हुए दस्तावेज़ जोड़ें';
   const uploadHint=document.createElement('p');uploadHint.className='note';uploadHint.textContent='नया आवेदन नंबर नहीं बनेगा। PDF/JPG/PNG, अधिकतम 5 MB प्रति फाइल।';
