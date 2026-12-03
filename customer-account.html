@@ -474,7 +474,7 @@ function setupCustomerPages(){
  quickApply.innerHTML=`
   <h2>📝 सरकारी योजनाओं के आवेदन</h2>
   <p class="note">योजना चुनें। जानकारी व दस्तावेज़ जमा करें। आवेदन जाँच के लिए जाएगा।</p>
-  <div class="customer-quick-grid" id="customerDynamicSchemes"><p class="note">सक्रिय योजनाएँ लोड हो रही हैं...</p></div>
+  <div class="customer-quick-grid" id="customerDynamicSchemes"><p class="note scheme-loading">सक्रिय योजनाएँ लोड हो रही हैं...</p></div>
   <a class="customer-all-schemes" href="schemes.html">📚 छात्रवृत्ति सहित सभी योजनाओं की सूची देखें →</a>`;
  // Quick Apply card is appended after profile, wallet, applications and chat.
 
@@ -500,11 +500,18 @@ function setupCustomerPages(){
   };
   const cacheKey='sk_customer_active_schemes_v2';
   try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached&&Array.isArray(cached.rows))renderSchemes(cached.rows);}catch(_){}
-  db.from('public_schemes').select('id,title,category,summary,featured,sort_order,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).limit(30).then(({data,error})=>{
+  const loadingTimer=setTimeout(()=>{
+   if(host.querySelector('.scheme-loading'))host.innerHTML='<p class="note">योजनाएँ अभी लोड नहीं हो पाईं। इंटरनेट जाँचें या <a href="schemes.html">सभी योजनाएँ देखें</a>।</p>';
+  },8000);
+  db.from('public_schemes').select('id,title,category,summary,featured,sort_order').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).limit(30).then(({data,error})=>{
+   clearTimeout(loadingTimer);
    if(error)throw error;
    const rows=data||[];renderSchemes(rows);
    try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rows}));}catch(_){}
-  }).catch(error=>{console.error('Customer schemes refresh failed:',error);if(!host.children.length)host.innerHTML='<p class="note">योजनाएँ लोड नहीं हो सकीं। कृपया फिर प्रयास करें।</p>';});
+  }).catch(error=>{
+   clearTimeout(loadingTimer);console.error('Customer schemes refresh failed:',error);
+   if(host.querySelector('.scheme-loading'))host.innerHTML='<p class="note">योजनाएँ लोड नहीं हो सकीं। <a href="schemes.html">यहाँ से योजनाएँ खोलें</a> या पेज दोबारा खोलें।</p>';
+  });
  })();
  const navButtons={};defs.forEach(([key,label],i)=>{let b;if(key==='wallet'){b=document.createElement('a');b.href='./customer-wallet.html';b.style.display='block';b.style.textDecoration='none';}else{b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));closeCustomerMenu();};}b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
