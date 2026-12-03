@@ -373,6 +373,7 @@ th {
   <button onclick="showSection('assignments',this)">Team Tasks</button>
   <button onclick="showSection('staff',this)">Team</button><button onclick="showSection('specialStaff',this);loadSpecialStaffAdmin();loadSpecialStaffOptions();loadSpecialAppsAdmin()">⭐ Service Desk</button>
   <button onclick="showSection('customers',this)">Customers</button>
+  <button onclick="showSection('siteVisitors',this);loadSiteVisitors()">🌐 Live Visitors & Login Monitor</button>
   <button onclick="showSection('workRequests',this);loadPublicServiceRequests()">📝 काम / शिकायत अनुरोध</button>
   <button onclick="showSection('referrals',this);loadStaffCustomerApprovals()">🛡️ Customer ID Approval</button>
   
@@ -717,6 +718,22 @@ th {
 <div class="card"><h3>📌 Service Desk को काम दें</h3><div class="form-grid"><label>Service Desk चुनें<select id="assignSpecialTarget"><option value="">Service Desk चुनें</option></select></label><label>ग्राहक का नाम<input id="assignSpecialName" maxlength="120"></label><label>ग्राहक मोबाइल<input id="assignSpecialMobile" maxlength="20"></label><label>योजना / सेवा<select id="assignSpecialScheme" required><option value="">योजना / सेवा चुनें</option></select></label><label>काम का प्रकार<select id="assignSpecialCategory"><option value="general">सामान्य काम</option><option value="shram_card">श्रम कार्ड / श्रम विभाग</option></select></label></div><label>निर्देश<textarea id="assignSpecialNote" rows="2" maxlength="1000"></textarea></label><button class="green" onclick="assignSpecialStaffWork()">Assign Work</button><p id="assignSpecialMessage" class="small"></p></div><div class="card"><div class="sk-manage-head"><h3>Special Team Directory</h3><button class="light" onclick="loadSpecialStaffAdmin()">↻ Refresh</button></div><div class="sk-manage-tools"><input id="specialStaffManagementSearch" type="search" placeholder="नाम, ID या मोबाइल खोजें..." oninput="filterSpecialStaffAdmin()"><select id="specialStaffManagementStatus" onchange="filterSpecialStaffAdmin()"><option value="">सभी Service Desk सदस्य</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="specialStaffManagementCount" class="sk-manage-count">0 Special Staff</span></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Mobile</th><th>Status</th><th>Controls</th></tr></thead><tbody id="specialStaffRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div></div>
 <div class="card"><h3>📥 Service Desk से आए आवेदन</h3><p class="small">ये आवेदन योजना के नाम के अनुसार अलग-अलग समूहों में दिखेंगे।</p><button class="light" onclick="loadSpecialAppsAdmin()">↻ Refresh Applications</button><div id="specialAppsIncomingRows">आवेदन लोड हो रहे हैं...</div></div><div class="card"><h3>📌 Admin द्वारा Special Staff को Assign किए गए काम</h3><p class="small">ये काम, Service Desk द्वारा Admin को भेजे गए आवेदनों से अलग रहेंगे।</p><div id="specialAppsAssignedRows">काम लोड हो रहे हैं...</div></div><div class="card"><h3>🗂️ Special Staff के अपने आवेदन</h3><div id="specialAppsOwnRows">आवेदन लोड हो रहे हैं...</div></div>
 </section>
+<!-- LIVE VISITOR AND LOGIN MONITOR -->
+<section id="siteVisitors" class="section">
+ <div class="sk-page-intro"><div><span class="sk-eyebrow">SECURITY & ACTIVITY</span><h2>🌐 Live Visitors & Login Monitor</h2><p class="small">Visitor heartbeat हर 45 सेकंड पर अपडेट होता है। Online का अर्थ पिछले 2 मिनट में सक्रिय session है।</p></div><button class="light" onclick="loadSiteVisitors()">↻ Refresh</button></div>
+ <div class="grid">
+  <div class="card"><span class="small">अभी Online</span><h2 id="siteVisitorsOnlineCount">0</h2></div>
+  <div class="card"><span class="small">पिछले 24 घंटे के Active Sessions</span><h2 id="siteVisitorsDayCount">0</h2></div>
+  <div class="card"><span class="small">Logged-in Sessions</span><h2 id="siteVisitorsLoggedInCount">0</h2></div>
+  <div class="card"><span class="small">Guest Visitors</span><h2 id="siteVisitorsGuestCount">0</h2></div>
+ </div>
+ <div class="card">
+  <div class="sk-manage-tools"><input id="siteVisitorsSearch" type="search" placeholder="IP, नाम, Role, शहर या Page खोजें..." oninput="filterSiteVisitors()"><select id="siteVisitorsRole" onchange="filterSiteVisitors()"><option value="">सभी Role</option><option>Guest</option><option>Customer</option><option>Staff</option><option>Special Staff</option><option>Admin</option></select><span id="siteVisitorsCount" class="sk-manage-count">0 sessions</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Status / Role</th><th>नाम / User ID</th><th>IP Address</th><th>अनुमानित Location</th><th>Page</th><th>Login Time</th><th>Last Active</th><th>Device / Browser</th></tr></thead><tbody id="siteVisitorsRows"><tr><td colspan="8">Visitor data लोड हो रहा है...</td></tr></tbody></table></div>
+  <p class="small">IP से मिली Location तभी दिखेगी जब edge headers उपलब्ध हों। शहर/राज्य न मिले तो Location को उपलब्ध नहीं बताया जाएगा। यह monitor सुरक्षा और site operations के लिए है; Password कभी रिकॉर्ड नहीं होता।</p>
+ </div>
+</section>
+
 <!-- PUBLIC WORK REQUESTS -->
 <section id="workRequests" class="section">
  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REQUESTS</span><h2>📝 काम करवाने के अनुरोध और शिकायतें</h2><p class="small">बिना Customer ID के आए काम और शिकायत के अनुरोध यहाँ मिलेंगे। Request Number से रिकॉर्ड पहचानें।</p></div><button class="light" onclick="loadPublicServiceRequests()">↻ Refresh</button></div>
@@ -910,6 +927,7 @@ function showSection(id, button) {
   if (id === 'customers') loadCustomers();
   if (id === 'referrals') loadStaffCustomerApprovals();
   if (id === 'workRequests') loadPublicServiceRequests();
+  if (id === 'siteVisitors') loadSiteVisitors();
   if (id === 'documents') loadDocuments();
   if (id === 'services') loadServices();
   if (id === 'publicSchemesAdmin') { loadPublicSchemesAdmin(); loadApplicationRequirements(); loadHomepageCtaSlider(); }
@@ -1203,7 +1221,52 @@ function printDigitalReceipt(id){
  '<section class="files"><b>पोर्टल पर दर्ज दस्तावेज़</b><ul>'+fileHtml+'</ul></section>',
  '<div class="note">यह पावती SK Digital Cyber Cafe द्वारा अपने पोर्टल में दर्ज कार्य पूर्णता का रिकॉर्ड है। यह किसी सरकारी विभाग द्वारा जारी रसीद, प्रमाणपत्र या स्वीकृति नहीं है। सरकारी आवेदन/प्रमाणपत्र की वैधता संबंधित सरकारी विभाग के रिकॉर्ड से ही सुनिश्चित होगी।</div>',
  '<div class="sign"><span>ग्राहक प्रति</span><span>SK Digital Cyber Cafe<br>अधिकृत हस्ताक्षर</span></div></main>',
- '<button class="print" onclick="window.print()">Print / Save PDF</button></body></html>'].join('');
+ '<button class="print" onclick="window.print()">Print / Save PDF</button><script>
+let allSiteVisitors=[];
+function filterSiteVisitors(){
+ const q=(document.getElementById('siteVisitorsSearch')?.value||'').trim().toLowerCase();
+ const role=document.getElementById('siteVisitorsRole')?.value||'';
+ const now=Date.now();
+ const rows=allSiteVisitors.filter(v=>(!role||v.visitor_role===role)&&(!q||[v.display_name,v.user_id,v.ip_address,v.country_code,v.region_name,v.city_name,v.page_path,v.visitor_role,v.user_agent].join(' ').toLowerCase().includes(q)));
+ const count=document.getElementById('siteVisitorsCount');if(count)count.textContent=rows.length+' / '+allSiteVisitors.length+' sessions';
+ const host=document.getElementById('siteVisitorsRows');if(!host)return;host.replaceChildren();
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='कोई Visitor Session नहीं मिला।';tr.append(td);host.append(tr);return;}
+ rows.forEach(v=>{
+  const tr=document.createElement('tr');
+  const add=(value)=>{const td=document.createElement('td');td.textContent=value||'—';tr.append(td);return td};
+  const online=now-new Date(v.last_seen_at).getTime()<=120000;
+  add((online?'🟢 Online':'⚪ Offline')+' · '+(v.visitor_role||'Guest'));
+  add((v.display_name||'—')+(v.user_id?' · '+v.user_id.slice(0,8):''));
+  add(v.ip_address||'IP उपलब्ध नहीं');
+  add([v.city_name,v.region_name,v.country_code].filter(Boolean).join(', ')||'Location उपलब्ध नहीं');
+  add(v.page_path||'/');
+  add(v.last_login_at?new Date(v.last_login_at).toLocaleString('hi-IN'):'Guest / Login नहीं');
+  add(new Date(v.last_seen_at).toLocaleString('hi-IN'));
+  add(v.user_agent||'—');
+  host.append(tr);
+ });
+}
+async function loadSiteVisitors(){
+ const host=document.getElementById('siteVisitorsRows');if(!host)return;
+ host.innerHTML='<tr><td colspan="8">Visitor data लोड हो रहा है...</td></tr>';
+ const {data,error}=await db.from('site_visitors').select('session_id,user_id,visitor_role,display_name,page_path,ip_address,country_code,region_name,city_name,user_agent,started_at,last_seen_at,last_login_at').gte('last_seen_at',new Date(Date.now()-24*60*60*1000).toISOString()).order('last_seen_at',{ascending:false}).limit(500);
+ if(error){host.innerHTML='<tr><td colspan="8">Visitor Monitor लोड नहीं हुआ: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
+ allSiteVisitors=data||[];
+ const now=Date.now(),online=allSiteVisitors.filter(v=>now-new Date(v.last_seen_at).getTime()<=120000);
+ const logged=online.filter(v=>!!v.user_id),guests=online.filter(v=>!v.user_id);
+ document.getElementById('siteVisitorsOnlineCount').textContent=online.length;
+ document.getElementById('siteVisitorsDayCount').textContent=allSiteVisitors.length;
+ document.getElementById('siteVisitorsLoggedInCount').textContent=logged.length;
+ document.getElementById('siteVisitorsGuestCount').textContent=guests.length;
+ filterSiteVisitors();
+}
+(function(){
+ const refresh=()=>{const panel=document.getElementById('siteVisitors');if(panel?.classList.contains('active')&&currentAdmin)loadSiteVisitors()};
+ if(!window.__skSiteVisitorsPoll){window.__skSiteVisitorsPoll=setInterval(refresh,20000);}
+})();
+</script>
+
+</body></html>'].join('');
  win.document.write(html);win.document.close();
 }
 // ===== END DIGITAL REGISTER =====
