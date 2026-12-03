@@ -473,7 +473,7 @@ function setupCustomerPages(){
  const headerControls=document.createElement('div');headerControls.className='customer-header-controls';headerControls.append(offer,menuToggle);
  persistentHeader.append(headerControls,side);
  const main=document.createElement('div');main.className='customer-pages';layout.append(main);
- const defs=[['home','🏠 Dashboard'],['wallet','💰 Customer Wallet'],['bonus','⭐ Bonus Wallet'],['transactions','📜 Transaction History'],['services','🏛️ योजनाएँ / Services'],['applications','📁 पुराने आवेदन'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','🎁 Referral & Rewards']];
+ const defs=[['home','🏠 Dashboard'],['wallet','Customer Wallet (बंद)'],['bonus','Bonus Wallet (बंद)'],['transactions','Transaction History (बंद)'],['services','🏛️ योजनाएँ / Services'],['applications','📁 पुराने आवेदन'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','Referral & Rewards (बंद)']];
  const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;p.style.display=key==='home'?'block':'none';pages[key]=p;main.append(p)});
  const openCustomerPage=(key)=>{
   const target=pages[key];
@@ -494,7 +494,7 @@ function setupCustomerPages(){
   return true;
  };
  pages.home.classList.add('active');
- // Wallet balance, recharge and history remain available from the single Header Menu. Keep the Dashboard focused on schemes.
+ // Coins, Wallet, Recharge और Referral payout सुविधाएँ स्थायी रूप से बंद हैं।
  const quickApply=document.createElement('section');quickApply.className='card';quickApply.id='customerQuickApply';
  quickApply.innerHTML=`
   <h2>📝 सरकारी योजनाओं के आवेदन</h2>
@@ -538,7 +538,7 @@ function setupCustomerPages(){
    if(host.querySelector('.scheme-loading'))host.innerHTML='<p class="note">योजनाएँ लोड नहीं हो सकीं। <a href="schemes.html">यहाँ से योजनाएँ खोलें</a> या पेज दोबारा खोलें।</p>';
   });
  })();
- const navButtons={};defs.forEach(([key,label],i)=>{let b;if(key==='wallet'){b=document.createElement('a');b.href='./customer-wallet.html';b.style.display='block';b.style.textDecoration='none';}else{b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>openCustomerPage(key);}b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
+ const navButtons={};defs.forEach(([key,label],i)=>{if(['wallet','bonus','transactions','rewards'].includes(key))return;let b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>openCustomerPage(key);b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
  const move=(card,key)=>{if(card)pages[key].append(card)};
  const homeApplicationCards=[],homeChatCards=[];
@@ -566,7 +566,7 @@ function setupCustomerPages(){
   openCustomerPage('applications');
  });
  homeChatCards.forEach(card=>pages.home.append(card));
- const promo=document.createElement('section');promo.className='card';promo.innerHTML='<h2>⭐ Bonus Wallet</h2><p class="note">यह आपके Free / Promotional Coins का अलग सारांश है। ये रुपये नहीं हैं और इन्हें Main Wallet के Cash Balance में नहीं जोड़ा जाता।</p><div class="stats"><div class="stat"><span>Bonus Coins</span><b id="bonusWalletCoins">0</b></div></div><p class="note">Bonus Wallet का Credit / Debit विवरण Transaction History में देखें।</p>';
+ const promo=document.createElement('section');promo.className='card';promo.hidden=true;promo.innerHTML='<h2>Rewards बंद</h2>'; 
  pages.bonus.append(promo);
  // Wallet shortcuts are native links so they work even if dashboard navigation scripts are unavailable.
  // No separate Wallet preview on Dashboard; wallet page remains accessible from Header Menu.
@@ -862,7 +862,7 @@ async function requestReferralPayout(){
  await loadReferrals();
 }
 function shareHomepageOffer(){
- const text='SK Digital Cyber Cafe पर ऑनलाइन सरकारी फॉर्म और डिजिटल सेवाएँ आसानी से करवाएँ। Customer ID Request हर सफल नए Customer पर ₹20 Bonus Coins मिलते हैं। शर्त: दोस्त की Customer ID Staff से बने और पहली Login के बाद Active हो। '+location.origin+'/';
+ const text='SK Digital Cyber Cafe की केंद्र सेवा सहायता हमेशा निःशुल्क है। Customer ID बनवाने या सरकारी योजनाओं की जानकारी के लिए हमारी टीम से संपर्क करें। सरकारी पोर्टल शुल्क, यदि लागू हो, अलग रहेगा। '+location.origin+'/';
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
 }
 let customerGeneralThreadId=null, customerGeneralChatTimer=null;
