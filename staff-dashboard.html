@@ -1166,10 +1166,6 @@ function renderWork(){
  }
 
  rows.forEach(w=>{
-  const due=Math.max(
-   0,
-   Number(w.total_fee||0)-Number(w.paid||0)
-  );
 
   const box=document.createElement('div');
   box.className='item';
@@ -1180,10 +1176,6 @@ function renderWork(){
   const info=document.createElement('p');
   info.textContent=
    'मोबाइल: '+safe(w.mobile)+
-   '\nफीस: '+money(w.total_fee)+
-   '\nखर्च: '+money(w.expense)+
-   '\nजमा: '+money(w.paid)+
-   '\nबाकी: '+money(due)+
    '\nस्थिति: '+safe(w.status);
 
   const btn=document.createElement('button');
@@ -1205,11 +1197,7 @@ function updateWorkOptions(){
   const op=document.createElement('option');
   op.value=w.id;
 
-  op.textContent=
-   w.customer_name+' - '+w.service+
-   ' (बाकी '+money(
-    Number(w.total_fee)-Number(w.paid)
-   )+')';
+  op.textContent=w.customer_name+' - '+w.service;
 
   select.appendChild(op);
  });
@@ -1432,14 +1420,12 @@ function printReceipt(w){
 </head>
  <body>
  <h2>SK DIGITAL CYBER CAFE</h2>
- <h3 style="text-align:center">काम की रसीद</h3>
+ <h3 style="text-align:center">काम का विवरण</h3>
  <hr>
  <p>ग्राहक: ${escapeHtml(w.customer_name)}</p>
  <p>मोबाइल: ${escapeHtml(w.mobile)}</p>
  <p>काम: ${escapeHtml(w.service)}</p>
  <p>केंद्र सेवा सहायता निःशुल्क है</p>
- <p>जमा रकम: ${money(w.paid)}</p>
- <p>बाकी रकम: ${money(due)}</p>
  <p>तारीख: ${new Date(w.created_at).toLocaleString('hi-IN')}</p>
  <hr>
  <p>धन्यवाद!</p>
