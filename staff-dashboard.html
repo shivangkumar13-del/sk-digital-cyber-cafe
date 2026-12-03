@@ -312,6 +312,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <link rel="preconnect" href="https://vbanawzfmubiezizuntg.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="//vbanawzfmubiezizuntg.supabase.co">
 <style id="permanent-free-mode">#payments,#staffWallet,.stat:has(#totalFee),.stat:has(#totalPaid),.stat:has(#totalDue),.stat:has(#totalExpense){display:none!important}.sk-app-nav button[onclick*="showTab('payments'"],.sk-app-nav button[onclick*="showTab('staffWallet'"]{display:none!important}#wFee,#wExpense,#wPaid,label:has(+ #wFee),label:has(+ #wExpense),label:has(+ #wPaid){display:none!important}</style>
+<style id="permanent-free-mode">#payments,#staffWallet,.stat:has(#totalFee),.stat:has(#totalPaid),.stat:has(#totalDue),.stat:has(#totalExpense),.stat:has(#rDue){display:none!important}.sk-app-nav button[onclick*="showTab('payments'"],.sk-app-nav button[onclick*="showTab('staffWallet'"]{display:none!important}#wFee,#wExpense,#wPaid,label:has(+ #wFee),label:has(+ #wExpense),label:has(+ #wPaid){display:none!important}</style>
 </head>
 <body class="sk-staff-page">
 
@@ -1554,7 +1555,7 @@ async function loadClosedWorks(){
   const app=(ar.data||[]).find(v=>v.id===x.application_id); if(!app)return;
   const box=document.createElement('div');box.className='item';
   const title=document.createElement('h4');title.textContent=(app.application_number||'Application')+' · '+app.applicant_name+' · '+app.service;
-  const info=document.createElement('p');info.textContent='मोबाइल: '+app.mobile+'\nStatus: '+x.status+'\nसरकारी फीस ₹'+Number(x.government_fee||0).toFixed(2)+' · काम फीस ₹'+Number(x.work_fee||0).toFixed(2)+' · मिले Coins '+Number(x.staff_reward_coins||0)+'\nAdmin Approval: '+(x.approved_at?new Date(x.approved_at).toLocaleString('hi-IN'):'-');
+  const info=document.createElement('p');info.textContent='मोबाइल: '+app.mobile+'\nStatus: '+x.status+'\nसरकारी पोर्टल शुल्क लागू हो तो अलग से देय होगा; केंद्र सेवा शुल्क निःशुल्क है+'\nAdmin Approval: '+(x.approved_at?new Date(x.approved_at).toLocaleString('hi-IN'):'-');
   box.append(title,info);
   const docs=(dr.data||[]).filter(d=>d.assignment_id===x.id);
   const dh=document.createElement('b');dh.textContent='सभी दस्तावेज़ और Slips';box.appendChild(dh);
@@ -1846,7 +1847,7 @@ async function submitStaffFinal(a,assignment){
   return;
  }
 
- alert('Final Slip Approval के लिए जमा हो गई। मंजूरी के बाद काम पूरा होगा और तय Coins Wallet में जुड़ेंगे।');
+ alert('Final Slip Approval के लिए जमा हो गई। Admin की मंजूरी के बाद काम पूरा होगा।');
 
  await loadAssignedWork();
 }
