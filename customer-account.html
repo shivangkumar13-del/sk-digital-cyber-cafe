@@ -103,6 +103,18 @@ body{background:#eaf1fb!important;color:#172b4d}
 .old-application-details{margin-top:10px;padding:10px;border-radius:9px;background:#f5f9ff}
 .old-application-details p{margin:5px 0}
 @media(max-width:520px){.old-applications-shortcut .dash-head{align-items:center;gap:8px}.old-applications-shortcut button{max-width:130px;white-space:normal;font-size:11px}.old-application-item .row{flex-wrap:wrap}.old-application-item .row button{font-size:11px;padding:8px}}
+/* Header-based customer menu for compact mobile navigation */
+.customer-menu-trigger{display:none;align-items:center;gap:7px;padding:9px 13px;border:2px solid #2878c8;border-radius:12px;background:linear-gradient(120deg,#e8f2ff,#fff)!important;color:#174b87!important;font-weight:950;box-shadow:0 3px 0 #c8dcf4!important}
+.customer-menu-trigger[aria-expanded="true"]{background:linear-gradient(120deg,#2878c8,#4f80d8)!important;color:#fff!important}
+@media(max-width:760px){
+ #dashboard .customer-sidebar{display:none!important;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;top:auto;background:#edf5ff;border:2px solid #8bb8e8;padding:10px;border-radius:14px}
+ #dashboard .customer-sidebar.menu-open{display:grid!important}
+ #dashboard .customer-sidebar .nav-title{color:#174b87}
+ #dashboard .customer-sidebar .customer-nav{background:#fff;color:#24466e;border:1px solid #cbdcf0}
+ #dashboard .customer-sidebar .customer-nav.active{background:#2878c8;color:#fff}
+ #dashboard .customer-menu-trigger{display:inline-flex}
+ #dashboard .dash-head{align-items:center}
+}
 </style>
 <style id="customer-free-offer-promo">
 #customerOfferTicker{display:none;overflow:hidden;margin:0 0 12px;border-radius:13px;border:1px solid #f2c56c;background:linear-gradient(100deg,#fff3d7,#fffaf0,#eaf8ef);color:#854600;box-shadow:0 5px 16px #a66b1b18}
@@ -331,10 +343,16 @@ async function submitAuth(){
 function setupCustomerPages(){
  const dash=el('dashboard');if(dash.dataset.pagesReady==='1')return;dash.dataset.pagesReady='1';
  const summary=dash.firstElementChild;
+ const dashHead=summary?.querySelector('.dash-head');
+ if(dashHead&&!el('customerMenuToggle')){
+  const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.textContent='☰ Customer Menu';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
+  menuToggle.addEventListener('click',()=>{const open=side.classList.toggle('menu-open');menuToggle.setAttribute('aria-expanded',String(open));});
+  const logoutButton=dashHead.querySelector('button[onclick="signOut()"]');dashHead.insertBefore(menuToggle,logoutButton||null);
+ }
  const layout=document.createElement('div');layout.className='customer-layout';
- const side=document.createElement('nav');side.className='customer-sidebar';side.innerHTML='<div class="nav-title">CUSTOMER MENU</div>';
+ const side=document.createElement('nav');side.id='customerSidebarMenu';side.className='customer-sidebar';side.innerHTML='<div class="nav-title">CUSTOMER MENU</div>';
  const main=document.createElement('div');main.className='customer-pages';layout.append(side,main);
- const defs=[['home','🏠 Dashboard'],['wallet','💰 Customer Wallet'],['bonus','⭐ Bonus Wallet'],['transactions','📜 Transaction History'],['services','🏛️ योजनाएँ / Services'],['applications','📋 My Applications'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','🎁 Referral & Rewards']];
+ const defs=[['home','🏠 Dashboard'],['wallet','💰 Customer Wallet'],['bonus','⭐ Bonus Wallet'],['transactions','📜 Transaction History'],['services','🏛️ योजनाएँ / Services'],['applications','📁 पुराने आवेदन'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','🎁 Referral & Rewards']];
  const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;pages[key]=p;main.append(p)});
  
  pages.home.classList.add('active');pages.home.append(summary);
@@ -352,7 +370,7 @@ function setupCustomerPages(){
   </div>
   <a class="customer-all-schemes" href="schemes.html">📚 छात्रवृत्ति सहित सभी योजनाओं की सूची देखें →</a>`;
  // Quick Apply card is appended after profile, wallet, applications and chat.
- const navButtons={};defs.forEach(([key,label],i)=>{let b;if(key==='wallet'){b=document.createElement('a');b.href='./customer-wallet.html';b.style.display='block';b.style.textDecoration='none';}else{b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));};}b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
+ const navButtons={};defs.forEach(([key,label],i)=>{let b;if(key==='wallet'){b=document.createElement('a');b.href='./customer-wallet.html';b.style.display='block';b.style.textDecoration='none';}else{b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));side.classList.remove('menu-open');const mt=el('customerMenuToggle');if(mt)mt.setAttribute('aria-expanded','false');};}b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
  const move=(card,key)=>{if(card)pages[key].append(card)};
  const homeApplicationCards=[],homeChatCards=[];
@@ -371,7 +389,7 @@ function setupCustomerPages(){
  // Dashboard order: Profile → Wallet shortcut → Schemes → Applications → Chat.
  pages.home.append(quickApply);
  homeApplicationCards.forEach(card=>pages.applications.append(card));
- const oldAppsShortcut=document.createElement('section');oldAppsShortcut.className='card old-applications-shortcut';oldAppsShortcut.innerHTML='<div class="dash-head"><div><h2>📁 पुराने आवेदन</h2><p class="note">बिना Tracking Code डाले अपने अकाउंट से जुड़े पुराने आवेदन, उनकी जानकारी और Status देखें।</p></div><button type="button" id="openOldApplicationsBtn">पुराने आवेदन देखें →</button></div>';
+ const oldAppsShortcut=document.createElement('section');oldAppsShortcut.className='card old-applications-shortcut';oldAppsShortcut.innerHTML='<div class="dash-head"><div><h2>📁 पुराने आवेदन</h2><p class="note">अपने पुराने आवेदन और उनका Status देखें।</p></div><button type="button" id="openOldApplicationsBtn">आवेदन खोलें →</button></div>';
  pages.home.append(oldAppsShortcut);
  const oldAppsButton=el('openOldApplicationsBtn');if(oldAppsButton)oldAppsButton.addEventListener('click',()=>navButtons.applications.click());
  homeChatCards.forEach(card=>pages.home.append(card));
