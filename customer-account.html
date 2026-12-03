@@ -530,6 +530,9 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
  });
  // Dashboard order: Profile → Schemes → Applications → Customer ID Help → Chat.
  pages.home.append(quickApply);
+ const requestCard=document.createElement('section');requestCard.className='card';requestCard.style.cssText='border:1px solid #c5dfd0;background:linear-gradient(120deg,#f0fff6,#f1f7ff);border-radius:14px;padding:14px';
+ requestCard.innerHTML='<h2>📝 नया काम करवाएँ या शिकायत करें</h2><p class="note">किसी नई योजना, प्रमाणपत्र या ऑनलाइन काम के लिए अनुरोध भेजें। जरूरत हो तो शिकायत भी दर्ज करें।</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="public-request.html">काम करवाएँ →</a><a class="btn light" href="public-request.html?type=complaint">शिकायत दर्ज करें</a></div>';
+ pages.home.append(requestCard);
  homeApplicationCards.forEach(card=>pages.applications.append(card));
  const oldAppsShortcut=document.createElement('section');oldAppsShortcut.className='card old-applications-shortcut';oldAppsShortcut.innerHTML='<div class="dash-head"><div><h2>📁 पुराने आवेदन</h2><p class="note">अपने पुराने आवेदन और उनका Status देखें।</p></div><button type="button" id="openOldApplicationsBtn">आवेदन खोलें →</button></div>';
  pages.home.append(oldAppsShortcut);
