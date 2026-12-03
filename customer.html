@@ -189,6 +189,44 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 #customerLoginGate:not(.hidden){display:block!important}
 @media(max-width:650px){#schemeGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#schemeGrid .scheme-card{min-height:145px;padding:11px!important}#schemeGrid .scheme-card strong{font-size:14px!important}}
 @media(max-width:360px){#schemeGrid{grid-template-columns:1fr!important}}
+ 
+/* Compact customer entry page: rotating header, account CTA first, shorter scheme list */
+.portal-header-slider{position:relative;min-height:90px;margin:8px 0 10px;padding:13px 14px 22px;border:1px solid #cfe0f5;border-radius:14px;background:linear-gradient(110deg,#eaf4ff,#f5f0ff 55%,#e9fff3);box-shadow:0 3px 0 #e0eafa;overflow:hidden;text-align:center}
+.portal-slide{display:none;min-height:54px;align-items:center;justify-content:center;flex-direction:column;gap:3px;animation:portalSlideIn .35s ease}
+.portal-slide.active{display:flex}
+.portal-slide strong{font-size:clamp(15px,3.8vw,20px);line-height:1.2;color:#174b87}
+.portal-slide span{font-size:clamp(12px,2.8vw,14px);font-weight:700;color:#385c82;line-height:1.35}
+.portal-slide small{font-size:10px;color:#6b809a}
+.portal-slider-dots{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.portal-slider-dots i{width:6px;height:6px;border-radius:50%;background:#b7c9df}
+.portal-slider-dots i.active{width:16px;border-radius:8px;background:#2477c8}
+@keyframes portalSlideIn{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.portal-welcome{margin:8px 0!important;padding:10px 13px!important;border-radius:13px!important}
+.portal-welcome h2{font-size:18px!important;margin:0 0 4px!important}
+.portal-welcome p{font-size:12px!important;line-height:1.4!important}
+.portal-account-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0;padding:11px 12px;border:1px solid #b9d7f3;border-radius:13px;background:linear-gradient(110deg,#f0f7ff,#f0fff6);box-shadow:0 3px 0 #e2edf8}
+.portal-account-cta>div:first-child{display:grid;gap:3px;min-width:0}
+.portal-account-cta strong{font-size:14px;color:#174b87}
+.portal-account-cta span{font-size:11px;line-height:1.35;color:#607b9c}
+.portal-account-actions{display:flex;gap:6px;flex:0 0 auto}
+.portal-account-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 10px;border-radius:9px;text-decoration:none;font-size:11px;font-weight:850;white-space:nowrap}
+.portal-account-login{background:#1767b5;color:#fff}
+.portal-account-create{background:#16834b;color:#fff}
+#servicePickerPanel{margin:8px 0!important;padding:12px!important}
+#servicePickerPanel h2{font-size:19px!important;margin:0 0 4px!important}
+#servicePickerPanel>.small{font-size:11px!important;line-height:1.4!important;margin:4px 0 8px!important}
+.service-search{margin:8px 0!important;padding:7px!important}
+.service-search input{min-height:39px!important;padding:8px 10px!important;font-size:13px!important}
+#schemeGrid{gap:8px!important}
+#schemeGrid .scheme-card{min-height:118px!important;padding:9px!important;border-radius:12px!important}
+#schemeGrid .scheme-icon{font-size:22px!important;line-height:1.1!important}
+#schemeGrid .scheme-card strong{font-size:13px!important;margin:4px 0!important;line-height:1.25!important}
+#schemeGrid .scheme-card p{font-size:10px!important;line-height:1.3!important;min-height:22px!important;margin:3px 0 6px!important}
+#schemeGrid .scheme-card button{min-height:34px!important;padding:7px!important;font-size:11px!important}
+#serviceSearchCount{font-size:10px!important;margin:5px 0!important}
+@media(max-width:600px){.main-shell{margin:6px auto!important;padding:8px!important}.main-shell>.brand{padding:9px 8px 10px!important;margin-bottom:7px!important}.brand h1{font-size:clamp(19px,5vw,26px)!important}.brand p{font-size:10px!important;margin:4px 0 6px!important}.portal-header-slider{min-height:78px;padding:9px 8px 20px}.portal-slide{min-height:48px}.portal-account-cta{display:grid;gap:8px}.portal-account-actions{display:grid;grid-template-columns:1fr 1fr}.portal-account-actions a{white-space:normal;text-align:center;min-height:34px;padding:6px}.portal-grid{margin-top:6px!important}#schemeGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:350px){#schemeGrid{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){.portal-slide{animation:none!important}}
 </style>
 </head>
 <body class="sk-customer-page">
@@ -201,8 +239,12 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 <header class="brand">
  <h1>🌟 SK DIGITAL CYBER CAFE 🌟</h1>
  <p>आपका अपना डिजिटल सेवा केंद्र • सरकारी योजनाएँ और ऑनलाइन आवेदन</p>
- <div class="portal-offer-strip" role="status">🎉 विशेष ऑफर: 15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • आज ही आवेदन करें</div>
- <div class="portal-coin-strip">🪙 <b>1 COIN = ₹1</b> <span>Coins और Wallet की जानकारी Login के बाद</span></div>
+ <div class="portal-header-slider" id="portalHeaderSlider" aria-label="SK Digital जानकारी स्लाइडर">
+  <div class="portal-slide active"><strong>🎉 विशेष ऑफर</strong><span>15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त</span><small>आज ही आवेदन करें</small></div>
+  <div class="portal-slide"><strong>🪙 1 COIN = ₹1</strong><span>Coins और Wallet की पूरी जानकारी</span><small>Customer Login के बाद देखें</small></div>
+  <div class="portal-slide"><strong>🌟 SK DIGITAL CYBER CAFE</strong><span>सरकारी योजनाएँ • प्रमाण पत्र • ऑनलाइन आवेदन</span><small>आपका अपना डिजिटल सेवा केंद्र</small></div>
+  <div class="portal-slider-dots" aria-hidden="true"><i class="active"></i><i></i><i></i></div>
+ </div>
  <button class="top-services" onclick="toggleServices()">☰ हमारी सभी सेवाएँ देखें</button>
  <section class="services-list" id="servicesList">
   <h2>हमारी सभी सेवाएँ</h2>
@@ -217,9 +259,16 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
  </section>
 </header>
 <nav style="display:flex;gap:9px;flex-wrap:wrap;justify-content:center;padding:10px 4px 16px;border-bottom:1px solid #e3e9f2"><a class="sk-btn light" href="index.html">← होम</a><a class="sk-btn light" href="services.html">सेवाएँ</a><a class="sk-btn light" href="schemes.html">योजनाएँ</a><a class="sk-btn light" href="portal.html">पोर्टल</a><a class="sk-btn light" href="customer-account.html">👤 Customer Login</a></nav>
-<section class="hero">
+<section class="hero portal-welcome">
  <h2>आपका स्वागत है!</h2>
- <p>योजना चुनें और जानकारी भरकर आवेदन करें। दस्तावेज़ अभी देना जरूरी नहीं है; जरूरत पड़ने पर बाद में भी जमा कर सकते हैं।</p>
+ <p>अपनी जरूरत की योजना चुनें। दस्तावेज़ अभी देना जरूरी नहीं; बाद में भी जमा कर सकते हैं।</p>
+</section>
+<section class="portal-account-cta" aria-label="Customer Account">
+ <div><strong>👤 Customer Account बनवाएँ</strong><span>आवेदन करने और सभी सेवाओं का लाभ लेने के लिए अपना अकाउंट बनाएँ।</span></div>
+ <div class="portal-account-actions">
+  <a href="customer-account.html?next=apply" class="portal-account-login">Login / अकाउंट जानकारी</a>
+  <a href="https://wa.me/919305907819?text=Namaste%2C%20mujhe%20SK%20Digital%20Cyber%20Cafe%20par%20naya%20Customer%20Account%20banwana%20hai." class="portal-account-create" target="_blank" rel="noopener">नया अकाउंट बनवाएँ</a>
+ </div>
 </section>
 
 <div class="portal-grid">
@@ -325,6 +374,24 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 </div>
 <footer>© SK Digital Cyber Cafe | सुरक्षित ग्राहक पोर्टल</footer>
 </div>
+
+<script>
+(function(){
+ const root=document.getElementById('portalHeaderSlider');
+ if(!root)return;
+ const slides=[...root.querySelectorAll('.portal-slide')];
+ const dots=[...root.querySelectorAll('.portal-slider-dots i')];
+ let current=0;
+ function showSlide(next){
+  slides[current]?.classList.remove('active');dots[current]?.classList.remove('active');
+  current=next%slides.length;
+  slides[current]?.classList.add('active');dots[current]?.classList.add('active');
+ }
+ if(slides.length>1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  window.setInterval(()=>showSlide(current+1),4200);
+ }
+})();
+</script>
 
 <!-- PART 2 यहाँ जोड़ना है -->
  
