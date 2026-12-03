@@ -1508,7 +1508,7 @@ async function loadClosedWorks(){
  const ids=assignments.map(x=>x.application_id), assignmentIds=assignments.map(x=>x.id);
  const [ar,dr]=await Promise.all([
   db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at').in('id',ids),
-  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').in('assignment_id',assignmentIds).order('created_at',{ascending:false})
+  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').in('application_id',ids).order('created_at',{ascending:false})
  ]);
  if(ar.error||dr.error){host.textContent='Closed रिकॉर्ड लोड नहीं हुए: '+(ar.error||dr.error).message;return;}
  host.innerHTML='';
@@ -1561,7 +1561,7 @@ async function loadAssignedWork(){
  const [ar,dr]=await Promise.all([
   db.from('applications').select('*').in('id',ids),
   // Staff document access is scoped to the assigned work item.
-  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('assignment_id',assignments.map(x=>x.id)).order('created_at',{ascending:false})
+  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('application_id',ids).order('created_at',{ascending:false})
  ]);
 
  if(ar.error||dr.error){
