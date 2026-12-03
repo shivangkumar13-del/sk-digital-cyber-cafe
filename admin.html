@@ -1346,10 +1346,11 @@ async function loadAssignments() {
     db.from('work_assignments').select('*'),
     db.from('application_documents').select('*').order('created_at', { ascending: false }),
     db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(1000),
-    db.from('public_schemes').select('title,official_url').eq('active', true).not('official_url', 'is', null).order('sort_order')
+    db.from('public_schemes').select('title,official_url').eq('active', true).not('official_url', 'is', null).order('sort_order'),
+    db.from('customer_document_locker').select('*').order('created_at', { ascending: false })
   ]);
 
-  const error = ar.error || sr.error || xr.error || dr.error || cr.error || schemeResult.error;
+  const error = ar.error || sr.error || xr.error || dr.error || cr.error || schemeResult.error || lr.error;
 
   if (error) {
     host.textContent = error.message;
@@ -1361,11 +1362,13 @@ async function loadAssignments() {
   const docs = dr.data || [];
   const customerProfiles = cr.data || [];
   const schemes = schemeResult.data || [];
+  const lockerDocs = lr.data || [];
 
   host.innerHTML = '';
 
   (ar.data || []).forEach(a => {
     const as = assignments.find(x => x.application_id === a.id);
+    if (as && String(as.status || '').toLowerCase() !== 'returned') return;
 
     const box = document.createElement('div');
     box.className = 'card';
@@ -1383,6 +1386,12 @@ async function loadAssignments() {
       ' | Service: ' + (a.service || '-') +
       ' | Status: ' + (a.status || '-');
     box.appendChild(detail);
+    if (as && String(as.status || '').toLowerCase() === 'returned') {
+      const returned = document.createElement('p');
+      returned.style.cssText = 'padding:8px 12px;border-radius:8px;background:#fff3df;color:#8a4b08;font-weight:800';
+      returned.textContent = '↩ Returned / Staff ने काम Admin को वापस किया' + (as.staff_notes ? ' — ' + as.staff_notes : '');
+      box.appendChild(returned);
+    }
 
     const select = document.createElement('select');
     select.id = 'as-staff-' + a.id;
@@ -1507,6 +1516,22 @@ async function loadAssignments() {
         row.appendChild(correction);
       }
 
+      list.appendChild(row);
+    });
+
+    lockerDocs.filter(d =>
+      d.source_application_id === a.id ||
+      (a.customer_user_id && d.customer_user_id === a.customer_user_id)
+    ).forEach(d => {
+      const row = document.createElement('div');
+      row.className = 'item';
+      const name = document.createElement('p');
+      name.textContent = (d.file_name || 'Customer Locker Document') +
+        ' | प्रकार: ' + (d.document_type || '-') + ' | भेजने वाला: Customer Locker';
+      const view = document.createElement('button');
+      view.textContent = 'View Customer Document';
+      view.onclick = () => openCustomerLockerDocument(d.file_path, d.file_name);
+      row.append(name, view);
       list.appendChild(row);
     });
 
@@ -1758,19 +1783,18 @@ async function uploadAdminDocument(app) {
 }
 
 async function openPrivateDocument(path, name) {
-  if (!path) {
-    msg('File Path नहीं मिला');
-    return;
-  }
-
+  if (!path) { msg('File Path नहीं मिला'); return; }
   const { data, error } = await db.storage.from(DOC_BUCKET)
     .createSignedUrl(path, 90, { download: name || true });
+  if (error) { msg(error.message); return; }
+  window.open(data.signedUrl, '_blank', 'noopener');
+}
 
-  if (error) {
-    msg(error.message);
-    return;
-  }
-
+async function openCustomerLockerDocument(path, name) {
+  if (!path) { msg('Customer Document का File Path नहीं मिला'); return; }
+  const { data, error } = await db.storage.from('customer-document-locker')
+    .createSignedUrl(path, 90, { download: name || true });
+  if (error) { msg('Customer Document नहीं खुला: ' + error.message); return; }
   window.open(data.signedUrl, '_blank', 'noopener');
 }
 
