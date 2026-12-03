@@ -291,6 +291,18 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  .sk-staff-page .tabs button{flex:1 1 calc(50% - 6px);font-size:12px}
 }
 
+
+.sk-manage-fold{display:block;background:#fff;border:1px solid #dce8f5;border-radius:12px;padding:0;margin:9px 0;box-shadow:0 2px 8px #12345b0a}
+.sk-manage-fold>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:800;color:#174b83;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sk-manage-fold>summary::-webkit-details-marker{display:none}
+.sk-manage-fold>summary:after{content:'＋';font-size:18px;color:#16834b}
+.sk-manage-fold[open]>summary:after{content:'−'}
+.sk-manage-fold .sk-fold-body{padding:0 12px 12px}
+#customers .card{padding:13px;margin-bottom:10px}
+#customers .card h3{font-size:15px;margin-bottom:7px}
+#customers .card p.small{margin:5px 0 8px}
+#customers input,#customers textarea{padding:9px 10px;margin:4px 0 8px;font-size:13px}
+#customers button{padding:8px 11px;font-size:12px}
 </style>
 <link rel="stylesheet" href="assets/site.css?v=royal-silver-20261129">
 <link rel="stylesheet" href="assets/site.css?v=20261130-panels1">
@@ -1809,6 +1821,27 @@ init();
 </script>
 <script src="assets/document-requests.js?v=20261201"></script>
 <script src="assets/work-inbox.js?v=20261203" data-role="staff"></script>
-</body>
+
+<script>
+(function(){
+ function foldCustomerTools(){
+  const section=document.getElementById('customers');if(!section||section.dataset.compactReady)return;
+  const cards=Array.from(section.querySelectorAll(':scope > .card'));
+  const labels=['＋ नया Customer ID बनाएँ','🔐 Customer Password Reset','＋ ग्राहक का रिकॉर्ड जोड़ें'];
+  [1,2,3].forEach((idx,n)=>{
+   const card=cards[idx];if(!card)return;
+   const title=card.querySelector('h3')?.textContent?.trim()||labels[n];
+   const details=document.createElement('details');details.className='sk-manage-fold';
+   const summary=document.createElement('summary');summary.textContent=labels[n]||title;
+   const body=document.createElement('div');body.className='sk-fold-body';
+   Array.from(card.childNodes).forEach(node=>body.appendChild(node));
+   details.append(summary,body);if(card.id)details.id=card.id;
+   card.replaceWith(details);
+  });
+  section.dataset.compactReady='1';
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',foldCustomerTools);else foldCustomerTools();
+})();
+</script></body>
 </html>
 
