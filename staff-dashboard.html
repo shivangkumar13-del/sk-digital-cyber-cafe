@@ -1468,38 +1468,17 @@ function printReceipt(w){
 <script src="assets/js/sk-money-highlight.js" defer><\\/script>
 
 <script>
-/* Keep signed-in users inside their dashboard until they explicitly log out. */
+/* Browser Back से dashboard छोड़ते ही session समाप्त करके homepage खोलें. */
 (function(){
- if(window.__skDashboardBackGuardInstalled)return;
- window.__skDashboardBackGuardInstalled=true;
- let active=false, dashboardUrl=window.location.href, checking=false;
- function arm(){
-  if(active)return;
-  active=true;
-  dashboardUrl=window.location.href;
-  try{history.pushState({skDashboardStay:true},'',dashboardUrl)}catch(e){}
- }
- async function stillSignedIn(){
-  try{
-   const result=await db.auth.getSession();
-   return !!result?.data?.session;
-  }catch(e){return false}
- }
+ if(window.__skDashboardExitInstalled)return;
+ window.__skDashboardExitInstalled=true;
+ let leaving=false;
+ try{history.pushState({skDashboardExit:true},'',window.location.href)}catch(e){}
  window.addEventListener('popstate',async function(){
-  if(checking)return;
-  checking=true;
-  const signedIn=await stillSignedIn();
-  if(signedIn){
-   try{history.pushState({skDashboardStay:true},'',dashboardUrl)}catch(e){}
-  }else{
-   active=false;
-  }
-  checking=false;
- });
- db.auth.getSession().then(function(r){if(r?.data?.session)arm()}).catch(function(){});
- db.auth.onAuthStateChange(function(event,session){
-  if(session && (event==='SIGNED_IN'||event==='INITIAL_SESSION'))arm();
-  if(event==='SIGNED_OUT')active=false;
+  if(leaving)return;
+  leaving=true;
+  try{await db.auth.signOut()}catch(e){}
+  location.replace('/');
  });
 })();
 </script>
@@ -1906,13 +1885,8 @@ function updateReports(){
 
 async function logout(){
  const {error}=await db.auth.signOut();
-
- if(error){
-  alert(error.message);
-  return;
- }
-
- location.replace('staff.html');
+ if(error){alert(error.message);return;}
+ location.replace('/');
 }
 
 
