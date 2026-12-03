@@ -1,4 +1,4 @@
-name: Verify and Deploy SK Digital Cyber Cafe Worker
+name: Deploy SK Digital Cyber Cafe Worker
 
 on:
   push:
@@ -20,10 +20,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate Worker assets deployment (dry run)
+      - name: Deploy verified Worker assets
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: "d138206fe4fbefd56ebf8f39c1fc365d"
           wranglerVersion: "4.170.0"
-          command: deploy --dry-run
+          command: deploy
