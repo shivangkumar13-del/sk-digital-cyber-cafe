@@ -36,3 +36,4 @@ docs/
 *.tmp
 *.swp
 .DS_Store
+worker.js
