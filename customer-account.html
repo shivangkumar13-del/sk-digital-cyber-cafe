@@ -343,7 +343,7 @@ async function submitAuth(){
 function setupCustomerPages(){
  const dash=el('dashboard');if(dash.dataset.pagesReady==='1')return;dash.dataset.pagesReady='1';
  const summary=dash.firstElementChild;
- const dashHead=summary?.querySelector('.dash-head');
+ const dashHead=dash.querySelector(':scope > .card .dash-head');
  if(dashHead&&!el('customerMenuToggle')){
   const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.textContent='☰ Customer Menu';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
   menuToggle.addEventListener('click',()=>{const open=side.classList.toggle('menu-open');menuToggle.setAttribute('aria-expanded',String(open));});
