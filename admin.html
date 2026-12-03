@@ -2438,7 +2438,7 @@ async function updateService(id) {
   const coinFee=0;
   if(!name||name.length>120){alert('योजना / सेवा का सही नाम भरें।');return;}
   if(!Number.isFinite(charge)||charge<0||charge>1000000){alert('सही Service Charge भरें।');return;}
-  if(!Number.isInteger(coinFee)||coinFee<1||coinFee>1000000){alert('कम से कम 1 Coin की Application Fee सेट करें।');return;}
+  if(coinFee!==0){alert('Customer application coin fee बंद है।');return;}
   const {error}=await db.from('services').update({
     name,
     charge,
