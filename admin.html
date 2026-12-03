@@ -339,6 +339,10 @@ th {
 .sk-app-nav button[onclick*="showSection('referrals'"],.sk-app-nav button[onclick*="showSection('cashWallet'"],.sk-app-nav button[onclick*="showSection('payments'"],.sk-app-nav button[onclick*="showSection('staffWallet'"],.sk-app-nav button[onclick*="showSection('customerPayouts'"]{display:none!important}
 #settings .card:has(#settingPaymentNote),#settings .card:has(input[id*="upi"]),#settings .card:has(input[id*="bank"]),#settings .card:has(input[id*="account"]){display:none!important}
 #staffCustomerApprovalCard th:nth-child(3),#staffCustomerApprovalCard th:nth-child(4),#staffCustomerApprovalCard td:nth-child(3),#staffCustomerApprovalCard td:nth-child(4){display:none!important}
+</style><style id="disable-all-money-controls-final">
+#referrals > :not(#staffCustomerApprovalCard){display:none!important}
+#settings .card:has(#settingUpi),.card:has(#settingUpi){display:none!important}
+#cashWallet,#payments,#staffWallet,#customerPayouts{display:none!important}
 </style></head>
 
 <body class="sk-admin-page">
