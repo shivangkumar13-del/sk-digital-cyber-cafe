@@ -136,6 +136,9 @@ body{background:#eaf1fb!important;color:#172b4d}
 .customer-signed-in-hide{display:none!important}
 #dashboard>.card .stats{display:block!important;margin:8px 0!important}
 #dashboard>.card .stats>a.customer-wallet-summary{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:10px 12px;border:1px solid #bcd6f0;border-radius:12px;background:linear-gradient(110deg,#eef6ff,#fff);color:#17345a;text-decoration:none}
+#dashboard>.card .stats>a.customer-wallet-summary .stat{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#dashboard>.card .stats>a.customer-wallet-summary .stat+.stat{border-left:1px solid #d7e5f3!important}
+#dashboard>.card .stats>a.customer-wallet-summary:focus-visible{outline:3px solid #2878c8;outline-offset:3px}
 #dashboard>.card .stats>a.customer-wallet-summary .stat{flex:1;min-width:0;padding:4px 6px;border:0;border-right:1px solid #d7e5f3;border-radius:0;background:transparent;text-align:center}
 #dashboard>.card .stats>a.customer-wallet-summary .stat:last-child{border-right:0}
 #dashboard>.card .stats>a.customer-wallet-summary .stat span{font-size:10px;line-height:1.2}
@@ -377,6 +380,12 @@ async function submitAuth(){
 
 function setupCustomerPages(){
  const dash=el('dashboard');if(dash.dataset.pagesReady==='1')return;dash.dataset.pagesReady='1';
+ // Remove any leftover navigation injected by older dashboard versions before creating the single header menu.
+ dash.querySelectorAll('.customer-persistent-header,.customer-sidebar,.customer-menu-trigger,#customerMenuToggle,#customerSidebarMenu').forEach(node=>node.remove());
+ dash.querySelectorAll('button,a,[role="button"]').forEach(node=>{
+  const label=(node.textContent||'').replace(/[☰⌄⌃›→]/g,'').replace(/\\s+/g,' ').trim().toLowerCase();
+  if(label==='customer menu'||label==='menu खोजें'||label==='menu search')node.remove();
+ });
  const legacyOffer=el('customerOfferTicker');if(legacyOffer)legacyOffer.remove();
  const summary=dash.querySelector(':scope > .card');
  const persistentHeader=document.createElement('div');persistentHeader.className='customer-persistent-header';
