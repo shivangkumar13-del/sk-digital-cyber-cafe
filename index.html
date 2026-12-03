@@ -613,6 +613,7 @@ body{background:#f7faff;color:#18345a}
       <a href="index.html">🏠 होम</a>
       <a href="services.html">📂 सेवाएँ</a>
       <a href="schemes.html">🏛️ सरकारी योजनाएँ</a>
+      <a href="public-request.html">📝 काम करवाएँ / शिकायत</a>
       <a href="customer.html#trackingPanel">🔎 आवेदन ट्रैक करें</a>
       <a href="contact.html">☎️ संपर्क</a>
     </div>
@@ -632,6 +633,23 @@ body{background:#f7faff;color:#18345a}
 <a href="disclaimer.html" style="display:inline-block;margin-top:6px;color:#087e59;font-size:12px;font-weight:800">पूरा डिस्क्लेमर पढ़ें →</a>
 </section>
 
+<section class="sk-wrap" id="homepageSchemeSearch">
+ <div class="sk-scheme-search-card">
+  <div class="sk-scheme-search-heading"><span>🔎</span><div><h2>सरकारी योजनाएँ खोजें</h2><p>योजना का नाम, लाभ, पात्रता या कोई शब्द लिखें</p></div></div>
+  <div class="sk-scheme-search-controls"><input id="homepageSchemeSearchInput" type="search" maxlength="100" placeholder="जैसे बेटी, किसान, शादी, पेंशन, आवास..." autocomplete="off"><select id="homepageSchemeCategory"><option value="">सभी श्रेणियाँ</option></select><button type="button" id="homepageSchemeSearchButton">खोजें</button></div>
+  <div class="sk-scheme-search-suggestions"><span>जल्दी खोजें:</span><button type="button" data-scheme-query="बेटी">बेटी</button><button type="button" data-scheme-query="किसान">किसान</button><button type="button" data-scheme-query="श्रमिक">श्रमिक</button><button type="button" data-scheme-query="शादी">शादी</button><button type="button" data-scheme-query="पेंशन">पेंशन</button><button type="button" data-scheme-query="आवास">आवास</button></div>
+  <div id="homepageSchemeSearchResults" aria-live="polite"><p class="sk-scheme-search-hint">योजना खोजने के लिए ऊपर शब्द लिखें।</p></div>
+  <p class="sk-scheme-search-official">और योजनाएँ खोजें: <a href="https://www.myscheme.gov.in/search" target="_blank" rel="noopener">भारत सरकार का myScheme पोर्टल →</a></p>
+ </div>
+</section>
+<style id="homepage-scheme-search-style">
+#homepageSchemeSearch{padding-top:12px;padding-bottom:10px}.sk-scheme-search-card{padding:clamp(14px,2.5vw,22px);border:1px solid #cbdcf0;border-radius:18px;background:linear-gradient(135deg,#fff,#eff7ff 55%,#f0fff5);box-shadow:0 7px 20px #1746a211}
+.sk-scheme-search-heading{display:flex;align-items:center;gap:12px}.sk-scheme-search-heading>span{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#e2efff;font-size:27px}.sk-scheme-search-heading h2{margin:0;color:#1746a2;font-size:clamp(20px,3vw,27px)}.sk-scheme-search-heading p{margin:3px 0 0;color:#62758b;font-size:13px}
+.sk-scheme-search-controls{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:8px;margin-top:15px}.sk-scheme-search-controls input,.sk-scheme-search-controls select{min-width:0;padding:12px;border:1px solid #c5d8ed;border-radius:11px;background:#fff;color:#17345a;font:inherit}.sk-scheme-search-controls button{padding:10px 18px;border:0;border-radius:11px;background:linear-gradient(120deg,#1746a2,#087e59);color:#fff;font-weight:900}
+.sk-scheme-search-suggestions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.sk-scheme-search-suggestions span{font-size:11px;color:#65758a;font-weight:800}.sk-scheme-search-suggestions button{border:1px solid #c9d9ee;border-radius:999px;padding:5px 10px;background:#fff;color:#245b91;font-size:11px;font-weight:850}
+.sk-scheme-search-hint{color:#6b7b8e;font-size:12px;margin:12px 0}.sk-scheme-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.sk-scheme-result{min-width:0;padding:12px;border:1px solid #d6e3f1;border-radius:12px;background:#fff}.sk-scheme-result h3{margin:0 0 5px;font-size:15px;color:#1746a2}.sk-scheme-result p{margin:0;color:#5e6f83;font-size:12px;line-height:1.5}.sk-scheme-result-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.sk-scheme-result-actions a{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:8px;text-decoration:none;font-size:11px;font-weight:900;background:#edf4ff;color:#1746a2}.sk-scheme-result-actions a:last-child{background:#eaf8f0;color:#087e59}.sk-scheme-search-official{margin:12px 0 0;font-size:11px;color:#61748a}.sk-scheme-search-official a{color:#087e59;font-weight:900}
+@media(max-width:650px){.sk-scheme-search-controls{grid-template-columns:1fr 1fr}.sk-scheme-search-controls input{grid-column:1/-1}.sk-scheme-search-controls button{grid-column:1/-1;min-height:40px}.sk-scheme-search-results{grid-template-columns:1fr}.sk-scheme-search-heading>span{width:42px;height:42px;font-size:23px}}
+</style>
 <section class="sk-wrap sk-home-cta-slider-wrap" aria-label="छात्रवृत्ति और श्रमिक कार्ड आवेदन"><div class="sk-home-cta-slider" id="skHomeCtaSlider" aria-live="polite">
 <a class="sk-home-cta-slide active scholarship" href="customer.html?service=%E0%A4%9B%E0%A4%BE%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A5%83%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A4%BF%20%E0%A4%86%E0%A4%B5%E0%A5%87%E0%A4%A6%E0%A4%A8"><span class="sk-home-cta-art">🎓</span><span class="sk-home-cta-copy"><strong>छात्रवृत्ति आवेदन</strong><span>छात्रवृत्ति योजना की जानकारी लें और आवेदन के लिए Customer Login करें।</span><small>दस्तावेज़ तैयार रखें • आवेदन की स्थिति देखें</small></span><span class="sk-home-cta-button">आवेदन करें →</span></a>
 <a class="sk-home-cta-slide labour" href="customer.html?service=%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%AE%E0%A4%BF%E0%A4%95%20%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%A1"><span class="sk-home-cta-art">🦺</span><span class="sk-home-cta-copy"><strong>नया श्रमिक कार्ड आवेदन</strong><span>Customer Login करें • आधार और बैंक पासबुक अपलोड करें • आवेदन की स्थिति देखें</span><small>केंद्र सेवा सहायता निःशुल्क</small></span><span class="sk-home-cta-button">आवेदन करें →</span></a>
@@ -1246,6 +1264,90 @@ html body .sk-home-slider-section .sk-farmer-pair-heading span{font-size:12px!im
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popup.classList.contains('open'))close();});
  let seen=false;try{seen=Date.now()-Number(localStorage.getItem('skCommunityPromoSeen')||0)<86400000;}catch(e){}
  if(!seen)setTimeout(()=>{if(!document.querySelector('#skMoneyOfferOverlay.open'))popup.classList.add('open');},12000);
+})();
+</script>
+
+<script>
+(function(){
+ const input=document.getElementById('homepageSchemeSearchInput'),category=document.getElementById('homepageSchemeCategory'),host=document.getElementById('homepageSchemeSearchResults'),button=document.getElementById('homepageSchemeSearchButton');
+ if(!input||!host||!window.supabase)return;
+ const client=window.supabase.createClient('https://vbanawzfmubiezizuntg.supabase.co','sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9');
+ let schemes=[];
+ const groups=[
+  ['beti','बेटी','कन्या','बालिका','सुमंगला','daughter','girl'],
+  ['kisan','किसान','कृषि','pm kisan','farmer'],
+  ['shramik','मजदूर','श्रमिक','लेबर','labour','shram card'],
+  ['shadi','विवाह','शादी','कन्या विवाह','marriage'],
+  ['awas','आवास','घर','मकान','प्रधानमंत्री आवास','housing'],
+  ['pension','पेंशन','वृद्धावस्था','विधवा','दिव्यांग'],
+  ['student','छात्र','छात्रवृत्ति','विद्यार्थी','scholarship'],
+  ['maternity','मातृत्व','प्रसूति','गर्भवती','delivery']
+ ];
+ const norm=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\\u200B-\\u200D\\uFEFF]/g,'').replace(/[^\\p{L}\\p{N}\\s]/gu,' ').replace(/\\s+/g,' ').trim();
+ function editDistance(a,b){
+  if(Math.abs(a.length-b.length)>1)return 2;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}
+  return prev[b.length];
+ }
+ function expandedTokens(query){
+  const tokens=norm(query).split(' ').filter(Boolean),expanded=[...tokens];
+  groups.forEach(group=>{if(group.some(alias=>tokens.includes(norm(alias))))expanded.push(...group.map(norm));});
+  return [...new Set(expanded)];
+ }
+ function score(row,query){
+  const title=norm(row.title),body=norm([row.category,row.summary,row.description,row.benefits,row.eligibility,row.documents].join(' ')),all=title+' '+body;
+  const tokens=expandedTokens(query);let points=0;
+  for(const token of tokens){
+   if(!token)continue;
+   if(title.includes(token))points+=5;
+   else if(body.includes(token))points+=2;
+   else{
+    const words=all.split(' ');
+    if(token.length>=4&&words.some(word=>word.length>=3&&editDistance(token,word)<=1))points+=1;
+   }
+  }
+  return points;
+ }
+ function render(rows,query){
+  host.replaceChildren();
+  if(!query){const p=document.createElement('p');p.className='sk-scheme-search-hint';p.textContent='योजना खोजने के लिए ऊपर शब्द लिखें।';host.append(p);return;}
+  if(!rows.length){const p=document.createElement('p');p.className='sk-scheme-search-hint';p.textContent='इस शब्द से मिलती योजना अभी हमारी सूची में नहीं मिली। नीचे आधिकारिक पोर्टल पर भी खोज सकते हैं।';host.append(p);return;}
+  const count=document.createElement('p');count.className='sk-scheme-search-hint';count.textContent=rows.length+' संबंधित योजनाएँ मिलीं';host.append(count);
+  const grid=document.createElement('div');grid.className='sk-scheme-search-results';
+  rows.slice(0,12).forEach(row=>{
+   const card=document.createElement('article');card.className='sk-scheme-result';
+   const title=document.createElement('h3');title.textContent=row.title||'सरकारी योजना';
+   const desc=document.createElement('p');desc.textContent=row.summary||row.category||'योजना की जानकारी देखें';
+   const actions=document.createElement('div');actions.className='sk-scheme-result-actions';
+   const info=document.createElement('a');info.href='scheme-details.html?id='+encodeURIComponent(row.id);info.textContent='जानकारी देखें';
+   const apply=document.createElement('a');apply.href='public-request.html?service='+encodeURIComponent(row.title||'सरकारी योजना');apply.textContent='आवेदन करवाएँ';
+   actions.append(info,apply);card.append(title,desc,actions);grid.append(card);
+  });
+  host.append(grid);
+ }
+ async function search(){
+  const query=input.value.trim(),cat=category.value;
+  if(!query){render([],query);return;}
+  if(!schemes.length){host.textContent='योजनाएँ लोड हो रही हैं...';return;}
+  const rows=schemes.map(row=>({row,score:score(row,query)})).filter(x=>x.score>0&&(!cat||x.row.category===cat)).sort((a,b)=>b.score-a.score).map(x=>x.row);
+  render(rows,query);
+ }
+ async function load(){
+  host.textContent='योजनाओं की सूची लोड हो रही है...';
+  const {data,error}=await client.from('public_schemes').select('id,title,category,summary,description,benefits,eligibility,documents,active,sort_order').eq('active',true).order('sort_order',{ascending:true}).limit(1000);
+  if(error){host.textContent='योजनाएँ लोड नहीं हुईं। कृपया बाद में प्रयास करें।';return;}
+  schemes=data||[];
+  const cats=[...new Set(schemes.map(x=>x.category).filter(Boolean))].sort();
+  cats.forEach(value=>{const opt=document.createElement('option');opt.value=value;opt.textContent=value;category.append(opt)});
+  render([],input.value.trim());
+  if(input.value.trim())search();
+ }
+ let searchTimer;
+ input.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,180)});
+ category.addEventListener('change',search);button.addEventListener('click',search);
+ document.querySelectorAll('[data-scheme-query]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.schemeQuery;search();input.focus()}));
+ load();
 })();
 </script>
 
