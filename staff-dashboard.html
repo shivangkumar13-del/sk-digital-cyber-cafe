@@ -318,7 +318,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <header class="sk-app-header">
  <div>
   <h2>SK DIGITAL CYBER CAFE</h2>
-  <div>Staff Management Panel</div>
+  <div>Team Workspace</div>
  </div>
  <div class="staff-top-profile">
   <div class="staff-avatar-wrap">
@@ -327,7 +327,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   </div>
   <div class="staff-top-meta">
    <strong id="staffHeaderName">Staff</strong>
-   <small id="staffHeaderCode">Staff Workspace</small>
+   <small id="staffHeaderCode">Team Workspace</small>
   </div>
   <button class="logout" onclick="logout()">Logout</button>
  </div>
@@ -391,7 +391,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <section id="notifications" class="section">
  <div class="card">
   <h3>🔔 आपकी Notifications</h3>
-  <p class="small">Admin द्वारा नया काम Assign करने और आपके काम की स्थिति से जुड़ी सूचनाएँ।</p>
+  <p class="small">Control Center से नया काम मिलने और आपके काम की स्थिति से जुड़ी सूचनाएँ।</p>
   <button onclick="loadUserNotifications()">↻ Refresh</button>
   <div id="userNotifications" aria-live="polite">Notifications लोड हो रही हैं...</div>
  </div>
@@ -399,7 +399,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 
 <section id="assigned" class="section">
  <div class="card">
-  <h3>📁 Admin द्वारा दिए गए Customer Applications</h3>
+  <h3>📁 Assigned Customer Applications</h3>
   <p class="small">यहाँ केवल आपके नाम Assign किए गए आवेदन और उनके दस्तावेज दिखाई देंगे। सरकारी फीस और काम की फीस Admin तय करेगा; आपको सिर्फ आवेदन जमा करके Final Slip अपलोड करनी है।</p>
   <p class="small"><b>ध्यान दें:</b> सरकारी फीस, काम की फीस और मिलने वाले Coins Admin पहले से तय करेगा। आपको केवल सरकारी पोर्टल पर आवेदन जमा करके Final Slip अपलोड करनी है।</p>
   <button onclick="loadAssignedWork()">Refresh</button>
@@ -428,7 +428,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  </div>
  <div class="card" id="staffQuickCustomerCreate" style="border:2px solid #b9d7f5;background:linear-gradient(145deg,#ffffff,#f1f7ff)">
   <h3>⚡ नया Customer ID बनाएँ</h3>
-  <p class="small">नाम, मोबाइल और Password भरें। Login ID मोबाइल नंबर रहेगा। ID पहले Admin Approval के लिए जाएगी; मंजूरी के बाद Customer Login कर सकेगा।</p>
+  <p class="small">नाम, मोबाइल और Password भरें। Login ID मोबाइल नंबर रहेगा। ID जाँच के लिए जाएगी; मंजूरी के बाद Customer Login कर सकेगा।</p>
   <input id="loginCustomerName" maxlength="100" placeholder="Customer का पूरा नाम">
   <input id="loginCustomerMobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -511,8 +511,8 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 
 <section id="staffWallet" class="section">
  <div class="card">
-  <h3>💰 मेरा Staff Wallet</h3>
-  <p class="small">यह एक साझा Staff Wallet है। Admin द्वारा दिए गए Coins से ग्राहक के सरकारी शुल्क और अन्य खर्च इसी Wallet से कटेंगे। Admin द्वारा Final Work Approve होने पर Commission भी इसी Wallet में जुड़ता है।</p>
+  <h3>💰 मेरा Wallet</h3>
+  <p class="small">यह एक Team Wallet है। Control Center से मिले Coins से ग्राहक के सरकारी शुल्क और अन्य खर्च इसी Wallet से कटेंगे। Final Work मंजूर होने पर Commission भी इसी Wallet में जुड़ता है।</p>
   <div class="grid">
    <div class="stat"><span>Available Balance (₹ / Coins)</span><strong id="staffWalletBalance">₹0</strong></div>
    <div class="stat"><span>कुल Commission</span><strong id="staffWalletCommission">₹0</strong></div>
@@ -525,7 +525,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  </div>
  <div class="card">
   <h3>🪙 Customer को Coins भेजें</h3>
-  <p class="small">आपके Staff Wallet से Coins कटेंगे और Customer के Wallet में जुड़ेंगे। 1 Coin = ₹1। Balance से अधिक Coins नहीं भेजे जा सकते।</p>
+  <p class="small">आपके Wallet से Coins कटेंगे और Customer के Wallet में जुड़ेंगे। 1 Coin = ₹1। Balance से अधिक Coins नहीं भेजे जा सकते।</p>
   <label>Customer चुनें</label><select id="staffCoinCustomer"><option value="">Customer चुनें</option></select>
   <label>कितने Coins भेजने हैं?</label><input id="staffCoinAmount" type="number" min="1" max="1000000" step="1" placeholder="जैसे 50">
   <label>कारण</label><input id="staffCoinReason" maxlength="200" placeholder="जैसे Customer Payment / Service Credit">
@@ -585,7 +585,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <section id="customerSupportChat" class="section">
  <div class="card">
   <h3>💬 Customer Support Inbox</h3>
-  <p class="small">Admin द्वारा आपको Assign की गई Customer Chats यहाँ दिखाई देंगी। आप सीधे ग्राहक को जवाब दे सकते हैं।</p>
+  <p class="small">आपको सौंपी गई Customer Chats यहाँ दिखाई देंगी। आप सीधे ग्राहक को जवाब दे सकते हैं।</p>
   <button onclick="loadStaffCustomerChats()">↻ Refresh</button>
   <div class="staff-customer-chat-layout" style="display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,2fr);gap:14px;margin-top:14px">
    <div id="staffCustomerChatList" class="staff-chat-window" style="min-height:240px">Chats लोड हो रही हैं...</div>
@@ -676,7 +676,7 @@ async function init(){
  el('staffName').textContent=displayName;
  el('staffCode').textContent=displayCode;
  el('staffHeaderName').textContent=displayName;
- el('staffHeaderCode').textContent=displayCode+' · Staff Workspace';
+ el('staffHeaderCode').textContent=displayCode+' · Team Workspace';
  el('staffAvatarFallback').textContent=displayName.trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'S';
  await loadStaffPhoto();
 
@@ -930,7 +930,7 @@ async function loadCustomerIdRequests(){
   if(row.created_customer_user_id){
    const p=profileMap.get(row.created_customer_user_id)||{};
    const status=document.createElement('div');status.style.cssText='margin-top:7px;font-weight:900;color:'+(p.account_status==='Active'?'#16834b':'#a66a00');
-   status.textContent='Customer ID: '+(p.customer_number||'बन गई')+' · '+(p.account_status==='Active'?'🟢 Admin Approved — Active':p.account_status==='Blocked'?'🔴 Blocked':'🟠 Admin Approval Pending');
+   status.textContent='Customer ID: '+(p.customer_number||'बन गई')+' · '+(p.account_status==='Active'?'🟢 Approved — Active':p.account_status==='Blocked'?'🔴 Blocked':'🟠 Approval Pending');
    box.append(status);
   }else{
    const pick=document.createElement('button');pick.type='button';pick.textContent='इस Request से ID बनाएँ';pick.style.marginTop='8px';
@@ -960,12 +960,12 @@ async function createCustomerLogin(){
   if(error)throw error;
   if(!data?.success)throw new Error(data?.error||'Customer Account नहीं बना।');
   const result=el('customerLoginCreated');result.hidden=false;
-  result.textContent='Customer: '+data.full_name+'\nLogin ID: '+data.login_id+'\nPassword: '+password+'\nमोबाइल: '+mobile+'\nस्थिति: Admin Approval Pending\nAdmin की मंजूरी के बाद ही Login चालू होगा।'+(data.referral_message?'\n'+data.referral_message:'');
-  const message='नमस्ते '+data.full_name+' जी, आपका SK Digital Cyber Cafe Customer ID अनुरोध Staff ने बना कर Admin को Approval के लिए भेज दिया है।\nLogin ID (मोबाइल नंबर): '+data.login_id+'\nPassword: '+password+'\nस्थिति: Admin Approval Pending\nAdmin की मंजूरी मिलने के बाद ही Login करें।\nLogin: '+location.origin+'/customer-account.html';
+  result.textContent='Customer: '+data.full_name+'\nLogin ID: '+data.login_id+'\nPassword: '+password+'\nमोबाइल: '+mobile+'\nस्थिति: Approval Pending\nमंजूरी के बाद ही Login चालू होगा।'+(data.referral_message?'\n'+data.referral_message:'');
+  const message='नमस्ते '+data.full_name+' जी, आपका SK Digital Cyber Cafe Customer ID अनुरोध टीम ने बनाकर Approval के लिए भेजा है।\nLogin ID (मोबाइल नंबर): '+data.login_id+'\nPassword: '+password+'\nस्थिति: Approval Pending\nAdmin की मंजूरी मिलने के बाद ही Login करें।\nLogin: '+location.origin+'/customer-account.html';
   const link=customerWhatsAppLink(mobile,message);
   const send=document.createElement('a');send.href=link;send.target='_blank';send.rel='noopener';send.textContent='WhatsApp पर Login Details भेजें';send.style.cssText='display:inline-block;margin-top:10px;padding:10px 14px;border-radius:9px;background:#16834b;color:#fff;font-weight:bold;text-decoration:none';
   result.append(document.createElement('br'),send);
-  setCustomerAccountMessage('customerLoginCreateMessage','Customer ID अनुरोध Admin Approval के लिए भेज दिया गया। मंजूरी के बाद ही Customer Login कर सकेगा। नीचे WhatsApp से विवरण भेज सकते हैं।');
+  setCustomerAccountMessage('customerLoginCreateMessage','Customer ID अनुरोध Approval के लिए भेज दिया गया। मंजूरी के बाद ही Customer Login कर सकेगा। नीचे WhatsApp से विवरण भेज सकते हैं।');
   ['loginCustomerName','loginCustomerMobile','loginCustomerPassword'].forEach(id=>el(id).value='');
   el('loginCustomerChatThreadId').value='';el('customerIdRequestSelected').textContent='';
   await loadCustomerIdRequests();
@@ -1616,7 +1616,7 @@ async function loadAssignedWork(){
   }
 
   const dh=document.createElement('h4');
-  dh.textContent='ग्राहक के मूल दस्तावेज़ + Admin द्वारा भेजे गए सभी दस्तावेज़';
+  dh.textContent='ग्राहक के मूल दस्तावेज़ + Control Center से मिले दस्तावेज़';
   box.appendChild(dh);
 
   const docsHere=docs.filter(d=>d.assignment_id===x.id || d.application_id===a.id);
@@ -1649,7 +1649,7 @@ async function loadAssignedWork(){
 
   const feeSummary=document.createElement('div');
   feeSummary.className='item';
-  feeSummary.textContent='Admin द्वारा तय रकम: सरकारी फीस ₹'+Number(x.government_fee||0).toFixed(2)
+  feeSummary.textContent='तय रकम: सरकारी फीस ₹'+Number(x.government_fee||0).toFixed(2)
     +' · काम की फीस ₹'+Number(x.work_fee||0).toFixed(2)
     +' · Approval पर मिलने वाले Coins '+Number(x.staff_reward_coins||0);
   box.appendChild(feeSummary);
@@ -1781,7 +1781,7 @@ async function submitStaffFinal(a,assignment){
   .from('work_assignments')
   .update({
    status:'Submitted',
-   staff_notes:'Final Slip Admin Approval के लिए जमा की गई।',
+   staff_notes:'Final Slip Approval के लिए जमा की गई।',
    updated_at:new Date().toISOString()
   })
   .eq('id',assignment.id)
