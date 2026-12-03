@@ -210,6 +210,15 @@ body{background:#eaf1fb!important;color:#172b4d}
 #cashWalletCard,#coinHistoryList,#coinPurchaseAmount,#coinPurchaseRequestedCoins,#coinPurchaseSubmitBtn,#payoutMethodType,#payoutHolderName,#payoutUpiId,#payoutBankName,#payoutAccountNumber,#payoutIfsc,#payoutRequestMethod,#payoutRequestAmount,#payoutRequestNote{display:none!important}
 #dashboard>.grid>section.card:has(#coinHistoryList),#dashboard>.grid>section.card:has(#coinPurchaseAmount),#dashboard>section.card:has(#payoutMethodType){display:none!important}
 .home-wallet-preview,.home-wallet-actions,a.customer-wallet-summary{display:none!important}
+</style><style id="customer-menu-3d">
+#dashboard .customer-header-controls{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;min-width:0;margin-left:auto}
+#dashboard .customer-header-controls #customerMenuToggle{align-self:auto;min-width:116px;padding:10px 16px;border:1px solid #78a9e2!important;border-radius:13px!important;background:linear-gradient(145deg,#ffffff 0%,#dcecff 48%,#b9d8ff 100%)!important;color:#174b87!important;font-weight:950;box-shadow:0 4px 0 #7fa9d7,0 8px 18px #245d9a26,inset 0 1px 0 #fff!important;text-shadow:0 1px #fff;transition:transform .2s ease,box-shadow .2s ease}
+#dashboard .customer-header-controls #customerMenuToggle:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 0 #7fa9d7,0 3px 8px #245d9a22!important}
+#dashboard .customer-persistent-header .customer-sidebar .customer-nav{min-height:44px!important;padding:9px 10px!important;border:1px solid #c6d9ef!important;border-radius:12px!important;background:linear-gradient(145deg,#fff 0%,#f0f6ff 55%,#dceaff 100%)!important;color:#234c79!important;box-shadow:0 4px 0 #c4d7ec,0 7px 13px #28578315,inset 0 1px 0 #fff!important;transition:transform .2s ease,box-shadow .2s ease,background .2s ease!important}
+#dashboard .customer-persistent-header .customer-sidebar .customer-nav:hover{transform:translateY(-2px)!important;box-shadow:0 6px 0 #b4cce7,0 11px 18px #28578322!important}
+#dashboard .customer-persistent-header .customer-sidebar .customer-nav.active{background:linear-gradient(145deg,#dcecff,#b8d8ff)!important;border-color:#78a9df!important;box-shadow:inset 0 2px 5px #4b83bc22,0 4px 0 #8db5df!important}
+@media(max-width:520px){#dashboard .customer-header-controls #customerMenuToggle{min-width:94px;padding:8px 11px;font-size:12px}#dashboard .customer-persistent-header .customer-sidebar{top:112px!important}}
+@media(prefers-reduced-motion:reduce){#dashboard .customer-header-controls #customerMenuToggle,#dashboard .customer-persistent-header .customer-sidebar .customer-nav{transition:none!important}}
 </style></head>
 <body><div class="topstripe"></div><div class="wrap">
 <header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="customer.html?from=customer-account">Apply / Track</a><a href="index.html">Home</a></div></header>
