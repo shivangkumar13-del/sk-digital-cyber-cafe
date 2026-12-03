@@ -325,6 +325,11 @@ th {
 <link rel="preconnect" href="https://vbanawzfmubiezizuntg.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="//vbanawzfmubiezizuntg.supabase.co">
 <link rel="stylesheet" href="assets/mobile-compact.css?v=20261203">
+<style id="permanent-free-mode">
+ #cashWallet,#payments,#staffWallet,#customerPayouts,#referrals > .card:not(#staffCustomerApprovalCard),#settings .card:has(#settingPaymentNote){display:none!important}
+ .sk-app-nav button[onclick*="showSection('referrals'"],.sk-app-nav button[onclick*="showSection('cashWallet'"],.sk-app-nav button[onclick*="showSection('payments'"],.sk-app-nav button[onclick*="showSection('staffWallet'"],.sk-app-nav button[onclick*="showSection('customerPayouts'"]{display:none!important}
+ #servicePrice,#serviceCoinFee,.service-admin-item input[id^="serviceEditCharge-"],.service-admin-item input[id^="serviceEditCoinFee-"],label[for^="serviceEditCharge-"],label[for^="serviceEditCoinFee-"]{display:none!important}
+ </style>
 </head>
 
 <body class="sk-admin-page">
@@ -367,14 +372,14 @@ th {
   <button onclick="showSection('assignments',this)">Team Tasks</button>
   <button onclick="showSection('staff',this)">Team</button><button onclick="showSection('specialStaff',this);loadSpecialStaffAdmin();loadSpecialStaffOptions();loadSpecialAppsAdmin()">⭐ Service Desk</button>
   <button onclick="showSection('customers',this)">Customers</button>
-  <button onclick="showSection('referrals',this)">🎁 Referrals & Coins</button>
-  <button onclick="showSection('cashWallet',this)">💰 Customer Wallet</button>
+  
+  
   <button onclick="showSection('documents',this)">Documents</button>
   <button onclick="showSection('services',this)">Services</button>
   <button onclick="showSection('siteNotice',this)">🔔 Homepage Notice</button>
-  <button onclick="showSection('payments',this)">Payments</button>
-  <button onclick="showSection('staffWallet',this)">💰 Team Wallet</button>
-  <button onclick="showSection('customerPayouts',this)">Customer Payouts</button>
+  
+  
+  
   <button onclick="showSection('chat',this)">Customer Chat</button>
   <button onclick="showSection('staffChat',this)">💬 Team Chat</button>
   <button onclick="showSection('settings',this)">Settings</button>
@@ -674,10 +679,7 @@ th {
     <label>Service Name</label>
     <input id="serviceName" placeholder="Service का नाम">
 
-    <label>Service Charge (₹) (जानकारी हेतु)</label>
-    <input id="servicePrice" type="number" min="0" placeholder="Charge">
-    <label>Customer Application Fee (Coins) *</label>
-    <input id="serviceCoinFee" type="number" min="1" max="1000000" step="1" placeholder="जैसे 100 Coins">
+    <p class="small">केंद्र सेवा शुल्क: हमेशा निःशुल्क। सरकारी पोर्टल शुल्क अलग हो सकता है।</p><input id="servicePrice" type="hidden" value="0"><input id="serviceCoinFee" type="hidden" value="0">
 
     <label>Service Description</label>
     <textarea id="serviceDescription" placeholder="Service की जानकारी"></textarea>
@@ -2387,13 +2389,13 @@ async function loadServices() {
 
 async function addService() {
   const name = document.getElementById('serviceName').value.trim();
-  const price = Number(document.getElementById('servicePrice').value);
+  const price = 0;
   const description =
     document.getElementById('serviceDescription').value.trim();
-  const coinFee = Number(document.getElementById('serviceCoinFee').value);
+  const coinFee = 0;
 
-  if (!name || !Number.isFinite(price) || price < 0 || !Number.isInteger(coinFee) || coinFee < 1 || coinFee > 1000000) {
-    alert('Service Name, सही रुपये की फीस और कम से कम 1 Coin Application Fee भरें');
+  if (!name) {
+    alert('Service Name भरें');
     return;
   }
 
@@ -2427,9 +2429,9 @@ async function updateService(id) {
   const coinFeeInput=document.getElementById('serviceEditCoinFee-'+id);
   const activeInput=document.getElementById('serviceEditActive-'+id);
   const name=nameInput?.value.trim()||'';
-  const charge=Number(chargeInput?.value);
+  const charge=0;
   const description=descriptionInput?.value.trim()||'';
-  const coinFee=Number(coinFeeInput?.value);
+  const coinFee=0;
   if(!name||name.length>120){alert('योजना / सेवा का सही नाम भरें।');return;}
   if(!Number.isFinite(charge)||charge<0||charge>1000000){alert('सही Service Charge भरें।');return;}
   if(!Number.isInteger(coinFee)||coinFee<1||coinFee>1000000){alert('कम से कम 1 Coin की Application Fee सेट करें।');return;}
@@ -2441,7 +2443,7 @@ async function updateService(id) {
     active:!!activeInput?.checked
   }).eq('id',id);
   if(error){msg('Service update नहीं हुई: '+error.message);return;}
-  msg('योजना का नाम, रुपये की जानकारी, Coin Application Fee, विवरण और Status अपडेट हो गए।');
+  msg('सेवा अपडेट हो गई। केंद्र सेवा शुल्क हमेशा निःशुल्क रहेगा।');
   await loadServices();
 }
 
