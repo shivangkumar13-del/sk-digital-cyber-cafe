@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1746a2">
+<title>काम करवाएँ / शिकायत दर्ज करें — SK Digital Cyber Cafe</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Devanagari",Arial,sans-serif;color:#17345a;background:#f3f7fc}
+*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(110deg,#1746a2,#087e59);color:#fff;padding:15px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 4px 14px #17345a22}
+.brand{font-weight:950;font-size:18px}.brand small{display:block;font-size:11px;opacity:.9}header a{color:#fff;text-decoration:none;font-weight:800}
+main{width:min(900px,94%);margin:24px auto 40px}.intro{padding:20px;border-radius:18px;background:linear-gradient(130deg,#fff,#eaf3ff);border:1px solid #cddff4;box-shadow:0 7px 20px #17345a0d;margin-bottom:16px}
+h1{margin:0 0 7px;font-size:clamp(22px,4vw,30px);color:#1746a2}.muted{color:#5d6d80;line-height:1.6;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:18px;box-shadow:0 5px 16px #17345a0b}
+label{display:block;font-weight:850;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #c8d7e8;border-radius:10px;font:inherit;background:#fff;color:#17345a}textarea{min-height:110px;resize:vertical}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(120deg,#1746a2,#087e59);color:#fff;font-weight:900;text-decoration:none;cursor:pointer;margin-top:13px;min-height:44px}
+button:disabled{opacity:.6;cursor:wait}.secondary{background:#eef5ff;color:#1746a2;border:1px solid #c9d9ee}.note{font-size:12px;color:#63748a;line-height:1.55}.msg{display:none;margin-top:12px;padding:11px;border-radius:10px;background:#edf7f0;color:#176443;white-space:pre-wrap}.msg.show{display:block}.msg.error{background:#fff0f0;color:#9b2626}
+.token{font-family:ui-monospace,monospace;overflow-wrap:anywhere;font-size:12px;background:#f2f6fb;border-radius:8px;padding:8px;display:block;margin:5px 0}
+.status{margin-top:10px;padding:12px;border-radius:10px;background:#f2f7ff;border:1px solid #d5e4f7}
+@media(max-width:680px){.grid{grid-template-columns:1fr}main{margin-top:14px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">SK DIGITAL CYBER CAFE<small>आपकी सुविधा, हमारा सम्मान</small></div><a href="/">← Homepage</a></header>
+<main>
+<section class="intro"><h1>📝 काम करवाएँ / शिकायत दर्ज करें</h1><p class="muted">Customer ID के बिना भी अनुरोध भेज सकते हैं। टीम आपका अनुरोध देखकर आपसे संपर्क करेगी। अनुरोध नंबर से उसकी स्थिति भी देख सकते हैं।</p></section>
+<div class="grid">
+<section class="card">
+<h2 style="margin:0;color:#1746a2">नया अनुरोध भेजें</h2>
+<p class="note">कृपया सही मोबाइल नंबर दें। यहाँ Aadhaar नंबर, OTP, Password या बैंक की गोपनीय जानकारी न लिखें।</p>
+<form id="requestForm">
+<label for="requestType">आप क्या करवाना चाहते हैं?</label>
+<select id="requestType"><option value="work">कोई काम / योजना का आवेदन करवाना है</option><option value="complaint">शिकायत / सहायता चाहिए</option></select>
+<label for="fullName">पूरा नाम *</label><input id="fullName" maxlength="100" autocomplete="name" required placeholder="अपना नाम लिखें">
+<label for="mobile">मोबाइल नंबर *</label><input id="mobile" inputmode="numeric" maxlength="10" autocomplete="tel" required placeholder="10 अंकों का मोबाइल नंबर">
+<label for="serviceName">कौन-सा काम / योजना? *</label><input id="serviceName" maxlength="160" required placeholder="जैसे आय प्रमाण पत्र, श्रमिक कार्ड, पेंशन">
+<label for="details">काम की जानकारी *</label><textarea id="details" maxlength="1500" required placeholder="आपको क्या काम करवाना है? जरूरी जानकारी लिखें..."></textarea>
+<button id="submitBtn" type="submit">अनुरोध भेजें</button>
+<div id="formMessage" class="msg" role="status" aria-live="polite"></div>
+<div id="createdRequest" class="status" hidden></div>
+</form>
+</section>
+<section class="card">
+<h2 style="margin:0;color:#1746a2">अनुरोध की स्थिति देखें</h2>
+<p class="note">अनुरोध भेजने पर मिला Request Number और Tracking Token डालें। उसी मोबाइल/ब्राउज़र में Token अपने-आप भी मिल सकता है।</p>
+<label for="trackNumber">Request Number</label><input id="trackNumber" placeholder="जैसे SKR-XXXXXXXXXX" autocomplete="off">
+<label for="trackToken">Tracking Token</label><input id="trackToken" placeholder="अनुरोध भेजते समय मिला Token" autocomplete="off">
+<button class="secondary" id="trackBtn" type="button">स्थिति देखें</button>
+<div id="trackMessage" class="msg" role="status" aria-live="polite"></div>
+<div class="note" style="margin-top:14px">Tracking Token किसी दूसरे व्यक्ति को न दें। इससे वह आपके अनुरोध की स्थिति देख सकता है।</div>
+</section>
+</div>
+<p class="note" style="text-align:center;margin-top:18px">SK Digital Cyber Cafe एक स्वतंत्र निजी डिजिटल सेवा सहायता केंद्र है। सरकारी योजना की स्वीकृति संबंधित विभाग के निर्णय पर निर्भर करती है।</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co';
+const SUPABASE_KEY='sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+function showMessage(id,text,isError){const node=$(id);node.textContent=text;node.className='msg show'+(isError?' error':'')}
+function saveTracking(number,token){try{localStorage.setItem('sk_public_request_'+number,token)}catch(e){}}
+function copyText(text){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{}).catch(()=>{})}}
+function statusLabel(status){return ({New:'नया अनुरोध मिला',Contacted:'टीम ने संपर्क किया',Assigned:'काम टीम को सौंपा गया',Converted:'आवेदन में बदल दिया गया',Closed:'अनुरोध बंद किया गया',Spam:'अनुरोध अस्वीकार किया गया'})[status]||status||'स्थिति उपलब्ध नहीं'}
+function renderCreated(data){
+ $('createdRequest').hidden=false;
+ $('createdRequest').innerHTML='';
+ const title=document.createElement('b');title.textContent='✓ अनुरोध सफलतापूर्वक भेज दिया गया';
+ const num=document.createElement('div');num.textContent='Request Number: '+data.request_number;
+ const tokenLabel=document.createElement('div');tokenLabel.textContent='Tracking Token (इसे सुरक्षित रखें):';
+ const token=document.createElement('code');token.className='token';token.textContent=data.request_token;
+ const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='Token Copy करें';copy.onclick=()=>copyText(data.request_token);
+ const status=document.createElement('div');status.className='note';status.textContent='स्थिति: '+statusLabel(data.status);
+ $('createdRequest').append(title,num,tokenLabel,token,copy,status);
+ $('trackNumber').value=data.request_number;$('trackToken').value=data.request_token;
+ saveTracking(data.request_number,data.request_token);
+}
+$('requestForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const fullName=$('fullName').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),requestType=$('requestType').value,serviceName=$('serviceName').value.trim(),details=$('details').value.trim();
+ if(fullName.length<2||!/^([6-9])\d{9}$/.test(mobile)||serviceName.length<2||details.length<5){showMessage('formMessage','कृपया सभी जरूरी जानकारी सही भरें।',true);return}
+ const btn=$('submitBtn');btn.disabled=true;btn.textContent='भेजा जा रहा है...';
+ try{
+  const {data,error}=await db.rpc('submit_public_service_request',{p_full_name:fullName,p_mobile:mobile,p_request_type:requestType,p_service_name:serviceName,p_details:details});
+  if(error)throw error;
+  renderCreated(data);
+  showMessage('formMessage','आपका अनुरोध दर्ज हो गया है। Request Number और Token सुरक्षित रखें।',false);
+  $('details').value='';
+ }catch(error){showMessage('formMessage',error.message||'अनुरोध नहीं भेजा गया। कृपया दोबारा प्रयास करें।',true)}
+ finally{btn.disabled=false;btn.textContent='अनुरोध भेजें'}
+});
+$('trackBtn').addEventListener('click',async()=>{
+ const number=$('trackNumber').value.trim().toUpperCase();let token=$('trackToken').value.trim();
+ if(!token){try{token=localStorage.getItem('sk_public_request_'+number)||''}catch(e){}}
+ if(!/^SKR-[A-F0-9]{10}$/.test(number)||!token){showMessage('trackMessage','सही Request Number और Tracking Token भरें।',true);return}
+ const btn=$('trackBtn');btn.disabled=true;btn.textContent='जाँच हो रही है...';
+ try{
+  const {data,error}=await db.rpc('get_public_service_request',{p_request_number:number,p_request_token:token});
+  if(error)throw error;
+  showMessage('trackMessage','Request: '+data.request_number+'\nकाम: '+data.service_name+'\nस्थिति: '+statusLabel(data.status)+'\nजमा: '+new Date(data.created_at).toLocaleString('hi-IN'),false);
+  $('trackToken').value=token;saveTracking(number,token);
+ }catch(error){showMessage('trackMessage',error.message||'स्थिति नहीं मिली।',true)}
+ finally{btn.disabled=false;btn.textContent='स्थिति देखें'}
+});
+try{const params=new URLSearchParams(location.search);const service=params.get('service');if(service)$('serviceName').value=service}catch(e){}
+</script>
+</body>
+</html>
