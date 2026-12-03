@@ -73,11 +73,12 @@ jobs:
           git checkout --detach "$RESTORE_COMMIT"
           test "$(git rev-parse HEAD)" = "$RESTORE_COMMIT"
 
-      - name: Deploy restored source to Cloudflare
+      - name: Deploy restored source to production Worker
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: "d138206fe4fbefd56ebf8f39c1fc365d"
+          wranglerVersion: "4.170.0"
           command: deploy
 
       - name: Restore summary
@@ -85,4 +86,4 @@ jobs:
           echo "## Website source restored" >> "$GITHUB_STEP_SUMMARY"
           echo "- Restored source commit: ${{ inputs.target_commit }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- New audit commit: ${{ steps.restore.outputs.commit }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- The normal Cloudflare deployment workflow will deploy this new main commit." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Production Worker deployment requested." >> "$GITHUB_STEP_SUMMARY"
