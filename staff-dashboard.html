@@ -378,6 +378,9 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <section id="applications" class="section active">
  <div class="card">
   <h3>नया ग्राहक आवेदन</h3>
+  <label for="aCustomerId">Customer ID से जोड़ें (यदि ID बनाई है)</label>
+  <select id="aCustomerId" onchange="fillApplicationCustomerDetails()"><option value="">बिना Customer ID / नया ग्राहक</option></select>
+  <button type="button" class="light" onclick="loadStaffApplicationCustomerOptions()">↻ Customer ID सूची Refresh</button>
   <input id="aName" placeholder="ग्राहक का नाम">
   <input id="aMobile" placeholder="मोबाइल नंबर" type="tel">
   <select id="aService" required><option value="">योजना / सेवा चुनें</option></select>
@@ -781,6 +784,31 @@ function ownerFilter(query){
 
 async function loadStaffServiceOptions(){const sel=el('aService');if(!sel)return;sel.innerHTML='<option value="">योजना / सेवा चुनें</option>';const {data,error}=await db.from('services').select('name,sort_order').eq('active',true).order('sort_order',{ascending:true}).order('name',{ascending:true}).limit(300);if(error){sel.innerHTML='<option value="">योजना सूची लोड नहीं हुई</option>';message('aMsg','योजना सूची लोड नहीं हुई: '+error.message);return}const names=[...new Set((data||[]).map(x=>String(x.name||'').trim()).filter(Boolean))];sel.innerHTML='<option value="">योजना / सेवा चुनें</option>'+names.map(n=>'<option value="'+safe(n)+'">'+safe(n)+'</option>').join('');if(!names.length)sel.innerHTML='<option value="">Admin ने अभी कोई Active Service नहीं जोड़ी</option>'}
 
+let staffApplicationCustomerMap=new Map();
+async function loadStaffApplicationCustomerOptions(){
+ const select=el('aCustomerId');if(!select||!currentUser)return;
+ const previous=select.value;
+ const {data,error}=await db.from('customer_profiles')
+  .select('user_id,customer_number,full_name,mobile')
+  .eq('created_by_staff_id',currentUser.id)
+  .order('created_at',{ascending:false}).limit(500);
+ if(error){select.innerHTML='<option value="">Customer ID सूची नहीं खुली</option>';message('aMsg','Customer ID सूची लोड नहीं हुई: '+error.message);return;}
+ staffApplicationCustomerMap=new Map((data||[]).map(p=>[p.user_id,p]));
+ select.innerHTML='<option value="">बिना Customer ID / नया ग्राहक</option>';
+ (data||[]).forEach(p=>{
+  const op=document.createElement('option');op.value=p.user_id;
+  op.textContent=(p.customer_number||'Customer')+' · '+(p.full_name||'नाम नहीं')+' · '+(p.mobile||'मोबाइल नहीं');
+  select.appendChild(op);
+ });
+ if(previous&&staffApplicationCustomerMap.has(previous))select.value=previous;
+}
+function fillApplicationCustomerDetails(){
+ const p=staffApplicationCustomerMap.get(val('aCustomerId'));
+ if(!p)return;
+ el('aName').value=p.full_name||'';
+ el('aMobile').value=p.mobile||'';
+}
+
 async function addApplication(){
  const name=val('aName');
  const mobile=val('aMobile');
@@ -805,7 +833,8 @@ async function addApplication(){
   address:val('aAddress'),
   message:val('aMessage'),
   status:'Pending',
-  staff_user_id:currentUser.id
+  staff_user_id:currentUser.id,
+  customer_user_id:val('aCustomerId')||null
  }]);
 
  if(error){
@@ -814,11 +843,13 @@ async function addApplication(){
  }
 
  ['aName','aMobile','aService','aAddress','aMessage'].forEach(id=>el(id).value='');
+ if(el('aCustomerId'))el('aCustomerId').value='';
  message('aMsg','आवेदन सफलतापूर्वक जमा हुआ।','green');
  await loadApplications();
 }
 
 async function loadApplications(){
+ await loadStaffApplicationCustomerOptions();
  let q=db.from('applications')
   .select('id,applicant_name,mobile,service,address,message,status,created_at,staff_user_id')
   .order('created_at',{ascending:false});
