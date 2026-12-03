@@ -10,6 +10,7 @@
  };
  const base=defaults[page]; if(!base)return;
  const key='skInternalView';
+ const authKey='skCustomerAuthenticatedEntry';
  function stateFor(view){return Object.assign({},history.state||{},{[key]:view})}
  if(!history.state||!history.state[key])history.replaceState(stateFor(base),'',location.href);
  let replaying=false;
@@ -19,7 +20,7 @@
   const editable=!!el && (el.matches('input,textarea,select,[contenteditable="true"]'));
   const vv=window.visualViewport;
   const viewportShrunk=!!vv && (window.innerHeight-vv.height)>120;
-  return viewportShrunk || (editable && !vv);
+  return viewportShrunk || (editable && (!vv || (window.innerHeight-vv.height)>80));
  }
  function viewFromClick(target){
   if(base.kind==='admin'){
@@ -72,6 +73,15 @@
     }
    }
   }finally{replaying=false}
+ }
+ function addCustomerAuthenticatedEntry(){
+  if(base.kind!=='customer'||history.state&&history.state[authKey])return;
+  try{history.pushState(Object.assign({},history.state||{},{[key]:activeView,[authKey]:true}),'',location.href)}catch(_){}
+ }
+ if(base.kind==='customer'){
+  document.addEventListener('sk:customer-authenticated',addCustomerAuthenticatedEntry);
+  const dashboard=document.getElementById('dashboard');
+  if(dashboard&&!dashboard.classList.contains('hidden'))addCustomerAuthenticatedEntry();
  }
  window.addEventListener('popstate',function(e){
   if(keyboardIsOpen()){
