@@ -1412,7 +1412,7 @@ async function loadAssignments() {
   const [ar, sr, xr, dr, cr, schemeResult, lr] = await Promise.all([
     db.from('applications').select('id,applicant_name,mobile,service,status,created_at,application_number,customer_user_id').order('created_at',{ascending:false}).limit(250),
     db.from('staff_profiles').select('user_id,staff_name,staff_code,active').eq('active',true).limit(200),
-    db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,instructions,deadline,status,staff_notes,admin_notes,created_at,updated_at,official_url,scheme_title').order('created_at',{ascending:false}).limit(500),
+    db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,instructions,deadline,status,staff_notes,admin_notes,created_at,updated_at,official_url,scheme_title,government_fee,work_fee,staff_reward_coins,approved_at').order('created_at',{ascending:false}).limit(500),
     db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,notes,status,created_at').order('created_at',{ascending:false}).limit(500),
     db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(500),
     db.from('public_schemes').select('title,official_url').eq('active',true).not('official_url','is',null).order('sort_order').limit(100),
@@ -1525,6 +1525,23 @@ async function loadAssignments() {
     deadline.value = as?.deadline || '';
     box.appendChild(deadline);
 
+    const financeTitle = document.createElement('h4');
+    financeTitle.textContent = '💰 Admin Work Fees & Staff Coins';
+    box.appendChild(financeTitle);
+    const govtFee = document.createElement('input');
+    govtFee.type = 'number'; govtFee.min = '0'; govtFee.step = '0.01';
+    govtFee.id = 'as-govfee-' + a.id; govtFee.placeholder = 'सरकारी फीस ₹';
+    govtFee.value = as?.government_fee ?? '';
+    const workFee = document.createElement('input');
+    workFee.type = 'number'; workFee.min = '0'; workFee.step = '0.01';
+    workFee.id = 'as-workfee-' + a.id; workFee.placeholder = 'काम करने की फीस ₹';
+    workFee.value = as?.work_fee ?? '';
+    const rewardCoins = document.createElement('input');
+    rewardCoins.type = 'number'; rewardCoins.min = '0'; rewardCoins.step = '1';
+    rewardCoins.id = 'as-coins-' + a.id; rewardCoins.placeholder = 'Staff को Approval पर मिलने वाले Coins';
+    rewardCoins.value = as?.staff_reward_coins ?? '';
+    box.append(govtFee, workFee, rewardCoins);
+
     const btn = document.createElement('button');
     btn.textContent = 'Assign + सभी Documents भेजें';
     btn.onclick = () => assignApplication(a.id);
@@ -1547,7 +1564,10 @@ async function loadAssignments() {
     file.multiple = true;
     file.accept = '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp';
     file.id = 'admin-files-' + a.id;
-    box.appendChild(file);
+    const adminDocType = document.createElement('select');
+    adminDocType.id = 'admin-filetype-' + a.id;
+    adminDocType.innerHTML = '<option value="Admin Document">Admin Document</option><option value="Admin Slip">Admin सरकारी फीस की Slip / Receipt</option>';
+    box.append(file, adminDocType);
 
     const list = document.createElement('div');
     const docsHeading = document.createElement('h4');
@@ -1574,8 +1594,10 @@ async function loadAssignments() {
       if (d.uploader_role === 'staff' && d.status !== 'Approved') {
         const approve = document.createElement('button');
         approve.className = 'green';
-        approve.textContent = 'Approve';
-        approve.onclick = () => reviewDocument(d, 'Approved');
+        approve.textContent = String(d.document_type || '').toLowerCase() === 'final file' ? 'Approve + Close + Coins' : 'Approve';
+        approve.onclick = () => String(d.document_type || '').toLowerCase() === 'final file'
+          ? approveStaffWorkAndCreditCoins(as?.id, d.id)
+          : reviewDocument(d, 'Approved');
         row.appendChild(approve);
 
         const correction = document.createElement('button');
@@ -1676,6 +1698,12 @@ async function assignApplication(id) {
 
   const deadline =
     document.getElementById('as-due-' + id).value || null;
+  const governmentFee = Number(document.getElementById('as-govfee-' + id)?.value || 0);
+  const workFee = Number(document.getElementById('as-workfee-' + id)?.value || 0);
+  const rewardCoins = Number(document.getElementById('as-coins-' + id)?.value || 0);
+  if (![governmentFee, workFee, rewardCoins].every(v => Number.isFinite(v) && v >= 0) || rewardCoins > 100000) {
+    msg('सरकारी फीस, काम की फीस और Staff Coins की सही रकम भरें।'); return;
+  }
 
   const existing = await db.from('work_assignments')
     .select('id')
@@ -1696,6 +1724,9 @@ async function assignApplication(id) {
     official_url: schemeUrl || null,
     scheme_title: schemeUrl ? (schemeTitle && schemeSelect?.value === schemeUrl ? schemeTitle : 'सरकारी पोर्टल') : null,
     status: 'Assigned',
+    government_fee: governmentFee,
+    work_fee: workFee,
+    staff_reward_coins: rewardCoins,
     updated_at: new Date().toISOString()
   };
 
@@ -1727,6 +1758,17 @@ async function assignApplication(id) {
     msg('काम Assign हुआ, लेकिन सरकारी लिंक सेव नहीं हुआ: ' + linkUpdate.error.message);
     await loadAssignments();
     return;
+  }
+
+  const financeUpdate = await db.from('work_assignments').update({
+    government_fee: governmentFee,
+    work_fee: workFee,
+    staff_reward_coins: rewardCoins,
+    updated_at: new Date().toISOString()
+  }).eq('application_id', id);
+  if (financeUpdate.error) {
+    msg('काम Assign हुआ, लेकिन Fees/Coins सेव नहीं हुए: ' + financeUpdate.error.message);
+    await loadAssignments(); return;
   }
 
   const { data: savedAssignment, error: assignmentReadError } = await db.from('work_assignments')
@@ -1769,7 +1811,7 @@ async function assignApplication(id) {
       file_path: path,
       mime_type: file.type,
       file_size: file.size,
-      document_type: 'Admin Document',
+      document_type: document.getElementById('admin-filetype-' + id)?.value || 'Admin Document',
       notes: 'Admin ने आवेदन के साथ Staff को भेजा',
       status: 'Pending',
       visible_to_customer: false
@@ -1879,6 +1921,18 @@ async function openAdminDocument(bucket, path, name) {
   }
   if (popup) popup.location.href = data.signedUrl;
   else window.location.href = data.signedUrl;
+}
+
+async function approveStaffWorkAndCreditCoins(assignmentId, documentId) {
+  if (!assignmentId || !documentId) { msg('Assignment या Final Slip ID नहीं मिली।'); return; }
+  if (!confirm('Final Slip Approve करके काम Close करना और Admin द्वारा तय Staff Coins Wallet में जोड़ना है?')) return;
+  const { data, error } = await db.rpc('admin_approve_staff_assignment', {
+    p_assignment_id: assignmentId,
+    p_final_document_id: documentId
+  });
+  if (error) { msg('Approval नहीं हुआ: ' + error.message); return; }
+  msg('काम Approve होकर Closed हो गया। Staff Wallet में ' + Number(data?.credited_coins || 0) + ' Coins जोड़ दिए गए।');
+  await Promise.all([loadAssignments(), loadAssignmentHistory(), loadApps(), loadStaffWalletAdmin()]);
 }
 
 async function reviewDocument(doc, status) {
