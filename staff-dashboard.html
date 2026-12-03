@@ -400,7 +400,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <section id="assigned" class="section">
  <div class="card">
   <h3>📁 Admin द्वारा दिए गए Customer Applications</h3>
-  <p class="small">यहाँ केवल आपके नाम Assign किए गए आवेदन और उनके दस्तावेज दिखाई देंगे।</p>
+  <p class="small">यहाँ केवल आपके नाम Assign किए गए आवेदन और उनके दस्तावेज दिखाई देंगे। सरकारी फीस और काम की फीस Admin तय करेगा; आपको सिर्फ आवेदन जमा करके Final Slip अपलोड करनी है।</p>
   <p class="small"><b>ध्यान दें:</b> सरकारी फीस, काम की फीस और मिलने वाले Coins Admin पहले से तय करेगा। आपको केवल सरकारी पोर्टल पर आवेदन जमा करके Final Slip अपलोड करनी है।</p>
   <button onclick="loadAssignedWork()">Refresh</button>
   <div id="assignedList">लोड हो रहा है...</div>
@@ -636,6 +636,7 @@ function showTab(id,button){
  el(id).classList.add('active');
  button.classList.add('active');
  if(id==='assigned')loadAssignedWork();
+ if(id==='closedWorks')loadClosedWorks();
  if(id==='staffWallet')loadStaffWallet();
  if(id==='notifications')loadUserNotifications();
  if(id==='staffChat')loadStaffChat();
@@ -1560,7 +1561,6 @@ async function loadAssignedWork(){
   db.from('applications').select('*').in('id',ids),
   // Staff document access is scoped to the assigned work item.
   db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('assignment_id',assignments.map(x=>x.id)).order('created_at',{ascending:false}),
-  db.from('staff_application_expenses').select('*').in('assignment_id',assignments.map(x=>x.id)).order('created_at',{ascending:false})
  ]);
 
  if(ar.error||dr.error){
