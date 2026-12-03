@@ -1821,10 +1821,16 @@ async function openCustomerLockerDocument(path, name) {
 
 async function openAdminDocument(bucket, path, name) {
   if (!path) { msg('Document का File Path नहीं मिला'); return; }
+  const popup = window.open('about:blank', '_blank');
   const { data, error } = await db.storage.from(bucket || DOC_BUCKET)
-    .createSignedUrl(path, 90, { download: name || true });
-  if (error) { msg('Document नहीं खुला: ' + error.message); return; }
-  window.open(data.signedUrl, '_blank', 'noopener');
+    .createSignedUrl(path, 180);
+  if (error || !data?.signedUrl) {
+    if (popup) popup.close();
+    msg('Document नहीं खुला: ' + (error?.message || 'Signed URL नहीं बना'));
+    return;
+  }
+  if (popup) popup.location.href = data.signedUrl;
+  else window.location.href = data.signedUrl;
 }
 
 async function reviewDocument(doc, status) {
@@ -1920,7 +1926,7 @@ function renderDocuments(rows) {
   host.innerHTML = rows.map(d => `
     <tr>
       <td>${safe(d.customer_name || d.application?.applicant_name || '-')}</td>
-      <td>${safe(d.file_name)}</td>
+      <td><a href="#" style="color:#1456a0;text-decoration:underline;font-weight:600;cursor:pointer" onclick="event.preventDefault();openAdminDocument('${safe(d.storage_bucket || DOC_BUCKET)}','${safe(d.file_path)}','${safe(d.file_name)}')">${safe(d.file_name || 'Document खोलें')}</a></td>
       <td>${safe(d.uploader_role)}</td>
       <td>${safe(d.document_type)}</td>
       <td>${safe(d.status)}</td>
