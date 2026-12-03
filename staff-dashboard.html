@@ -313,7 +313,10 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <link rel="dns-prefetch" href="//vbanawzfmubiezizuntg.supabase.co">
 <style id="permanent-free-mode">#payments,#staffWallet,.stat:has(#totalFee),.stat:has(#totalPaid),.stat:has(#totalDue),.stat:has(#totalExpense){display:none!important}.sk-app-nav button[onclick*="showTab('payments'"],.sk-app-nav button[onclick*="showTab('staffWallet'"]{display:none!important}#wFee,#wExpense,#wPaid,label:has(+ #wFee),label:has(+ #wExpense),label:has(+ #wPaid){display:none!important}</style>
 <style id="permanent-free-mode">#payments,#staffWallet,.stat:has(#totalFee),.stat:has(#totalPaid),.stat:has(#totalDue),.stat:has(#totalExpense),.stat:has(#rDue){display:none!important}.sk-app-nav button[onclick*="showTab('payments'"],.sk-app-nav button[onclick*="showTab('staffWallet'"]{display:none!important}#wFee,#wExpense,#wPaid,label:has(+ #wFee),label:has(+ #wExpense),label:has(+ #wPaid){display:none!important}</style>
-</head>
+<style id="disable-all-money-panels">
+.sk-app-nav button[onclick*="showTab('payments'"],.sk-app-nav button[onclick*="showTab('staffWallet'"]{display:none!important}
+#payments,#staffWallet{display:none!important}
+</style></head>
 <body class="sk-staff-page">
 
 </div>
