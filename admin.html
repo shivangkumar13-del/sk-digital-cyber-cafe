@@ -3084,7 +3084,6 @@ async function loadStaffCustomerApprovals(){
  host.innerHTML='<tr><td colspan="5">Pending IDs लोड हो रही हैं...</td></tr>';
  const {data,error}=await db.from('customer_profiles')
   .select('user_id,customer_number,full_name,mobile,created_by_staff_id,created_at,account_status')
-  .not('created_by_staff_id','is',null)
   .eq('account_status','Pending')
   .order('created_at',{ascending:false}).limit(300);
  if(error){host.innerHTML='<tr><td colspan="5">Error: '+safe(error.message)+'</td></tr>';return;}
@@ -3095,12 +3094,13 @@ async function loadStaffCustomerApprovals(){
  const staffMap=new Map((staffRows||[]).map(x=>[x.user_id,x]));
  host.innerHTML=rows.map(r=>{
   const st=staffMap.get(r.created_by_staff_id)||{};
-  const staffName=(st.staff_name||st.staff_code||'Staff')+(staffError?'':'');
+  const isAdminCreated=!r.created_by_staff_id;
+  const staffName=isAdminCreated?'Admin द्वारा बनाया गया':(st.staff_name||st.staff_code||'Staff');
   return '<tr>'+
    '<td><b>'+safe(r.full_name||'Customer')+'</b><br><small>'+safe(r.mobile||'')+' · ID '+safe(r.customer_number||'Pending')+'</small><br><small>'+safe(formatDate(r.created_at))+'</small></td>'+
    '<td>'+safe(staffName)+'<br><small>'+safe(st.staff_code||'')+'</small></td>'+
    '<td><input id="scCustomerBonus_'+safe(r.user_id)+'" type="number" min="0" max="100000" step="1" value="0" style="width:110px"></td>'+
-   '<td><input id="scStaffBonus_'+safe(r.user_id)+'" type="number" min="0" max="100000" step="1" value="0" style="width:110px"></td>'+
+   '<td><input id="scStaffBonus_'+safe(r.user_id)+'" type="number" min="0" max="100000" step="1" value="0" '+(isAdminCreated?'disabled title="Admin-created ID पर Staff bonus लागू नहीं है"':'')+' style="width:110px"></td>'+
    '<td><button class="green" type="button" onclick="approveStaffCustomerId(\''+safe(r.user_id)+'\')">Approve & Bonus दें</button></td>'+
   '</tr>';
  }).join('');
