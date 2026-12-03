@@ -102,7 +102,7 @@ $('trackBtn').addEventListener('click',async()=>{
  }catch(error){showMessage('trackMessage',error.message||'स्थिति नहीं मिली।',true)}
  finally{btn.disabled=false;btn.textContent='स्थिति देखें'}
 });
-try{const params=new URLSearchParams(location.search);const service=params.get('service');if(service)$('serviceName').value=service;if(params.get('type')==='complaint')$('requestType').value='complaint'}catch(e){}
+try{const params=new URLSearchParams(location.search);const service=params.get('service');if(service)$('serviceName').value=service;if(params.get('type')==='complaint'){$('requestType').value='complaint';if(!$('serviceName').value)$('serviceName').value='शिकायत / सहायता'}}catch(e){}
 </script>
 <script defer src="assets/js/visitor-monitor.js?v=20261203"></script>
 <script defer src="assets/js/speech-reader.js?v=20261203"></script>
