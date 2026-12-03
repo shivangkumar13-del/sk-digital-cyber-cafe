@@ -1491,6 +1491,7 @@ async function loadAssignedWork(){
   .from('work_assignments')
   .select('*')
   .eq('staff_user_id',currentUser.id)
+  .in('status',['Assigned','Correction'])
   .order('created_at',{ascending:false});
 
  if(error){
@@ -1635,10 +1636,14 @@ async function loadAssignedWork(){
 
   const upload=document.createElement('button');
   upload.textContent='Final File Admin को Submit करें';
-
   upload.onclick=()=>submitStaffFinal(a,x);
-
   box.appendChild(upload);
+
+  const returnButton=document.createElement('button');
+  returnButton.className='secondary';
+  returnButton.textContent='↩ काम Admin को वापस करें';
+  returnButton.onclick=()=>returnWorkToAdmin(x);
+  box.appendChild(returnButton);
   host.appendChild(box);
  });
 }
@@ -1660,6 +1665,21 @@ async function openStaffDoc(d){
  }
 
  window.open(data.signedUrl,'_blank','noopener');
+}
+
+// Staff can return an assignment to the Admin queue with a short reason.
+async function returnWorkToAdmin(assignment){
+ const reason=prompt('काम Admin को वापस करने का कारण लिखें:');
+ if(reason===null)return;
+ if(!reason.trim()){alert('वापस करने का कारण लिखना जरूरी है।');return;}
+ const {error}=await db.from('work_assignments').update({
+  status:'Returned',
+  staff_notes:reason.trim().slice(0,1000),
+  updated_at:new Date().toISOString()
+ }).eq('id',assignment.id).eq('staff_user_id',currentUser.id);
+ if(error){alert('काम वापस नहीं हुआ: '+error.message);return;}
+ alert('काम Admin को वापस कर दिया गया। अब यह Admin के Staff Work में Returned दिखेगा।');
+ await loadAssignedWork();
 }
 
 // STAFF FINAL DOCUMENT SUBMIT
@@ -1730,7 +1750,8 @@ async function submitStaffFinal(a,assignment){
  const upd=await db
   .from('work_assignments')
   .update({
-   status:'Submitted'
+   status:'Returned',
+   staff_notes:'Final File Admin को review के लिए जमा की गई।'
   })
   .eq('id',assignment.id)
   .eq('staff_user_id',currentUser.id);
@@ -1740,7 +1761,7 @@ async function submitStaffFinal(a,assignment){
   return;
  }
 
- alert('Final File Admin को Review के लिए भेज दी गई। Approval के बाद Customer इसे डाउनलोड कर सकेगा।');
+ alert('Final File Admin को वापस जमा हो गई। अब Admin के Staff Work में Returned दिखेगी। Approval के बाद Customer इसे डाउनलोड कर सकेगा।');
 
  await loadAssignedWork();
 }
