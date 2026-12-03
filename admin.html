@@ -1340,15 +1340,16 @@ async function loadAssignments() {
   const host = document.getElementById('assignmentRows');
   host.textContent = 'Loading...';
 
-  const [ar, sr, xr, dr, cr] = await Promise.all([
+  const [ar, sr, xr, dr, cr, schemeResult] = await Promise.all([
     db.from('applications').select('*').order('created_at', { ascending: false }),
     db.from('staff_profiles').select('*').eq('active', true),
     db.from('work_assignments').select('*'),
     db.from('application_documents').select('*').order('created_at', { ascending: false }),
-    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(1000)
+    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(1000),
+    db.from('public_schemes').select('title,official_url').eq('active', true).not('official_url', 'is', null).order('sort_order')
   ]);
 
-  const error = ar.error || sr.error || xr.error || dr.error || cr.error;
+  const error = ar.error || sr.error || xr.error || dr.error || cr.error || schemeResult.error;
 
   if (error) {
     host.textContent = error.message;
@@ -1359,6 +1360,7 @@ async function loadAssignments() {
   const assignments = xr.data || [];
   const docs = dr.data || [];
   const customerProfiles = cr.data || [];
+  const schemes = schemeResult.data || [];
 
   host.innerHTML = '';
 
@@ -1406,6 +1408,33 @@ async function loadAssignments() {
 
     box.appendChild(select);
 
+    const schemeLabel = document.createElement('label');
+    schemeLabel.textContent = 'योजना की सरकारी वेबसाइट चुनें';
+    const schemeSelect = document.createElement('select');
+    schemeSelect.id = 'as-scheme-' + a.id;
+    const noScheme = document.createElement('option');
+    noScheme.value = '';
+    noScheme.textContent = 'योजना चुनें';
+    schemeSelect.appendChild(noScheme);
+    schemes.forEach(scheme => {
+      const option = document.createElement('option');
+      option.value = scheme.official_url;
+      option.textContent = scheme.title;
+      schemeSelect.appendChild(option);
+    });
+    const schemeUrl = document.createElement('input');
+    schemeUrl.type = 'url';
+    schemeUrl.id = 'as-url-' + a.id;
+    schemeUrl.placeholder = 'या सरकारी वेबसाइट का HTTPS लिंक डालें';
+    const savedUrl = as?.official_url || '';
+    const matchedScheme = schemes.find(scheme =>
+      String(scheme.title || '').trim().toLocaleLowerCase() === String(a.service || '').trim().toLocaleLowerCase()
+    );
+    schemeSelect.value = savedUrl || matchedScheme?.official_url || '';
+    schemeUrl.value = savedUrl || matchedScheme?.official_url || '';
+    schemeSelect.addEventListener('change', () => { schemeUrl.value = schemeSelect.value; });
+    box.append(schemeLabel, schemeSelect, schemeUrl);
+
     const instructions = document.createElement('textarea');
     instructions.id = 'as-instr-' + a.id;
     instructions.placeholder = 'काम के निर्देश';
@@ -1426,7 +1455,9 @@ async function loadAssignments() {
     const status = document.createElement('p');
     status.className = 'small';
     status.textContent =
-      'Assignment Status: ' + (as?.status || 'Not Assigned');
+      'Assignment Status: ' + (as?.status || 'Not Assigned') +
+      (as?.scheme_title ? ' | योजना: ' + as.scheme_title : '') +
+      (as?.official_url ? ' | सरकारी लिंक सेट है' : ' | सरकारी लिंक अभी सेट नहीं है');
     box.appendChild(status);
 
     const fileLabel = document.createElement('label');
@@ -1441,6 +1472,9 @@ async function loadAssignments() {
     box.appendChild(file);
 
     const list = document.createElement('div');
+    const docsHeading = document.createElement('h4');
+    docsHeading.textContent = 'ग्राहक के अपलोड किए मूल दस्तावेज़ + Admin के अतिरिक्त दस्तावेज़ + Staff की Final File';
+    list.appendChild(docsHeading);
 
     docs.filter(d => d.application_id === a.id).forEach(d => {
       const row = document.createElement('div');
@@ -1449,8 +1483,9 @@ async function loadAssignments() {
       const name = document.createElement('p');
       name.textContent =
         (d.file_name || 'Document') +
-        ' | ' + (d.uploader_role || '-') +
-        ' | ' + (d.status || 'Pending');
+        ' | प्रकार: ' + (d.document_type || '-') +
+        ' | भेजने वाला: ' + (d.uploader_role || '-') +
+        ' | स्थिति: ' + (d.status || 'Pending');
       row.appendChild(name);
 
       const view = document.createElement('button');
@@ -1532,6 +1567,18 @@ async function assignApplication(id) {
 
   const instructions =
     document.getElementById('as-instr-' + id).value.trim();
+  const schemeUrl = (document.getElementById('as-url-' + id)?.value || '').trim();
+  const schemeSelect = document.getElementById('as-scheme-' + id);
+  const schemeTitle = schemeSelect?.selectedOptions?.[0]?.textContent || '';
+  if (schemeUrl) {
+    try {
+      const parsed = new URL(schemeUrl);
+      if (parsed.protocol !== 'https:') throw new Error('HTTPS required');
+    } catch (_) {
+      msg('सरकारी वेबसाइट का सही HTTPS लिंक डालें।');
+      return;
+    }
+  }
 
   const deadline =
     document.getElementById('as-due-' + id).value || null;
@@ -1552,6 +1599,8 @@ async function assignApplication(id) {
     assigned_by: currentAdmin.id,
     instructions,
     deadline,
+    official_url: schemeUrl || null,
+    scheme_title: schemeUrl ? (schemeTitle && schemeSelect?.value === schemeUrl ? schemeTitle : 'सरकारी पोर्टल') : null,
     status: 'Assigned',
     updated_at: new Date().toISOString()
   };
@@ -1572,6 +1621,17 @@ async function assignApplication(id) {
 
   if (result.error) {
     msg(result.error.message);
+    return;
+  }
+
+  const linkUpdate = await db.from('work_assignments').update({
+    official_url: schemeUrl || null,
+    scheme_title: schemeUrl ? (schemeTitle && schemeSelect?.value === schemeUrl ? schemeTitle : 'सरकारी पोर्टल') : null,
+    updated_at: new Date().toISOString()
+  }).eq('application_id', id);
+  if (linkUpdate.error) {
+    msg('काम Assign हुआ, लेकिन सरकारी लिंक सेव नहीं हुआ: ' + linkUpdate.error.message);
+    await loadAssignments();
     return;
   }
 
@@ -1619,7 +1679,7 @@ async function assignApplication(id) {
 
   const fileInput = document.getElementById('admin-files-' + id);
   if (fileInput) fileInput.value = '';
-  msg('Staff को आवेदन Assign हो गया' + (sentCount ? ' और ' + sentCount + ' दस्तावेज़ एक साथ भेज दिए गए।' : '।'));
+  msg('Staff को आवेदन Assign हो गया' + (sentCount ? ' और ' + sentCount + ' दस्तावेज़ एक साथ भेज दिए गए।' : '।') + (schemeUrl ? ' सरकारी पोर्टल लिंक भी जोड़ दिया गया।' : ' ध्यान दें: इस आवेदन के लिए सरकारी लिंक नहीं चुना गया।'));
   loadAssignments();
 }
 
