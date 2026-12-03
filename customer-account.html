@@ -439,7 +439,24 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
   if(persistentHeader.contains(event.target)||menuToggle.contains(event.target))return;
   closeCustomerMenu();
  },true);
- const headerControls=document.createElement('div');headerControls.className='customer-header-controls';headerControls.append(menuToggle);
+ const headerControls=document.createElement('div');headerControls.className='customer-header-controls';
+ const audioButton=document.createElement('button');audioButton.type='button';audioButton.className='customer-audio-trigger';audioButton.textContent='🔊 सुनें';audioButton.setAttribute('aria-label','इस पेज की जानकारी सुनें');audioButton.setAttribute('aria-pressed','false');
+ audioButton.style.cssText='min-height:40px;padding:9px 12px;border:1px solid #9bcdb3;border-radius:12px;background:linear-gradient(145deg,#fff,#eaf8f0);color:#176443;font-weight:900;box-shadow:0 3px 0 #b6d9c3;white-space:nowrap';
+ audioButton.addEventListener('click',()=>{
+  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){alert('इस Browser में सुनने की सुविधा उपलब्ध नहीं है। Chrome में दोबारा प्रयास करें।');return;}
+  const synth=window.speechSynthesis;
+  if(synth.speaking||synth.pending){synth.cancel();audioButton.textContent='🔊 सुनें';audioButton.setAttribute('aria-pressed','false');return;}
+  const active=main.querySelector('.customer-page.active')||dash;
+  const copy=active.cloneNode(true);
+  copy.querySelectorAll('button,input,textarea,select,script,style,[aria-hidden="true"]').forEach(node=>node.remove());
+  const spokenText=String(copy.innerText||copy.textContent||'').replace(/\\s+/g,' ').trim().slice(0,4200);
+  if(!spokenText){alert('इस पेज पर सुनने योग्य जानकारी नहीं मिली।');return;}
+  const utterance=new SpeechSynthesisUtterance(spokenText);utterance.lang='hi-IN';utterance.rate=0.92;utterance.pitch=1;
+  utterance.onend=()=>{audioButton.textContent='🔊 सुनें';audioButton.setAttribute('aria-pressed','false')};
+  utterance.onerror=()=>{audioButton.textContent='🔊 सुनें';audioButton.setAttribute('aria-pressed','false')};
+  synth.cancel();synth.speak(utterance);audioButton.textContent='⏹ रोकें';audioButton.setAttribute('aria-pressed','true');
+ });
+ headerControls.append(menuToggle,audioButton);
  const profileHead=dash.querySelector(':scope > .card .dash-head');
  if(profileHead)profileHead.append(headerControls);else persistentHeader.append(headerControls);
  persistentHeader.append(side);
