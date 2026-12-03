@@ -1317,7 +1317,7 @@ html body .sk-home-slider-section .sk-farmer-pair-heading span{font-size:12px!im
  function render(rows,query){
   host.replaceChildren();
   if(!query){const p=document.createElement('p');p.className='sk-scheme-search-hint';p.textContent='योजना खोजने के लिए ऊपर शब्द लिखें।';host.append(p);return;}
-  if(!rows.length){const p=document.createElement('p');p.className='sk-scheme-search-hint';p.textContent='इस शब्द से मिलती योजना अभी हमारी सूची में नहीं मिली। नीचे आधिकारिक पोर्टल पर भी खोज सकते हैं।';host.append(p);return;}
+  if(!rows.length){const p=document.createElement('p');p.className='sk-scheme-search-hint';p.textContent='यह योजना हमारी स्थानीय सूची में अभी नहीं मिली। राष्ट्रीय सरकारी योजना सूची में भी खोजें।';const link=document.createElement('a');link.href='https://www.myscheme.gov.in/search';link.target='_blank';link.rel='noopener noreferrer';link.textContent='myScheme की सरकारी सूची खोलें ↗';link.style.cssText='display:inline-flex;margin:6px 0 12px;padding:10px 13px;border-radius:10px;background:#eaf8f0;color:#087e59;font-weight:900;text-decoration:none';host.append(p,link);return;}
   const count=document.createElement('p');count.className='sk-scheme-search-hint';count.textContent=rows.length+' संबंधित योजनाएँ मिलीं';host.append(count);
   const grid=document.createElement('div');grid.className='sk-scheme-search-results';
   rows.slice(0,12).forEach(row=>{
@@ -1330,6 +1330,7 @@ html body .sk-home-slider-section .sk-farmer-pair-heading span{font-size:12px!im
    actions.append(info,apply);card.append(title,desc,actions);grid.append(card);
   });
   host.append(grid);
+  const official=document.createElement('a');official.href='https://www.myscheme.gov.in/search';official.target='_blank';official.rel='noopener noreferrer';official.textContent='और सरकारी योजनाएँ myScheme पर खोजें ↗';official.style.cssText='display:inline-flex;margin:10px 0;padding:9px 12px;border-radius:10px;background:#eaf8f0;color:#087e59;font-weight:900;text-decoration:none;font-size:12px';host.append(official);
  }
  async function search(){
   const query=input.value.trim(),cat=category.value;
