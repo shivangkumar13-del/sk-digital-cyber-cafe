@@ -1937,12 +1937,6 @@ async function approveStaffWork(assignmentId, documentId) {
 async function reviewDocument(doc, status) {
   const approved=status==='Approved';
   const isFinalFile=String(doc.document_type||'').toLowerCase()==='final file';
-  if(approved&&isFinalFile){
-    const {data:pendingExpenses,error:expenseError}=await db.from('staff_application_expenses')
-      .select('id').eq('application_id',doc.application_id).eq('status','Pending').limit(1);
-    if(expenseError){msg('Expense check नहीं हो पाया: '+expenseError.message);return;}
-    if(pendingExpenses?.length){alert('इस आवेदन के Staff खर्च अभी Pending हैं। पहले Staff Wallet खर्च Approve या Reject करें, फिर Final File Approve करें।');return;}
-  }
   const {error}=await db.from('application_documents').update({
     status,
     visible_to_customer:approved&&isFinalFile,
@@ -2058,7 +2052,7 @@ async function loadStaff() {
   const host = document.getElementById('staffRows');
   const select = document.getElementById('paymentStaff');
   const { data, error } = await db.from('staff_profiles')
-    .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions,commission_rate,photo_path')
+    .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions,photo_path')
     .order('staff_name');
   if (error) {
     host.innerHTML = `<tr><td colspan="6">${safe(error.message)}</td></tr>`;
