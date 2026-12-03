@@ -2975,7 +2975,7 @@ function filterSiteVisitors(){
   add((online?'🟢 Online':'⚪ Offline')+' · '+(v.visitor_role||'Guest'));
   add((v.display_name||'—')+(v.user_id?' · '+v.user_id.slice(0,8):''));
   add([v.account_id,v.mobile].filter(Boolean).join(' · ')||'—');
-  add(v.ip_address?String(v.ip_address).replace(/\\/\\d+$/,''):'IP उपलब्ध नहीं');
+  add(v.ip_address?String(v.ip_address).replace(/\/\d+$/,''):'IP उपलब्ध नहीं');
   add([v.city_name,v.region_name,v.country_code].filter(Boolean).join(', ')||'Location उपलब्ध नहीं');
   add(v.page_path||'/');
   add(v.last_login_at?new Date(v.last_login_at).toLocaleString('hi-IN'):'Guest / Login नहीं');
