@@ -330,6 +330,7 @@ th {
  .sk-app-nav button[onclick*="showSection('referrals'"],.sk-app-nav button[onclick*="showSection('cashWallet'"],.sk-app-nav button[onclick*="showSection('payments'"],.sk-app-nav button[onclick*="showSection('staffWallet'"],.sk-app-nav button[onclick*="showSection('customerPayouts'"]{display:none!important}
  #servicePrice,#serviceCoinFee,.service-admin-item input[id^="serviceEditCharge-"],.service-admin-item input[id^="serviceEditCoinFee-"],label[for^="serviceEditCharge-"],label[for^="serviceEditCoinFee-"]{display:none!important}
  </style>
+<style id="permanent-free-mode">#cashWallet,#payments,#staffWallet,#customerPayouts,#referrals > .card:not(#staffCustomerApprovalCard),#settings .card:has(#settingPaymentNote){display:none!important}.sk-app-nav button[onclick*="showSection('referrals'"],.sk-app-nav button[onclick*="showSection('cashWallet'"],.sk-app-nav button[onclick*="showSection('payments'"],.sk-app-nav button[onclick*="showSection('staffWallet'"],.sk-app-nav button[onclick*="showSection('customerPayouts'"]{display:none!important}#servicePrice,#serviceCoinFee,.service-admin-item input[id^="serviceEditCharge-"],.service-admin-item input[id^="serviceEditCoinFee-"],label[for^="serviceEditCharge-"],label[for^="serviceEditCoinFee-"]{display:none!important}</style>
 </head>
 
 <body class="sk-admin-page">
@@ -1575,7 +1576,7 @@ async function loadAssignments() {
     box.appendChild(deadline);
 
     const financeTitle = document.createElement('h4');
-    financeTitle.textContent = '💰 Admin Work Fees & Staff Coins';
+    financeTitle.textContent = 'सरकारी पोर्टल शुल्क (यदि लागू हो)';
     box.appendChild(financeTitle);
     const govtFee = document.createElement('input');
     govtFee.type = 'number'; govtFee.min = '0'; govtFee.step = '0.01';
@@ -1583,11 +1584,11 @@ async function loadAssignments() {
     govtFee.value = as?.government_fee ?? '';
     const workFee = document.createElement('input');
     workFee.type = 'number'; workFee.min = '0'; workFee.step = '0.01';
-    workFee.id = 'as-workfee-' + a.id; workFee.placeholder = 'काम करने की फीस ₹';
+    workFee.id = 'as-workfee-' + a.id; workFee.placeholder = 'केंद्र सेवा शुल्क (हमेशा 0)'; workFee.value = 0; workFee.type = 'hidden';
     workFee.value = as?.work_fee ?? '';
     const rewardCoins = document.createElement('input');
     rewardCoins.type = 'number'; rewardCoins.min = '0'; rewardCoins.step = '1';
-    rewardCoins.id = 'as-coins-' + a.id; rewardCoins.placeholder = 'Staff को Approval पर मिलने वाले Coins';
+    rewardCoins.id = 'as-coins-' + a.id; rewardCoins.placeholder = 'लागू नहीं'; rewardCoins.value = 0; rewardCoins.type = 'hidden';
     rewardCoins.value = as?.staff_reward_coins ?? '';
     box.append(govtFee, workFee, rewardCoins);
 
@@ -1643,7 +1644,7 @@ async function loadAssignments() {
       if (d.uploader_role === 'staff' && d.status !== 'Approved') {
         const approve = document.createElement('button');
         approve.className = 'green';
-        approve.textContent = String(d.document_type || '').toLowerCase() === 'final file' ? 'Approve + Close + Coins' : 'Approve';
+        approve.textContent = String(d.document_type || '').toLowerCase() === 'final file' ? 'Approve + Close' : 'Approve';
         approve.onclick = () => String(d.document_type || '').toLowerCase() === 'final file'
           ? approveStaffWorkAndCreditCoins(as?.id, d.id)
           : reviewDocument(d, 'Approved');
@@ -1748,8 +1749,8 @@ async function assignApplication(id) {
   const deadline =
     document.getElementById('as-due-' + id).value || null;
   const governmentFee = Number(document.getElementById('as-govfee-' + id)?.value || 0);
-  const workFee = Number(document.getElementById('as-workfee-' + id)?.value || 0);
-  const rewardCoins = Number(document.getElementById('as-coins-' + id)?.value || 0);
+  const workFee = 0;
+  const rewardCoins = 0;
   if (![governmentFee, workFee, rewardCoins].every(v => Number.isFinite(v) && v >= 0) || rewardCoins <= 0 || rewardCoins > 100000) {
     msg('सरकारी फीस और काम की फीस सही भरें तथा Staff Coins 1 या उससे अधिक रखें।'); return;
   }
@@ -1980,7 +1981,7 @@ async function approveStaffWorkAndCreditCoins(assignmentId, documentId) {
     p_final_document_id: documentId
   });
   if (error) { msg('Approval नहीं हुआ: ' + error.message); return; }
-  msg('काम Approve होकर Closed हो गया। Staff Wallet में ' + Number(data?.credited_coins || 0) + ' Coins जोड़ दिए गए।');
+  msg('काम Approve होकर Closed हो गया।');
   await Promise.all([loadAssignments(), loadAssignmentHistory(), loadApps(), loadStaffWalletAdmin()]);
 }
 
@@ -2005,7 +2006,7 @@ async function reviewDocument(doc, status) {
     if(result.error){msg('Document Approved, Assignment Error: '+result.error.message);return;}
     const appResult=await db.from('applications').update({status:'Done'}).eq('id',doc.application_id);
     if(appResult.error){msg('Document Approved, Application Status Error: '+appResult.error.message);return;}
-    msg('Final File Admin द्वारा Approve हुई। Customer को अब Final File उपलब्ध होगी और Commission Wallet में जुड़ गया होगा।');
+    msg('Final File Admin द्वारा Approve हुई। Customer को अब Final File उपलब्ध होगी।');
   }else if(approved){
     msg('Supporting Document Approve हुआ। Final File Approval के बाद ही Customer को मिलेगा।');
   }else{
