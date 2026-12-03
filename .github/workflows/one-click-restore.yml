@@ -31,6 +31,25 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Verify production Worker credentials before any restore
+        id: auth
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_WORKER_API_TOKEN }}
+          accountId: "d138206fe4fbefd56ebf8f39c1fc365d"
+          wranglerVersion: "4.170.0"
+          command: whoami
+
+      - name: Confirm token belongs to the production account
+        shell: bash
+        env:
+          WHOAMI_OUTPUT: ${{ steps.auth.outputs.command-output }}
+        run: |
+          if [[ "$WHOAMI_OUTPUT" != *"d138206fe4fbefd56ebf8f39c1fc365d"* ]]; then
+            echo "::error::Worker token does not have access to the production account. Restore stopped before changing main."
+            exit 1
+          fi
+
       - name: Validate target commit
         shell: bash
         env:
@@ -86,7 +105,7 @@ jobs:
       - name: Deploy restored source to production Worker
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_WORKER_API_TOKEN }}
           accountId: "d138206fe4fbefd56ebf8f39c1fc365d"
           wranglerVersion: "4.170.0"
           command: deploy
