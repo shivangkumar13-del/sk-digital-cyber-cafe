@@ -30,3 +30,9 @@ docs/
 *.p12
 *.pfx
 *.jsonl
+*.db
+*.sqlite
+*.sqlite3
+*.tmp
+*.swp
+.DS_Store
