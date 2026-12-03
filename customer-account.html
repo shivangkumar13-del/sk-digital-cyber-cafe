@@ -127,6 +127,13 @@ body{background:#eaf1fb!important;color:#172b4d}
 #dashboard .customer-persistent-header .customer-sidebar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;top:auto;margin-top:0;padding:0 10px;border:0;border-radius:14px;background:#edf5ff;box-shadow:0 8px 24px #174b8718;gap:7px;max-height:0;opacity:0;overflow:hidden;transform:translateY(-8px);pointer-events:none;transition:max-height .38s ease,opacity .25s ease,transform .3s ease,padding .3s ease,margin .3s ease}
 #dashboard .customer-persistent-header.menu-open .customer-sidebar{max-height:520px;opacity:1;transform:translateY(0);pointer-events:auto;padding:10px;margin-top:8px;border:1px solid #b9d2ef}
 #dashboard .customer-persistent-header .customer-sidebar .customer-nav{background:#fff;color:#24466e;border:1px solid #cbdcf0;border-radius:10px;transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
+#customerMenuBackdrop{display:none;position:fixed;inset:0;z-index:1090;background:#102b5040;border:0;border-radius:0;backdrop-filter:blur(2px)}
+#customerMenuBackdrop.active{display:block}
+#dashboard .customer-persistent-header .customer-sidebar{position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;z-index:1100!important;width:min(310px,84vw)!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:68px 14px 18px!important;display:grid!important;grid-template-columns:1fr!important;align-content:start!important;gap:9px!important;overflow-y:auto!important;border:0!important;border-radius:18px 0 0 18px!important;background:#edf5ff!important;box-shadow:-12px 0 36px #102b5030!important;transform:translateX(105%)!important;opacity:1!important;pointer-events:none!important;transition:transform .28s cubic-bezier(.2,.8,.2,1)!important}
+#dashboard .customer-persistent-header.menu-open .customer-sidebar{transform:translateX(0)!important;pointer-events:auto!important}
+#dashboard .customer-persistent-header .customer-sidebar .customer-nav{width:100%;min-height:46px;text-align:left;font-size:14px}
+#dashboard .customer-persistent-header .customer-sidebar .nav-title{grid-column:auto}
+@media(min-width:761px){#dashboard .customer-persistent-header .customer-sidebar{width:330px!important}}
 #dashboard .customer-persistent-header .customer-sidebar .customer-nav:active{transform:scale(.98)}
 #dashboard .customer-persistent-header .customer-sidebar .customer-nav.active{background:#2878c8;color:#fff;box-shadow:0 3px 9px #2878c833}
 @media(max-width:760px){
@@ -405,7 +412,26 @@ function setupCustomerPages(){
  const layout=document.createElement('div');layout.className='customer-layout';
  const side=document.createElement('nav');side.id='customerSidebarMenu';side.className='customer-sidebar';side.innerHTML='';
  const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.innerHTML='<span>☰ Menu</span><span class="menu-chevron" aria-hidden="true">⌄</span>';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
- menuToggle.addEventListener('click',()=>{const open=persistentHeader.classList.toggle('menu-open');side.classList.toggle('menu-open',open);menuToggle.setAttribute('aria-expanded',String(open));menuToggle.querySelector('.menu-chevron').textContent=open?'⌃':'⌄';});
+ const closeCustomerMenu=()=>{
+  persistentHeader.classList.remove('menu-open');side.classList.remove('menu-open');
+  menuToggle.setAttribute('aria-expanded','false');menuToggle.querySelector('.menu-chevron').textContent='⌄';
+  const backdrop=el('customerMenuBackdrop');if(backdrop)backdrop.classList.remove('active');
+ };
+ const openCustomerMenu=()=>{
+  persistentHeader.classList.add('menu-open');side.classList.add('menu-open');
+  menuToggle.setAttribute('aria-expanded','true');menuToggle.querySelector('.menu-chevron').textContent='⌃';
+  const backdrop=el('customerMenuBackdrop');if(backdrop)backdrop.classList.add('active');
+ };
+ menuToggle.addEventListener('click',()=>menuToggle.getAttribute('aria-expanded')==='true'?closeCustomerMenu():openCustomerMenu());
+ const menuBackdrop=document.createElement('button');menuBackdrop.type='button';menuBackdrop.id='customerMenuBackdrop';menuBackdrop.className='customer-menu-backdrop';menuBackdrop.setAttribute('aria-label','Menu बंद करें');
+ menuBackdrop.addEventListener('click',closeCustomerMenu);
+ persistentHeader.appendChild(menuBackdrop);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeCustomerMenu()});
+ document.addEventListener('click',event=>{
+  if(menuToggle.getAttribute('aria-expanded')!=='true')return;
+  if(persistentHeader.contains(event.target))return;
+  closeCustomerMenu();
+ },true);
  const headerControls=document.createElement('div');headerControls.className='customer-header-controls';headerControls.append(offer,menuToggle);
  persistentHeader.append(headerControls,side);
  const main=document.createElement('div');main.className='customer-pages';layout.append(main);
@@ -445,7 +471,7 @@ function setupCustomerPages(){
    });
   }catch(error){console.error('Customer schemes load failed:',error);host.innerHTML='<p class="note">योजनाएँ लोड नहीं हो सकीं। कृपया सभी योजनाओं की सूची खोलें।</p>';}
  })();
- const navButtons={};defs.forEach(([key,label],i)=>{let b;if(key==='wallet'){b=document.createElement('a');b.href='./customer-wallet.html';b.style.display='block';b.style.textDecoration='none';}else{b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));side.classList.remove('menu-open');const mt=el('customerMenuToggle');if(mt){mt.setAttribute('aria-expanded','false');persistentHeader.classList.remove('menu-open');side.classList.remove('menu-open');mt.querySelector('.menu-chevron').textContent='⌄';}};}b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
+ const navButtons={};defs.forEach(([key,label],i)=>{let b;if(key==='wallet'){b=document.createElement('a');b.href='./customer-wallet.html';b.style.display='block';b.style.textDecoration='none';}else{b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));closeCustomerMenu();};}b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
  const move=(card,key)=>{if(card)pages[key].append(card)};
  const homeApplicationCards=[],homeChatCards=[];
