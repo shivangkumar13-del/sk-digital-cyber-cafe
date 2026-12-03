@@ -250,7 +250,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 </div></section>
 </div>
 <section id="dashboard" class="hidden">
-<div class="card"><div class="dash-head"><div><h2 id="welcome">नमस्ते!</h2><p class="note" id="customerNumber">Customer ID: —</p></div><button class="secondary" onclick="signOut()">Logout</button></div>
+<div class="card"><div class="dash-head"><div><h2 id="welcome">नमस्ते!</h2><p class="note" id="customerNumber">Customer ID: —</p><div id="customerProfileSummary" class="note" style="margin-top:6px;line-height:1.7"><span id="customerProfileName"></span><br><span id="customerProfileMobile"></span><br><span id="customerProfileAddress"></span></div></div><button class="secondary" onclick="signOut()">Logout</button></div>
 <div class="stats"><div class="stat"><span>कुल आवेदन</span><b id="appCount">0</b></div></div><span hidden id="walletCoins"></span><span hidden id="purchasedCoins"></span><span hidden id="promoCoins"></span>
 </div>
 <section class="card" id="cashWalletCard">
@@ -578,7 +578,7 @@ function setupCustomerPages(){
  }
  const goHome=()=>navButtons.home.click();
  const logout=dash.querySelector('button[onclick="signOut()"]');if(logout)logout.addEventListener('click',goHome);
- const bonus=el('promoCoins');if(bonus)el('bonusWalletCoins').textContent=bonus.textContent;
+ // Removed legacy bonus DOM update; the bonus wallet no longer exists.
 }
 async function afterLogin(){
  if(customerGeneralChatTimer)clearInterval(customerGeneralChatTimer);
@@ -597,6 +597,10 @@ async function afterLogin(){
  el('authArea').classList.add('hidden');el('dashboard').classList.remove('hidden');setupCustomerPages();document.dispatchEvent(new Event('sk:customer-authenticated'));
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
  el('customerNumber').textContent='Customer Login ID: '+(profile.customer_login_id||profile.customer_number||'—');
+ const profileNameNode=el('customerProfileName'),profileMobileNode=el('customerProfileMobile'),profileAddressNode=el('customerProfileAddress');
+ if(profileNameNode)profileNameNode.textContent='नाम: '+(profile.full_name||'—');
+ if(profileMobileNode)profileMobileNode.textContent='मोबाइल: '+(profile.mobile||'—');
+ if(profileAddressNode)profileAddressNode.textContent=profile.address?'पता: '+profile.address:'';
  await Promise.all([loadApplications(),loadFamily(),loadCustomerReferralChat(),loadCustomerGeneralChat(),loadLockerDocuments(),loadPreviousDocuments()]);
  if(window.SKDocumentRequests)await window.SKDocumentRequests.mount({db,hostId:'customerDocumentRequests',role:'customer',userId:currentUser.id});
  const applyParams=new URLSearchParams(window.location.search);if(applyParams.get('next')==='apply'){const service=applyParams.get('service')||'श्रमिक कार्ड';history.replaceState(history.state,'',window.location.pathname);location.assign('customer.html?service='+encodeURIComponent(service));return;}
