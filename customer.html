@@ -527,7 +527,7 @@ async function loadRequiredDocumentsForCustomer(serviceName){
  renderCustomerDocumentFields();
 }
 function isAadhaarLinkedMobileDocument(name){
- const value=String(name||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\\s\\u200B-\\u200D\\uFEFF_-]+/g,'');
+ const value=String(name||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\s\u200B-\u200D\uFEFF_-]+/g,'');
  return (value.includes('आधार')||value.includes('aadhaar')||value.includes('aadhar'))&&(value.includes('मोबाइल')||value.includes('mobile'));
 }
 function renderCustomerDocumentFields(){
@@ -540,7 +540,7 @@ function renderCustomerDocumentFields(){
    const hint=document.createElement('p');hint.className='small';hint.textContent='आधार से जुड़ा 10 अंकों का मोबाइल नंबर भरें। कोई दस्तावेज़ अपलोड नहीं करना है।';
    const fieldLabel=document.createElement('label');fieldLabel.textContent='आधार से जुड़ा मोबाइल नंबर';
    const field=document.createElement('input');field.type='tel';field.inputMode='numeric';field.maxLength=10;field.placeholder='10 अंकों का मोबाइल नंबर';field.autocomplete='tel';field.value=selectedDocumentTextValues[req.document_name]||'';
-   field.addEventListener('input',()=>{field.value=field.value.replace(/\\D/g,'').slice(0,10);selectedDocumentTextValues[req.document_name]=field.value;});
+   field.addEventListener('input',()=>{field.value=field.value.replace(/\D/g,'').slice(0,10);selectedDocumentTextValues[req.document_name]=field.value;});
    card.append(title,hint,fieldLabel,field);host.appendChild(card);return;
   }
   const hint=document.createElement('p');hint.className='small';hint.textContent='PDF, JPG या PNG • अधिकतम 5 MB';
@@ -578,7 +578,7 @@ function validateSelectedFiles(entries){
   const allowed=['application/pdf','image/jpeg','image/png'];
   const missing=selectedDocumentRequirements.filter(r=>{
     if(r.is_required===false)return false;
-    if(isAadhaarLinkedMobileDocument(r.document_name))return !/^[6-9]\\d{9}$/.test(selectedDocumentTextValues[r.document_name]||'');
+    if(isAadhaarLinkedMobileDocument(r.document_name))return !/^[6-9]\d{9}$/.test(selectedDocumentTextValues[r.document_name]||'');
     return !selectedDocumentFiles[r.document_name];
   });
   if(missing.length){
@@ -641,7 +641,7 @@ function getApplicationValues() {
   const linkedMobileDetails=selectedDocumentRequirements
     .filter(r=>isAadhaarLinkedMobileDocument(r.document_name)&&selectedDocumentTextValues[r.document_name])
     .map(r=>r.document_name+': '+selectedDocumentTextValues[r.document_name]);
-  const extraMessage=[$('appMessage')?.value.trim()||'',...linkedMobileDetails].filter(Boolean).join('\\n');
+  const extraMessage=[$('appMessage')?.value.trim()||'',...linkedMobileDetails].filter(Boolean).join('\n');
   return {
     name:$('appName')?.value.trim()||'',
     mobile:$('appMobile')?.value.trim()||'',
