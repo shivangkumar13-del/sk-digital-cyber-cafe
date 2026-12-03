@@ -589,7 +589,7 @@ async function afterLogin(){
  }
  const {error:firstLoginError}=await db.rpc('complete_customer_first_login');
  if(firstLoginError)throw new Error('पहली Login की सुरक्षा जाँच पूरी नहीं हुई: '+firstLoginError.message);
- el('authArea').classList.add('hidden');el('dashboard').classList.remove('hidden');setupCustomerPages();
+ el('authArea').classList.add('hidden');el('dashboard').classList.remove('hidden');setupCustomerPages();document.dispatchEvent(new Event('sk:customer-authenticated'));
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
   showCustomerOffer();
  el('customerNumber').textContent='Customer Login ID: '+(profile.customer_login_id||profile.customer_number||'—');
