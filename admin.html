@@ -1333,7 +1333,7 @@ async function loadAssignmentHistory(){
   const [wr,ar,sr,cr]=await Promise.all([
    db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,status,staff_notes,admin_notes,official_url,scheme_title,created_at,updated_at').order('created_at',{ascending:false}).limit(500),
    db.from('applications').select('id,application_number,applicant_name,mobile,service,customer_user_id').limit(500),
-   db.from('staff_profiles').select('user_id,staff_name,full_name,name,staff_code,mobile').limit(300),
+   db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300),
    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').limit(500)
   ]);
   const error=wr.error||ar.error||sr.error||cr.error;
@@ -1363,7 +1363,7 @@ async function loadAssignments() {
 
   const [ar, sr, xr, dr, cr, schemeResult, lr] = await Promise.all([
     db.from('applications').select('id,applicant_name,mobile,service,status,created_at,application_number,customer_user_id').order('created_at',{ascending:false}).limit(250),
-    db.from('staff_profiles').select('user_id,staff_name,full_name,name,staff_code,active').eq('active',true).limit(200),
+    db.from('staff_profiles').select('user_id,staff_name,staff_code,active').eq('active',true).limit(200),
     db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,instructions,deadline,status,staff_notes,admin_notes,created_at,updated_at,official_url,scheme_title').order('created_at',{ascending:false}).limit(500),
     db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,notes,status,created_at').order('created_at',{ascending:false}).limit(500),
     db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(500),
