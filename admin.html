@@ -1868,36 +1868,45 @@ async function loadDocuments() {
   const host = document.getElementById('documentRows');
   host.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
 
-  const [dr, ar, lr] = await Promise.all([
+  const [dr, ar, lr, pr] = await Promise.all([
     db.from('application_documents').select('*').order('created_at', { ascending: false }),
     db.from('applications').select('id,applicant_name,application_number,customer_user_id'),
-    db.from('customer_document_locker').select('*').order('created_at', { ascending: false })
+    db.from('customer_document_locker').select('*').order('created_at', { ascending: false }),
+    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number')
   ]);
 
-  if (dr.error || ar.error || lr.error) {
+  if (dr.error || ar.error || lr.error || pr.error) {
     host.innerHTML =
-      `<tr><td colspan="7">${safe(dr.error?.message || ar.error?.message || lr.error?.message)}</td></tr>`;
+      `<tr><td colspan="7">${safe(dr.error?.message || ar.error?.message || lr.error?.message || pr.error?.message)}</td></tr>`;
     return;
   }
 
   const applications = ar.data || [];
-  const applicationDocs = (dr.data || []).map(d => ({
-    ...d,
-    storage_bucket: DOC_BUCKET,
-    application: applications.find(a => a.id === d.application_id)
-  }));
+  const profiles = pr.data || [];
+  const profileFor = userId => profiles.find(p => p.user_id === userId);
+  const applicationDocs = (dr.data || []).map(d => {
+    const application = applications.find(a => a.id === d.application_id);
+    return {
+      ...d,
+      storage_bucket: DOC_BUCKET,
+      application,
+      customer_name: application?.applicant_name || profileFor(application?.customer_user_id)?.full_name || '-'
+    };
+  });
   const lockerDocs = (lr.data || []).map(d => {
     const application = applications.find(a =>
       a.id === d.source_application_id ||
       (a.customer_user_id && a.customer_user_id === d.customer_user_id)
     );
+    const profile = profileFor(d.customer_user_id);
     return {
       ...d,
-      uploader_role: 'customer locker',
+      uploader_role: 'Customer Locker',
       status: 'Saved in Locker',
       visible_to_customer: false,
       storage_bucket: 'customer-document-locker',
-      application
+      application,
+      customer_name: application?.applicant_name || profile?.full_name || profile?.customer_number || 'Customer'
     };
   });
   allDocuments = [...applicationDocs, ...lockerDocs]
@@ -1911,7 +1920,7 @@ function renderDocuments(rows) {
 
   host.innerHTML = rows.map(d => `
     <tr>
-      <td>${safe(d.application?.applicant_name || '-')}</td>
+      <td>${safe(d.customer_name || d.application?.applicant_name || '-')}</td>
       <td>${safe(d.file_name)}</td>
       <td>${safe(d.uploader_role)}</td>
       <td>${safe(d.document_type)}</td>
@@ -1932,7 +1941,7 @@ function filterDocuments() {
 
   renderDocuments(allDocuments.filter(d =>
     String(d.file_name || '').toLowerCase().includes(q) ||
-    String(d.application?.applicant_name || '').toLowerCase().includes(q)
+    String(d.customer_name || d.application?.applicant_name || '').toLowerCase().includes(q)
   ));
 }
 
