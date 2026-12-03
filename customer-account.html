@@ -142,12 +142,12 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="field"><label>Customer Login ID / मोबाइल नंबर</label><input id="customerLoginId" type="text" inputmode="text" autocomplete="username" placeholder="Customer ID या 10 अंकों का मोबाइल नंबर"></div>
 <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="अपना Password"></div>
 <button id="authButton" type="button" onclick="submitAuth()">Login करें</button>
-<p class="note">Customer की Login ID और Password SK Digital Cyber Cafe Staff द्वारा बनाए जाते हैं। नया Registration या Email OTP जरूरी नहीं है।</p>
+<p class="note">Login ID और Password हमारी टीम बनाएगी। नया Registration या Email OTP जरूरी नहीं।</p>
 <div class="item" style="margin-top:16px;border:1px solid #b8d8ee;background:linear-gradient(145deg,#f1f8ff,#f3fff8);border-radius:14px;padding:16px">
  <h3 style="margin:0 0 10px;color:#164b7b;font-size:18px">नया Customer Account कैसे बनवाएँ?</h3>
  <ol style="padding-left:22px;margin:8px 0 14px;line-height:1.75;color:#263b52">
   <li>नीचे दिए गए Staff WhatsApp नंबर पर मैसेज करें।</li>
-  <li>Staff को अपना पूरा नाम और 10 अंकों का मोबाइल नंबर बताएं।</li>
+  <li>टीम को अपना नाम और मोबाइल नंबर भेजें।</li>
   <li>Staff आपकी Customer Login ID और Password बनाकर WhatsApp पर भेजेगा।</li>
   <li>फिर इसी पेज पर Login ID और Password डालकर Login करें।</li>
  </ol>
@@ -227,13 +227,13 @@ body{background:#eaf1fb!important;color:#172b4d}
 <p class="note">दोस्त को Homepage WhatsApp पर Share करें। फिर उसका नाम और मोबाइल नीचे भरकर Staff से Customer ID बनवाने की Request भेजें। Staff ID बनाएगा; नए Customer की पहली सफल Login और Active होने पर ही आपको 20 Bonus Coins मिलेंगे। सिर्फ Share करने पर Coins नहीं मिलते। Referral Link या Code की जरूरत नहीं है।</p>
 <div class="field"><label>नए Customer का पूरा नाम</label><input id="referredCustomerName" maxlength="100" placeholder="दोस्त का पूरा नाम"></div>
 <div class="field"><label>नए Customer का मोबाइल नंबर</label><input id="referredCustomerMobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर"></div>
-<button id="customerReferralRequestBtn" onclick="startCustomerReferralChat()">💬 Staff को Customer ID Request भेजें</button>
+<button id="customerReferralRequestBtn" onclick="startCustomerReferralChat()">💬 टीम को ID Request भेजें</button>
 <button class="secondary" style="margin-top:8px" onclick="shareHomepageOffer()">WhatsApp पर Offer Share करें</button>
 <div id="referralMessage" class="msg"></div>
 </section>
 <section class="card" id="generalStaffChatCard">
 <h2>💬 Staff से बात करें</h2>
-<p class="note">आपका संदेश पहले Admin Inbox में जाएगा। Admin इसे Staff को Assign करेगा। Assign होने के बाद आप उसी Staff से यहीं लगातार बात कर सकेंगे।</p>
+<p class="note">आपका संदेश पहले Control Center में पहुँचेगा। वहाँ से टीम को सौंपा जाएगा। आगे की बातचीत यहीं होगी।</p>
 <div class="row"><button class="secondary" onclick="loadCustomerGeneralChat()">↻ Chat Refresh करें</button><span id="customerGeneralChatMeta" class="note">Chat लोड हो रही है...</span></div>
 <div id="customerGeneralChatMessages" class="list" style="margin:12px 0;max-height:340px;overflow:auto"></div>
 <div class="field"><label>अपना संदेश लिखें</label><textarea id="customerGeneralChatInput" maxlength="4000" placeholder="अपना सवाल या समस्या लिखें..."></textarea></div>
@@ -244,7 +244,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <p class="note">आपकी Request इसी Customer Login से सुरक्षित रूप से जुड़ी रहेगी। Staff का जवाब यहाँ दिखाई देगा।</p>
 <div class="row"><button class="secondary" onclick="loadCustomerReferralChat()">↻ Chat Refresh करें</button><span id="customerReferralChatMeta" class="note">अभी कोई Request नहीं।</span></div>
 <div id="customerReferralChatMessages" class="list" style="margin:12px 0;max-height:320px;overflow:auto"></div>
-<div class="field"><label>Staff को संदेश</label><textarea id="customerReferralChatInput" maxlength="4000" placeholder="अपना संदेश लिखें..."></textarea></div>
+<div class="field"><label>टीम को संदेश</label><textarea id="customerReferralChatInput" maxlength="4000" placeholder="अपना संदेश लिखें..."></textarea></div>
 <button id="customerReferralChatSend" onclick="sendCustomerReferralChat()" disabled>संदेश भेजें</button>
 </section>
 <section class="card"><h2>🪙 Referral Coins & Payout</h2>
@@ -342,7 +342,7 @@ function setupCustomerPages(){
  const quickApply=document.createElement('section');quickApply.className='card';quickApply.id='customerQuickApply';
  quickApply.innerHTML=`
   <h2>📝 सरकारी योजनाओं के आवेदन</h2>
-  <p class="note">अपनी जरूरत की योजना चुनें। अपनी जानकारी और सभी जरूरी दस्तावेज एक साथ जमा करें। आवेदन पहले Admin के पास जाँच के लिए जाएगा।</p>
+  <p class="note">योजना चुनें। जानकारी व दस्तावेज़ जमा करें। आवेदन जाँच के लिए जाएगा।</p>
   <div class="customer-quick-grid">
    <a class="customer-quick-option labour" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('श्रमिक कार्ड (श्रम विभाग)')}"><span class="quick-icon">🦺</span><strong>श्रम विभाग</strong><small>नया श्रमिक कार्ड बनवाएँ</small><b>आवेदन करें →</b></a>
    <a class="customer-quick-option wedding" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('मुख्यमंत्री सामूहिक विवाह योजना')}"><span class="quick-icon">💍</span><strong>सामूहिक विवाह</strong><small>विवाह योजना का आवेदन</small><b>आवेदन करें →</b></a>
@@ -614,7 +614,7 @@ async function requestReferralPayout(){
  const {data,error}=await db.rpc('request_customer_referral_payout',{p_note:'Referral reward payout request'});
  btn.disabled=false;
  if(error){message('referralPayoutMessage',error.message,'error');return}
- message('referralPayoutMessage','₹'+Number(data.amount_inr).toFixed(2)+' की Referral Payout Request Admin को भेज दी गई।','ok');
+ message('referralPayoutMessage','₹'+Number(data.amount_inr).toFixed(2)+' की Referral Payout Request Control Center को भेज दी गई।','ok');
  await loadReferrals();
 }
 function shareHomepageOffer(){
@@ -631,7 +631,7 @@ async function loadCustomerGeneralChat(){
   const {data:read,error:readError}=await db.functions.invoke('customer-chat',{body:{action:'customer_general_read',thread_id:customerGeneralThreadId}});
   if(readError||!read?.success)throw new Error(read?.error||readError?.message||'Messages लोड नहीं हुए।');
   const t=read.thread;
-  const status=t.status!=='Open'?'Closed':t.assigned_staff_id?'Staff को Assign हो गई':'Admin Inbox में है';
+  const status=t.status!=='Open'?'Closed':t.assigned_staff_id?'Staff को Assign हो गई':'Control Center में है';
   el('customerGeneralChatMeta').textContent=status;
   host.innerHTML='';
   (read.messages||[]).forEach(m=>{
@@ -641,7 +641,7 @@ async function loadCustomerGeneralChat(){
    const sm=document.createElement('small');sm.textContent=new Date(m.created_at).toLocaleString('hi-IN');
    d.append(b,p,sm);host.append(d);
   });
-  if(!read.messages?.length)host.textContent='अपना संदेश भेजें। यह Admin Inbox में पहुँचेगा।';
+  if(!read.messages?.length)host.textContent='अपना संदेश भेजें। यह Control Center में पहुँचेगा।';
   el('customerGeneralChatSend').disabled=t.status!=='Open';
   host.scrollTop=host.scrollHeight;
  }catch(e){host.textContent=e.message||'Chat लोड नहीं हुई।';el('customerGeneralChatSend').disabled=true;}
@@ -664,7 +664,7 @@ async function startCustomerReferralChat(){
  btn.disabled=false;
  if(error||!data?.success){message('referralMessage',data?.error||error?.message||'Request नहीं भेजी गई।','error');return}
  customerReferralThreadId=data.thread.id;
- message('referralMessage','Customer ID Request Staff को भेज दी गई। Staff ID बनाएगा। पहली Login और Active होने पर ₹20 Bonus Coins मिलेंगे।','ok');
+ message('referralMessage','Customer ID Request टीम को भेज दी गई। टीम ID बनाएगी। पहली Login और Active होने पर ₹20 Bonus Coins मिलेंगे।','ok');
  el('referredCustomerName').value='';el('referredCustomerMobile').value='';
  await loadCustomerReferralChat();
 }
@@ -683,7 +683,7 @@ async function loadCustomerReferralChat(){
  if(error||!data?.success){host.textContent=data?.error||error?.message||'Chat लोड नहीं हुई।';return}
  host.innerHTML='';
  (data.messages||[]).forEach(m=>{const d=document.createElement('div');d.className='item';const b=document.createElement('b');b.textContent=m.sender_role==='customer'?'आप':(m.sender_name||'Staff');const p=document.createElement('div');p.textContent=m.message;const small=document.createElement('small');small.textContent=new Date(m.created_at).toLocaleString('hi-IN');d.append(b,p,small);host.append(d)});
- if(!data.messages?.length)host.textContent='आपकी Request Staff को भेज दी गई है। जवाब यहाँ दिखाई देगा।';
+ if(!data.messages?.length)host.textContent='आपकी Request टीम को भेज दी गई है। जवाब यहाँ दिखाई देगा।';
  el('customerReferralChatSend').disabled=thread.status!=='Open';
 }
 async function sendCustomerReferralChat(){
@@ -821,7 +821,7 @@ async function submitCustomerPayoutRequest(){
  if(!methodId||!Number.isFinite(amount)||amount<=0){message('payoutRequestMessage','Payment Method और सही राशि चुनें।','error');return}
  const {error}=await db.from('customer_payout_requests').insert({customer_user_id:currentUser.id,payout_method_id:methodId,amount,customer_note:el('payoutRequestNote').value.trim()||null});
  if(error){message('payoutRequestMessage','Request नहीं भेजी गई: '+error.message,'error');return}
- el('payoutRequestAmount').value='';el('payoutRequestNote').value='';message('payoutRequestMessage','आपकी Payment Request Admin को भेज दी गई है।','ok');await loadPayoutRequests();
+ el('payoutRequestAmount').value='';el('payoutRequestNote').value='';message('payoutRequestMessage','आपकी Payment Request Control Center को भेज दी गई है।','ok');await loadPayoutRequests();
 }
 async function loadPayoutRequests(){
  const {data,error}=await db.from('customer_payout_requests').select('id,amount,status,customer_note,admin_note,transaction_reference,created_at,processed_at,customer_payout_methods(method_type,upi_id,bank_name,account_number)').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
