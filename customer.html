@@ -1120,8 +1120,8 @@ function setupFinalPortal() {
   }
 }
 
-async function loadPublicServicePricing(){
-  const {data,error}=await db.from('services').select('name,charge,active,sort_order').order('sort_order',{ascending:true});
+async function loadPublicServiceAvailability(){
+  const {data,error}=await db.from('services').select('name,active,sort_order').order('sort_order',{ascending:true});
   if(error){console.warn('Service catalog is not available:',error.message);return;}
   const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replaceAll(' ','').trim();
   const aliases=[
@@ -1141,18 +1141,13 @@ async function loadPublicServicePricing(){
     const card=cards.find(item=>normalize(item.dataset.scheme)===normalize(rule.scheme));
     if(!card)return;
     if(service.active===false){card.style.display='none';return;}
-    const badge=card.querySelector('.service-price')||document.createElement('div');
-    badge.className='service-price';
-    badge.textContent=Number(service.charge)>0?'केंद्र सेवा शुल्क: ₹'+Number(service.charge).toLocaleString('en-IN'):'शुल्क केंद्र से पुष्टि करें';
-    const description=card.querySelector('p');
-    if(description)description.insertAdjacentElement('afterend',badge);else card.appendChild(badge);
     card.dataset.adminServiceName=service.name;
   });
   filterServiceCards();
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', ()=>{setupFinalPortal();loadPublicServicePricing();});
+  document.addEventListener('DOMContentLoaded', ()=>{setupFinalPortal();loadPublicServiceAvailability();});
 } else {
   setupFinalPortal();
   loadPublicServicePricing();
