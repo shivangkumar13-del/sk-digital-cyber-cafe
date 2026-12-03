@@ -22,9 +22,8 @@
   const tag=document.createElement('span');tag.className='sk-public-scheme-tag';tag.textContent=isFeatured?'⭐ विशेष योजना':(row.category||'सरकारी योजना');article.appendChild(tag);
   const h=document.createElement('h3');h.textContent=row.title||'सरकारी योजना';article.appendChild(h);
   const p=document.createElement('p');p.textContent=row.summary||'योजना की जानकारी, लाभ, पात्रता और दस्तावेज़ देखें।';article.appendChild(p);
-  const fee=document.createElement('div');fee.className='meta';fee.textContent='केंद्र सेवा शुल्क: '+(row.service_fee||'जानकारी जल्द');article.appendChild(fee);
   const actions=document.createElement('div');actions.className='scheme-card-actions';
-  const apply=document.createElement('a');apply.className='sk-btn';apply.href='customer.html?from=schemes&service='+encodeURIComponent(row.title||'अन्य सरकारी योजना');apply.textContent='आवेदन करें →';actions.appendChild(apply);
+  const apply=document.createElement('a');apply.className='sk-btn';apply.href='public-request.html?service='+encodeURIComponent(row.title||'अन्य सरकारी योजना');apply.textContent='आवेदन करें →';actions.appendChild(apply);
   const details=document.createElement('a');details.href='scheme-details.html?id='+encodeURIComponent(row.id);details.className='scheme-card-details';details.textContent='योजना की जानकारी';actions.appendChild(details);
   article.appendChild(actions);return article;
  }
