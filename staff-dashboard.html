@@ -43,6 +43,14 @@ button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px
  .card{padding:14px}
  .tabs button{min-width:calc(50% - 8px)}
 }
+ 
+.sk-customer-overview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:8px 0 12px;background:#fff;border:1px solid #dce8f5;border-radius:10px;color:#18324d;font-size:12px}
+.sk-customer-overview span,.sk-customer-status{background:#eaf5ee;color:#166534;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700}
+.sk-customer-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#staffCreatedCustomerSearch{margin:5px 0 9px;padding:9px 11px;font-size:13px}
+.sk-customer-row{padding:9px 11px;margin:7px 0}
+.sk-customer-row>div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sk-customer-row p{font-size:12px;margin:5px 0 0;color:#60758d}
 @media print{
  header,.tabs,button,.no-print{display:none!important}
  body{background:white}
@@ -383,6 +391,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 </section>
 
 <section id="customers" class="section">
+ <div class="sk-customer-overview" id="customerManagementStats"><b>ग्राहक प्रबंधन</b><span id="staffCustomerCount">0 Customer IDs</span><span id="staffCustomerRecordCount">0 ग्राहक रिकॉर्ड</span></div>
  <div class="card" style="border:2px solid #e8b94e;background:linear-gradient(145deg,#fffdf4,#f4fff8)">
   <h3>🎁 Customer Referral ID Requests</h3>
   <p class="small">Customer Login के Chat Box से भेजी गई नई ID Requests यहाँ दिखेंगी। Request चुनकर Customer का Login ID बनाएँ।</p>
@@ -428,7 +437,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <h3>ग्राहक सूची</h3>
   <input id="cSearch" placeholder="ग्राहक खोजें" oninput="renderCustomers()">
   <div id="cList"></div>
-  <h3 style="margin-top:18px">मेरे द्वारा बनाई गई Customer IDs</h3><div id="staffCreatedCustomerProfiles">Customer सूची लोड हो रही है...</div>
+  <div class="sk-customer-list-head"><h3 style="margin:14px 0 6px">मेरे द्वारा बनाई गई Customer IDs</h3><span id="staffCreatedCustomerCount" class="small">0 IDs</span></div><input id="staffCreatedCustomerSearch" type="search" placeholder="नाम, मोबाइल, Customer ID खोजें..." oninput="renderStaffCreatedCustomerProfiles()"><div id="staffCreatedCustomerProfiles">Customer सूची लोड हो रही है...</div>
  </div>
 </section>
 
@@ -581,6 +590,7 @@ let currentUser=null;
 let isAdmin=false;
 let applications=[];
 let customers=[];
+let staffCreatedProfiles=[];
 let works=[];
 let payments=[];
 
@@ -988,8 +998,17 @@ async function loadStaffCreatedCustomerProfiles(){
   .select('user_id,full_name,mobile,customer_number,account_status,created_at')
   .eq('created_by_staff_id',currentUser.id).order('created_at',{ascending:false}).limit(1000);
  if(error){host.textContent='Customer ID सूची नहीं खुली: '+error.message;return;}
- if(!data?.length){host.textContent='अभी आपके Staff ID से कोई Customer ID नहीं बनी है।';return;}
- host.innerHTML=data.map(c=>'<div class="item"><b>'+safe(c.full_name||'Customer')+'</b><p>Customer ID: '+safe(c.customer_number||'—')+' · मोबाइल: '+safe(c.mobile||'—')+'<br>स्थिति: '+safe(c.account_status||'Pending')+' · '+new Date(c.created_at).toLocaleDateString('hi-IN')+'</p></div>').join('');
+ staffCreatedProfiles=data||[];
+ renderStaffCreatedCustomerProfiles();
+}
+function renderStaffCreatedCustomerProfiles(){
+ const host=el('staffCreatedCustomerProfiles');if(!host)return;
+ const term=(el('staffCreatedCustomerSearch')?.value||'').trim().toLowerCase();
+ const rows=staffCreatedProfiles.filter(c=>[c.full_name,c.mobile,c.customer_number,c.account_status].some(v=>String(v||'').toLowerCase().includes(term)));
+ const count=el('staffCreatedCustomerCount');if(count)count.textContent=rows.length+' / '+staffCreatedProfiles.length+' IDs';
+ const total=el('staffCustomerCount');if(total)total.textContent=staffCreatedProfiles.length+' Customer IDs';
+ if(!rows.length){host.textContent=staffCreatedProfiles.length?'कोई मिलान नहीं मिला।':'अभी आपके Staff ID से कोई Customer ID नहीं बनी है।';return;}
+ host.innerHTML=rows.map(c=>'<div class="item sk-customer-row"><div><b>'+safe(c.full_name||'Customer')+'</b><span class="sk-customer-status">'+safe(c.account_status||'Pending')+'</span></div><p>Customer ID: '+safe(c.customer_number||'—')+' · मोबाइल: '+safe(c.mobile||'—')+'<br>बनी: '+new Date(c.created_at).toLocaleDateString('hi-IN')+'</p></div>').join('');
 }
 
 async function loadCustomers(){
@@ -1006,6 +1025,7 @@ async function loadCustomers(){
  }
 
  customers=data||[];
+ const total=el('staffCustomerRecordCount');if(total)total.textContent=customers.length+' ग्राहक रिकॉर्ड';
  renderCustomers();
 }
 
