@@ -29,7 +29,7 @@
   article.appendChild(actions);return article;
  }
  function fill(host,rows,flag,empty){host.replaceChildren();if(!rows.length){const p=document.createElement('p');p.className='small';p.textContent=empty;host.appendChild(p);return;}rows.forEach((row,index)=>host.appendChild(card(row,flag,index)));}
- db.from('public_schemes').select('id,title,category,summary,service_fee,image_url,featured,sort_order,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).then(({data,error})=>{
+ db.from('public_schemes').select('id,title,category,summary,image_url,featured,sort_order,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).then(({data,error})=>{
   if(error)throw error;const rows=data||[];fill(featured,rows.filter(x=>x.featured===true),true,'अभी कोई विशेष योजना प्रकाशित नहीं है।');fill(all,rows.filter(x=>x.featured!==true),false,'अभी कोई सामान्य योजना प्रकाशित नहीं है।');if(!rows.length)fill(all,[],false,'अभी कोई योजना प्रकाशित नहीं है।');
  }).catch(error=>{featured.textContent='योजनाएँ लोड नहीं हो सकीं।';all.textContent='कृपया बाद में फिर प्रयास करें।';console.error(error);});
  const menu=document.querySelector('.sk-header .sk-menu'),nav=document.getElementById('mainNav');
