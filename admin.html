@@ -590,9 +590,9 @@ th {
   <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REWARDS</span><h2>🎁 Customer ID Approval</h2><p class="small">Customer Chat से आई नई Customer ID Requests की जाँच और सक्रियकरण करें। कोई बोनस या कमीशन नहीं दिया जाएगा।</p></div><button class="light" onclick="loadReferralAdmin()">↻ Refresh</button></div>
   <div class="card" id="staffCustomerApprovalCard">
     <h3>🛡️ Team द्वारा बनाई Customer ID — Approval</h3>
-    <p class="small">टीम द्वारा बनाई नई IDs यहाँ Pending रहेंगी। Approve करते समय Customer और ID बनाने वाले सदस्य—दोनों का Bonus अलग-अलग तय करें। Approve होने पर Customer Login Active होगा और Bonus Wallet में जुड़ेगा।</p>
+    <p class="small">टीम द्वारा बनाई नई IDs यहाँ Pending रहेंगी। जाँच के बाद Customer ID सक्रिय करें। कोई बोनस, Coin या कमीशन नहीं दिया जाएगा।</p>
     <button class="light" type="button" onclick="loadStaffCustomerApprovals()">↻ Pending IDs Refresh</button>
-    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>बनाने वाला Staff</th><th>Action</th></tr></thead><tbody id="staffCustomerApprovalRows"><tr><td colspan="5">Pending IDs लोड हो रही हैं...</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>बनाने वाला Staff</th><th>Action</th></tr></thead><tbody id="staffCustomerApprovalRows"><tr><td colspan="3">Pending IDs लोड हो रही हैं...</td></tr></tbody></table></div>
     <p id="staffCustomerApprovalMessage" class="small" aria-live="polite"></p>
   </div>
   <div class="card"><h3>Referral Programme Settings</h3>
@@ -3163,7 +3163,7 @@ async function loadStaffCustomerApprovals(){
    '<td>'+safe(staffName)+'<br><small>'+safe(st.staff_code||'')+'</small></td>'+
    '<td><input id="scCustomerBonus_'+safe(r.user_id)+'" type="number" min="0" max="100000" step="1" value="0" style="width:110px"></td>'+
    '<td><input id="scStaffBonus_'+safe(r.user_id)+'" type="number" min="0" max="100000" step="1" value="0" '+(isAdminCreated?'disabled title="Admin-created ID पर Staff bonus लागू नहीं है"':'')+' style="width:110px"></td>'+
-   '<td><button class="green" type="button" onclick="approveStaffCustomerId(\''+safe(r.user_id)+'\')">Approve & Bonus दें</button></td>'+
+   '<td><button class="green" type="button" onclick="approveStaffCustomerId(\''+safe(r.user_id)+'\')">Customer ID सक्रिय करें</button></td>'+
   '</tr>';
  }).join('');
  if(staffError)document.getElementById('staffCustomerApprovalMessage').textContent='Staff नाम लोड नहीं हुए: '+staffError.message;
@@ -3172,9 +3172,6 @@ async function approveStaffCustomerId(customerUserId){
  const customerBonus=0;
  const staffBonus=0;
  const host=document.getElementById('staffCustomerApprovalMessage');
- if(!Number.isInteger(customerBonus)||customerBonus<0||customerBonus>100000||!Number.isFinite(staffBonus)||staffBonus<0||staffBonus>100000){
-  host.textContent='दोनों Bonus सही भरें।';return;
- }
  if(!confirm('Customer ID सक्रिय करनी है? कोई Coin, बोनस या भुगतान नहीं दिया जाएगा।'))return;
  host.textContent='Customer ID सक्रिय की जा रही है...';
  const {data,error}=await db.rpc('admin_approve_staff_customer_id',{
