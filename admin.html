@@ -746,7 +746,7 @@ th {
  <div class="sk-page-intro"><div><span class="sk-eyebrow">SECURITY & ACTIVITY</span><h2>🌐 Live Visitors & Login Monitor</h2><p class="small">Visitor heartbeat हर 45 सेकंड पर अपडेट होता है। Online का अर्थ पिछले 2 मिनट में सक्रिय session है।</p></div><button class="light" onclick="loadSiteVisitors()">↻ Refresh</button></div>
  <div class="grid">
   <div class="card"><span class="small">अभी Online</span><h2 id="siteVisitorsOnlineCount">0</h2></div>
-  <div class="card"><span class="small">पिछले 24 घंटे के Active Sessions</span><h2 id="siteVisitorsDayCount">0</h2></div>
+  <div class="card"><span class="small">पिछले 30 दिन के Sessions</span><h2 id="siteVisitorsDayCount">0</h2></div>
   <div class="card"><span class="small">Logged-in Sessions</span><h2 id="siteVisitorsLoggedInCount">0</h2></div>
   <div class="card"><span class="small">Guest Visitors</span><h2 id="siteVisitorsGuestCount">0</h2></div>
  </div>
@@ -2987,7 +2987,7 @@ function filterSiteVisitors(){
 async function loadSiteVisitors(){
  const host=document.getElementById('siteVisitorsRows');if(!host)return;
  host.innerHTML='<tr><td colspan="9">Visitor data लोड हो रहा है...</td></tr>';
- const {data,error}=await db.from('site_visitors').select('session_id,user_id,visitor_role,display_name,account_id,mobile,page_path,ip_address,country_code,region_name,city_name,user_agent,started_at,last_seen_at,last_login_at').gte('last_seen_at',new Date(Date.now()-24*60*60*1000).toISOString()).order('last_seen_at',{ascending:false}).limit(500);
+ const {data,error}=await db.from('site_visitors').select('session_id,user_id,visitor_role,display_name,account_id,mobile,page_path,ip_address,country_code,region_name,city_name,user_agent,started_at,last_seen_at,last_login_at').gte('last_seen_at',new Date(Date.now()-30*24*60*60*1000).toISOString()).order('last_seen_at',{ascending:false}).limit(500);
  if(error){host.innerHTML='<tr><td colspan="9">Visitor Monitor लोड नहीं हुआ: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
  allSiteVisitors=data||[];
  const now=Date.now(),online=allSiteVisitors.filter(v=>now-new Date(v.last_seen_at).getTime()<=120000);
