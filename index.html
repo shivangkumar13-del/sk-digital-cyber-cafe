@@ -618,13 +618,7 @@ body{background:#f7faff;color:#18345a}
     <div class="sk-nav-actions">
       <a class="sk-nav-login" href="customer-account.html">👤 Customer Login</a>
       <a class="sk-nav-demo" href="demo-dashboard.html">▶ Demo Login</a>
-      <div class="sk-other-login">
-        <button type="button" id="skOtherLoginToggle" aria-expanded="false" aria-controls="skOtherLoginMenu">🔐 Other Login ▾</button>
-        <div id="skOtherLoginMenu" class="sk-other-login-menu">
-          <a href="staff.html">🧑‍💻 Team Workspace</a>
-          <a href="admin.html">🛡️ Control Center</a>
-        </div>
-      </div>
+
     </div>
   </nav>
 </header>
@@ -699,9 +693,12 @@ html body footer#skDarkFooter.sk-footer{background:#0b1422!important;background-
 </div>
 <div class="sk-wrap sk-footer-bottom"><span>© <span id="year"></span> SK Digital Cyber Cafe. सर्वाधिकार सुरक्षित।</span><span>Digital Services • Sahson, Prayagraj</span></div>
 <div id="special-staff-login-footer" style="max-width:1180px;margin:20px auto 0;padding:0 16px 24px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap">
-<a href="customer-account.html" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 22px;border-radius:14px;background:linear-gradient(110deg,#16834b,#159b70);color:#fff;text-decoration:none;font-weight:900;font-size:13px;box-shadow:0 5px 0 #11643d,0 12px 24px #16834b33;border:1px solid #b7e8cf">👤 Customer Login <span aria-hidden="true">→</span></a>
 <a href="special-staff.html" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 22px;border-radius:14px;background:linear-gradient(110deg,#123b78,#1746a2 60%,#13875c);color:#fff;text-decoration:none;font-weight:900;font-size:13px;box-shadow:0 5px 0 #0c2e63,0 12px 24px #1746a233;border:1px solid #b7d5fa">🔐 Special Staff Login <span aria-hidden="true">→</span></a>
-</div></footer>
+<div class="sk-other-login" style="position:relative">
+<button type="button" id="skOtherLoginToggle" aria-expanded="false" aria-controls="skOtherLoginMenu" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:14px;background:linear-gradient(110deg,#16834b,#159b70);color:#fff;border:1px solid #b7e8cf;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 5px 0 #11643d">🔐 Other Login ▾</button>
+<div id="skOtherLoginMenu" class="sk-other-login-menu" style="display:none;position:absolute;bottom:calc(100% + 8px);right:0;z-index:10020;min-width:190px;padding:7px;background:#fff;border:1px solid #d7e4f5;border-radius:13px;box-shadow:0 8px 24px #17365b25">
+<a href="staff.html">🧑‍💻 Team Workspace</a><a href="admin.html">🛡️ Control Center</a>
+</div></div></div></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
 
 <button id="skChatLauncher" type="button" onclick="skChatToggle(true)">💬 ग्राहक सहायता</button>
