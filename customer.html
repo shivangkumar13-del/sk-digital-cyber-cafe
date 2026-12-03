@@ -161,6 +161,35 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 <link rel="preconnect" href="https://vbanawzfmubiezizuntg.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="//vbanawzfmubiezizuntg.supabase.co">
 <link rel="stylesheet" href="assets/mobile-compact.css?v=20261203">
+
+<style id="sk-customer-portal-redesign">
+/* Public customer portal: compact company header, offer + coin strip, unified scheme list */
+.sk-coin-rate-banner{display:none!important}
+.main-shell>.brand{display:block!important;padding:12px 10px 16px!important;margin:0 0 12px!important;border-radius:18px!important;background:linear-gradient(135deg,#edf5ff,#f5f0ff)!important;border:1px solid #d7e5f8!important;box-shadow:0 5px 0 #e0eafa!important}
+.brand h1{font-size:clamp(22px,5vw,38px)!important;letter-spacing:0!important;margin:0!important;color:#174b87!important;text-shadow:0 2px 0 #dce9fb!important}
+.brand p{margin:6px 0 12px!important;font-size:12px!important;letter-spacing:.2px!important;color:#607b9c!important}
+.portal-offer-strip{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:8px 0;padding:9px 12px;border-radius:11px;background:linear-gradient(100deg,#fff2d8,#fff8e9);border:1px solid #f2d69a;color:#80530c;font-size:13px;font-weight:800}
+.portal-coin-strip{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-radius:11px;background:linear-gradient(100deg,#e7f8ef,#edf8ff);border:1px solid #c7e9d5;color:#176b49;font-size:14px}
+.portal-coin-strip b{font-size:16px;color:#126c48}
+.portal-coin-strip span{font-size:11px;color:#587b70}
+.main-shell>.brand .top-services{margin:12px auto 0!important;padding:10px 18px!important;width:auto!important;font-size:14px!important}
+.main-shell>.brand .services-list{background:#f7faff!important;border-color:#d5e4f7!important}
+.portal-grid{display:block!important;margin-top:12px!important}
+.portal-grid>.side-column{display:none!important}
+.portal-grid>.center-column{width:100%!important;max-width:100%!important}
+#servicePickerPanel{display:block!important;margin:12px 0!important;padding:clamp(14px,3vw,22px)!important}
+#servicePickerPanel.hidden{display:none!important}
+#servicePickerPanel h2{margin-bottom:6px!important}
+#schemeGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+#schemeGrid .scheme-card{min-width:0!important;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:150px;padding:14px!important;border:1px solid #d6e4f5!important;border-radius:15px!important;background:linear-gradient(145deg,#fff,#f1f6ff)!important;box-shadow:0 4px 0 #e1ebf8,0 9px 18px #315b8910!important}
+#schemeGrid .scheme-card strong{font-size:15px!important;line-height:1.35!important;color:#1762ae!important}
+#schemeGrid .scheme-card p{font-size:12px!important;line-height:1.45!important;min-height:30px!important;margin:5px 0 10px!important;color:#607b9c!important}
+#schemeGrid .scheme-card button{width:100%!important;margin-top:auto!important;padding:10px 8px!important;font-size:13px!important}
+#customerLoginGate{margin:14px auto!important;max-width:850px!important}
+#customerLoginGate:not(.hidden){display:block!important}
+@media(max-width:650px){#schemeGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#schemeGrid .scheme-card{min-height:145px;padding:11px!important}#schemeGrid .scheme-card strong{font-size:14px!important}}
+@media(max-width:360px){#schemeGrid{grid-template-columns:1fr!important}}
+</style>
 </head>
 <body class="sk-customer-page">
 <div class="sk-coin-rate-banner" style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
@@ -171,7 +200,9 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 <div class="main-shell">
 <header class="brand">
  <h1>🌟 SK DIGITAL CYBER CAFE 🌟</h1>
- <p>ONLINE SERVICES • GOVERNMENT SCHEMES • CUSTOMER PORTAL</p>
+ <p>आपका अपना डिजिटल सेवा केंद्र • सरकारी योजनाएँ और ऑनलाइन आवेदन</p>
+ <div class="portal-offer-strip" role="status">🎉 विशेष ऑफर: 15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • आज ही आवेदन करें</div>
+ <div class="portal-coin-strip">🪙 <b>1 COIN = ₹1</b> <span>Coins और Wallet की जानकारी Login के बाद</span></div>
  <button class="top-services" onclick="toggleServices()">☰ हमारी सभी सेवाएँ देखें</button>
  <section class="services-list" id="servicesList">
   <h2>हमारी सभी सेवाएँ</h2>
@@ -199,8 +230,8 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 </aside>
 
 <main class="center-column">
- <section class="panel" id="customerLoginGate"><h2>🔐 आवेदन करने के लिए Customer Login जरूरी है</h2><p class="small" id="customerLoginGateText">योजना चुनकर आवेदन भरने के लिए पहले Customer Account में Login करें। बिना Login केवल Secure Tracking Token से स्थिति देख सकते हैं।</p><a class="sk-btn" href="customer-account.html?next=apply">Customer Login करें →</a></section>
-<section class="panel hidden" id="servicePickerPanel">
+ <section class="panel hidden" id="customerLoginGate"><h2>🔐 आवेदन करने के लिए Customer Login जरूरी है</h2><p class="small" id="customerLoginGateText">योजना चुनकर आवेदन भरने के लिए पहले Customer Account में Login करें। बिना Login केवल Secure Tracking Token से स्थिति देख सकते हैं।</p><a class="sk-btn" href="customer-account.html?next=apply">Customer Login करें →</a></section>
+<section class="panel" id="servicePickerPanel">
  <h2>🏛️ योजना / सेवा चुनें</h2>
  <p class="small">किसी योजना या सेवा को चुनकर आगे बढ़ें। पात्रता और स्वीकृति संबंधित विभाग के नियमों पर निर्भर है।</p>
   <div class="service-search"><span class="search-icon" aria-hidden="true">🔎</span><input id="serviceSearch" type="search" maxlength="80" placeholder="सेवा खोजें — जैसे आय प्रमाण पत्र, राशन कार्ड, Farmer ID" aria-label="योजना या सेवा खोजें" oninput="filterServiceCards()"></div>
@@ -315,7 +346,7 @@ const db = window.supabase.createClient(
 let selectedScheme = '';
 let latestTrackingToken = '';
 let customerPortalUser = null;
-function requireCustomerLogin(){const gate=$('customerLoginGate');if(gate){$('customerLoginGateText').textContent='आवेदन भरने और दस्तावेज़ जमा करने के लिए पहले Customer Account में Login करें। Login के बाद आप इसी सेवा के आवेदन फॉर्म पर लौटेंगे।';const params=new URLSearchParams(window.location.search);const service=params.get('service')||selectedScheme||'अन्य सरकारी योजना';const loginLink=gate.querySelector('a[href*="customer-account.html"]');if(loginLink)loginLink.href='customer-account.html?next=apply&service='+encodeURIComponent(service);gate.classList.remove('hidden');gate.scrollIntoView({behavior:'smooth',block:'center'});}return false;}
+function requireCustomerLogin(){const picker=$('servicePickerPanel');if(picker)picker.classList.remove('hidden');const gate=$('customerLoginGate');if(gate){$('customerLoginGateText').textContent='आवेदन भरने और दस्तावेज़ जमा करने के लिए पहले Customer Account में Login करें। Login के बाद आप इसी सेवा के आवेदन फॉर्म पर लौटेंगे।';const params=new URLSearchParams(window.location.search);const service=params.get('service')||selectedScheme||'अन्य सरकारी योजना';const loginLink=gate.querySelector('a[href*="customer-account.html"]');if(loginLink)loginLink.href='customer-account.html?next=apply&service='+encodeURIComponent(service);gate.classList.remove('hidden');gate.scrollIntoView({behavior:'smooth',block:'center'});}return false;}
 async function initializeCustomerPortalAccess(){try{const {data,error}=await db.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){requireCustomerLogin();return;}const {data:profile,error:profileError}=await db.from('customer_profiles').select('user_id,account_status').eq('user_id',user.id).maybeSingle();if(profileError)throw profileError;if(!profile||profile.account_status!=='Active'){requireCustomerLogin();return;}customerPortalUser=user;$('customerLoginGate')?.classList.add('hidden');document.body.classList.add('direct-application');const requestedService=new URLSearchParams(window.location.search).get('service')||'अन्य सरकारी योजना';$('servicePickerPanel')?.classList.add('hidden');$('customerApplySide')?.classList.add('hidden');$('schemeDetails')?.classList.add('hidden');$('trackingPanel')?.classList.add('hidden');selectScheme(requestedService);await openApplicationForm();}catch(error){console.error('Customer portal access check failed:',error);requireCustomerLogin();}}
 
 const $ = id => document.getElementById(id);
