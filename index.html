@@ -1029,40 +1029,7 @@ const client=window.supabase?.createClient('https://vbanawzfmubiezizuntg.supabas
 .sk-scheme-dots button.active{background:#d98a4c!important}
 
 </style>
-<div id="skMoneyOfferOverlay" role="dialog" aria-modal="true" aria-labelledby="skMoneyOfferTitle">
- <div id="skMoneyOffer">
-  <button id="skMoneyClose" type="button" aria-label="Close offer">×</button>
-  <div class="sk-money-rain" aria-hidden="true">
-   <span style="--left:4%;--size:28px;--duration:5.8s;--delay:.1s">💸</span><span style="--left:17%;--size:23px;--duration:6.4s;--delay:1.2s">🪙</span><span style="--left:29%;--size:30px;--duration:5.2s;--delay:.7s">💵</span><span style="--left:42%;--size:24px;--duration:6.8s;--delay:2s">🪙</span><span style="--left:57%;--size:31px;--duration:5.7s;--delay:.3s">💰</span><span style="--left:71%;--size:25px;--duration:6.1s;--delay:1.6s">💸</span><span style="--left:85%;--size:29px;--duration:5.4s;--delay:.9s">🪙</span><span style="--left:94%;--size:22px;--duration:6.6s;--delay:2.4s">💵</span>
-  </div>
-  <div class="sk-money-brand">🇮🇳 SK DIGITAL CYBER CAFE</div>
-  <h2 id="skMoneyOfferTitle"><span class="sk-money-spark">✨</span> SHARE KARO <span class="sk-money-spark">✨</span><br>PAISA KAMAO!</h2>
-  <div class="sk-money-amount">₹20</div>
-  <div class="sk-money-sub">हर सफल नए Customer पर कमाएँ!</div>
-  <p class="sk-money-copy">अपने दोस्त को Share करें। वह आपके Customer Login के Chat Box से Team Workspace से नई Customer ID की Request भेजें। टीम ID बनाएगी और दोस्त की पहली सफल Login पर Active होते ही आपको 20 Bonus Coins मिलेंगे।<br><b>सिर्फ Share करने पर Reward नहीं मिलता। Duplicate या पुराने Account पर Reward नहीं मिलेगा।</b></p>
-  <div class="sk-money-cta">
-   <button id="skMoneyShare" type="button">💸 WhatsApp पर Share करें</button>
-   <a id="skMoneyLogin" href="customer-account.html">Customer Login</a>
-  </div>
-  <p style="font-size:10px;color:#cde8dd;margin:15px 0 0">1 Coin = ₹1 • Minimum Referral Payout: 1,000 Coins • Control Center Approval जरूरी</p>
- </div>
-</div>
-<script>
-(function(){
- const overlay=document.getElementById('skMoneyOfferOverlay');
- if(!overlay)return;
- const close=()=>{overlay.classList.remove('open');overlay.style.display='none';try{localStorage.setItem('skMoneyOfferLastSeen',String(Date.now()));}catch(e){}};
- document.getElementById('skMoneyClose').addEventListener('click',close);
- overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))close();});
- document.getElementById('skMoneyShare').addEventListener('click',()=>{
-  const offer='💸 Share Karo, Paisa Kamao! SK Digital Cyber Cafe पर हर सफल नए Customer पर ₹20 (20 Bonus Coins) पाएँ। शर्त: दोस्त की नई Customer ID Staff से बनवाएँ; पहली सफल Login और Active होने पर ही Reward मिलेगा। '+location.origin+'/';
-  window.open('https://wa.me/?text='+encodeURIComponent(offer),'_blank','noopener');
- });
- let seen=false;try{seen=Date.now()-Number(localStorage.getItem('skMoneyOfferLastSeen')||0)<86400000;}catch(e){}
- if(!seen)setTimeout(()=>{overlay.style.display='flex';overlay.classList.add('open');},1700);
-})();
-</script>
+
 
 
 <style id="sk-scheme-photo-final-fix">
