@@ -3,8 +3,7 @@
  'use strict';
  const configs=[
   {selector:'.sk-admin-page .sk-app-nav',label:'☰ Control Center Menu'},
-  {selector:'.sk-staff-page .tabs',label:'☰ Team Workspace Menu'},
-  {selector:'.customer-sidebar',label:'☰ Customer Menu'}
+  {selector:'.sk-staff-page .tabs',label:'☰ Team Workspace Menu'}
  ];
  const wired=new WeakSet();
  function attach(nav,label){
