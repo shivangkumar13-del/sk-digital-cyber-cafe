@@ -449,8 +449,8 @@ th {
     <p class="small">Pending और Processing आवेदन यहाँ रहेंगे। Done आवेदन इस सूची से अलग रहेंगे।</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Application No.</th><th>Applicant</th><th>Mobile</th><th>Service</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
-        <tbody id="pendingApplicationRows"><tr><td colspan="7">Loading...</td></tr></tbody>
+        <thead><tr><th>Application No.</th><th>Applicant</th><th>Mobile</th><th>Service</th><th>किस Staff को दिया</th><th>Customer Documents / Slip</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+        <tbody id="pendingApplicationRows"><tr><td colspan="9">Loading...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -460,7 +460,7 @@ th {
     <div class="table-wrap">
       <table>
         <thead><tr><th>Application No.</th><th>Applicant</th><th>Mobile</th><th>Service</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
-        <tbody id="doneApplicationRows"><tr><td colspan="7">अभी कोई Done आवेदन नहीं है।</td></tr></tbody>
+        <tbody id="doneApplicationRows"><tr><td colspan="9">अभी कोई Done आवेदन नहीं है।</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -469,7 +469,7 @@ th {
     <div class="table-wrap">
       <table>
         <thead><tr><th>Application No.</th><th>Applicant</th><th>Mobile</th><th>Service</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
-        <tbody id="rejectedApplicationRows"><tr><td colspan="7">अभी कोई Rejected आवेदन नहीं है।</td></tr></tbody>
+        <tbody id="rejectedApplicationRows"><tr><td colspan="9">अभी कोई Rejected आवेदन नहीं है।</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -926,6 +926,10 @@ const db = window.supabase.createClient(
 
 let currentAdmin = null;
 let allApplications = [];
+let applicationDocs = [];
+let applicationLockerDocs = [];
+let applicationAssignments = [];
+let applicationStaffProfiles = [];
 let allCustomers = [];
 let allDocuments = [];
 let allStaff = [];
@@ -1200,50 +1204,94 @@ async function loadDashboard() {
 /* APPLICATIONS */
 
 async function loadApps() {
-  ['pendingApplicationRows','doneApplicationRows','rejectedApplicationRows'].forEach(id => {
+  const ids = ['pendingApplicationRows','doneApplicationRows','rejectedApplicationRows'];
+  ids.forEach(id => {
     const host = document.getElementById(id);
-    if (host) host.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
+    if (host) host.innerHTML = '<tr><td colspan="10">Loading...</td></tr>';
   });
 
-  const { data, error } = await db.from('applications')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const [appsResult, docsResult, lockerResult, assignmentsResult, staffResult] = await Promise.all([
+    db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at,customer_user_id').order('created_at', { ascending: false }).limit(500),
+    db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(1000),
+    db.from('customer_document_locker').select('id,customer_user_id,file_name,file_path,mime_type,document_type,source_application_id,created_at').order('created_at',{ascending:false}).limit(1000),
+    db.from('work_assignments').select('id,application_id,staff_user_id,status,created_at,updated_at,admin_notes,staff_notes').order('created_at',{ascending:false}).limit(1000),
+    db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300)
+  ]);
 
+  const error = appsResult.error || docsResult.error || lockerResult.error || assignmentsResult.error || staffResult.error;
   if (error) {
-    ['pendingApplicationRows','doneApplicationRows','rejectedApplicationRows'].forEach(id => {
+    ids.forEach(id => {
       const host = document.getElementById(id);
-      if (host) host.innerHTML = `<tr><td colspan="7">${safe(error.message)}</td></tr>`;
+      if (host) host.innerHTML = '<tr><td colspan="10">' + safe(error.message) + '</td></tr>';
     });
     return;
   }
 
-  allApplications = data || [];
+  allApplications = appsResult.data || [];
+  applicationDocs = docsResult.data || [];
+  applicationLockerDocs = lockerResult.data || [];
+  applicationAssignments = assignmentsResult.data || [];
+  applicationStaffProfiles = staffResult.data || [];
   renderApplications(allApplications);
+}
+
+function applicationDocumentLink(doc, locker = false) {
+  const name = safe(doc.file_name || (locker ? 'Customer Document' : 'Document'));
+  const fn = locker ? 'openApplicationLockerFile' : 'openApplicationFile';
+  return '<button type="button" class="light" onclick="' + fn + '(\'' + safe(doc.file_path || '') + '\')">' + name + '</button>';
+}
+
+async function openApplicationFile(path) {
+  if (!path) { msg('Document path नहीं मिला'); return; }
+  const { data, error } = await db.storage.from(DOC_BUCKET).createSignedUrl(path, 120);
+  if (error || !data?.signedUrl) { msg('Document नहीं खुला: ' + (error?.message || 'Signed URL नहीं बना')); return; }
+  window.open(data.signedUrl, '_blank', 'noopener');
+}
+
+async function openApplicationLockerFile(path) {
+  if (!path) { msg('Customer document path नहीं मिला'); return; }
+  const { data, error } = await db.storage.from('customer-document-locker').createSignedUrl(path, 120);
+  if (error || !data?.signedUrl) { msg('Customer document नहीं खुला: ' + (error?.message || 'Signed URL नहीं बना')); return; }
+  window.open(data.signedUrl, '_blank', 'noopener');
 }
 
 function renderApplicationRows(rows, hostId, emptyText) {
   const host = document.getElementById(hostId);
   if (!host) return;
-  host.innerHTML = rows.map(a => `
-    <tr>
+  host.innerHTML = rows.map(a => {
+    const assignment = applicationAssignments.find(x => x.application_id === a.id);
+    const assignedStaff = assignment ? applicationStaffProfiles.find(x => x.user_id === assignment.staff_user_id) : null;
+    const appDocs = applicationDocs.filter(d => d.application_id === a.id);
+    const lockerDocs = applicationLockerDocs.filter(d =>
+      d.source_application_id === a.id || (a.customer_user_id && d.customer_user_id === a.customer_user_id)
+    );
+    const docLinks = [
+      ...appDocs.map(d => applicationDocumentLink(d, false) + ' <small>(' + safe(d.uploader_role || d.document_type || 'Document') + ')</small>'),
+      ...lockerDocs.map(d => applicationDocumentLink(d, true) + ' <small>(Customer)</small>')
+    ];
+    const staffInfo = assignedStaff
+      ? safe(assignedStaff.staff_name || 'Staff') + ' · ' + safe(assignedStaff.staff_code || '-')
+      : (assignment ? 'Staff profile नहीं मिला' : 'अभी Assign नहीं');
+    const assignedAt = assignment?.created_at ? new Date(assignment.created_at).toLocaleString('hi-IN') : '-';
+    const assignmentInfo = assignment
+      ? '<b>' + staffInfo + '</b><br><small>' + safe(assignment.status || 'Assigned') + ' · ' + safe(assignedAt) + '</small>'
+      : '<span class="small">Not Assigned</span>';
+    return `<tr>
       <td>${safe(a.application_number || '-')}</td>
-      <td>${safe(a.applicant_name)}</td>
-      <td>${safe(a.mobile)}</td>
-      <td>${safe(a.service)}</td>
+      <td>${safe(a.applicant_name || '-')}</td>
+      <td>${safe(a.mobile || '-')}</td>
+      <td>${safe(a.service || '-')}</td>
+      <td>${assignmentInfo}</td>
+      <td>${docLinks.length ? docLinks.join('<br>') : '<span class="small">कोई दस्तावेज़ नहीं</span>'}</td>
       <td>
         <select id="app-status-${safe(a.id)}">
-          ${['Pending','Processing','Done','Rejected'].map(status => `
-            <option value="${status}" ${a.status === status ? 'selected' : ''}>${status}</option>
-          `).join('')}
+          ${['Pending','Processing','Done','Rejected'].map(status => `<option value="${status}" ${a.status === status ? 'selected' : ''}>${status}</option>`).join('')}
         </select>
       </td>
-      <td>${formatDate(a.created_at)}</td>
-      <td>
-        <button onclick="updateApplicationStatus('${safe(a.id)}')">Save</button>
-        <button class="red" onclick="deleteApplication('${safe(a.id)}')">Delete</button>
-      </td>
-    </tr>
-  `).join('') || `<tr><td colspan="7">${safe(emptyText)}</td></tr>`;
+      <td>${safe(formatDate(a.created_at))}</td>
+      <td><button onclick="updateApplicationStatus('${safe(a.id)}')">Save</button><button class="red" onclick="deleteApplication('${safe(a.id)}')">Delete</button></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="9">${safe(emptyText)}</td></tr>`;
 }
 
 function renderApplications(rows) {
