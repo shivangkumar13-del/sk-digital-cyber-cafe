@@ -211,7 +211,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 #dashboard>.grid>section.card:has(#coinHistoryList),#dashboard>.grid>section.card:has(#coinPurchaseAmount),#dashboard>section.card:has(#payoutMethodType){display:none!important}
 .home-wallet-preview,.home-wallet-actions,a.customer-wallet-summary{display:none!important}
 </style></head>
-<body>div class="topstripe"></div><div class="wrap">
+<body><div class="topstripe"></div><div class="wrap">
 <header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="customer.html?from=customer-account">Apply / Track</a><a href="index.html">Home</a></div></header>
 <section class="hero"><h1>आपका अपना Customer Dashboard</h1><p>अपना आवेदन, दस्तावेज, परिवार के सदस्य, टीम से आवेदन सहायता एक ही जगह लें। नया अकाउंट बनाने के बाद भी पुराना Secure Tracking Token सिस्टम चलता रहेगा।</p></section>
 <div id="authArea" class="grid">
@@ -425,8 +425,6 @@ function setupCustomerPages(){
   const logout=profileHead.querySelector('button[onclick="signOut()"]');profileHead.insertBefore(recharge,logout||null);
  }
  const persistentHeader=document.createElement('div');persistentHeader.className='customer-persistent-header';
- const offer=document.createElement('div');offer.id='customerHeaderOffer';offer.setAttribute('role','region');offer.setAttribute('aria-label','Special Offer');
- offer.innerHTML='<span class="customer-header-offer-label">🎉 SPECIAL OFFER</span><span class="customer-header-offer-window"><span class="customer-header-offer-track">सभी केंद्र सेवाएँ हमेशा निःशुल्क • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें • SK Digital Cyber Cafe की विशेष सुविधा • &nbsp;&nbsp;&nbsp; हमेशा सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें •</span></span>';
  const layout=document.createElement('div');layout.className='customer-layout';
  const side=document.createElement('nav');side.id='customerSidebarMenu';side.className='customer-sidebar';side.innerHTML='';
  const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.innerHTML='<span>☰ Menu</span><span class="menu-chevron" aria-hidden="true">⌄</span>';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
@@ -450,7 +448,7 @@ function setupCustomerPages(){
   if(persistentHeader.contains(event.target))return;
   closeCustomerMenu();
  },true);
- const headerControls=document.createElement('div');headerControls.className='customer-header-controls';headerControls.append(offer,menuToggle);
+ const headerControls=document.createElement('div');headerControls.className='customer-header-controls';headerControls.append(menuToggle);
  persistentHeader.append(headerControls,side);
  const main=document.createElement('div');main.className='customer-pages';layout.append(main);
  const defs=[['home','🏠 Dashboard'],['wallet','Customer Wallet (बंद)'],['bonus','Bonus Wallet (बंद)'],['transactions','Transaction History (बंद)'],['services','🏛️ योजनाएँ / Services'],['applications','📁 पुराने आवेदन'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','Referral & Rewards (बंद)']];
