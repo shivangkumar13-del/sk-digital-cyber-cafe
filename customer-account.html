@@ -219,7 +219,67 @@ body{background:#eaf1fb!important;color:#172b4d}
 #dashboard .customer-persistent-header .customer-sidebar .customer-nav.active{background:linear-gradient(145deg,#dcecff,#b8d8ff)!important;border-color:#78a9df!important;box-shadow:inset 0 2px 5px #4b83bc22,0 4px 0 #8db5df!important}
 @media(max-width:520px){#dashboard .customer-header-controls #customerMenuToggle{min-width:94px;padding:8px 11px;font-size:12px}#dashboard .customer-persistent-header .customer-sidebar{top:112px!important}}
 @media(prefers-reduced-motion:reduce){#dashboard .customer-header-controls #customerMenuToggle,#dashboard .customer-persistent-header .customer-sidebar .customer-nav{transition:none!important}}
-</style></head>
+</style>
+<style id="customer-menu-polish">
+/* Clean, light and readable customer menu */
+#dashboard .customer-header-controls{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;margin-left:auto!important}
+#dashboard .customer-header-controls #customerMenuToggle{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+ min-width:122px!important;min-height:44px!important;padding:10px 17px!important;
+ border:1px solid #c7dcf4!important;border-radius:14px!important;
+ background:linear-gradient(180deg,#fff 0%,#f1f7ff 100%)!important;
+ color:#24558b!important;font-family:Inter,"Noto Sans Devanagari","Segoe UI",Arial,sans-serif!important;
+ font-size:14px!important;font-weight:800!important;letter-spacing:.15px!important;
+ box-shadow:0 3px 0 #d3e3f5,0 7px 16px rgba(45,94,148,.10),inset 0 1px 0 #fff!important;
+ text-shadow:none!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease!important
+}
+#dashboard .customer-header-controls #customerMenuToggle:hover{transform:translateY(-1px)!important;border-color:#9fc3eb!important;box-shadow:0 4px 0 #c6dcf3,0 10px 20px rgba(45,94,148,.14),inset 0 1px 0 #fff!important}
+#dashboard .customer-header-controls #customerMenuToggle:active{transform:translateY(2px)!important;box-shadow:0 1px 0 #d3e3f5,0 3px 8px rgba(45,94,148,.09)!important}
+#dashboard .customer-header-controls #customerMenuToggle .menu-chevron{font-size:16px;color:#668bb4}
+#dashboard .customer-persistent-header .customer-sidebar{
+ background:linear-gradient(160deg,#fff 0%,#f6faff 58%,#edf5ff 100%)!important;
+ border:1px solid #d9e7f6!important;border-radius:18px!important;
+ box-shadow:0 16px 38px rgba(36,75,119,.16),inset 0 1px 0 #fff!important;
+ padding:12px!important;gap:9px!important
+}
+#dashboard .customer-persistent-header .customer-sidebar .nav-title{
+ color:#66809d!important;font-family:Inter,"Noto Sans Devanagari","Segoe UI",Arial,sans-serif!important;
+ font-size:11px!important;font-weight:850!important;letter-spacing:1px!important;text-transform:uppercase!important;
+ padding:4px 7px 7px!important
+}
+#dashboard .customer-persistent-header .customer-sidebar .customer-nav{
+ display:flex!important;align-items:center!important;min-height:46px!important;width:100%!important;
+ padding:10px 13px!important;border:1px solid #e0eaf5!important;border-radius:13px!important;
+ background:linear-gradient(180deg,#fff 0%,#f8fbff 100%)!important;color:#345575!important;
+ font-family:Inter,"Noto Sans Devanagari","Segoe UI",Arial,sans-serif!important;
+ font-size:13px!important;font-weight:750!important;line-height:1.4!important;letter-spacing:.05px!important;
+ text-align:left!important;box-shadow:0 2px 0 #e5edf6,0 5px 12px rgba(48,88,132,.06),inset 0 1px 0 #fff!important;
+ transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease!important
+}
+#dashboard .customer-persistent-header .customer-sidebar .customer-nav:hover{
+ transform:translateY(-1px)!important;border-color:#bcd4ef!important;
+ background:linear-gradient(180deg,#fff 0%,#edf5ff 100%)!important;
+ box-shadow:0 3px 0 #d7e6f5,0 8px 15px rgba(48,88,132,.10)!important
+}
+#dashboard .customer-persistent-header .customer-sidebar .customer-nav.active{
+ color:#1d5b96!important;border-color:#a9cbed!important;
+ background:linear-gradient(180deg,#eaf4ff 0%,#dcecff 100%)!important;
+ box-shadow:inset 0 1px 3px rgba(44,103,164,.08),0 2px 0 #c7def5!important
+}
+#dashboard .customer-persistent-header .customer-sidebar .customer-nav:focus-visible,
+#dashboard .customer-header-controls #customerMenuToggle:focus-visible{outline:3px solid rgba(72,143,214,.28)!important;outline-offset:2px!important}
+#dashboard>.card .dash-head h2{font-family:Inter,"Noto Sans Devanagari","Segoe UI",Arial,sans-serif;letter-spacing:-.2px}
+@media(max-width:520px){
+ #dashboard .customer-header-controls #customerMenuToggle{min-width:98px!important;min-height:40px!important;padding:8px 12px!important;font-size:12px!important}
+ #dashboard .customer-persistent-header .customer-sidebar{width:min(300px,90vw)!important;padding:10px!important;gap:8px!important}
+ #dashboard .customer-persistent-header .customer-sidebar .customer-nav{min-height:43px!important;font-size:12px!important;padding:9px 11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #dashboard .customer-header-controls #customerMenuToggle,
+ #dashboard .customer-persistent-header .customer-sidebar .customer-nav{transition:none!important}
+}
+</style>
+</head>
 <body><div class="topstripe"></div><div class="wrap">
 <header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="customer.html?from=customer-account">Apply / Track</a><a href="index.html">Home</a></div></header>
 <section class="hero"><h1>आपका अपना Customer Dashboard</h1><p>अपना आवेदन, दस्तावेज, परिवार के सदस्य, टीम से आवेदन सहायता एक ही जगह लें। नया अकाउंट बनाने के बाद भी पुराना Secure Tracking Token सिस्टम चलता रहेगा।</p></section>
