@@ -401,8 +401,8 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 <section id="assigned" class="section">
  <div class="card">
   <h3>📁 Assigned Customer Applications</h3>
-  <p class="small">यहाँ केवल आपके नाम Assign किए गए आवेदन और उनके दस्तावेज दिखाई देंगे। सरकारी फीस और काम की फीस Admin तय करेगा; आपको सिर्फ आवेदन जमा करके Final Slip अपलोड करनी है।</p>
-  <p class="small"><b>ध्यान दें:</b> केंद्र की सेवा सहायता निःशुल्क है। सरकारी पोर्टल का आधिकारिक शुल्क लागू होने पर अलग हो सकता है। आपको केवल आवेदन जमा करके Final Slip अपलोड करनी है।</p>
+  <p class="small">यहाँ केवल आपके नाम Assign किए गए आवेदन और उनके दस्तावेज दिखाई देंगे। सही विवरण और आवश्यक दस्तावेज़ों के साथ आवेदन जमा करें और काम पूरा होने पर Final Slip अपलोड करें।</p>
+  <p class="small"><b>ध्यान दें:</b> आवेदन जमा करने से पहले सभी विवरण और दस्तावेज़ जाँचें। सरकारी पोर्टल का आधिकारिक शुल्क लागू होने पर अलग हो सकता है। काम पूरा होने पर Final Slip अपलोड करें।</p>
   <button onclick="loadAssignedWork()">Refresh</button>
   <div id="assignedList">लोड हो रहा है...</div>
  </div>
@@ -1113,7 +1113,7 @@ async function loadClosedWorks(){
   const app=(ar.data||[]).find(v=>v.id===x.application_id); if(!app)return;
   const box=document.createElement('div');box.className='item';
   const title=document.createElement('h4');title.textContent=(app.application_number||'Application')+' · '+app.applicant_name+' · '+app.service;
-  const info=document.createElement('p');info.textContent='मोबाइल: '+app.mobile+'\nStatus: '+x.status+'\nसरकारी पोर्टल शुल्क, यदि लागू हो, अलग रहेगा; केंद्र सेवा निःशुल्क है\nAdmin Approval: '+(x.approved_at?new Date(x.approved_at).toLocaleString('hi-IN'):'-');
+  const info=document.createElement('p');info.textContent='मोबाइल: '+app.mobile+'\nStatus: '+x.status+'\nसरकारी पोर्टल शुल्क, यदि लागू हो, अलग रहेगा\nAdmin Approval: '+(x.approved_at?new Date(x.approved_at).toLocaleString('hi-IN'):'-');
   box.append(title,info);
   const docs=(dr.data||[]).filter(d=>d.assignment_id===x.id);
   const dh=document.createElement('b');dh.textContent='सभी दस्तावेज़ और Slips';box.appendChild(dh);
@@ -1251,7 +1251,7 @@ async function loadAssignedWork(){
 
   const feeSummary=document.createElement('div');
   feeSummary.className='item';
-  feeSummary.textContent='केंद्र सेवा सहायता निःशुल्क है। सरकारी पोर्टल शुल्क लागू हो तो अलग रहेगा.';
+  feeSummary.textContent='सरकारी पोर्टल शुल्क लागू हो तो अलग रहेगा।';
 
   const label=document.createElement('label');
   label.textContent='काम पूरा होने पर Final File / Receipt Upload करें';
