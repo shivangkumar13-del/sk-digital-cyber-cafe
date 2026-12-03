@@ -219,7 +219,7 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 <nav style="display:flex;gap:9px;flex-wrap:wrap;justify-content:center;padding:10px 4px 16px;border-bottom:1px solid #e3e9f2"><a class="sk-btn light" href="index.html">← होम</a><a class="sk-btn light" href="services.html">सेवाएँ</a><a class="sk-btn light" href="schemes.html">योजनाएँ</a><a class="sk-btn light" href="portal.html">पोर्टल</a><a class="sk-btn light" href="customer-account.html">👤 Customer Login</a></nav>
 <section class="hero">
  <h2>आपका स्वागत है!</h2>
- <p>योजना चुनें, जानकारी भरें और दस्तावेज़ जमा करें।</p>
+ <p>योजना चुनें और जानकारी भरकर आवेदन करें। दस्तावेज़ अभी देना जरूरी नहीं है; जरूरत पड़ने पर बाद में भी जमा कर सकते हैं।</p>
 </section>
 
 <div class="portal-grid">
@@ -567,7 +567,7 @@ function renderCustomerDocumentFields(){
  host.innerHTML='';
  selectedDocumentRequirements.forEach((req,index)=>{
   const card=document.createElement('div');card.className='detail document-upload-card';
-  const title=document.createElement('b');title.textContent=(index+1)+'. '+req.document_name+(req.is_required===false?' (वैकल्पिक)':' *');
+  const title=document.createElement('b');title.textContent=(index+1)+'. '+req.document_name+' (वैकल्पिक)';
   if(isAadhaarLinkedMobileDocument(req.document_name)){
    const hint=document.createElement('p');hint.className='small';hint.textContent='आधार से जुड़ा 10 अंकों का मोबाइल नंबर भरें। कोई दस्तावेज़ अपलोड नहीं करना है।';
    const fieldLabel=document.createElement('label');fieldLabel.textContent='आधार से जुड़ा मोबाइल नंबर';
@@ -608,16 +608,6 @@ function showTracking(){
 function validateSelectedFiles(entries){
   entries=entries||[];
   const allowed=['application/pdf','image/jpeg','image/png'];
-  const missing=selectedDocumentRequirements.filter(r=>{
-    if(r.is_required===false)return false;
-    if(isAadhaarLinkedMobileDocument(r.document_name))return !/^[6-9]\d{9}$/.test(selectedDocumentTextValues[r.document_name]||'');
-    return !selectedDocumentFiles[r.document_name];
-  });
-  if(missing.length){
-    return 'इन जरूरी जानकारियों / दस्तावेजों को पूरा करें: '+missing.map(x=>x.document_name).join(', ');
-  }
-  const uploadRequired=selectedDocumentRequirements.some(r=>r.is_required!==false&&!isAadhaarLinkedMobileDocument(r.document_name));
-  if(uploadRequired&&!entries.length)return 'कम से कम एक दस्तावेज चुनें।';
   if(entries.length>15)return 'एक बार में अधिकतम 15 दस्तावेज अपलोड करें।';
   for(const entry of entries){
     const file=entry.file||entry;
@@ -810,7 +800,7 @@ async function submitDirectApplication() {
 
       addSecureTokenButtons();
 
-      showMessage('आवेदन और दस्तावेज़ जमा हो गए।', 'success');
+      showMessage(uploadResult.uploaded>0?'आवेदन और दस्तावेज़ जमा हो गए।':'बिना दस्तावेज़ के आवेदन जमा हो गया।', 'success');
 
       $('appName').value = '';
       $('appMobile').value = '';
@@ -839,7 +829,7 @@ async function submitDirectApplication() {
 
   } finally {
     applicationSubmitting = false;
-    setSubmitButtonState(false, 'आवेदन और दस्तावेज़ जमा करें');
+    setSubmitButtonState(false, 'आवेदन जमा करें');
   }
 }
 
