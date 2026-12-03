@@ -1155,37 +1155,20 @@ async function loadAdminNotifications() {
 /* DASHBOARD */
 
 async function loadDashboard() {
-  const [a, s, c] = await Promise.all([
-    db.from('applications').select('id,status'),
-    db.from('staff_profiles').select('user_id').eq('active', true),
-    db.from('customers').select('id')
+  const [a,pending,s,customers,recent] = await Promise.all([
+    db.from('applications').select('id',{count:'exact',head:true}),
+    db.from('applications').select('id',{count:'exact',head:true}).not('status','in','("Done","Rejected")'),
+    db.from('staff_profiles').select('user_id',{count:'exact',head:true}).eq('active',true),
+    db.from('customer_profiles').select('user_id',{count:'exact',head:true}),
+    db.from('applications').select('id,applicant_name,application_number,service,status,created_at').order('created_at',{ascending:false}).limit(8)
   ]);
-
-  if (a.error) {
-    msg('Applications: ' + a.error.message);
-    return;
+  if(a.error||pending.error||s.error||customers.error||recent.error){
+    msg('Dashboard load error: '+(a.error||pending.error||s.error||customers.error||recent.error).message);return;
   }
-
-  const apps = a.data || [];
-
-  document.getElementById('totalApplications').textContent =
-    apps.length;
-
-  document.getElementById('pendingApplications').textContent =
-    apps.filter(x =>
-      !['Done','Rejected'].includes(x.status)
-    ).length;
-
-  document.getElementById('totalStaff').textContent =
-    s.data?.length || 0;
-
-  document.getElementById('totalCustomers').textContent =
-    c.data?.length || 0;
-
-  const recent = await db.from('applications')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(8);
+  document.getElementById('totalApplications').textContent=a.count||0;
+  document.getElementById('pendingApplications').textContent=pending.count||0;
+  document.getElementById('totalStaff').textContent=s.count||0;
+  document.getElementById('totalCustomers').textContent=customers.count||0;
 
   const host = document.getElementById('recentApplications');
 
@@ -1342,9 +1325,9 @@ async function loadAssignmentHistory(){
  const host=document.getElementById('assignmentHistoryRows');if(!host)return;
  host.innerHTML='<tr><td colspan="6">History लोड हो रही है...</td></tr>';
  const [wr,ar,sr]=await Promise.all([
-  db.from('work_assignments').select('*').order('created_at',{ascending:false}),
-  db.from('applications').select('id,application_number,applicant_name,mobile,service'),
-  db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile')
+  db.from('work_assignments').select('id,application_id,staff_user_id,status,staff_notes,official_url,scheme_title,created_at,updated_at').order('created_at',{ascending:false}).limit(250),
+  db.from('applications').select('id,application_number,applicant_name,mobile,service').limit(250),
+  db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(200)
  ]);
  const error=wr.error||ar.error||sr.error;
  if(error){host.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';return}
@@ -1363,13 +1346,13 @@ async function loadAssignments() {
   host.textContent = 'Loading...';
 
   const [ar, sr, xr, dr, cr, schemeResult, lr] = await Promise.all([
-    db.from('applications').select('*').order('created_at', { ascending: false }),
-    db.from('staff_profiles').select('*').eq('active', true),
-    db.from('work_assignments').select('*'),
-    db.from('application_documents').select('*').order('created_at', { ascending: false }),
-    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(1000),
-    db.from('public_schemes').select('title,official_url').eq('active', true).not('official_url', 'is', null).order('sort_order'),
-    db.from('customer_document_locker').select('*').order('created_at', { ascending: false })
+    db.from('applications').select('id,applicant_name,mobile,service,status,created_at,application_number,customer_user_id').order('created_at',{ascending:false}).limit(250),
+    db.from('staff_profiles').select('user_id,staff_name,full_name,name,staff_code,active').eq('active',true).limit(200),
+    db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,instructions,deadline,status,staff_notes,admin_notes,created_at,updated_at,official_url,scheme_title').order('created_at',{ascending:false}).limit(500),
+    db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,notes,status,created_at').order('created_at',{ascending:false}).limit(500),
+    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(500),
+    db.from('public_schemes').select('title,official_url').eq('active',true).not('official_url','is',null).order('sort_order').limit(100),
+    db.from('customer_document_locker').select('id,customer_user_id,file_name,file_path,mime_type,file_size,document_type,source_application_id,created_at').order('created_at',{ascending:false}).limit(500)
   ]);
 
   const error = ar.error || sr.error || xr.error || dr.error || cr.error || schemeResult.error || lr.error;
@@ -1869,10 +1852,10 @@ async function loadDocuments() {
   host.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
 
   const [dr, ar, lr, pr] = await Promise.all([
-    db.from('application_documents').select('*').order('created_at', { ascending: false }),
-    db.from('applications').select('id,applicant_name,application_number,customer_user_id'),
-    db.from('customer_document_locker').select('*').order('created_at', { ascending: false }),
-    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number')
+    db.from('application_documents').select('id,application_id,assignment_id,uploaded_by,uploader_role,file_name,file_path,mime_type,file_size,document_type,notes,status,visible_to_customer,created_at').order('created_at',{ascending:false}).limit(500),
+    db.from('applications').select('id,applicant_name,application_number,customer_user_id').limit(500),
+    db.from('customer_document_locker').select('id,customer_user_id,file_name,file_path,mime_type,file_size,document_type,source_application_id,created_at').order('created_at',{ascending:false}).limit(500),
+    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').limit(500)
   ]);
 
   if (dr.error || ar.error || lr.error || pr.error) {
