@@ -1387,7 +1387,8 @@ async function loadAssignmentHistory(){
    db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,status,staff_notes,admin_notes,official_url,scheme_title,government_fee,work_fee,staff_reward_coins,approved_at,created_at,updated_at').order('created_at',{ascending:false}).limit(500),
    db.from('applications').select('id,application_number,applicant_name,mobile,service,customer_user_id').limit(500),
    db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300),
-   db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').limit(500)
+   db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').limit(500),
+   db.from('application_documents').select('id,application_id,file_name,file_path,document_type,uploader_role,created_at').order('created_at',{ascending:false}).limit(1000)
   ]);
   const error=wr.error||ar.error||sr.error||cr.error||dr.error;
   if(error)throw error;
