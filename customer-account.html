@@ -271,7 +271,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <section id="dashboard" class="hidden">
 <div id="customerOfferTicker" role="region" aria-label="विशेष मुफ्त आवेदन ऑफर"><span class="ticker-label">🎉 SPECIAL OFFER</span><span class="ticker-window"><span class="ticker-track">सभी केंद्र सेवाएँ हमेशा निःशुल्क • कोई Coin या Wallet नहीं • सरकारी पोर्टल शुल्क लागू होने पर अलग रहेगा •</span></span></div>
 <div class="card"><div class="dash-head"><div><h2 id="welcome">नमस्ते!</h2><p class="note" id="customerNumber">Customer ID: —</p></div><button class="secondary" onclick="signOut()">Logout</button></div>
-<div class="stats"><div class="stat"><span>कुल आवेदन</span><b id="appCount">0</b></div></div>
+<div class="stats"><div class="stat"><span>कुल आवेदन</span><b id="appCount">0</b></div></div><span hidden id="walletCoins"></span><span hidden id="purchasedCoins"></span><span hidden id="promoCoins"></span>
 </div>
 <section class="card" id="cashWalletCard">
 <h2>💰 रुपये वाला Wallet</h2>
@@ -349,14 +349,7 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="field"><label>टीम को संदेश</label><textarea id="customerReferralChatInput" maxlength="4000" placeholder="अपना संदेश लिखें..."></textarea></div>
 <button id="customerReferralChatSend" onclick="sendCustomerReferralChat()" disabled>संदेश भेजें</button>
 </section>
-<section class="card" id="referralPayoutCard"><h2>Referral Rewards बंद</h2>
-<div class="stats"><div class="stat"><span>कुल Referral Coins</span><b id="referralCoinsEarned">0</b></div><div class="stat"><span>अभी Payout योग्य</span><b id="referralCoinsAvailable">0</b></div></div>
-<p class="note">Referral बोनस, Coins और भुगतान की सुविधा स्थायी रूप से बंद है।</p>
-<button id="referralPayoutRequestBtn" onclick="requestReferralPayout()">₹1,000+ Referral Payout Request</button>
-<div id="referralPayoutMessage" class="msg"></div>
-<h3>मेरी Referral History</h3><div id="referralList" class="list">लोड हो रहा है...</div>
-<h3>मेरी Referral Payout Requests</h3><div id="referralPayoutHistory" class="list">लोड हो रहा है...</div>
-</section>
+
 <section class="card"><h2>👨‍👩‍👧 Family Profiles</h2><div class="field"><label>सदस्य का नाम</label><input id="familyName" maxlength="100" placeholder="परिवार के सदस्य का नाम"></div><div class="field"><label>रिश्ता</label><input id="familyRelation" maxlength="50" placeholder="जैसे पिता / माता / पत्नी"></div><div class="field"><label>जन्म तारीख (वैकल्पिक)</label><input id="familyDob" type="date"></div><button onclick="addFamily()">सदस्य जोड़ें</button><div id="familyList" class="list" style="margin-top:12px"></div></section>
 <section class="card"><h2>📑 आपके आवेदन</h2><div class="field"><label>पुराने आवेदन का Secure Tracking Token जोड़ें</label><input id="linkTrackingToken" maxlength="64" placeholder="64 अक्षरों वाला Tracking Token" autocomplete="off"><button style="margin-top:8px" onclick="linkOldApplication()">पुराना Application जोड़ें</button><p class="note">सुरक्षा के लिए Tracking Token के साथ आपके Customer Account का मोबाइल नंबर भी मिलाया जाएगा। केवल मोबाइल नंबर से कोई आवेदन नहीं खुलेगा।</p></div><div id="linkApplicationMessage" class="msg"></div><div id="applicationList" class="list"><p class="note">लोड हो रहा है...</p></div><a class="btn" style="display:inline-block;margin-top:12px" href="customer.html?from=customer-account&amp;service=%E0%A4%85%E0%A4%A8%E0%A5%8D%E0%A4%AF%20%E0%A4%B8%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE">नया आवेदन करें</a></section>
 
@@ -1083,7 +1076,7 @@ async function signOut(){await db.auth.signOut();currentUser=null;profile=null;e
   <div class="offer-spark">🎉 🇮🇳 🎉</div>
   <h2 id="customerOfferTitle">SK Digital Cyber Cafe</h2>
   <div class="offer-free">आवेदन बिल्कुल FREE!</div>
-  <p><b>15 दिसंबर 2026 तक</b><br>सभी ऑनलाइन आवेदन पर विशेष ऑफर। इस अवधि में आवेदन जमा करने पर कोई Application Coin नहीं कटेगा।</p>
+  <p><b>15 दिसंबर 2026 तक</b><br>सभी केंद्र सेवाएँ हमेशा निःशुल्क हैं। सरकारी पोर्टल का आधिकारिक शुल्क, यदि लागू हो, अलग रहेगा।</p>
   <button type="button" onclick="closeCustomerOffer()">ठीक है, आवेदन करें</button>
  </div>
 </div>
