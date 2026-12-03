@@ -886,6 +886,16 @@ th {
     <button onclick="saveSiteSettings()">Save Settings</button>
   </div>
 
+
+  <div class="card" id="teamProfileAdminCard">
+    <h3>👥 Director & Team Profile Manager</h3>
+    <p class="small">Homepage के Director और टीम कार्ड की जानकारी यहाँ से बदलें। हर सदस्य की अलग Profile Page खुलेगी। फोटो के लिए वेबसाइट पर उपलब्ध image path या image URL डालें।</p>
+    <div id="teamProfileAdminFields" class="grid"></div>
+    <button class="green" type="button" onclick="saveTeamProfiles()">💾 Team Profiles Save करें</button>
+    <button class="light" type="button" onclick="loadTeamProfilesAdmin()">↻ Refresh</button>
+    <p id="teamProfileAdminStatus" class="small" aria-live="polite"></p>
+  </div>
+
   <div class="card">
     <h3>Payment Settings</h3>
     <h4>UPI Payment</h4>
@@ -2870,6 +2880,40 @@ async function sendStaffAdminMessage(){
  await openStaffConversation(selectedStaffChatId);
 }
 
+
+const TEAM_PROFILE_DEFAULTS=[{"id":"director","name":"Shivang Kumar","role":"Director & Founder","tag":"FOUNDER","photo":"assets/founder-shivang.jpg","bio":"","details":""},{"id":"ravi-kumar","name":"Ravi Kumar","role":"Operator","tag":"CUSTOMER SUPPORT","photo":"assets/ravi-kumar.jpg","bio":"","details":""},{"id":"suraj-kumar","name":"Suraj Kumar","role":"Operator","tag":"CUSTOMER SUPPORT","photo":"","bio":"","details":""},{"id":"anuj-verma","name":"Anuj Verma","role":"Team Member","tag":"TEAM MEMBER","photo":"assets/anuj-kumar.jpg","bio":"","details":""},{"id":"ayush-singh","name":"Ayush Singh","role":"Team Member","tag":"TEAM MEMBER","photo":"assets/ayush-singh.jpg","bio":"","details":""}];
+function teamProfileFieldMarkup(p){
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ return '<div class="item" style="min-width:0"><h4>'+esc(p.name)+'</h4>'+
+ '<label>नाम</label><input data-team-field="name" data-team-id="'+esc(p.id)+'" value="'+esc(p.name)+'" maxlength="80">'+
+ '<label>पद / Designation</label><input data-team-field="role" data-team-id="'+esc(p.id)+'" value="'+esc(p.role)+'" maxlength="100">'+
+ '<label>छोटा परिचय</label><textarea data-team-field="bio" data-team-id="'+esc(p.id)+'" rows="2" maxlength="300">'+esc(p.bio||'')+'</textarea>'+
+ '<label>विस्तृत जानकारी</label><textarea data-team-field="details" data-team-id="'+esc(p.id)+'" rows="4" maxlength="2000">'+esc(p.details||'')+'</textarea>'+
+ '<label>फोटो URL / Path</label><input data-team-field="photo" data-team-id="'+esc(p.id)+'" value="'+esc(p.photo||'')+'" maxlength="500" placeholder="assets/photo.jpg या https://...">'+
+ '</div>';
+}
+async function loadTeamProfilesAdmin(){
+ const host=document.getElementById('teamProfileAdminFields');if(!host)return;
+ const status=document.getElementById('teamProfileAdminStatus');if(status)status.textContent='Profiles लोड हो रही हैं...';
+ const {data,error}=await db.from('site_settings').select('setting_value').eq('setting_key','team_profiles').maybeSingle();
+ if(error){if(status)status.textContent='लोड नहीं हुआ: '+error.message;return;}
+ const saved=Array.isArray(data?.setting_value?.profiles)?data.setting_value.profiles:[];
+ const merged=TEAM_PROFILE_DEFAULTS.map(base=>({...base,...(saved.find(x=>x.id===base.id)||{})}));
+ host.innerHTML=merged.map(teamProfileFieldMarkup).join('');
+ if(status)status.textContent=data?'Saved profiles लोड हो गईं।':'Default profiles दिख रही हैं। Save करने पर वेबसाइट पर लागू होंगी।';
+}
+async function saveTeamProfiles(){
+ const status=document.getElementById('teamProfileAdminStatus');
+ const profiles=TEAM_PROFILE_DEFAULTS.map(base=>{
+  const get=field=>document.querySelector('[data-team-field="'+field+'"][data-team-id="'+base.id+'"]')?.value?.trim()||'';
+  return {...base,name:get('name'),role:get('role'),bio:get('bio'),details:get('details'),photo:get('photo')};
+ });
+ if(profiles.some(p=>!p.name||!p.role)){if(status)status.textContent='हर सदस्य का नाम और पद भरना जरूरी है।';return;}
+ const {error}=await db.from('site_settings').upsert({setting_key:'team_profiles',setting_value:{profiles},updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+ if(error){if(status)status.textContent='Save नहीं हुआ: '+error.message;return;}
+ if(status)status.textContent='सभी Team Profiles सेव हो गईं। Homepage Refresh करके देखें।';
+}
+
 /* SETTINGS */
 
 async function loadSettings() {
@@ -2886,6 +2930,7 @@ async function loadSettings() {
   document.getElementById('settingContactCall').value = settingText(settings.contact_call);
   document.getElementById('settingAddress').value = settingText(settings.address);
   document.getElementById('settingPaymentNote').value = settingText(settings.payment_instructions);
+  loadTeamProfilesAdmin();
   const rows = pay.data || [];
   const upi = rows.find(row => row.method === 'UPI');
   const bank = rows.find(row => row.method === 'BANK');
