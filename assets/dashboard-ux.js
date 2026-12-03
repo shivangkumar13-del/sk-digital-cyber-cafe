@@ -25,7 +25,7 @@
   addFilter(document.querySelector('.sk-staff-page .tabs'),'.nav-group','काम, ग्राहक या Wallet खोजें');
   addFilter(document.querySelector('#sideNav'),'button','श्रम, आवेदन या रिकॉर्ड खोजें');
 addFilter(document.querySelector('#mobileNav'),'button:not(.logout-nav)','मोबाइल मेनू खोजें');
-  addFilter(document.querySelector('.customer-sidebar'),'button','Wallet, आवेदन, दस्तावेज़ खोजें');
+  // Customer menu stays compact; no menu search field is injected.
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan,{once:true});else scan();
  // Only the Customer sidebar is created after login; observe just that page until it appears.
