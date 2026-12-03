@@ -25,7 +25,7 @@ async function render(opts){
  host.innerHTML='';
  const heading=node('h4','📄 दस्तावेज़ की कमी / दोबारा दस्तावेज़');
  host.append(heading);
- if(role==='customer')host.append(node('p','Admin/Staff ने जो दस्तावेज़ माँगे हैं, उन्हें यहाँ PDF/JPG/PNG में दोबारा Upload करें। अधिकतम 5 MB।','small'));
+ if(role==='customer')host.append(node('p','टीम ने जो दस्तावेज़ माँगे हैं, उन्हें यहाँ PDF/JPG/PNG में दोबारा Upload करें। अधिकतम 5 MB।','small'));
  if(!requests.length)host.append(node('p',role==='customer'?'अभी कोई दस्तावेज़ दोबारा माँगा नहीं गया है।':'अभी कोई Document Request नहीं है।','small'));
  requests.forEach(r=>{
   const card=node('div',undefined,'item');
@@ -54,7 +54,7 @@ async function render(opts){
      if(up.error)throw up.error;
      const saved=await db.from('application_document_request_uploads').insert({request_id:r.id,uploaded_by:userId,file_name:file.name,file_path:path,mime_type:file.type,file_size:file.size});
      if(saved.error)throw saved.error;
-     status.textContent='दस्तावेज़ Admin/Staff को भेज दिया गया।';await render(opts);
+     status.textContent='दस्तावेज़ टीम को भेज दिया गया।';await render(opts);
     }catch(e){status.textContent='Upload नहीं हुआ: '+(e.message||'फिर प्रयास करें।');upload.disabled=false}
    };
    card.append(input,upload,status);
