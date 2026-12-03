@@ -641,8 +641,7 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
   dash.dataset.menuCleanupObserver='1';
   new MutationObserver(()=>removeLegacyCustomerMenu()).observe(dash,{childList:true,subtree:true});
  }
- const goHome=()=>navButtons.home.click();
- const logout=dash.querySelector('button[onclick="signOut()"]');if(logout)logout.addEventListener('click',goHome);
+ // Logout is handled by signOut(), which clears the session and redirects to homepage.
  // Removed legacy bonus DOM update; the bonus wallet no longer exists.
 }
 async function afterLogin(){
