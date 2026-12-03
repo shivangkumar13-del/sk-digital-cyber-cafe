@@ -1499,7 +1499,19 @@ async function loadAssignments() {
     noScheme.value = '';
     noScheme.textContent = 'योजना चुनें';
     schemeSelect.appendChild(noScheme);
-    schemes.forEach(scheme => {
+    const builtInPortals = [
+      {title:'नया PAN Card — Protean',official_url:'https://tinpan.proteantech.in/services/pan/pan-index'},
+      {title:'PAN–Aadhaar Link — Income Tax',official_url:'https://eportal.incometax.gov.in/iec/foservices/#/pre-login/bl-link-aadhaar'},
+      {title:'UPBOCW नया श्रम / Labour Card',official_url:'https://upbocw.in/index.aspx'},
+      {title:'e-Shram Registration',official_url:'https://register.eshram.gov.in/#/user/self'},
+      {title:'PM-KISAN New Farmer Registration',official_url:'https://pmkisan.gov.in/RegistrationFormupdated.aspx'},
+      {title:'आय / जाति / निवास — UP eDistrict',official_url:'https://edistrict.up.gov.in/edistrictup/'},
+      {title:'Aadhaar Update — UIDAI myAadhaar',official_url:'https://myaadhaar.uidai.gov.in/'},
+      {title:'Voter Services — Election Commission',official_url:'https://voters.eci.gov.in/'}
+    ];
+    const portalOptions = [...schemes, ...builtInPortals]
+      .filter((item,index,all)=>item.official_url && all.findIndex(x=>x.official_url===item.official_url)===index);
+    portalOptions.forEach(scheme => {
       const option = document.createElement('option');
       option.value = scheme.official_url;
       option.textContent = scheme.title;
@@ -1509,12 +1521,23 @@ async function loadAssignments() {
     schemeUrl.type = 'url';
     schemeUrl.id = 'as-url-' + a.id;
     schemeUrl.placeholder = 'या सरकारी वेबसाइट का HTTPS लिंक डालें';
-    const savedUrl = as?.official_url || '';
+    const serviceName = String(a.service || '').trim().toLocaleLowerCase();
+    let autoPortal = null;
+    if (/(aadhaar|aadhar).*(pan)|(pan).*(aadhaar|aadhar)|आधार.*पैन|पैन.*आधार/.test(serviceName)) autoPortal = builtInPortals[1];
+    else if (/(e[- ]?shram|ई[- ]?श्रम)/.test(serviceName)) autoPortal = builtInPortals[3];
+    else if (/(श्रम|लेबर|labour|upbocw)/.test(serviceName)) autoPortal = builtInPortals[2];
+    else if (/(pm[- ]?kisan|किसान सम्मान|पीएम किसान)/.test(serviceName)) autoPortal = builtInPortals[4];
+    else if (/(आय प्रमाण|जाति प्रमाण|निवास प्रमाण|income certificate|caste certificate|domicile|residence certificate)/.test(serviceName)) autoPortal = builtInPortals[5];
+    else if (/(आधार पता|आधार सुधार|aadhaar address)/.test(serviceName)) autoPortal = builtInPortals[6];
+    else if (/(voter|मतदाता|वोटर)/.test(serviceName)) autoPortal = builtInPortals[7];
+    else if (/(नया pan|pan card|पैन कार्ड|\bpan\b)/.test(serviceName)) autoPortal = builtInPortals[0];
     const matchedScheme = schemes.find(scheme =>
-      String(scheme.title || '').trim().toLocaleLowerCase() === String(a.service || '').trim().toLocaleLowerCase()
+      String(scheme.title || '').trim().toLocaleLowerCase() === serviceName
     );
-    schemeSelect.value = savedUrl || matchedScheme?.official_url || '';
-    schemeUrl.value = savedUrl || matchedScheme?.official_url || '';
+    const defaultUrl = autoPortal?.official_url || matchedScheme?.official_url || '';
+    const savedUrl = as?.official_url || '';
+    schemeSelect.value = savedUrl || defaultUrl;
+    schemeUrl.value = savedUrl || defaultUrl;
     schemeSelect.addEventListener('change', () => { schemeUrl.value = schemeSelect.value; });
     box.append(schemeLabel, schemeSelect, schemeUrl);
 
