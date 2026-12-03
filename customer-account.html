@@ -447,11 +447,13 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeCustomerMenu()});
  document.addEventListener('click',event=>{
   if(menuToggle.getAttribute('aria-expanded')!=='true')return;
-  if(persistentHeader.contains(event.target))return;
+  if(persistentHeader.contains(event.target)||menuToggle.contains(event.target))return;
   closeCustomerMenu();
  },true);
  const headerControls=document.createElement('div');headerControls.className='customer-header-controls';headerControls.append(menuToggle);
- persistentHeader.append(headerControls,side);
+ const profileHead=dash.querySelector(':scope > .card .dash-head');
+ if(profileHead)profileHead.append(headerControls);else persistentHeader.append(headerControls);
+ persistentHeader.append(side);
  const main=document.createElement('div');main.className='customer-pages';layout.append(main);
  const defs=[['home','🏠 Dashboard'],['wallet','Customer Wallet (बंद)'],['bonus','Bonus Wallet (बंद)'],['transactions','Transaction History (बंद)'],['services','🏛️ योजनाएँ / Services'],['applications','📁 पुराने आवेदन'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','Referral & Rewards (बंद)']];
  const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;p.style.display=key==='home'?'block':'none';pages[key]=p;main.append(p)});
