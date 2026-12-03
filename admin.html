@@ -1203,46 +1203,7 @@ function printDigitalReceipt(id){
  '<section class="files"><b>पोर्टल पर दर्ज दस्तावेज़</b><ul>'+fileHtml+'</ul></section>',
  '<div class="note">यह पावती SK Digital Cyber Cafe द्वारा अपने पोर्टल में दर्ज कार्य पूर्णता का रिकॉर्ड है। यह किसी सरकारी विभाग द्वारा जारी रसीद, प्रमाणपत्र या स्वीकृति नहीं है। सरकारी आवेदन/प्रमाणपत्र की वैधता संबंधित सरकारी विभाग के रिकॉर्ड से ही सुनिश्चित होगी।</div>',
  '<div class="sign"><span>ग्राहक प्रति</span><span>SK Digital Cyber Cafe<br>अधिकृत हस्ताक्षर</span></div></main>',
- '<button class="print" onclick="window.print()">Print / Save PDF</button><script>
-let allPublicServiceRequests=[];
-function filterPublicServiceRequests(){
- const q=(document.getElementById('publicRequestSearch')?.value||'').trim().toLowerCase();
- const status=document.getElementById('publicRequestStatusFilter')?.value||'';
- const rows=allPublicServiceRequests.filter(r=>(!status||r.status===status)&&(!q||[r.request_number,r.full_name,r.mobile,r.service_name,r.details,r.request_type].join(' ').toLowerCase().includes(q)));
- const count=document.getElementById('publicRequestCount');if(count)count.textContent=rows.length+' / '+allPublicServiceRequests.length+' अनुरोध';
- const host=document.getElementById('publicServiceRequestRows');if(!host)return;host.replaceChildren();
- if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='कोई अनुरोध नहीं मिला।';tr.append(td);host.append(tr);return;}
- rows.forEach(r=>{
-  const tr=document.createElement('tr');
-  const add=(value)=>{const td=document.createElement('td');td.textContent=value||'—';tr.append(td);return td};
-  const date=new Date(r.created_at).toLocaleString('hi-IN');
-  const request=add(r.request_number+' · '+date);request.style.minWidth='155px';
-  add(r.request_type==='complaint'?'शिकायत':'काम का अनुरोध');
-  const customer=add(r.full_name+' · '+r.mobile+(r.customer_user_id?' · Customer ID से जुड़ा':' · Guest'));customer.style.minWidth='150px';
-  add(r.service_name);
-  const details=add(r.details);details.style.minWidth='190px';details.style.whiteSpace='normal';
-  const statusCell=document.createElement('td'),select=document.createElement('select');
-  ['New','Contacted','Assigned','Converted','Closed','Spam'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;option.selected=r.status===value;select.append(option)});
-  statusCell.append(select);tr.append(statusCell);
-  const noteCell=document.createElement('td'),note=document.createElement('textarea');note.rows=2;note.maxLength=1000;note.placeholder='आंतरिक नोट';note.value=r.admin_note||'';noteCell.append(note);tr.append(noteCell);
-  const actionCell=document.createElement('td'),save=document.createElement('button');save.type='button';save.className='green';save.textContent='Save';save.addEventListener('click',()=>updatePublicServiceRequest(r.id,select.value,note.value));actionCell.append(save);tr.append(actionCell);
-  host.append(tr);
- });
-}
-async function loadPublicServiceRequests(){
- const host=document.getElementById('publicServiceRequestRows');if(!host)return;
- host.innerHTML='<tr><td colspan="8">अनुरोध लोड हो रहे हैं...</td></tr>';
- const {data,error}=await db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,admin_note,customer_user_id,created_at').order('created_at',{ascending:false}).limit(500);
- if(error){host.innerHTML='<tr><td colspan="8">लोड नहीं हुआ: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
- allPublicServiceRequests=data||[];filterPublicServiceRequests();
-}
-async function updatePublicServiceRequest(id,status,admin_note){
- if(!status){alert('Status चुनें।');return}
- const {error}=await db.from('public_service_requests').update({status,admin_note:admin_note.trim()||null,updated_at:new Date().toISOString()}).eq('id',id);
- if(error){alert('अनुरोध Update नहीं हुआ: '+error.message);return}
- await loadPublicServiceRequests();
-}
-</script>
+ '<button class="print" onclick="window.print()">Print / Save PDF</button>
 
 </body></html>'].join('');
  win.document.write(html);win.document.close();
@@ -2907,6 +2868,46 @@ async function loadSpecialStaffOptions(){const sel=document.getElementById('assi
   location.replace('/');
  });
 })();
+</script>
+<script>
+let allPublicServiceRequests=[];
+function filterPublicServiceRequests(){
+ const q=(document.getElementById('publicRequestSearch')?.value||'').trim().toLowerCase();
+ const status=document.getElementById('publicRequestStatusFilter')?.value||'';
+ const rows=allPublicServiceRequests.filter(r=>(!status||r.status===status)&&(!q||[r.request_number,r.full_name,r.mobile,r.service_name,r.details,r.request_type].join(' ').toLowerCase().includes(q)));
+ const count=document.getElementById('publicRequestCount');if(count)count.textContent=rows.length+' / '+allPublicServiceRequests.length+' अनुरोध';
+ const host=document.getElementById('publicServiceRequestRows');if(!host)return;host.replaceChildren();
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='कोई अनुरोध नहीं मिला।';tr.append(td);host.append(tr);return;}
+ rows.forEach(r=>{
+  const tr=document.createElement('tr');
+  const add=(value)=>{const td=document.createElement('td');td.textContent=value||'—';tr.append(td);return td};
+  const date=new Date(r.created_at).toLocaleString('hi-IN');
+  const request=add(r.request_number+' · '+date);request.style.minWidth='155px';
+  add(r.request_type==='complaint'?'शिकायत':'काम का अनुरोध');
+  const customer=add(r.full_name+' · '+r.mobile+(r.customer_user_id?' · Customer ID से जुड़ा':' · Guest'));customer.style.minWidth='150px';
+  add(r.service_name);
+  const details=add(r.details);details.style.minWidth='190px';details.style.whiteSpace='normal';
+  const statusCell=document.createElement('td'),select=document.createElement('select');
+  ['New','Contacted','Assigned','Converted','Closed','Spam'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;option.selected=r.status===value;select.append(option)});
+  statusCell.append(select);tr.append(statusCell);
+  const noteCell=document.createElement('td'),note=document.createElement('textarea');note.rows=2;note.maxLength=1000;note.placeholder='आंतरिक नोट';note.value=r.admin_note||'';noteCell.append(note);tr.append(noteCell);
+  const actionCell=document.createElement('td'),save=document.createElement('button');save.type='button';save.className='green';save.textContent='Save';save.addEventListener('click',()=>updatePublicServiceRequest(r.id,select.value,note.value));actionCell.append(save);tr.append(actionCell);
+  host.append(tr);
+ });
+}
+async function loadPublicServiceRequests(){
+ const host=document.getElementById('publicServiceRequestRows');if(!host)return;
+ host.innerHTML='<tr><td colspan="8">अनुरोध लोड हो रहे हैं...</td></tr>';
+ const {data,error}=await db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,admin_note,customer_user_id,created_at').order('created_at',{ascending:false}).limit(500);
+ if(error){host.innerHTML='<tr><td colspan="8">लोड नहीं हुआ: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
+ allPublicServiceRequests=data||[];filterPublicServiceRequests();
+}
+async function updatePublicServiceRequest(id,status,admin_note){
+ if(!status){alert('Status चुनें।');return}
+ const {error}=await db.from('public_service_requests').update({status,admin_note:admin_note.trim()||null,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert('अनुरोध Update नहीं हुआ: '+error.message);return}
+ await loadPublicServiceRequests();
+}
 </script>
 </body>
   </html>
