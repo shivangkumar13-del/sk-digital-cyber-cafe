@@ -770,7 +770,7 @@ const client=window.supabase?.createClient('https://vbanawzfmubiezizuntg.supabas
   try{
     const client=window.supabase.createClient('https://vbanawzfmubiezizuntg.supabase.co','sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9');
     const {data:schemeData,error:schemeError}=await client.from('public_schemes')
-      .select('id,title,category,summary,description,benefits,eligibility,documents,application_steps,official_url,image_url,service_fee,featured,sort_order,created_at')
+      .select('id,title,category,summary,description,benefits,eligibility,documents,application_steps,official_url,image_url,featured,sort_order,created_at')
       .eq('active',true).eq('featured',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(5);
     const schemeHost=document.getElementById('publicSchemesGrid');
     const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
