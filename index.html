@@ -693,11 +693,7 @@ html body footer#skDarkFooter.sk-footer{background:#0b1422!important;background-
 </div>
 <div class="sk-wrap sk-footer-bottom"><span>© <span id="year"></span> SK Digital Cyber Cafe. सर्वाधिकार सुरक्षित।</span><span>Digital Services • Sahson, Prayagraj</span></div>
 <div id="special-staff-login-footer" style="max-width:1180px;margin:20px auto 0;padding:0 16px 24px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap">
-<div class="sk-other-login" style="position:relative">
-<button type="button" id="skOtherLoginToggle" aria-expanded="false" aria-controls="skOtherLoginMenu" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:14px;background:linear-gradient(110deg,#16834b,#159b70);color:#fff;border:1px solid #b7e8cf;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 5px 0 #11643d">🔐 Other Login ▾</button>
-<div id="skOtherLoginMenu" class="sk-other-login-menu" style="position:absolute;bottom:calc(100% + 8px);right:0;z-index:10020;min-width:190px;padding:7px;background:#fff;border:1px solid #d7e4f5;border-radius:13px;box-shadow:0 8px 24px #17365b25">
-<a href="staff.html">🧑‍💻 Team Workspace</a><a href="admin.html">🛡️ Control Center</a><a href="special-staff.html">🔐 Special Staff Login</a>
-</div></div></div></footer>
+<a href="other-login.html" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:14px;background:linear-gradient(110deg,#16834b,#159b70);color:#fff;border:1px solid #b7e8cf;font-weight:900;font-size:13px;text-decoration:none;box-shadow:0 5px 0 #11643d">🔐 Other Login →</a></div></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
 
 <button id="skChatLauncher" type="button" onclick="skChatToggle(true)">💬 ग्राहक सहायता</button>
@@ -1058,17 +1054,6 @@ const client=window.supabase?.createClient('https://vbanawzfmubiezizuntg.supabas
  });
  let seen=false;try{seen=Date.now()-Number(localStorage.getItem('skMoneyOfferLastSeen')||0)<86400000;}catch(e){}
  if(!seen)setTimeout(()=>{overlay.style.display='flex';overlay.classList.add('open');},1700);
-})();
-</script><script>
-(function(){
- const button=document.getElementById('skOtherLoginToggle');
- const menu=document.getElementById('skOtherLoginMenu');
- if(!button||!menu)return;
- const close=()=>{menu.classList.remove('open');button.setAttribute('aria-expanded','false');};
- button.addEventListener('click',e=>{e.stopPropagation();const open=!menu.classList.contains('open');menu.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));});
- document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!button.contains(e.target))close();});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
- menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
 })();
 </script>
 <script src="assets/js/sk-money-highlight.js" defer></script>
