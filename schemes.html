@@ -34,7 +34,7 @@
  const menu=document.querySelector('.sk-header .sk-menu'),nav=document.getElementById('mainNav');
  if(menu&&nav){const close=(fromPop)=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');if(!fromPop&&history.state&&history.state.skMenuOpen)history.back();};menu.addEventListener('click',e=>{e.stopPropagation();if(nav.classList.contains('open'))close();else{history.pushState({skMenuOpen:true},'',location.pathname+location.search+'#menu');nav.classList.add('open');menu.setAttribute('aria-expanded','true');}});document.addEventListener('pointerdown',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target)&&!menu.contains(e.target))close();});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});window.addEventListener('popstate',()=>close(true));}
 })();
-</script><script src="assets/js/sk-money-highlight.js" defer></script>
+</script>
 <script defer src="assets/js/speech-reader.js?v=20261203"></script>
 <script defer src="assets/js/visitor-monitor.js?v=20261203"></script>
 </body></html>
