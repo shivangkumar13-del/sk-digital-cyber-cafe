@@ -484,9 +484,11 @@ th {
 
     <button onclick="loadAssignments()">Refresh Staff Work</button>
 
-    <div id="assignmentRows">
-      Loading Assignments...
-    </div>
+    <div id="assignmentRows">Loading Assignments...</div>
+  </div>
+  <div class="card">
+    <div class="sk-manage-head"><div><h3>📋 Staff Work History / किसे कौन-सा काम दिया</h3><p class="small">किस Staff को कौन-सा आवेदन, कब दिया, कब वापस आया और वर्तमान स्थिति।</p></div><button class="light" onclick="loadAssignmentHistory()">↻ Refresh History</button></div>
+    <div class="table-wrap"><table><thead><tr><th>आवेदन / ग्राहक</th><th>Staff</th><th>दिया गया</th><th>आखिरी अपडेट</th><th>स्थिति</th><th>योजना / लिंक</th></tr></thead><tbody id="assignmentHistoryRows"><tr><td colspan="6">History लोड हो रही है...</td></tr></tbody></table></div>
   </div>
 </section>
 
@@ -557,7 +559,7 @@ th {
           <tr>
             <th>Name</th>
             <th>Mobile</th>
-            <th>Email</th>
+            <th>Customer ID / Login ID</th>
             <th>Joined</th>
             <th>Action</th>
           </tr>
@@ -1336,6 +1338,26 @@ async function deleteApplication(id) {
 
 /* ASSIGNMENTS AND DOCUMENTS */
 
+async function loadAssignmentHistory(){
+ const host=document.getElementById('assignmentHistoryRows');if(!host)return;
+ host.innerHTML='<tr><td colspan="6">History लोड हो रही है...</td></tr>';
+ const [wr,ar,sr]=await Promise.all([
+  db.from('work_assignments').select('*').order('created_at',{ascending:false}),
+  db.from('applications').select('id,application_number,applicant_name,mobile,service'),
+  db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile')
+ ]);
+ const error=wr.error||ar.error||sr.error;
+ if(error){host.innerHTML='<tr><td colspan="6">'+safe(error.message)+'</td></tr>';return}
+ const apps=ar.data||[],staff=sr.data||[];
+ host.innerHTML=(wr.data||[]).map(w=>{
+  const app=apps.find(x=>x.id===w.application_id),person=staff.find(x=>x.user_id===w.staff_user_id);
+  const status=String(w.status||'Assigned');
+  const label=status.toLowerCase()==='returned'?'↩ Returned':status;
+  const url=w.official_url?'<a href="'+safe(w.official_url)+'" target="_blank" rel="noopener">Official Link</a>':safe(w.scheme_title||app?.service||'-');
+  return '<tr><td>'+safe(app?.application_number||'Application')+' — '+safe(app?.applicant_name||'-')+'<br><small>'+safe(app?.mobile||'-')+'</small></td><td>'+safe(person?.staff_name||'Staff')+' ('+safe(person?.staff_code||'-')+')</td><td>'+safe(formatDate(w.created_at))+'</td><td>'+safe(formatDate(w.updated_at))+'</td><td>'+safe(label)+(w.staff_notes?'<br><small>'+safe(w.staff_notes)+'</small>':'')+'</td><td>'+url+'</td></tr>';
+ }).join('')||'<tr><td colspan="6">अभी कोई Staff Assignment History नहीं है।</td></tr>';
+}
+
 async function loadAssignments() {
   const host = document.getElementById('assignmentRows');
   host.textContent = 'Loading...';
@@ -2098,18 +2120,18 @@ function sendCreatedStaffWhatsApp() {
 
 async function loadCustomers() {
   const host = document.getElementById('customerRows');
-
-  const { data, error } = await db.from('customers')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    host.innerHTML =
-      `<tr><td colspan="5">${safe(error.message)}</td></tr>`;
+  host.innerHTML = '<tr><td colspan="5">Loading Customers...</td></tr>';
+  const [profilesResult, staffCustomersResult] = await Promise.all([
+    db.from('customer_profiles').select('user_id,customer_number,full_name,mobile,customer_login_id,account_status,created_at').order('created_at',{ascending:false}),
+    db.from('customers').select('id,name,mobile,address,created_at,staff_user_id').order('created_at',{ascending:false})
+  ]);
+  if (profilesResult.error || staffCustomersResult.error) {
+    host.innerHTML = `<tr><td colspan="5">${safe(profilesResult.error?.message || staffCustomersResult.error?.message)}</td></tr>`;
     return;
   }
-
-  allCustomers = data || [];
+  const profiles=(profilesResult.data||[]).map(p=>({...p,id:p.user_id,name:p.full_name,email:p.customer_login_id,record_source:'Customer ID',status:p.account_status}));
+  const staffCreated=(staffCustomersResult.data||[]).map(p=>({...p,email:'',record_source:'Staff Record',status:'Recorded'}));
+  allCustomers=[...profiles,...staffCreated].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
   renderCustomers(allCustomers);
 }
 
@@ -2121,7 +2143,7 @@ function renderCustomers(rows) {
     <tr>
       <td>${safe(c.full_name || c.name || '-')}</td>
       <td>${safe(c.mobile || '-')}</td>
-      <td>${safe(c.email || '-')}</td>
+      <td>${safe(c.customer_number || c.customer_login_id || c.record_source || '-')}</td>
       <td>${formatDate(c.created_at)}</td>
       <td>${safe(c.id || '-')}</td>
     </tr>
