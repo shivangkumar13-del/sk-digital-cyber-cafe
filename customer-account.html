@@ -470,11 +470,22 @@ function setupCustomerPages(){
  const defs=[['home','🏠 Dashboard'],['wallet','💰 Customer Wallet'],['bonus','⭐ Bonus Wallet'],['transactions','📜 Transaction History'],['services','🏛️ योजनाएँ / Services'],['applications','📁 पुराने आवेदन'],['documents','📂 My Documents'],['family','👨‍👩‍👧 Family Profiles'],['rewards','🎁 Referral & Rewards']];
  const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;p.style.display=key==='home'?'block':'none';pages[key]=p;main.append(p)});
  const openCustomerPage=(key)=>{
-  if(!pages[key])return;
-  Object.entries(pages).forEach(([name,page])=>{const visible=name===key;page.classList.toggle('active',visible);page.style.display=visible?'block':'none';});
-  Object.entries(navButtons).forEach(([name,node])=>node.classList.toggle('active',name===key));
+  const target=pages[key];
+  if(!target)return false;
+  Object.entries(pages).forEach(([name,page])=>{
+   const visible=name===key;
+   page.classList.toggle('active',visible);
+   page.style.setProperty('display',visible?'block':'none','important');
+   page.setAttribute('aria-hidden',visible?'false':'true');
+  });
+  side.querySelectorAll('[data-customer-page]').forEach(node=>node.classList.toggle('active',node.dataset.customerPage===key));
   closeCustomerMenu();
-  if(key==='applications')window.scrollTo({top:0,behavior:'smooth'});
+  if(key==='applications'){
+   target.scrollIntoView({behavior:'smooth',block:'start'});
+   const heading=target.querySelector('.customer-applications-heading');
+   if(!heading){const h=document.createElement('section');h.className='card customer-applications-heading';h.innerHTML='<h2>📁 पुराने आवेदन</h2><p class="note">आपके जमा किए गए आवेदन और उनकी स्थिति यहाँ दिखाई देगी।</p>';target.prepend(h);}
+  }
+  return true;
  };
  pages.home.classList.add('active');
  // Wallet balance, recharge and history remain available from the single Header Menu. Keep the Dashboard focused on schemes.
@@ -542,9 +553,11 @@ function setupCustomerPages(){
  homeApplicationCards.forEach(card=>pages.applications.append(card));
  const oldAppsShortcut=document.createElement('section');oldAppsShortcut.className='card old-applications-shortcut';oldAppsShortcut.innerHTML='<div class="dash-head"><div><h2>📁 पुराने आवेदन</h2><p class="note">अपने पुराने आवेदन और उनका Status देखें।</p></div><button type="button" id="openOldApplicationsBtn">आवेदन खोलें →</button></div>';
  pages.home.append(oldAppsShortcut);
- const oldAppsButton=el('openOldApplicationsBtn');if(oldAppsButton)oldAppsButton.addEventListener('click',()=>{
+ const oldAppsButton=el('openOldApplicationsBtn');if(oldAppsButton)oldAppsButton.onclick=(event)=>{
+  event.preventDefault();
+  event.stopPropagation();
   openCustomerPage('applications');
- });
+ };
  homeChatCards.forEach(card=>pages.home.append(card));
  const promo=document.createElement('section');promo.className='card';promo.innerHTML='<h2>⭐ Bonus Wallet</h2><p class="note">यह आपके Free / Promotional Coins का अलग सारांश है। ये रुपये नहीं हैं और इन्हें Main Wallet के Cash Balance में नहीं जोड़ा जाता।</p><div class="stats"><div class="stat"><span>Bonus Coins</span><b id="bonusWalletCoins">0</b></div></div><p class="note">Bonus Wallet का Credit / Debit विवरण Transaction History में देखें।</p>';
  pages.bonus.append(promo);
