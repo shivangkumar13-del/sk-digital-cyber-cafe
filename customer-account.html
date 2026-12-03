@@ -113,7 +113,11 @@ body{background:#eaf1fb!important;color:#172b4d}
 @media(prefers-reduced-motion:reduce){#customerHeaderOffer .customer-header-offer-track{animation:none;white-space:normal;min-width:0}}
 /* Persistent customer header: the same Menu and offer stay visible on every dashboard page */
 .customer-persistent-header{position:sticky;top:0;z-index:1000;padding:7px 0;background:#eaf1fb}
-.customer-header-controls{display:flex;align-items:center;gap:9px;min-width:0}
+.customer-header-controls{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0}
+#dashboard .customer-header-controls #customerHeaderOffer{width:100%;flex:0 0 auto;margin:0}
+#dashboard .customer-header-controls #customerMenuToggle{align-self:flex-end;margin:0;min-width:112px}
+#dashboard .customer-header-controls #customerMenuToggle span:first-child{white-space:nowrap}
+
 #customerHeaderOffer{flex:1;margin:0;min-width:0}
 .customer-menu-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;padding:9px 16px;border:2px solid #2878c8;border-radius:12px;background:linear-gradient(120deg,#e8f2ff,#fff)!important;color:#174b87!important;font-weight:950;box-shadow:0 3px 0 #c8dcf4!important;transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
 .customer-menu-trigger:active{transform:scale(.96)}
@@ -128,7 +132,9 @@ body{background:#eaf1fb!important;color:#172b4d}
 @media(max-width:760px){
  #dashboard .customer-layout{grid-template-columns:1fr}
  #dashboard .customer-persistent-header{padding:6px 0}
- #dashboard .customer-header-controls{gap:6px}
+ #dashboard .customer-header-controls{gap:7px}
+ #dashboard .customer-header-controls #customerMenuToggle{align-self:flex-end}
+
  #dashboard .customer-menu-trigger{padding:8px 11px;font-size:12px}
  #dashboard #customerHeaderOffer .customer-header-offer-label{font-size:9px;padding:8px 6px}
  #dashboard #customerHeaderOffer .customer-header-offer-track{font-size:10px}
@@ -455,6 +461,13 @@ function setupCustomerPages(){
  const oldGrid=dash.querySelector(':scope > .grid');if(oldGrid&&!oldGrid.children.length)oldGrid.remove();
  const siteHeader=document.querySelector('body > .wrap > .head');if(siteHeader)siteHeader.classList.add('customer-signed-in-hide');
  dash.append(persistentHeader,layout);
+ // Final document-wide cleanup: keep exactly the new Menu control and remove any stale duplicate Customer Menu bar.
+ document.querySelectorAll('button,a,[role="button"]').forEach(node=>{
+  if(node===menuToggle)return;
+  const label=(node.textContent||'').replace(/[☰⌄⌃›→]/g,'').replace(/\\s+/g,' ').trim().toLowerCase();
+  if(label==='customer menu')node.remove();
+ });
+ document.querySelectorAll('.customer-menu-trigger,#customerMenuToggle').forEach(node=>{if(node!==menuToggle)node.remove()});
  const goHome=()=>navButtons.home.click();
  const logout=dash.querySelector('button[onclick="signOut()"]');if(logout)logout.addEventListener('click',goHome);
  const bonus=el('promoCoins');if(bonus)el('bonusWalletCoins').textContent=bonus.textContent;
