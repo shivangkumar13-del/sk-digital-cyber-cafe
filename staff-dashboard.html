@@ -356,12 +356,17 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  <div class="nav-group"><span class="nav-group-title">ग्राहक सेवा</span>
   <button onclick="showTab('customers',this)">👤 Customer ID</button>
   <button onclick="showTab('customerSupportChat',this)">💬 Customer Chat</button>
+  <button onclick="showTab('guestRequests',this)">📝 Guest Requests</button>
  </div>
  <div class="nav-group"><span class="nav-group-title">संपर्क और खाता</span>
   <button onclick="showTab('staffChat',this)">✉️ Control Center Chat</button>
   <button onclick="showTab('notifications',this)">🔔 Notifications</button>
  </div>
 </nav>
+
+<section id="guestRequests" class="section">
+ <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h3>📝 Admin द्वारा Assign किए गए Guest Requests</h3><p class="small">बिना Customer ID के आए काम और शिकायत के अनुरोध यहाँ देखें।</p></div><button class="light" onclick="loadAssignedGuestRequests()">↻ Refresh</button></div><div id="assignedGuestRequestList">Assigned requests लोड हो रहे हैं...</div></div>
+</section>
 
 <section id="applications" class="section active">
  <div class="card">
@@ -545,7 +550,41 @@ function showTab(id,button){
  if(id==='notifications')loadUserNotifications();
  if(id==='staffChat')loadStaffChat();
  if(id==='customerSupportChat')loadStaffCustomerChats();
+ if(id==='guestRequests')loadAssignedGuestRequests();
  if(id==='customers'){loadCustomerIdRequests();loadCustomers();}
+}
+
+
+let assignedGuestRequests=[];
+async function loadAssignedGuestRequests(){
+ const host=el('assignedGuestRequestList');if(!host)return;
+ if(!currentUser){host.textContent='पहले Staff Login करें।';return}
+ host.textContent='Assigned requests लोड हो रहे हैं...';
+ const {data,error}=await db.from('public_service_requests')
+  .select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id')
+  .eq('assigned_staff_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
+ if(error){host.textContent='Requests लोड नहीं हुए: '+error.message;return}
+ assignedGuestRequests=data||[];
+ host.replaceChildren();
+ if(!assignedGuestRequests.length){host.textContent='अभी आपके नाम कोई Guest Request Assign नहीं है।';return}
+ assignedGuestRequests.forEach(r=>{
+  const card=document.createElement('article');card.className='item';
+  const title=document.createElement('b');title.textContent=r.request_number+' · '+(r.request_type==='complaint'?'शिकायत':'काम का अनुरोध');
+  const person=document.createElement('p');person.className='small';person.textContent=r.full_name+' · '+r.mobile+' · '+r.service_name+' · '+r.status;
+  const detail=document.createElement('p');detail.textContent=r.details;
+  const date=document.createElement('small');date.textContent=new Date(r.created_at).toLocaleString('hi-IN');
+  const action=document.createElement('button');action.type='button';action.className='green';action.textContent='आवेदन फॉर्म में जानकारी भरें';
+  action.addEventListener('click',()=>{
+   if(el('aName'))el('aName').value=r.full_name||'';
+   if(el('aMobile'))el('aMobile').value=r.mobile||'';
+   if(el('aService'))el('aService').value=r.service_name||'';
+   if(el('aMessage'))el('aMessage').value='Guest Request '+r.request_number+': '+(r.details||'');
+   const tab=document.querySelector('.sk-app-nav button[onclick*=applications]');
+   showTab('applications',tab);
+   window.scrollTo({top:0,behavior:'smooth'});
+  });
+  card.append(title,person,detail,date,action);host.append(card);
+ });
 }
 
 async function init(){
