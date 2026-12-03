@@ -1546,8 +1546,26 @@ async function loadAssignedWork(){
 
   box.appendChild(info);
 
+  const schemeHeading=document.createElement('h4');
+  schemeHeading.textContent='🌐 योजना का सरकारी आवेदन पोर्टल';
+  box.appendChild(schemeHeading);
+  if(x.official_url){
+   const schemeLink=document.createElement('a');
+   schemeLink.href=x.official_url;
+   schemeLink.target='_blank';
+   schemeLink.rel='noopener noreferrer';
+   schemeLink.textContent=(x.scheme_title||'सरकारी आवेदन वेबसाइट')+' खोलें';
+   schemeLink.style.cssText='display:inline-block;margin:4px 0 12px;padding:9px 13px;border-radius:9px;background:#e8f4ff;color:#15549a;font-weight:800;text-decoration:none;border:1px solid #c8ddf4';
+   box.appendChild(schemeLink);
+  }else{
+   const noLink=document.createElement('p');
+   noLink.className='small';
+   noLink.textContent='Admin ने अभी इस आवेदन का सरकारी पोर्टल लिंक नहीं जोड़ा है।';
+   box.appendChild(noLink);
+  }
+
   const dh=document.createElement('h4');
-  dh.textContent='Admin द्वारा आवेदन के साथ भेजे गए सभी दस्तावेज़';
+  dh.textContent='ग्राहक के मूल दस्तावेज़ + Admin द्वारा भेजे गए सभी दस्तावेज़';
   box.appendChild(dh);
 
   const docsHere=docs.filter(d=>d.application_id===a.id);
@@ -1565,7 +1583,8 @@ async function loadAssignedWork(){
    const title=document.createElement('p');
    title.textContent=
     safe(d.file_name)+
-    ' · '+safe(d.uploader_role)+
+    ' · '+safe(d.document_type)+
+    ' · भेजने वाला: '+safe(d.uploader_role)+
     ' · '+safe(d.status);
 
    const b=document.createElement('button');
