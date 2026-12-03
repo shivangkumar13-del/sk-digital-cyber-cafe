@@ -180,7 +180,7 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 #servicePickerPanel{display:block!important;margin:12px 0!important;padding:clamp(14px,3vw,22px)!important}
 #servicePickerPanel.hidden{display:none!important}
 #servicePickerPanel h2{margin-bottom:6px!important}
-#schemeGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+#schemeGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
 #schemeGrid .scheme-card{min-width:0!important;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:150px;padding:14px!important;border:1px solid #d6e4f5!important;border-radius:15px!important;background:linear-gradient(145deg,#fff,#f1f6ff)!important;box-shadow:0 4px 0 #e1ebf8,0 9px 18px #315b8910!important}
 #schemeGrid .scheme-card strong{font-size:15px!important;line-height:1.35!important;color:#1762ae!important}
 #schemeGrid .scheme-card p{font-size:12px!important;line-height:1.45!important;min-height:30px!important;margin:5px 0 10px!important;color:#607b9c!important}
@@ -190,6 +190,11 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 @media(max-width:650px){#schemeGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#schemeGrid .scheme-card{min-height:145px;padding:11px!important}#schemeGrid .scheme-card strong{font-size:14px!important}}
 @media(max-width:360px){#schemeGrid{grid-template-columns:1fr!important}}
  
+
+.portal-all-schemes{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px;padding:10px 12px;border-radius:11px;background:#f2f7ff;border:1px solid #d4e3f5;font-size:12px;color:#496582}
+.portal-all-schemes a{font-weight:900;color:#1767b5;text-decoration:none;white-space:nowrap}
+@media(max-width:600px){.portal-all-schemes{font-size:10px;padding:9px}.portal-all-schemes a{font-size:11px}}
+
 /* Compact customer entry page: rotating header, account CTA first, shorter scheme list */
 .portal-header-slider{position:relative;min-height:90px;margin:8px 0 10px;padding:13px 14px 22px;border:1px solid #cfe0f5;border-radius:14px;background:linear-gradient(110deg,#eaf4ff,#f5f0ff 55%,#e9fff3);box-shadow:0 3px 0 #e0eafa;overflow:hidden;text-align:center}
 .portal-slide{display:none;min-height:54px;align-items:center;justify-content:center;flex-direction:column;gap:3px;animation:portalSlideIn .35s ease}
@@ -224,8 +229,8 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 #schemeGrid .scheme-card p{font-size:10px!important;line-height:1.3!important;min-height:22px!important;margin:3px 0 6px!important}
 #schemeGrid .scheme-card button{min-height:34px!important;padding:7px!important;font-size:11px!important}
 #serviceSearchCount{font-size:10px!important;margin:5px 0!important}
-@media(max-width:600px){.main-shell{margin:6px auto!important;padding:8px!important}.main-shell>.brand{padding:9px 8px 10px!important;margin-bottom:7px!important}.brand h1{font-size:clamp(19px,5vw,26px)!important}.brand p{font-size:10px!important;margin:4px 0 6px!important}.portal-header-slider{min-height:78px;padding:9px 8px 20px}.portal-slide{min-height:48px}.portal-account-cta{display:grid;gap:8px}.portal-account-actions{display:grid;grid-template-columns:1fr 1fr}.portal-account-actions a{white-space:normal;text-align:center;min-height:34px;padding:6px}.portal-grid{margin-top:6px!important}#schemeGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:350px){#schemeGrid{grid-template-columns:1fr!important}}
+@media(max-width:600px){.main-shell{margin:6px auto!important;padding:8px!important}.main-shell>.brand{padding:9px 8px 10px!important;margin-bottom:7px!important}.brand h1{font-size:clamp(19px,5vw,26px)!important}.brand p{font-size:10px!important;margin:4px 0 6px!important}.portal-header-slider{min-height:78px;padding:9px 8px 20px}.portal-slide{min-height:48px}.portal-account-cta{display:grid;gap:8px}.portal-account-actions{display:grid;grid-template-columns:1fr 1fr}.portal-account-actions a{white-space:normal;text-align:center;min-height:34px;padding:6px}.portal-grid{margin-top:6px!important}#schemeGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:350px){#schemeGrid .scheme-card{padding:6px!important}#schemeGrid .scheme-card strong{font-size:11px!important}}
 @media(prefers-reduced-motion:reduce){.portal-slide{animation:none!important}}
 </style>
 </head>
@@ -286,20 +291,17 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
   <p class="service-search-count" id="serviceSearchCount" aria-live="polite">12 सेवाएँ उपलब्ध हैं</p>
   <div class="service-empty" id="serviceSearchEmpty">इस नाम से कोई सेवा नहीं मिली। दूसरा नाम लिखकर खोजें।</div>
  <div class="scheme-grid" id="schemeGrid">
-  <div class="scheme-card" data-scheme="PM आवास योजना ग्रामीण"><div class="scheme-icon">🏠</div><strong>PM आवास ग्रामीण</strong><p>ग्रामीण आवास सहायता</p><button onclick="selectScheme('PM आवास योजना ग्रामीण')">चुनें</button></div>
-  <div class="scheme-card" data-scheme="PM आवास योजना शहरी"><div class="scheme-icon">🏢</div><strong>PM आवास शहरी</strong><p>शहरी आवास सहायता</p><button onclick="selectScheme('PM आवास योजना शहरी')">चुनें</button></div>
-  <div class="scheme-card" data-scheme="शादी अनुदान"><div class="scheme-icon">💍</div><strong>शादी अनुदान</strong><p>विवाह सहायता आवेदन</p><button onclick="selectScheme('शादी अनुदान')">चुनें</button></div>
-  <div class="scheme-card" data-scheme="PM किसान सम्मान निधि"><div class="scheme-icon">🌾</div><strong>PM किसान</strong><p>किसान योजना सेवा</p><button onclick="selectScheme('PM किसान सम्मान निधि')">चुनें</button></div>
+  <div class="scheme-card" data-scheme="नया श्रमिक कार्ड"><div class="scheme-icon">🦺</div><strong>नया श्रमिक कार्ड</strong><p>श्रम विभाग पंजीकरण</p><button onclick="selectScheme('नया श्रमिक कार्ड')">चुनें</button></div>
+  <div class="scheme-card" data-scheme="PM किसान सम्मान निधि"><div class="scheme-icon">🌾</div><strong>PM किसान</strong><p>किसान सम्मान निधि</p><button onclick="selectScheme('PM किसान सम्मान निधि')">चुनें</button></div>
+  <div class="scheme-card" data-scheme="पेंशन योजना"><div class="scheme-icon">🤝</div><strong>पेंशन योजना</strong><p>वृद्धा / विधवा / दिव्यांग</p><button onclick="selectScheme('पेंशन योजना')">चुनें</button></div>
   <div class="scheme-card" data-scheme="आय प्रमाण पत्र"><div class="scheme-icon">📄</div><strong>आय प्रमाण पत्र</strong><p>आय प्रमाण पत्र आवेदन</p><button onclick="selectScheme('आय प्रमाण पत्र')">चुनें</button></div>
   <div class="scheme-card" data-scheme="जाति प्रमाण पत्र"><div class="scheme-icon">📑</div><strong>जाति प्रमाण पत्र</strong><p>जाति प्रमाण पत्र आवेदन</p><button onclick="selectScheme('जाति प्रमाण पत्र')">चुनें</button></div>
   <div class="scheme-card" data-scheme="निवास प्रमाण पत्र"><div class="scheme-icon">🏡</div><strong>निवास प्रमाण पत्र</strong><p>निवास प्रमाण पत्र आवेदन</p><button onclick="selectScheme('निवास प्रमाण पत्र')">चुनें</button></div>
+  <div class="scheme-card" data-scheme="PM आवास योजना ग्रामीण"><div class="scheme-icon">🏠</div><strong>PM आवास ग्रामीण</strong><p>ग्रामीण आवास सहायता</p><button onclick="selectScheme('PM आवास योजना ग्रामीण')">चुनें</button></div>
+  <div class="scheme-card" data-scheme="शादी अनुदान"><div class="scheme-icon">💍</div><strong>शादी अनुदान</strong><p>विवाह सहायता आवेदन</p><button onclick="selectScheme('शादी अनुदान')">चुनें</button></div>
   <div class="scheme-card" data-scheme="राशन कार्ड"><div class="scheme-icon">🪪</div><strong>राशन कार्ड</strong><p>राशन कार्ड सेवा</p><button onclick="selectScheme('राशन कार्ड')">चुनें</button></div>
-  <div class="scheme-card" data-scheme="खतौनी संशोधन"><div class="scheme-icon">📜</div><strong>खतौनी संशोधन</strong><p>भूमि अभिलेख सहायता</p><button onclick="selectScheme('खतौनी संशोधन')">चुनें</button></div>
-  <div class="scheme-card" data-scheme="Farmer ID"><div class="scheme-icon">🚜</div><strong>Farmer ID</strong><p>किसान पहचान सेवा</p><button onclick="selectScheme('Farmer ID')">चुनें</button></div>
-  <div class="scheme-card" data-scheme="आधार पता सुधार"><div class="scheme-icon">📍</div><strong>आधार पता सुधार</strong><p>आधार पता अपडेट सहायता</p><button onclick="selectScheme('आधार पता सुधार')">चुनें</button></div>
-  <div class="scheme-card" data-scheme="अन्य सरकारी योजना"><div class="scheme-icon">✨</div><strong>अन्य सेवा</strong><p>अन्य आवेदन सहायता</p><button onclick="selectScheme('अन्य सरकारी योजना')">चुनें</button></div>
  </div>
-</section>
+ <div class="portal-all-schemes"><span>और भी सरकारी योजनाएँ देखना चाहते हैं?</span><a href="schemes.html">सभी योजनाएँ देखें →</a></div></section>
 
  <section class="panel hidden" id="customerLoginGate"><h2>🔐 आवेदन करने के लिए Customer Login जरूरी है</h2><p class="small" id="customerLoginGateText">योजना चुनकर आवेदन भरने के लिए पहले Customer Account में Login करें। बिना Login केवल Secure Tracking Token से स्थिति देख सकते हैं।</p><a class="sk-btn" href="customer-account.html?next=apply">Customer Login करें →</a></section>
 
