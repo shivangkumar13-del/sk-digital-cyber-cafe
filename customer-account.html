@@ -417,13 +417,7 @@ function setupCustomerPages(){
   if(label==='customer menu'||label==='menu खोजें'||label==='menu search')node.remove();
  });
  const legacyOffer=el('customerOfferTicker');if(legacyOffer)legacyOffer.remove();
- const summary=dash.querySelector(':scope > .card');
- const profileHead=summary?.querySelector('.dash-head');
- if(profileHead&&!el('profileRechargeBtn')){
-  const recharge=document.createElement('a');recharge.id='profileRechargeBtn';recharge.className='btn';recharge.href='customer-wallet.html#rechargeSection';recharge.textContent='＋ Recharge';recharge.style.cssText='display:inline-flex;align-items:center;justify-content:center;margin-left:8px;text-decoration:none;background:linear-gradient(120deg,#16834b,#22a565);color:#fff;border-radius:11px;padding:8px 12px;font-weight:900';
-  const logout=profileHead.querySelector('button[onclick="signOut()"]');profileHead.insertBefore(recharge,logout||null);
- }
- const persistentHeader=document.createElement('div');persistentHeader.className='customer-persistent-header';
+const persistentHeader=document.createElement('div');persistentHeader.className='customer-persistent-header';
  const layout=document.createElement('div');layout.className='customer-layout';
  const side=document.createElement('nav');side.id='customerSidebarMenu';side.className='customer-sidebar';side.innerHTML='';
  const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.innerHTML='<span>☰ Menu</span><span class="menu-chevron" aria-hidden="true">⌄</span>';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
