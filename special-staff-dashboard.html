@@ -21,7 +21,7 @@
 const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZiYW5hd3pmbXViaWV6aXp1bnRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3OTgzNzUsImV4cCI6MjExMTM3NDM3NX0.53BbdqW6rEteoO61L3FAu-buOl8GQK1jidM8ORbEh9I',db=supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}}),$=id=>document.getElementById(id);let user=null,profile=null,apps=[];
 const navItems=[['home','⌂','Dashboard'],['shram','⚒','श्रम सेवा'],['pending','◷','Documents Pending'],['toadmin','↗','Control Center को भेजें'],['sent','📤','Control Center को भेजे आवेदन'],['assigned','▣','Assigned Tasks'],['progress','◌','Work in Progress'],['done','✓','Closed / पूरा हुआ काम'],['renewal','↻','Renewal Due'],['customers','♙','ग्राहक रिकॉर्ड'],['history','▤','Application History'],['profile','●','My Profile']];
 let currentView='home',formSource='self_application',listFilter='all';
-async function logoutStaff(){const b=document.querySelector('[data-logout]');if(b){b.disabled=true;b.textContent='Logging out…'}try{await db.auth.signOut()}finally{location.replace('special-staff.html')}}
+async function logoutStaff(){const b=document.querySelector('[data-logout]');if(b){b.disabled=true;b.textContent='Logging out…'}try{await db.auth.signOut()}finally{location.replace('/')}}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3600)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function navBuild(){const html=navItems.map(([id,ico,label])=>'<button data-nav="'+id+'"><span class="ico">'+ico+'</span>'+label+'</button>').join('');const logout='<button type="button" class="logout-nav" data-logout><span class="ico">⇥</span>Logout</button>';$('sideNav').innerHTML=html;const primary=navItems.slice(0,4).map(([id,ico,label])=>'<button data-nav="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('');$('mobileNav').innerHTML=primary+'<button type="button" id="mobileMoreToggle" aria-expanded="false"><span>☰</span>More</button>';const more=document.createElement('div');more.className='mobile-more-panel';more.id='mobileMorePanel';more.innerHTML=navItems.slice(4).map(([id,ico,label])=>'<button data-nav="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('')+logout;document.body.appendChild(more);$('mobileMoreToggle').addEventListener('click',()=>{const open=more.classList.toggle('open');$('mobileMoreToggle').setAttribute('aria-expanded',String(open));});more.addEventListener('click',e=>{if(e.target.closest('[data-nav],[data-logout]')){more.classList.remove('open');$('mobileMoreToggle').setAttribute('aria-expanded','false');}});const sideLogout=document.createElement('div');sideLogout.className='side-logout-wrap';sideLogout.innerHTML=logout;document.querySelector('.side').appendChild(sideLogout);document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.nav)));document.querySelectorAll('[data-logout]').forEach(b=>b.addEventListener('click',logoutStaff))}
@@ -48,38 +48,17 @@ $('applicationForm').addEventListener('submit',e=>{e.preventDefault();createAppl
 <script src="assets/work-inbox.js?v=20261203" data-role="special_staff"></script>
 
 <script>
-/* Keep signed-in users inside their dashboard until they explicitly log out. */
+/* Browser Back से dashboard छोड़ते ही session समाप्त करके homepage खोलें. */
 (function(){
- if(window.__skDashboardBackGuardInstalled)return;
- window.__skDashboardBackGuardInstalled=true;
- let active=false, dashboardUrl=window.location.href, checking=false;
- function arm(){
-  if(active)return;
-  active=true;
-  dashboardUrl=window.location.href;
-  try{history.pushState({skDashboardStay:true},'',dashboardUrl)}catch(e){}
- }
- async function stillSignedIn(){
-  try{
-   const result=await db.auth.getSession();
-   return !!result?.data?.session;
-  }catch(e){return false}
- }
+ if(window.__skDashboardExitInstalled)return;
+ window.__skDashboardExitInstalled=true;
+ let leaving=false;
+ try{history.pushState({skDashboardExit:true},'',window.location.href)}catch(e){}
  window.addEventListener('popstate',async function(){
-  if(checking)return;
-  checking=true;
-  const signedIn=await stillSignedIn();
-  if(signedIn){
-   try{history.pushState({skDashboardStay:true},'',dashboardUrl)}catch(e){}
-  }else{
-   active=false;
-  }
-  checking=false;
- });
- db.auth.getSession().then(function(r){if(r?.data?.session)arm()}).catch(function(){});
- db.auth.onAuthStateChange(function(event,session){
-  if(session && (event==='SIGNED_IN'||event==='INITIAL_SESSION'))arm();
-  if(event==='SIGNED_OUT')active=false;
+  if(leaving)return;
+  leaving=true;
+  try{await db.auth.signOut()}catch(e){}
+  location.replace('/');
  });
 })();
 </script>
