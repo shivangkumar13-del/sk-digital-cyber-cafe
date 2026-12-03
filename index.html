@@ -620,8 +620,8 @@ body{background:#f7faff;color:#18345a}
       <div class="sk-other-login">
         <button type="button" id="skOtherLoginToggle" aria-expanded="false" aria-controls="skOtherLoginMenu">🔐 Other Login ▾</button>
         <div id="skOtherLoginMenu" class="sk-other-login-menu">
-          <a href="staff.html">🧑‍💼 Staff Login</a>
-          <a href="admin.html">🔐 Admin Login</a>
+          <a href="staff.html">🧑‍💻 Team Workspace</a>
+          <a href="admin.html">🛡️ Control Center</a>
         </div>
       </div>
     </div>
@@ -697,12 +697,12 @@ html body footer#skDarkFooter.sk-footer{background:#0b1422!important;background-
  <div><h3>जरूरी जानकारी</h3><div class="sk-footer-links"><a href="terms.html">नियम एवं शर्तें</a><a href="privacy.html">प्राइवेसी पॉलिसी</a><a href="disclaimer.html">डिस्क्लेमर</a><a href="about.html">हमारे बारे में</a></div><p>सरकारी सेवाओं के नियम, शुल्क और पात्रता संबंधित विभाग के अनुसार बदल सकते हैं।</p></div>
 </div>
 <div class="sk-wrap sk-footer-bottom"><span>© <span id="year"></span> SK Digital Cyber Cafe. सर्वाधिकार सुरक्षित।</span><span>Digital Services • Sahson, Prayagraj</span></div>
-<div id="special-staff-login-footer" style="max-width:1180px;margin:20px auto 0;padding:0 16px 24px;text-align:center"><a href="special-staff.html" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 22px;border-radius:14px;background:linear-gradient(110deg,#123b78,#1746a2 60%,#13875c);color:#fff;text-decoration:none;font-weight:900;font-size:13px;box-shadow:0 5px 0 #0c2e63,0 12px 24px #1746a233;border:1px solid #b7d5fa">🔐 Special Staff Login <span aria-hidden="true">→</span></a></div></footer>
+<div id="special-staff-login-footer" style="max-width:1180px;margin:20px auto 0;padding:0 16px 24px;text-align:center"><a href="special-staff.html" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 22px;border-radius:14px;background:linear-gradient(110deg,#123b78,#1746a2 60%,#13875c);color:#fff;text-decoration:none;font-weight:900;font-size:13px;box-shadow:0 5px 0 #0c2e63,0 12px 24px #1746a233;border:1px solid #b7d5fa">🔐 Service Desk Login <span aria-hidden="true">→</span></a></div></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
 
 <button id="skChatLauncher" type="button" onclick="skChatToggle(true)">💬 ग्राहक सहायता</button>
 <section id="skChatWidget" aria-label="Customer support chat" aria-live="polite">
- <div class="sk-chat-head"><div><strong>SK Customer Support</strong><div style="font-size:11px;opacity:.85">Admin / Staff से सीधी बातचीत</div></div><button type="button" onclick="skChatToggle(false)" aria-label="Close chat">✕</button></div>
+ <div class="sk-chat-head"><div><strong>SK Customer Support</strong><div style="font-size:11px;opacity:.85">हमारी टीम से सीधी बातचीत</div></div><button type="button" onclick="skChatToggle(false)" aria-label="Close chat">✕</button></div>
  <div class="sk-chat-content" id="skChatContent">
   <div id="skChatStart">
    <p style="margin-top:0;color:#24324b">नमस्ते! सहायता पाने के लिए अपना नाम और मोबाइल नंबर भरें।</p>
@@ -775,7 +775,7 @@ const client=window.supabase?.createClient('https://vbanawzfmubiezizuntg.supabas
       if(schemeError){schemeHost.innerHTML='<p class="sk-scheme-loading">योजनाएँ अभी लोड नहीं हो सकीं। कृपया बाद में फिर प्रयास करें।</p>';}
       else{
         const schemes=schemeData||[];
-        if(!schemes.length){schemeHost.innerHTML='<div class="sk-scheme-slide active"><h3>योजनाएँ जल्द उपलब्ध होंगी</h3><p>नई सरकारी योजनाओं की जानकारी Admin Panel से जोड़ी जाएगी।</p></div>';}
+        if(!schemes.length){schemeHost.innerHTML='<div class="sk-scheme-slide active"><h3>योजनाएँ जल्द उपलब्ध होंगी</h3><p>नई सरकारी योजनाओं की जानकारी Control Center से जोड़ी जाएगी।</p></div>';}
         else{
           const isPM = s => /PM-KISAN|प्रधानमंत्री किसान/u.test(s.title||'');
           const isFarmer = s => /किसान रजिस्ट्री|Farmer Registry/u.test(s.title||'');
@@ -1036,12 +1036,12 @@ const client=window.supabase?.createClient('https://vbanawzfmubiezizuntg.supabas
   <h2 id="skMoneyOfferTitle"><span class="sk-money-spark">✨</span> SHARE KARO <span class="sk-money-spark">✨</span><br>PAISA KAMAO!</h2>
   <div class="sk-money-amount">₹20</div>
   <div class="sk-money-sub">हर सफल नए Customer पर कमाएँ!</div>
-  <p class="sk-money-copy">अपने दोस्त को Share करें। वह आपके Customer Login के Chat Box से Staff को नई Customer ID बनवाने की Request भेजे। Staff ID बनाएगा और दोस्त की पहली सफल Login पर Active होते ही आपको 20 Bonus Coins मिलेंगे।<br><b>सिर्फ Share करने पर Reward नहीं मिलता। Duplicate या पुराने Account पर Reward नहीं मिलेगा।</b></p>
+  <p class="sk-money-copy">अपने दोस्त को Share करें। वह आपके Customer Login के Chat Box से Team Workspace से नई Customer ID की Request भेजें। टीम ID बनाएगी और दोस्त की पहली सफल Login पर Active होते ही आपको 20 Bonus Coins मिलेंगे।<br><b>सिर्फ Share करने पर Reward नहीं मिलता। Duplicate या पुराने Account पर Reward नहीं मिलेगा।</b></p>
   <div class="sk-money-cta">
    <button id="skMoneyShare" type="button">💸 WhatsApp पर Share करें</button>
    <a id="skMoneyLogin" href="customer-account.html">Customer Login</a>
   </div>
-  <p style="font-size:10px;color:#cde8dd;margin:15px 0 0">1 Coin = ₹1 • Minimum Referral Payout: 1,000 Coins • Admin Approval जरूरी</p>
+  <p style="font-size:10px;color:#cde8dd;margin:15px 0 0">1 Coin = ₹1 • Minimum Referral Payout: 1,000 Coins • Control Center Approval जरूरी</p>
  </div>
 </div>
 <script>
