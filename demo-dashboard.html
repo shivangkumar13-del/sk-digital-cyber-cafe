@@ -13,5 +13,4 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 (async()=>{try{const db=window.supabase.createClient('https://vbanawzfmubiezizuntg.supabase.co','sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9');const {data,error}=await db.from('public_schemes').select('title,category,summary').eq('active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(100);if(error)throw error;const host=document.getElementById('published');if(!data?.length){host.innerHTML='<div class="empty">अभी कोई अतिरिक्त प्रकाशित योजना उपलब्ध नहीं है। ऊपर सामान्य सेवाएँ दिखाई गई हैं।</div>';return}host.innerHTML=data.map(s=>'<article class="card"><span class="ico">🏛️</span><h3>'+esc(s.title)+'</h3><p>'+esc(s.summary||s.category||'सरकारी योजना की जानकारी')+'</p><span class="tag">DEMO • INACTIVE</span><button disabled>🔒 Demo में आवेदन बंद</button></article>').join('')}catch(e){document.getElementById('published').innerHTML='<div class="empty">प्रकाशित योजनाएँ अभी लोड नहीं हो सकीं। सामान्य सेवाएँ ऊपर उपलब्ध हैं।</div>'}})();
-</script><script src="assets/js/sk-money-highlight.js" defer></script>
-</body></html>
+</script></body></html>
