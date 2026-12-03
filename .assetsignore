@@ -22,3 +22,11 @@ node_modules/
 .wrangler/
 supabase/
 docs/
+*.zip
+*.tar
+*.gz
+*.pem
+*.key
+*.p12
+*.pfx
+*.jsonl
