@@ -5,20 +5,30 @@
 <section class="sk-page-head"><div class="sk-wrap"><h1>सभी सरकारी योजनाएँ</h1><p>हर योजना का अपना अलग जानकारी पेज है। Special योजनाएँ सबसे पहले दिखाई जाएँगी।</p></div></section>
 <main class="sk-wrap"><div class="sk-section-title"><small>FEATURED GOVERNMENT SCHEMES</small><h2>⭐ विशेष योजनाएँ</h2></div><div id="featuredSchemesList" class="sk-page-grid"><p>लोड हो रहा है...</p></div><div class="sk-section-title"><small>ALL ACTIVE SCHEMES</small><h2>सभी योजनाएँ</h2></div><div id="allSchemesList" class="sk-page-grid"><p>लोड हो रहा है...</p></div><div class="sk-note">योजना की राशि, पात्रता, दस्तावेज और आवेदन की अंतिम तिथि समय के साथ बदल सकती है। किसी भी लाभ की गारंटी नहीं दी जाती; अंतिम निर्णय संबंधित सरकारी विभाग का होगा।</div></main>
 <footer class="sk-footer"><div class="sk-wrap"><a href="index.html">होम</a><a href="services.html">सेवाएँ</a><a href="customer.html">आवेदन</a><a href="contact.html">संपर्क</a><p>© SK Digital Cyber Cafe</p></div></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.scheme-card-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.scheme-card-details{font-size:13px;font-weight:800;color:#245c91;text-decoration:underline}
+@media(max-width:520px){.scheme-card-actions{gap:8px}.scheme-card-actions .sk-btn{flex:1;text-align:center}.scheme-card-details{font-size:12px}}
+</style>
 <script>
 (function(){
  const db=window.supabase.createClient('https://vbanawzfmubiezizuntg.supabase.co','sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9');
  const featured=document.getElementById('featuredSchemesList'),all=document.getElementById('allSchemesList');
- function card(row,isFeatured){
-  const article=document.createElement('article');article.className='sk-page-card'+(isFeatured?' sk-scheme-featured':'');
+ function card(row,isFeatured,index){
+  const palette=[['#e9f7ef','#16834b'],['#fff0e7','#df8750'],['#eaf2ff','#4d7fca'],['#fff8df','#b28a27'],['#f4edff','#8b65bd'],['#e5f7f7','#299a9a'],['#fff0f4','#c75d83'],['#eef5e8','#6d963c']];
+  const [bg,border]=palette[index%palette.length];
+  const article=document.createElement('article');article.className='sk-page-card'+(isFeatured?' sk-scheme-featured':'');article.style.background='linear-gradient(135deg,'+bg+',#ffffff)';article.style.borderColor=border+'88';article.style.borderTop='4px solid '+border;
   if(row.image_url){const img=document.createElement('img');img.className='sk-public-scheme-image';img.src=row.image_url;img.alt=row.title||'योजना';img.loading='lazy';article.appendChild(img);}
   const tag=document.createElement('span');tag.className='sk-public-scheme-tag';tag.textContent=isFeatured?'⭐ विशेष योजना':(row.category||'सरकारी योजना');article.appendChild(tag);
   const h=document.createElement('h3');h.textContent=row.title||'सरकारी योजना';article.appendChild(h);
   const p=document.createElement('p');p.textContent=row.summary||'योजना की जानकारी, लाभ, पात्रता और दस्तावेज़ देखें।';article.appendChild(p);
   const fee=document.createElement('div');fee.className='meta';fee.textContent='केंद्र सेवा शुल्क: '+(row.service_fee||'जानकारी जल्द');article.appendChild(fee);
-  const link=document.createElement('a');link.className='sk-btn';link.href='scheme-details.html?id='+encodeURIComponent(row.id);link.textContent='योजना खोलें →';article.appendChild(link);return article;
+  const actions=document.createElement('div');actions.className='scheme-card-actions';
+  const apply=document.createElement('a');apply.className='sk-btn';apply.href='customer.html?from=schemes&service='+encodeURIComponent(row.title||'अन्य सरकारी योजना');apply.textContent='आवेदन करें →';actions.appendChild(apply);
+  const details=document.createElement('a');details.href='scheme-details.html?id='+encodeURIComponent(row.id);details.className='scheme-card-details';details.textContent='योजना की जानकारी';actions.appendChild(details);
+  article.appendChild(actions);return article;
  }
- function fill(host,rows,flag,empty){host.replaceChildren();if(!rows.length){const p=document.createElement('p');p.className='small';p.textContent=empty;host.appendChild(p);return;}rows.forEach(row=>host.appendChild(card(row,flag)));}
+ function fill(host,rows,flag,empty){host.replaceChildren();if(!rows.length){const p=document.createElement('p');p.className='small';p.textContent=empty;host.appendChild(p);return;}rows.forEach((row,index)=>host.appendChild(card(row,flag,index)));}
  db.from('public_schemes').select('id,title,category,summary,service_fee,image_url,featured,sort_order,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).then(({data,error})=>{
   if(error)throw error;const rows=data||[];fill(featured,rows.filter(x=>x.featured===true),true,'अभी कोई विशेष योजना प्रकाशित नहीं है।');fill(all,rows.filter(x=>x.featured!==true),false,'अभी कोई सामान्य योजना प्रकाशित नहीं है।');if(!rows.length)fill(all,[],false,'अभी कोई योजना प्रकाशित नहीं है।');
  }).catch(error=>{featured.textContent='योजनाएँ लोड नहीं हो सकीं।';all.textContent='कृपया बाद में फिर प्रयास करें।';console.error(error);});
