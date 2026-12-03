@@ -373,6 +373,7 @@ th {
   <button onclick="showSection('assignments',this)">Team Tasks</button>
   <button onclick="showSection('staff',this)">Team</button><button onclick="showSection('specialStaff',this);loadSpecialStaffAdmin();loadSpecialStaffOptions();loadSpecialAppsAdmin()">⭐ Service Desk</button>
   <button onclick="showSection('customers',this)">Customers</button>
+  <button onclick="showSection('workRequests',this);loadPublicServiceRequests()">📝 काम / शिकायत अनुरोध</button>
   <button onclick="showSection('referrals',this);loadStaffCustomerApprovals()">🛡️ Customer ID Approval</button>
   
   
@@ -716,6 +717,16 @@ th {
 <div class="card"><h3>📌 Service Desk को काम दें</h3><div class="form-grid"><label>Service Desk चुनें<select id="assignSpecialTarget"><option value="">Service Desk चुनें</option></select></label><label>ग्राहक का नाम<input id="assignSpecialName" maxlength="120"></label><label>ग्राहक मोबाइल<input id="assignSpecialMobile" maxlength="20"></label><label>योजना / सेवा<select id="assignSpecialScheme" required><option value="">योजना / सेवा चुनें</option></select></label><label>काम का प्रकार<select id="assignSpecialCategory"><option value="general">सामान्य काम</option><option value="shram_card">श्रम कार्ड / श्रम विभाग</option></select></label></div><label>निर्देश<textarea id="assignSpecialNote" rows="2" maxlength="1000"></textarea></label><button class="green" onclick="assignSpecialStaffWork()">Assign Work</button><p id="assignSpecialMessage" class="small"></p></div><div class="card"><div class="sk-manage-head"><h3>Special Team Directory</h3><button class="light" onclick="loadSpecialStaffAdmin()">↻ Refresh</button></div><div class="sk-manage-tools"><input id="specialStaffManagementSearch" type="search" placeholder="नाम, ID या मोबाइल खोजें..." oninput="filterSpecialStaffAdmin()"><select id="specialStaffManagementStatus" onchange="filterSpecialStaffAdmin()"><option value="">सभी Service Desk सदस्य</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="specialStaffManagementCount" class="sk-manage-count">0 Special Staff</span></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Mobile</th><th>Status</th><th>Controls</th></tr></thead><tbody id="specialStaffRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div></div>
 <div class="card"><h3>📥 Service Desk से आए आवेदन</h3><p class="small">ये आवेदन योजना के नाम के अनुसार अलग-अलग समूहों में दिखेंगे।</p><button class="light" onclick="loadSpecialAppsAdmin()">↻ Refresh Applications</button><div id="specialAppsIncomingRows">आवेदन लोड हो रहे हैं...</div></div><div class="card"><h3>📌 Admin द्वारा Special Staff को Assign किए गए काम</h3><p class="small">ये काम, Service Desk द्वारा Admin को भेजे गए आवेदनों से अलग रहेंगे।</p><div id="specialAppsAssignedRows">काम लोड हो रहे हैं...</div></div><div class="card"><h3>🗂️ Special Staff के अपने आवेदन</h3><div id="specialAppsOwnRows">आवेदन लोड हो रहे हैं...</div></div>
 </section>
+<!-- PUBLIC WORK REQUESTS -->
+<section id="workRequests" class="section">
+ <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REQUESTS</span><h2>📝 काम करवाने के अनुरोध और शिकायतें</h2><p class="small">बिना Customer ID के आए काम और शिकायत के अनुरोध यहाँ मिलेंगे। Request Number से रिकॉर्ड पहचानें।</p></div><button class="light" onclick="loadPublicServiceRequests()">↻ Refresh</button></div>
+ <div class="card">
+  <div class="sk-manage-tools"><input id="publicRequestSearch" type="search" placeholder="Request Number, नाम, मोबाइल या काम खोजें..." oninput="filterPublicServiceRequests()"><select id="publicRequestStatusFilter" onchange="filterPublicServiceRequests()"><option value="">सभी Status</option><option>New</option><option>Contacted</option><option>Assigned</option><option>Converted</option><option>Closed</option><option>Spam</option></select><span id="publicRequestCount" class="sk-manage-count">0 अनुरोध</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Request / तारीख</th><th>प्रकार</th><th>ग्राहक</th><th>काम / शिकायत</th><th>विवरण</th><th>Status</th><th>Admin Note</th><th>Action</th></tr></thead><tbody id="publicServiceRequestRows"><tr><td colspan="8">अनुरोध लोड हो रहे हैं...</td></tr></tbody></table></div>
+ </div>
+ <div class="card"><p class="small">Customer का Tracking Token Admin Table में नहीं दिखाया जाता। अनुरोध को वास्तविक Application में बदलने पर Customer ID से अलग से जोड़ें।</p><a href="public-request.html" target="_blank" rel="noopener">Public Request Form खोलें →</a></div>
+</section>
+
 <!-- CUSTOMER SUPPORT CHAT -->
 <section id="chat" class="section">
  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER SUPPORT</span><h2>💬 Customer Chat Inbox</h2><p class="small">Homepage से आने वाले ग्राहकों के संदेश यहाँ मिलेंगे। बातचीत टीम को सौंप सकते हैं।</p></div><button class="light" onclick="loadCustomerChats()">↻ Refresh</button></div>
@@ -898,6 +909,7 @@ function showSection(id, button) {
   }
   if (id === 'customers') loadCustomers();
   if (id === 'referrals') loadStaffCustomerApprovals();
+  if (id === 'workRequests') loadPublicServiceRequests();
   if (id === 'documents') loadDocuments();
   if (id === 'services') loadServices();
   if (id === 'publicSchemesAdmin') { loadPublicSchemesAdmin(); loadApplicationRequirements(); loadHomepageCtaSlider(); }
@@ -1191,7 +1203,48 @@ function printDigitalReceipt(id){
  '<section class="files"><b>पोर्टल पर दर्ज दस्तावेज़</b><ul>'+fileHtml+'</ul></section>',
  '<div class="note">यह पावती SK Digital Cyber Cafe द्वारा अपने पोर्टल में दर्ज कार्य पूर्णता का रिकॉर्ड है। यह किसी सरकारी विभाग द्वारा जारी रसीद, प्रमाणपत्र या स्वीकृति नहीं है। सरकारी आवेदन/प्रमाणपत्र की वैधता संबंधित सरकारी विभाग के रिकॉर्ड से ही सुनिश्चित होगी।</div>',
  '<div class="sign"><span>ग्राहक प्रति</span><span>SK Digital Cyber Cafe<br>अधिकृत हस्ताक्षर</span></div></main>',
- '<button class="print" onclick="window.print()">Print / Save PDF</button></body></html>'].join('');
+ '<button class="print" onclick="window.print()">Print / Save PDF</button><script>
+let allPublicServiceRequests=[];
+function filterPublicServiceRequests(){
+ const q=(document.getElementById('publicRequestSearch')?.value||'').trim().toLowerCase();
+ const status=document.getElementById('publicRequestStatusFilter')?.value||'';
+ const rows=allPublicServiceRequests.filter(r=>(!status||r.status===status)&&(!q||[r.request_number,r.full_name,r.mobile,r.service_name,r.details,r.request_type].join(' ').toLowerCase().includes(q)));
+ const count=document.getElementById('publicRequestCount');if(count)count.textContent=rows.length+' / '+allPublicServiceRequests.length+' अनुरोध';
+ const host=document.getElementById('publicServiceRequestRows');if(!host)return;host.replaceChildren();
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='कोई अनुरोध नहीं मिला।';tr.append(td);host.append(tr);return;}
+ rows.forEach(r=>{
+  const tr=document.createElement('tr');
+  const add=(value)=>{const td=document.createElement('td');td.textContent=value||'—';tr.append(td);return td};
+  const date=new Date(r.created_at).toLocaleString('hi-IN');
+  const request=add(r.request_number+' · '+date);request.style.minWidth='155px';
+  add(r.request_type==='complaint'?'शिकायत':'काम का अनुरोध');
+  const customer=add(r.full_name+' · '+r.mobile+(r.customer_user_id?' · Customer ID से जुड़ा':' · Guest'));customer.style.minWidth='150px';
+  add(r.service_name);
+  const details=add(r.details);details.style.minWidth='190px';details.style.whiteSpace='normal';
+  const statusCell=document.createElement('td'),select=document.createElement('select');
+  ['New','Contacted','Assigned','Converted','Closed','Spam'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;option.selected=r.status===value;select.append(option)});
+  statusCell.append(select);tr.append(statusCell);
+  const noteCell=document.createElement('td'),note=document.createElement('textarea');note.rows=2;note.maxLength=1000;note.placeholder='आंतरिक नोट';note.value=r.admin_note||'';noteCell.append(note);tr.append(noteCell);
+  const actionCell=document.createElement('td'),save=document.createElement('button');save.type='button';save.className='green';save.textContent='Save';save.addEventListener('click',()=>updatePublicServiceRequest(r.id,select.value,note.value));actionCell.append(save);tr.append(actionCell);
+  host.append(tr);
+ });
+}
+async function loadPublicServiceRequests(){
+ const host=document.getElementById('publicServiceRequestRows');if(!host)return;
+ host.innerHTML='<tr><td colspan="8">अनुरोध लोड हो रहे हैं...</td></tr>';
+ const {data,error}=await db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,admin_note,customer_user_id,created_at').order('created_at',{ascending:false}).limit(500);
+ if(error){host.innerHTML='<tr><td colspan="8">लोड नहीं हुआ: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
+ allPublicServiceRequests=data||[];filterPublicServiceRequests();
+}
+async function updatePublicServiceRequest(id,status,admin_note){
+ if(!status){alert('Status चुनें।');return}
+ const {error}=await db.from('public_service_requests').update({status,admin_note:admin_note.trim()||null,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert('अनुरोध Update नहीं हुआ: '+error.message);return}
+ await loadPublicServiceRequests();
+}
+</script>
+
+</body></html>'].join('');
  win.document.write(html);win.document.close();
 }
 // ===== END DIGITAL REGISTER =====
