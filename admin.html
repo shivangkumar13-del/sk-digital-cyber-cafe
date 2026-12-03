@@ -1379,7 +1379,7 @@ async function loadAssignmentHistory(){
  host.innerHTML='<tr><td colspan="6">Staff Work History लोड हो रही है...</td></tr>';
  try{
   const [wr,ar,sr,cr]=await Promise.all([
-   db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,status,staff_notes,admin_notes,official_url,scheme_title,created_at,updated_at').order('created_at',{ascending:false}).limit(500),
+   db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,status,staff_notes,admin_notes,official_url,scheme_title,government_fee,work_fee,staff_reward_coins,approved_at,created_at,updated_at').order('created_at',{ascending:false}).limit(500),
    db.from('applications').select('id,application_number,applicant_name,mobile,service,customer_user_id').limit(500),
    db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300),
    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').limit(500)
@@ -1398,7 +1398,7 @@ async function loadAssignmentHistory(){
    const customerName=app?.applicant_name||customer?.full_name||'ग्राहक नाम उपलब्ध नहीं';
    const official=w.official_url?'<a href="'+safe(w.official_url)+'" target="_blank" rel="noopener">Official Link</a>':safe(w.scheme_title||app?.service||'-');
    const notes=[w.staff_notes,w.admin_notes].filter(Boolean).join(' | ');
-   return '<tr><td><b>'+safe(title)+'</b> — '+safe(customerName)+'<br><small>'+safe(app?.mobile||customer?.mobile||'-')+'</small></td><td>'+safe(person?.staff_name||person?.full_name||person?.name||'Staff')+' ('+safe(person?.staff_code||'-')+')</td><td>'+safe(w.created_at?new Date(w.created_at).toLocaleString('hi-IN'):'-')+'</td><td>'+safe(w.updated_at?new Date(w.updated_at).toLocaleString('hi-IN'):'-')+'</td><td><b>'+safe(label)+'</b>'+(notes?'<br><small>'+safe(notes)+'</small>':'')+'</td><td>'+official+'</td></tr>';
+   return '<tr><td><b>'+safe(title)+'</b> — '+safe(customerName)+'<br><small>'+safe(app?.mobile||customer?.mobile||'-')+'</small></td><td>'+safe(person?.staff_name||'Staff')+' ('+safe(person?.staff_code||'-')+')</td><td>'+safe(w.created_at?new Date(w.created_at).toLocaleString('hi-IN'):'-')+'</td><td>'+safe(w.updated_at?new Date(w.updated_at).toLocaleString('hi-IN'):'-')+'</td><td><b>'+safe(label)+'</b><br><small>सरकारी फीस ₹'+Number(w.government_fee||0).toFixed(2)+' · काम फीस ₹'+Number(w.work_fee||0).toFixed(2)+' · Staff Coins '+Number(w.staff_reward_coins||0)+'</small>'+(w.approved_at?'<br><small>Approved: '+safe(new Date(w.approved_at).toLocaleString('hi-IN'))+'</small>':'')+(notes?'<br><small>'+safe(notes)+'</small>':'')+'</td><td>'+official+'</td></tr>';
   }).join('')||'<tr><td colspan="6">अभी कोई Staff Work History उपलब्ध नहीं है।</td></tr>';
  }catch(error){
   host.innerHTML='<tr><td colspan="6">History नहीं खुली: '+safe(error?.message||'Unknown error')+' <button class="light" onclick="loadAssignmentHistory()">दोबारा कोशिश करें</button></td></tr>';
@@ -1413,7 +1413,7 @@ async function loadAssignments() {
     db.from('applications').select('id,applicant_name,mobile,service,status,created_at,application_number,customer_user_id').order('created_at',{ascending:false}).limit(250),
     db.from('staff_profiles').select('user_id,staff_name,staff_code,active').eq('active',true).limit(200),
     db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,instructions,deadline,status,staff_notes,admin_notes,created_at,updated_at,official_url,scheme_title,government_fee,work_fee,staff_reward_coins,approved_at').order('created_at',{ascending:false}).limit(500),
-    db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,notes,status,created_at').order('created_at',{ascending:false}).limit(500),
+    db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,notes,status,created_at').order('created_at',{ascending:false}).limit(500),
     db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(500),
     db.from('public_schemes').select('title,official_url').eq('active',true).not('official_url','is',null).order('sort_order').limit(100),
     db.from('customer_document_locker').select('id,customer_user_id,file_name,file_path,mime_type,file_size,document_type,source_application_id,created_at').order('created_at',{ascending:false}).limit(500)
@@ -1437,7 +1437,7 @@ async function loadAssignments() {
 
   (ar.data || []).forEach(a => {
     const as = assignments.find(x => x.application_id === a.id);
-    if (as && String(as.status || '').toLowerCase() !== 'returned') return;
+    if (as && !['returned','submitted','review'].includes(String(as.status || '').toLowerCase())) return;
 
     const box = document.createElement('div');
     box.className = 'card';
