@@ -1,0 +1,39 @@
+name: Verify and Deploy SK Digital Cyber Cafe Worker
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-worker-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify the intended Cloudflare account
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "$CLOUDFLARE_ACCOUNT_ID" != "d138206fe4fbefd56ebf8f39c1fc365d" ]; then
+            echo "::error::Cloudflare account secret does not match the verified SK Digital Worker account. No deployment was made."
+            exit 1
+          fi
+
+      - name: Validate Worker assets deployment (dry run)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.170.0"
+          command: deploy --dry-run
