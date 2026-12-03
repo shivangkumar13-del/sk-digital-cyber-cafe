@@ -322,9 +322,9 @@ body{background:#eaf1fb!important;color:#172b4d}
 </section>
 <section class="card" id="newCustomerIdRequestCard"><h2>नए Customer ID की Request</h2>
 <div style="padding:16px;border-radius:16px;background:linear-gradient(120deg,#092b50,#116b49);color:#fff;text-align:center">
- <div style="font-size:13px;font-weight:900;letter-spacing:1px">हर सफल नए Customer पर</div>
- <div style="font-size:42px;font-weight:1000;color:#ffd85b;text-shadow:0 3px 0 #8b4c00">₹20 💰</div>
- <div style="font-size:12px">1 Coin = ₹1 • 20 Bonus Coins</div>
+ <div style="font-size:13px;font-weight:900;letter-spacing:1px">नए ग्राहक की ID बनवाने के लिए</div>
+ <div style="font-size:42px;font-weight:1000;color:#ffd85b;text-shadow:0 3px 0 #8b4c00">निःशुल्क</div>
+ <div style="font-size:12px">कोई बोनस या कमीशन नहीं</div>
 </div>
 <p class="note">किसी नए ग्राहक की Customer ID बनवाने के लिए उसका नाम और मोबाइल नंबर भरकर टीम को अनुरोध भेजें। इस सुविधा पर कोई Referral Reward या भुगतान नहीं है।</p>
 <div class="field"><label>नए Customer का पूरा नाम</label><input id="referredCustomerName" maxlength="100" placeholder="दोस्त का पूरा नाम"></div>
@@ -349,9 +349,9 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="field"><label>टीम को संदेश</label><textarea id="customerReferralChatInput" maxlength="4000" placeholder="अपना संदेश लिखें..."></textarea></div>
 <button id="customerReferralChatSend" onclick="sendCustomerReferralChat()" disabled>संदेश भेजें</button>
 </section>
-<section class="card" id="referralPayoutCard"><h2>Referral Coins & Payout</h2>
+<section class="card" id="referralPayoutCard"><h2>Referral Rewards बंद</h2>
 <div class="stats"><div class="stat"><span>कुल Referral Coins</span><b id="referralCoinsEarned">0</b></div><div class="stat"><span>अभी Payout योग्य</span><b id="referralCoinsAvailable">0</b></div></div>
-<p class="note">हर योग्य नए Customer पर 20 Coins। 1,000 Referral Coins पूरे होने पर ₹1,000 या उससे अधिक का payout request भेज सकते हैं। Admin जाँच और approval के बाद बैंक/UPI से भुगतान करेगा। Purchased Coins इस हिसाब में शामिल नहीं हैं।</p>
+<p class="note">Referral बोनस, Coins और भुगतान की सुविधा स्थायी रूप से बंद है।</p>
 <button id="referralPayoutRequestBtn" onclick="requestReferralPayout()">₹1,000+ Referral Payout Request</button>
 <div id="referralPayoutMessage" class="msg"></div>
 <h3>मेरी Referral History</h3><div id="referralList" class="list">लोड हो रहा है...</div>
@@ -446,7 +446,7 @@ function setupCustomerPages(){
  }
  const persistentHeader=document.createElement('div');persistentHeader.className='customer-persistent-header';
  const offer=document.createElement('div');offer.id='customerHeaderOffer';offer.setAttribute('role','region');offer.setAttribute('aria-label','Special Offer');
- offer.innerHTML='<span class="customer-header-offer-label">🎉 SPECIAL OFFER</span><span class="customer-header-offer-window"><span class="customer-header-offer-track">15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें • SK Digital Cyber Cafe की विशेष सुविधा • &nbsp;&nbsp;&nbsp; 15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें •</span></span>';
+ offer.innerHTML='<span class="customer-header-offer-label">🎉 SPECIAL OFFER</span><span class="customer-header-offer-window"><span class="customer-header-offer-track">सभी केंद्र सेवाएँ हमेशा निःशुल्क • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें • SK Digital Cyber Cafe की विशेष सुविधा • &nbsp;&nbsp;&nbsp; हमेशा सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें •</span></span>';
  const layout=document.createElement('div');layout.className='customer-layout';
  const side=document.createElement('nav');side.id='customerSidebarMenu';side.className='customer-sidebar';side.innerHTML='';
  const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.innerHTML='<span>☰ Menu</span><span class="menu-chevron" aria-hidden="true">⌄</span>';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
@@ -862,7 +862,7 @@ async function requestReferralPayout(){
  await loadReferrals();
 }
 function shareHomepageOffer(){
- const text='SK Digital Cyber Cafe पर ऑनलाइन सरकारी फॉर्म और डिजिटल सेवाएँ आसानी से करवाएँ। Share Karo, ₹20 Kamao! हर सफल नए Customer पर ₹20 Bonus Coins मिलते हैं। शर्त: दोस्त की Customer ID Staff से बने और पहली Login के बाद Active हो। '+location.origin+'/';
+ const text='SK Digital Cyber Cafe पर ऑनलाइन सरकारी फॉर्म और डिजिटल सेवाएँ आसानी से करवाएँ। Customer ID Request हर सफल नए Customer पर ₹20 Bonus Coins मिलते हैं। शर्त: दोस्त की Customer ID Staff से बने और पहली Login के बाद Active हो। '+location.origin+'/';
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
 }
 let customerGeneralThreadId=null, customerGeneralChatTimer=null;
@@ -908,7 +908,7 @@ async function startCustomerReferralChat(){
  btn.disabled=false;
  if(error||!data?.success){message('referralMessage',data?.error||error?.message||'Request नहीं भेजी गई।','error');return}
  customerReferralThreadId=data.thread.id;
- message('referralMessage','Customer ID Request टीम को भेज दी गई। टीम ID बनाएगी। पहली Login और Active होने पर ₹20 Bonus Coins मिलेंगे।','ok');
+ message('referralMessage','Customer ID Request टीम को भेज दी गई। टीम ID बनाएगी। Customer ID सक्रिय होने पर कोई बोनस नहीं मिलेगा।','ok');
  el('referredCustomerName').value='';el('referredCustomerMobile').value='';
  await loadCustomerReferralChat();
 }
