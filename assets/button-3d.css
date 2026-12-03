@@ -1,0 +1,41 @@
+/* SK Digital: consistent, accessible 3D controls across every page */
+:where(button,.btn,[role="button"],input[type="submit"],input[type="button"],a.button,.action-btn){
+  -webkit-tap-highlight-color:transparent;
+  font-family:inherit!important;
+  font-weight:800!important;
+  letter-spacing:.12px;
+  border-radius:12px!important;
+  border:1px solid color-mix(in srgb,currentColor 22%,white)!important;
+  box-shadow:0 4px 0 rgba(24,65,112,.18),0 7px 15px rgba(24,65,112,.12),inset 0 1px 0 rgba(255,255,255,.42)!important;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease!important;
+  cursor:pointer;
+  text-decoration:none;
+}
+:where(button,.btn,[role="button"],input[type="submit"],input[type="button"],a.button,.action-btn):not(:disabled):not([aria-disabled="true"]):hover{
+  transform:translateY(-2px);
+  filter:brightness(1.035);
+  box-shadow:0 6px 0 rgba(24,65,112,.17),0 11px 20px rgba(24,65,112,.15),inset 0 1px 0 rgba(255,255,255,.5)!important;
+}
+:where(button,.btn,[role="button"],input[type="submit"],input[type="button"],a.button,.action-btn):not(:disabled):not([aria-disabled="true"]):active{
+  transform:translateY(2px);
+  filter:brightness(.99);
+  box-shadow:0 1px 0 rgba(24,65,112,.2),0 3px 7px rgba(24,65,112,.12),inset 0 2px 4px rgba(0,0,0,.08)!important;
+}
+:where(button,.btn,[role="button"],input[type="submit"],input[type="button"],a.button,.action-btn):focus-visible{
+  outline:3px solid #20a6d5!important;
+  outline-offset:3px!important;
+}
+:where(button,.btn,[role="button"],input[type="submit"],input[type="button"],a.button,.action-btn):disabled,
+:where(button,.btn,[role="button"],input[type="submit"],input[type="button"],a.button,.action-btn)[aria-disabled="true"]{
+  cursor:not-allowed!important;
+  opacity:.58;
+  filter:saturate(.65);
+  box-shadow:0 1px 0 rgba(24,65,112,.1)!important;
+  transform:none!important;
+}
+@media(max-width:600px){
+  :where(button,.btn,[role="button"],input[type="submit"],input[type="button"],a.button,.action-btn){touch-action:manipulation}
+}
+@media(prefers-reduced-motion:reduce){
+  :where(button,.btn,[role="button"],input[type="submit"],input[type="button"],a.button,.action-btn){transition:none!important}
+}
