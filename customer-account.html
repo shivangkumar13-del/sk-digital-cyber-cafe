@@ -741,7 +741,7 @@ function printApplicationCopy(app){
 }
 
 async function loadApplications(){
- const {data,error}=await db.from('applications').select('application_number,applicant_name,mobile,address,service,status,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await db.from('applications').select('id,application_number,applicant_name,mobile,address,service,status,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
  const box=el('applicationList');if(error){box.textContent='आवेदन लोड नहीं हो सके।';return}
  el('appCount').textContent=(data||[]).length;
  box.innerHTML='';
@@ -757,8 +757,42 @@ async function loadApplications(){
   const toggle=document.createElement('button');toggle.className='secondary';toggle.textContent='पूरी Details देखें';toggle.setAttribute('aria-expanded','false');toggle.onclick=()=>{detail.hidden=!detail.hidden;toggle.textContent=detail.hidden?'पूरी Details देखें':'Details बंद करें';toggle.setAttribute('aria-expanded',String(!detail.hidden))};
   const copy=document.createElement('button');copy.className='secondary';copy.textContent='Application Copy';copy.onclick=()=>printApplicationCopy(a);
   const repeat=document.createElement('button');repeat.textContent='फिर से Apply करें';repeat.onclick=()=>{window.location.href='customer.html?service='+encodeURIComponent(a.service||'')};
-  actions.append(toggle,copy,repeat);d.append(b,document.createElement('br'),s,actions,detail);box.append(d);
+  const uploadBox=document.createElement('div');uploadBox.className='old-application-details';uploadBox.style.marginTop='10px';
+  const uploadTitle=document.createElement('b');uploadTitle.textContent='📎 इसी आवेदन में छूटे हुए दस्तावेज़ जोड़ें';
+  const uploadHint=document.createElement('p');uploadHint.className='note';uploadHint.textContent='नया आवेदन नंबर नहीं बनेगा। PDF/JPG/PNG, अधिकतम 5 MB प्रति फाइल।';
+  const typeLabel=document.createElement('label');typeLabel.textContent='दस्तावेज़ का नाम';typeLabel.style.display='block';typeLabel.style.margin='8px 0 4px';
+  const typeInput=document.createElement('input');typeInput.type='text';typeInput.maxLength=80;typeInput.placeholder='जैसे आधार कार्ड / PAN कार्ड';typeInput.value='अतिरिक्त दस्तावेज़';typeInput.style.width='100%';typeInput.style.padding='10px';typeInput.style.border='1px solid #cfdae8';typeInput.style.borderRadius='9px';
+  const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='application/pdf,image/jpeg,image/png';fileInput.style.display='block';fileInput.style.width='100%';fileInput.style.margin='8px 0';
+  const uploadBtn=document.createElement('button');uploadBtn.type='button';uploadBtn.textContent='इसी आवेदन में दस्तावेज़ अपलोड करें';
+  const uploadStatus=document.createElement('p');uploadStatus.className='note';uploadStatus.setAttribute('aria-live','polite');
+  uploadBtn.onclick=()=>uploadExtraApplicationDocument(a.id,typeInput,fileInput,uploadBtn,uploadStatus);
+  uploadBox.append(uploadTitle,uploadHint,typeLabel,typeInput,fileInput,uploadBtn,uploadStatus);
+  actions.append(toggle,copy,repeat);d.append(b,document.createElement('br'),s,actions,detail,uploadBox);box.append(d);
  })
+}
+async function uploadExtraApplicationDocument(applicationId,typeInput,fileInput,button,statusNode){
+ const file=fileInput.files?.[0];
+ const documentType=typeInput.value.trim();
+ if(!file){statusNode.textContent='पहले दस्तावेज़ चुनें।';return}
+ if(!documentType||documentType.length>80){statusNode.textContent='दस्तावेज़ का सही नाम लिखें।';return}
+ if(!['application/pdf','image/jpeg','image/png'].includes(file.type)){statusNode.textContent='केवल PDF, JPG और PNG फ़ाइल मान्य हैं।';return}
+ if(file.size<=0||file.size>5*1024*1024){statusNode.textContent='फाइल 5 MB से छोटी होनी चाहिए।';return}
+ button.disabled=true;button.textContent='अपलोड हो रहा है...';statusNode.textContent='कृपया पेज बंद न करें।';
+ try{
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  const accessToken=sessionData?.session?.access_token;
+  if(sessionError||!accessToken)throw new Error('Login session समाप्त है। दोबारा Login करें।');
+  const formData=new FormData();
+  formData.append('application_id',applicationId);
+  formData.append('file',file);
+  formData.append('document_type',documentType);
+  const response=await fetch(SUPABASE_URL+'/functions/v1/customer-documents',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+accessToken},body:formData});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.success!==true)throw new Error(result.error||result.message||'दस्तावेज़ अपलोड नहीं हुआ।');
+  statusNode.textContent='✓ दस्तावेज़ सफलतापूर्वक अपलोड हुआ। आवेदन संख्या '+(result.application_number||'')+' वही रहेगी।';
+  fileInput.value='';
+ }catch(error){statusNode.textContent='अपलोड असफल: '+(error.message||'कृपया दोबारा प्रयास करें।')}
+ finally{button.disabled=false;button.textContent='इसी आवेदन में दस्तावेज़ अपलोड करें'}
 }
 async function loadFamily(){
  const {data,error}=await db.from('customer_family_profiles').select('id,full_name,relationship,date_of_birth').eq('customer_user_id',currentUser.id).order('created_at');
