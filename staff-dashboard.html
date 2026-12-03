@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SK Digital Cyber Cafe - Staff Dashboard</title>
+<title>SK Digital Cyber Cafe - Team Workspace</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
@@ -350,10 +350,10 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  </div>
 </div>
 
-<nav class="tabs no-print sk-app-nav" aria-label="Staff Dashboard Navigation">
+<nav class="tabs no-print sk-app-nav" aria-label="Team Workspace Navigation">
  <div class="nav-group"><span class="nav-group-title">काम और आवेदन</span>
   <button class="active" onclick="showTab('applications',this)">📄 आवेदन</button>
-  <button onclick="showTab('assigned',this)">📁 Admin के काम</button>
+  <button onclick="showTab('assigned',this)">📁 Assigned Tasks</button>
   <button onclick="showTab('closedWorks',this)">✅ पूरे हुए काम</button>
   <button onclick="showTab('work',this)">🧾 काम का हिसाब</button>
   <button onclick="showTab('payments',this)">💳 भुगतान</button>
@@ -364,7 +364,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <button onclick="showTab('customerSupportChat',this)">💬 Customer Chat</button>
  </div>
  <div class="nav-group"><span class="nav-group-title">संपर्क और खाता</span>
-  <button onclick="showTab('staffChat',this)">✉️ Admin Chat</button>
+  <button onclick="showTab('staffChat',this)">✉️ Control Center Chat</button>
   <button onclick="showTab('notifications',this)">🔔 Notifications</button>
   <button onclick="showTab('staffWallet',this)">🪙 मेरा Wallet</button>
  </div>
@@ -534,7 +534,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  </div>
  <div class="card">
   <h3>🏦 मेरा Bank Account</h3>
-  <p class="small">अपना सही बैंक खाता एक बार सेव करें। Withdrawal Request इसी खाते में भुगतान के लिए Admin को जाएगी।</p>
+  <p class="small">अपना सही बैंक खाता एक बार सेव करें। Withdrawal Request Control Center को जाएगी।</p>
   <label>खाताधारक का नाम</label><input id="staffBankHolder" maxlength="100" autocomplete="name" placeholder="बैंक खाते में दर्ज नाम">
   <label>बैंक का नाम</label><input id="staffBankName" maxlength="120" placeholder="जैसे State Bank of India">
   <label>Account Number</label><input id="staffBankAccount" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="बैंक खाता नंबर">
@@ -575,7 +575,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <p class="small">यह निजी चैट केवल आपके और Admin के बीच है। संदेश अपने आप refresh होते रहेंगे।</p>
   <div id="staffChatMessages" class="staff-chat-window" aria-live="polite">Messages लोड हो रहे हैं...</div>
   <div class="staff-chat-compose" style="margin-top:12px">
-   <textarea id="staffChatInput" maxlength="4000" placeholder="Admin को संदेश लिखें..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendStaffChatMessage()}"></textarea>
+   <textarea id="staffChatInput" maxlength="4000" placeholder="Control Center को संदेश लिखें..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendStaffChatMessage()}"></textarea>
    <button id="staffChatSend" onclick="sendStaffChatMessage()">Send Message</button>
   </div>
   <p id="staffChatStatus" class="small" aria-live="polite"></p>
@@ -1403,7 +1403,7 @@ async function requestStaffWithdrawal(){
  if(!confirm('₹'+amount.toFixed(2)+' की Withdrawal Request आपके सेव किए गए Bank Account में भेजी जाएगी। जारी रखें?'))return;
  const {error}=await db.rpc('staff_wallet_request_bank_withdrawal',{p_amount:amount});
  if(error){message('staffWithdrawMessage','Request नहीं भेजी गई: '+error.message);return;}
- el('staffWithdrawAmount').value='';message('staffWithdrawMessage','Withdrawal Request Admin को भेज दी गई।','green');await loadStaffWallet();
+ el('staffWithdrawAmount').value='';message('staffWithdrawMessage','Withdrawal Request Control Center को भेज दी गई।','green');await loadStaffWallet();
 }
 
 function printReceipt(w){
@@ -1665,13 +1665,13 @@ async function loadAssignedWork(){
   box.appendChild(file);
 
   const upload=document.createElement('button');
-  upload.textContent='Final File Admin को Submit करें';
+  upload.textContent='Final File जमा करें';
   upload.onclick=()=>submitStaffFinal(a,x);
   box.appendChild(upload);
 
   const returnButton=document.createElement('button');
   returnButton.className='secondary';
-  returnButton.textContent='↩ काम Admin को वापस करें';
+  returnButton.textContent='↩ काम वापस करें';
   returnButton.onclick=()=>returnWorkToAdmin(x);
   box.appendChild(returnButton);
   host.appendChild(box);
@@ -1699,7 +1699,7 @@ async function openStaffDoc(d){
 
 // Staff can return an assignment to the Admin queue with a short reason.
 async function returnWorkToAdmin(assignment){
- const reason=prompt('काम Admin को वापस करने का कारण लिखें:');
+ const reason=prompt('काम लौटाने का कारण लिखें:');
  if(reason===null)return;
  if(!reason.trim()){alert('वापस करने का कारण लिखना जरूरी है।');return;}
  const {error}=await db.from('work_assignments').update({
@@ -1708,7 +1708,7 @@ async function returnWorkToAdmin(assignment){
   updated_at:new Date().toISOString()
  }).eq('id',assignment.id).eq('staff_user_id',currentUser.id);
  if(error){alert('काम वापस नहीं हुआ: '+error.message);return;}
- alert('काम Admin को वापस कर दिया गया। अब यह Admin के Staff Work में Returned दिखेगा।');
+ alert('काम वापस कर दिया गया। यह Control Center में Returned दिखेगा।');
  await loadAssignedWork();
 }
 
@@ -1792,7 +1792,7 @@ async function submitStaffFinal(a,assignment){
   return;
  }
 
- alert('Final Slip Admin को Approval के लिए जमा हो गई। Admin Approval के बाद काम Close होगा और तय Coins Wallet में जुड़ेंगे।');
+ alert('Final Slip Approval के लिए जमा हो गई। मंजूरी के बाद काम पूरा होगा और तय Coins Wallet में जुड़ेंगे।');
 
  await loadAssignedWork();
 }
@@ -1856,7 +1856,7 @@ async function loadStaffChat(){
  if(error){host.textContent='Chat load नहीं हुआ: '+error.message;return;}
  host.innerHTML='';
  const rows=data||[];
- if(!rows.length){host.textContent='अभी कोई संदेश नहीं है। Admin को पहला संदेश भेजें।';return;}
+ if(!rows.length){host.textContent='अभी कोई संदेश नहीं है। Control Center को पहला संदेश भेजें।';return;}
  rows.forEach(m=>{
   const bubble=document.createElement('div');
   bubble.className='staff-chat-bubble '+(m.sender_role==='staff'?'mine':'theirs');
