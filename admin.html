@@ -493,7 +493,7 @@ th {
   </div>
   <div class="card">
     <div class="sk-manage-head"><div><h3>📋 Team Task History / किसे कौन-सा काम दिया</h3><p class="small">किस सदस्य को कौन-सा आवेदन, कब दिया, कब वापस आया और वर्तमान स्थिति।</p></div><button class="light" onclick="loadAssignmentHistory()">↻ Refresh History</button></div>
-    <div class="table-wrap"><table><thead><tr><th>आवेदन / ग्राहक</th><th>Team</th><th>दिया गया</th><th>आखिरी अपडेट</th><th>स्थिति</th><th>योजना / लिंक</th></tr></thead><tbody id="assignmentHistoryRows"><tr><td colspan="6">History लोड हो रही है...</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>आवेदन / ग्राहक</th><th>Team</th><th>दिया गया</th><th>आखिरी अपडेट</th><th>स्थिति</th><th>योजना / लिंक</th><th>दस्तावेज़</th></tr></thead><tbody id="assignmentHistoryRows"><tr><td colspan="7">History लोड हो रही है...</td></tr></tbody></table></div>
   </div>
 </section>
 
@@ -1381,17 +1381,17 @@ async function deleteApplication(id) {
 async function loadAssignmentHistory(){
  const host=document.getElementById('assignmentHistoryRows');
  if(!host)return;
- host.innerHTML='<tr><td colspan="6">Team Task History लोड हो रही है...</td></tr>';
+ host.innerHTML='<tr><td colspan="7">Team Task History लोड हो रही है...</td></tr>';
  try{
-  const [wr,ar,sr,cr]=await Promise.all([
+  const [wr,ar,sr,cr,dr]=await Promise.all([
    db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,status,staff_notes,admin_notes,official_url,scheme_title,government_fee,work_fee,staff_reward_coins,approved_at,created_at,updated_at').order('created_at',{ascending:false}).limit(500),
    db.from('applications').select('id,application_number,applicant_name,mobile,service,customer_user_id').limit(500),
    db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300),
    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').limit(500)
   ]);
-  const error=wr.error||ar.error||sr.error||cr.error;
+  const error=wr.error||ar.error||sr.error||cr.error||dr.error;
   if(error)throw error;
-  const apps=ar.data||[],staff=sr.data||[],customers=cr.data||[];
+  const apps=ar.data||[],staff=sr.data||[],customers=cr.data||[],documents=dr.data||[];
   const rows=wr.data||[];
   host.innerHTML=rows.map(w=>{
    const app=apps.find(x=>x.id===w.application_id);
@@ -1402,11 +1402,13 @@ async function loadAssignmentHistory(){
    const title=app?.application_number||('Work '+String(w.id||'').slice(0,8));
    const customerName=app?.applicant_name||customer?.full_name||'ग्राहक नाम उपलब्ध नहीं';
    const official=w.official_url?'<a href="'+safe(w.official_url)+'" target="_blank" rel="noopener">Official Link</a>':safe(w.scheme_title||app?.service||'-');
+    const appDocs=documents.filter(d=>d.application_id===w.application_id);
+    const docsHtml=appDocs.length?appDocs.map(d=>'<div style="margin:3px 0"><button type="button" class="light" onclick="openPrivateDocument(decodeURIComponent(\''+encodeURIComponent(d.file_path||'')+'\'),decodeURIComponent(\''+encodeURIComponent(d.file_name||'Document')+'\'))">📎 '+safe(d.document_type||d.file_name||'दस्तावेज़')+'</button><br><small>'+safe(d.uploader_role==='admin'?'Admin द्वारा भेजा':d.uploader_role==='customer'?'Customer द्वारा भेजा':d.uploader_role||'Team')+' · '+safe(d.file_name||'')+'</small></div>').join(''):'<small>अभी दस्तावेज़ नहीं</small>';
    const notes=[w.staff_notes,w.admin_notes].filter(Boolean).join(' | ');
-   return '<tr><td><b>'+safe(title)+'</b> — '+safe(customerName)+'<br><small>'+safe(app?.mobile||customer?.mobile||'-')+'</small></td><td>'+safe(person?.staff_name||'Staff')+' ('+safe(person?.staff_code||'-')+')</td><td>'+safe(w.created_at?new Date(w.created_at).toLocaleString('hi-IN'):'-')+'</td><td>'+safe(w.updated_at?new Date(w.updated_at).toLocaleString('hi-IN'):'-')+'</td><td><b>'+safe(label)+'</b><br><small>सरकारी फीस ₹'+Number(w.government_fee||0).toFixed(2)+' · काम फीस ₹'+Number(w.work_fee||0).toFixed(2)+' · Staff Coins '+Number(w.staff_reward_coins||0)+'</small>'+(w.approved_at?'<br><small>Approved: '+safe(new Date(w.approved_at).toLocaleString('hi-IN'))+'</small>':'')+(notes?'<br><small>'+safe(notes)+'</small>':'')+'</td><td>'+official+'</td></tr>';
-  }).join('')||'<tr><td colspan="6">अभी कोई Team Task History उपलब्ध नहीं है।</td></tr>';
+   return '<tr><td><b>'+safe(title)+'</b> — '+safe(customerName)+'<br><small>'+safe(app?.mobile||customer?.mobile||'-')+'</small></td><td>'+safe(person?.staff_name||'Staff')+' ('+safe(person?.staff_code||'-')+')</td><td>'+safe(w.created_at?new Date(w.created_at).toLocaleString('hi-IN'):'-')+'</td><td>'+safe(w.updated_at?new Date(w.updated_at).toLocaleString('hi-IN'):'-')+'</td><td><b>'+safe(label)+'</b><br><small>सरकारी फीस ₹'+Number(w.government_fee||0).toFixed(2)+' · काम फीस ₹'+Number(w.work_fee||0).toFixed(2)+' · Staff Coins '+Number(w.staff_reward_coins||0)+'</small>'+(w.approved_at?'<br><small>Approved: '+safe(new Date(w.approved_at).toLocaleString('hi-IN'))+'</small>':'')+(notes?'<br><small>'+safe(notes)+'</small>':'')+'</td><td>'+official+'</td><td>'+docsHtml+'</td></tr>';
+  }).join('')||'<tr><td colspan="7">अभी कोई Team Task History उपलब्ध नहीं है।</td></tr>';
  }catch(error){
-  host.innerHTML='<tr><td colspan="6">History नहीं खुली: '+safe(error?.message||'Unknown error')+' <button class="light" onclick="loadAssignmentHistory()">दोबारा कोशिश करें</button></td></tr>';
+  host.innerHTML='<tr><td colspan="7">History नहीं खुली: '+safe(error?.message||'Unknown error')+' <button class="light" onclick="loadAssignmentHistory()">दोबारा कोशिश करें</button></td></tr>';
  }
 }
 
