@@ -1639,7 +1639,7 @@ async function loadAssignedWork(){
     ' · '+safe(d.status);
 
    const b=document.createElement('button');
-   b.textContent='Download';
+   b.textContent='खोलें';
 
    b.onclick=()=>openStaffDoc(d);
 
@@ -1687,7 +1687,7 @@ async function openStaffDoc(d){
 
  const {data,error}=await db.storage
   .from(DOC_BUCKET)
-  .createSignedUrl(d.file_path,90,{download:d.file_name||true});
+  .createSignedUrl(d.file_path,90);
 
  if(error){
   alert('Download Error: '+error.message);
