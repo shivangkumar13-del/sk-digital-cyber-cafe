@@ -414,14 +414,33 @@ function setupCustomerPages(){
  quickApply.innerHTML=`
   <h2>📝 सरकारी योजनाओं के आवेदन</h2>
   <p class="note">योजना चुनें। जानकारी व दस्तावेज़ जमा करें। आवेदन जाँच के लिए जाएगा।</p>
-  <div class="customer-quick-grid">
-   <a class="customer-quick-option labour" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('श्रमिक कार्ड (श्रम विभाग)')}"><span class="quick-icon">🦺</span><strong>श्रम विभाग</strong><small>नया श्रमिक कार्ड बनवाएँ</small><b>आवेदन करें →</b></a>
-   <a class="customer-quick-option wedding" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('मुख्यमंत्री सामूहिक विवाह योजना')}"><span class="quick-icon">💍</span><strong>सामूहिक विवाह</strong><small>विवाह योजना का आवेदन</small><b>आवेदन करें →</b></a>
-   <a class="customer-quick-option children" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('बच्चों की योजना')}"><span class="quick-icon">👧</span><strong>बच्चों का आवेदन</strong><small>बच्चों से जुड़ी योजना का आवेदन</small><b>आवेदन करें →</b></a>
-   <a class="customer-quick-option farmer" href="customer.html?from=customer-account&amp;service=${encodeURIComponent('PM किसान सम्मान निधि')}"><span class="quick-icon">🌾</span><strong>PM किसान</strong><small>किसान सम्मान निधि का आवेदन</small><b>आवेदन करें →</b></a>
-  </div>
+  <div class="customer-quick-grid" id="customerDynamicSchemes"><p class="note">सक्रिय योजनाएँ लोड हो रही हैं...</p></div>
   <a class="customer-all-schemes" href="schemes.html">📚 छात्रवृत्ति सहित सभी योजनाओं की सूची देखें →</a>`;
  // Quick Apply card is appended after profile, wallet, applications and chat.
+
+ // Load every Admin-published active scheme. Each scheme card has its own highlighted tint and opens the selected application form.
+ (async()=>{
+  const host=el('customerDynamicSchemes');if(!host)return;
+  const palette=[
+   ['#e9f7ef','#16834b'],['#fff0e7','#df8750'],['#eaf2ff','#4d7fca'],['#fff8df','#b28a27'],
+   ['#f4edff','#8b65bd'],['#e5f7f7','#299a9a'],['#fff0f4','#c75d83'],['#eef5e8','#6d963c']
+  ];
+  try{
+   const {data,error}=await db.from('public_schemes').select('id,title,category,summary,service_fee,featured,sort_order,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+   if(error)throw error;
+   if(!data||!data.length){host.innerHTML='<p class="note">अभी कोई सक्रिय योजना प्रकाशित नहीं है।</p>';return;}
+   host.replaceChildren();
+   data.forEach((scheme,index)=>{
+    const [bg,border]=palette[index%palette.length];
+    const link=document.createElement('a');link.className='customer-quick-option';link.href='customer.html?from=customer-account&service='+encodeURIComponent(scheme.title||'अन्य सरकारी योजना');link.style.background='linear-gradient(135deg,'+bg+',#ffffff)';link.style.borderLeft='4px solid '+border;link.style.borderColor=border+'55';link.style.borderLeftWidth='4px';link.style.borderLeftColor=border;
+    const icon=document.createElement('span');icon.className='quick-icon';icon.textContent='🏛️';icon.style.background=bg;
+    const title=document.createElement('strong');title.textContent=scheme.title||'सरकारी योजना';
+    const desc=document.createElement('small');desc.textContent=scheme.summary||scheme.category||'योजना का आवेदन';
+    const action=document.createElement('b');action.textContent='आवेदन करें →';
+    link.append(icon,title,desc,action);host.append(link);
+   });
+  }catch(error){console.error('Customer schemes load failed:',error);host.innerHTML='<p class="note">योजनाएँ लोड नहीं हो सकीं। कृपया सभी योजनाओं की सूची खोलें।</p>';}
+ })();
  const navButtons={};defs.forEach(([key,label],i)=>{let b;if(key==='wallet'){b=document.createElement('a');b.href='./customer-wallet.html';b.style.display='block';b.style.textDecoration='none';}else{b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>{Object.entries(pages).forEach(([k,p])=>p.classList.toggle('active',k===key));Object.entries(navButtons).forEach(([k,x])=>x.classList.toggle('active',k===key));side.classList.remove('menu-open');const mt=el('customerMenuToggle');if(mt){mt.setAttribute('aria-expanded','false');persistentHeader.classList.remove('menu-open');side.classList.remove('menu-open');mt.querySelector('.menu-chevron').textContent='⌄';}};}b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
  const move=(card,key)=>{if(card)pages[key].append(card)};
