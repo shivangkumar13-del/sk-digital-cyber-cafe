@@ -1557,10 +1557,10 @@ async function loadAssignedWork(){
 
  const ids=assignments.map(x=>x.application_id);
 
- const [ar,dr,er]=await Promise.all([
+ const [ar,dr]=await Promise.all([
   db.from('applications').select('*').in('id',ids),
   // Staff document access is scoped to the assigned work item.
-  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('assignment_id',assignments.map(x=>x.id)).order('created_at',{ascending:false}),
+  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('assignment_id',assignments.map(x=>x.id)).order('created_at',{ascending:false})
  ]);
 
  if(ar.error||dr.error){
@@ -1780,8 +1780,9 @@ async function submitStaffFinal(a,assignment){
  const upd=await db
   .from('work_assignments')
   .update({
-   status:'Returned',
-   staff_notes:'Final File Admin को review के लिए जमा की गई।'
+   status:'Submitted',
+   staff_notes:'Final Slip Admin Approval के लिए जमा की गई।',
+   updated_at:new Date().toISOString()
   })
   .eq('id',assignment.id)
   .eq('staff_user_id',currentUser.id);
