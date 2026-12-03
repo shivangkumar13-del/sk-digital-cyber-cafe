@@ -1798,6 +1798,14 @@ async function openCustomerLockerDocument(path, name) {
   window.open(data.signedUrl, '_blank', 'noopener');
 }
 
+async function openAdminDocument(bucket, path, name) {
+  if (!path) { msg('Document का File Path नहीं मिला'); return; }
+  const { data, error } = await db.storage.from(bucket || DOC_BUCKET)
+    .createSignedUrl(path, 90, { download: name || true });
+  if (error) { msg('Document नहीं खुला: ' + error.message); return; }
+  window.open(data.signedUrl, '_blank', 'noopener');
+}
+
 async function reviewDocument(doc, status) {
   const approved=status==='Approved';
   const isFinalFile=String(doc.document_type||'').toLowerCase()==='final file';
@@ -1838,22 +1846,40 @@ async function loadDocuments() {
   const host = document.getElementById('documentRows');
   host.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
 
-  const [dr, ar] = await Promise.all([
-    db.from('application_documents').select('*')
-      .order('created_at', { ascending: false }),
-    db.from('applications').select('id,applicant_name,application_number')
+  const [dr, ar, lr] = await Promise.all([
+    db.from('application_documents').select('*').order('created_at', { ascending: false }),
+    db.from('applications').select('id,applicant_name,application_number,customer_user_id'),
+    db.from('customer_document_locker').select('*').order('created_at', { ascending: false })
   ]);
 
-  if (dr.error || ar.error) {
+  if (dr.error || ar.error || lr.error) {
     host.innerHTML =
-      `<tr><td colspan="7">${safe(dr.error?.message || ar.error?.message)}</td></tr>`;
+      `<tr><td colspan="7">${safe(dr.error?.message || ar.error?.message || lr.error?.message)}</td></tr>`;
     return;
   }
 
-  allDocuments = (dr.data || []).map(d => ({
+  const applications = ar.data || [];
+  const applicationDocs = (dr.data || []).map(d => ({
     ...d,
-    application: (ar.data || []).find(a => a.id === d.application_id)
+    storage_bucket: DOC_BUCKET,
+    application: applications.find(a => a.id === d.application_id)
   }));
+  const lockerDocs = (lr.data || []).map(d => {
+    const application = applications.find(a =>
+      a.id === d.source_application_id ||
+      (a.customer_user_id && a.customer_user_id === d.customer_user_id)
+    );
+    return {
+      ...d,
+      uploader_role: 'customer locker',
+      status: 'Saved in Locker',
+      visible_to_customer: false,
+      storage_bucket: 'customer-document-locker',
+      application
+    };
+  });
+  allDocuments = [...applicationDocs, ...lockerDocs]
+    .sort((a,b) => new Date(b.created_at||0)-new Date(a.created_at||0));
 
   renderDocuments(allDocuments);
 }
@@ -1870,7 +1896,7 @@ function renderDocuments(rows) {
       <td>${safe(d.status)}</td>
       <td>${d.visible_to_customer ? 'Yes' : 'No'}</td>
       <td>
-        <button onclick="openPrivateDocument('${safe(d.file_path)}','${safe(d.file_name)}')">
+        <button onclick="openAdminDocument('${safe(d.storage_bucket || DOC_BUCKET)}','${safe(d.file_path)}','${safe(d.file_name)}')">
           View
         </button>
       </td>
