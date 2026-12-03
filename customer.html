@@ -141,6 +141,17 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 #applicationPanel input,#applicationPanel textarea{background:#fff!important;color:#203b60!important;border:1px solid #cbd9e9!important}
 #applicationPanel .upload-box{background:#f4f8ff!important;border:1px solid #d6e5f6!important}
 #applicationPanel .small{color:#526b89!important}
+/* Compact document upload grid: reduce application page height */
+#documentUploadList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important;align-items:stretch}
+#documentUploadList .document-upload-card{min-width:0;margin:0!important;padding:10px!important;border:1px solid #d6e5f6!important;border-radius:11px!important;background:#f8fbff!important}
+#documentUploadList .document-upload-card>b{font-size:13px;line-height:1.35;margin-bottom:4px}
+#documentUploadList .document-upload-card .small{font-size:11px;line-height:1.35;margin:4px 0}
+#documentUploadList .document-upload-card label{font-size:11px;margin:6px 0 3px}
+#documentUploadList .document-upload-card input[type=file]{font-size:11px;padding:7px 5px;min-width:0}
+#documentUploadList .document-upload-card .document-preview{max-height:100px!important;object-fit:contain}
+@media(min-width:900px){#documentUploadList{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){#documentUploadList{grid-template-columns:1fr}}
+
 #applicationPanel .btn-green{width:100%;min-height:48px;font-size:16px}
 #submissionResult{max-width:760px;margin:16px auto}
 #customerLoginGate{max-width:760px;margin:20px auto}
@@ -518,7 +529,7 @@ function renderCustomerDocumentFields(){
  const host=$('documentUploadList');if(!host)return;
  host.innerHTML='';
  selectedDocumentRequirements.forEach((req,index)=>{
-  const card=document.createElement('div');card.className='detail';card.style.margin='10px 0';
+  const card=document.createElement('div');card.className='detail document-upload-card';
   const title=document.createElement('b');title.textContent=(index+1)+'. '+req.document_name+(req.is_required===false?' (वैकल्पिक)':' *');
   const hint=document.createElement('p');hint.className='small';hint.textContent='PDF, JPG या PNG • अधिकतम 5 MB';
   const cameraLabel=document.createElement('label');cameraLabel.textContent='📷 Camera से फोटो खींचें';
