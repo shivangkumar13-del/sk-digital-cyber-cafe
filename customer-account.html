@@ -58,11 +58,6 @@ body{background:#eaf1fb!important;color:#172b4d}
 </style>
 
 <style id="customer-mobile-compact-dashboard">
-/* Compact customer dashboard: keep profile, wallet shortcut and scheme tiles in the first mobile view */
-.home-wallet-preview{margin:8px 0 10px!important;padding:12px 14px!important;border:1px solid #bcd6f0!important;background:linear-gradient(120deg,#fff,#eef7ff)!important}
-.home-wallet-preview h2{margin:0 0 3px!important;font-size:17px!important}
-.home-wallet-balance{font-size:clamp(20px,5vw,27px);font-weight:950;color:#16834b;white-space:nowrap}
-.home-wallet-actions{justify-content:space-between;margin-top:7px}
 .home-wallet-actions button{padding:9px 12px;font-size:12px}
 #customerQuickApply{margin:8px 0!important;padding:12px!important}
 #customerQuickApply>p.note{margin:3px 0 6px!important}
@@ -172,13 +167,6 @@ body{background:#eaf1fb!important;color:#172b4d}
 }
 .customer-signed-in-hide{display:none!important}
 #dashboard>.card .stats{display:block!important;margin:8px 0!important}
-#dashboard>.card .stats>a.customer-wallet-summary{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:10px 12px;border:1px solid #bcd6f0;border-radius:12px;background:linear-gradient(110deg,#eef6ff,#fff);color:#17345a;text-decoration:none}
-#dashboard>.card .stats>a.customer-wallet-summary .stat{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-#dashboard>.card .stats>a.customer-wallet-summary .stat+.stat{border-left:1px solid #d7e5f3!important}
-#dashboard>.card .stats>a.customer-wallet-summary:focus-visible{outline:3px solid #2878c8;outline-offset:3px}
-#dashboard>.card .stats>a.customer-wallet-summary .stat{flex:1;min-width:0;padding:4px 6px;border:0;border-right:1px solid #d7e5f3;border-radius:0;background:transparent;text-align:center}
-#dashboard>.card .stats>a.customer-wallet-summary .stat:last-child{border-right:0}
-#dashboard>.card .stats>a.customer-wallet-summary .stat span{font-size:10px;line-height:1.2}
 #dashboard>.card .stats>a.customer-wallet-summary .stat b{font-size:17px}
 #dashboard>.card .dash-head{align-items:center}
 #dashboard>.card .dash-head>div{min-width:0;flex:1}
@@ -477,15 +465,12 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
   return true;
  };
  pages.home.classList.add('active');
- // Coins, Wallet, Recharge, Bonus, Referral payout और Bank/UPI panels हटाए गए हैं।
  const quickApply=document.createElement('section');quickApply.className='card';quickApply.id='customerQuickApply';
  quickApply.innerHTML=`
   <h2>📝 सरकारी योजनाओं के आवेदन</h2>
   <p class="note">योजना चुनें। जानकारी व दस्तावेज़ जमा करें। आवेदन जाँच के लिए जाएगा।</p>
   <div class="customer-quick-grid" id="customerDynamicSchemes"><p class="note scheme-loading">सक्रिय योजनाएँ लोड हो रही हैं...</p></div>
   <a class="customer-all-schemes" href="schemes.html">📚 छात्रवृत्ति सहित सभी योजनाओं की सूची देखें →</a>`;
- // Quick Apply card is appended after profile, wallet, applications and chat.
-
  // Fast scheme loading: show the last successful list immediately, then refresh from Supabase.
  (()=>{
   const host=quickApply.querySelector('#customerDynamicSchemes');if(!host)return;
@@ -574,7 +559,6 @@ const services=document.createElement('section');services.className='card';servi
   new MutationObserver(()=>removeLegacyCustomerMenu()).observe(dash,{childList:true,subtree:true});
  }
  // Logout is handled by signOut(), which clears the session and redirects to homepage.
- // Removed legacy bonus DOM update; the bonus wallet no longer exists.
 }
 async function afterLogin(){
  if(customerGeneralChatTimer)clearInterval(customerGeneralChatTimer);
