@@ -408,8 +408,7 @@ function setupCustomerPages(){
  const pages={};defs.forEach(([key])=>{const p=document.createElement('div');p.className='customer-page';p.dataset.page=key;pages[key]=p;main.append(p)});
  
  pages.home.classList.add('active');
- const walletPreview=document.createElement('section');walletPreview.className='card home-wallet-preview';walletPreview.innerHTML='<div class="dash-head"><div><h2>💰 आपका Wallet</h2><p class="note">Balance, Recharge और Transaction एक ही पेज पर देखें।</p></div><div class="home-wallet-balance" id="homeCashWalletBalance">₹0.00</div></div><div class="row home-wallet-actions"><span class="note">1 Coin = ₹1</span><div class="row"><a class="btn" id="openFullWalletBtn" href="./customer-wallet.html">Wallet Details →</a><a class="btn" id="openWalletRechargeBtn" href="./customer-wallet.html#rechargeSection" style="background:linear-gradient(120deg,#16834b,#22a565)">＋ Recharge</a></div></div>';
- pages.home.append(walletPreview);
+ // Wallet balance, recharge and history remain available from the single Header Menu. Keep the Dashboard focused on schemes.
  const quickApply=document.createElement('section');quickApply.className='card';quickApply.id='customerQuickApply';
  quickApply.innerHTML=`
   <h2>📝 सरकारी योजनाओं के आवेदन</h2>
@@ -457,7 +456,7 @@ function setupCustomerPages(){
   else if(h.includes('secure document locker'))move(card,'documents');
   else if(h.includes('referral history'))move(card,'rewards');
  });
- // Dashboard order: Profile → Wallet shortcut → Schemes → Applications → Chat.
+ // Dashboard order: Profile → Schemes → Applications → Chat. Wallet remains available from Header Menu.
  pages.home.append(quickApply);
  homeApplicationCards.forEach(card=>pages.applications.append(card));
  const oldAppsShortcut=document.createElement('section');oldAppsShortcut.className='card old-applications-shortcut';oldAppsShortcut.innerHTML='<div class="dash-head"><div><h2>📁 पुराने आवेदन</h2><p class="note">अपने पुराने आवेदन और उनका Status देखें।</p></div><button type="button" id="openOldApplicationsBtn">आवेदन खोलें →</button></div>';
@@ -467,8 +466,7 @@ function setupCustomerPages(){
  const promo=document.createElement('section');promo.className='card';promo.innerHTML='<h2>⭐ Bonus Wallet</h2><p class="note">यह आपके Free / Promotional Coins का अलग सारांश है। ये रुपये नहीं हैं और इन्हें Main Wallet के Cash Balance में नहीं जोड़ा जाता।</p><div class="stats"><div class="stat"><span>Bonus Coins</span><b id="bonusWalletCoins">0</b></div></div><p class="note">Bonus Wallet का Credit / Debit विवरण Transaction History में देखें।</p>';
  pages.bonus.append(promo);
  // Wallet shortcuts are native links so they work even if dashboard navigation scripts are unavailable.
- const cashBalance=el('cashWalletBalance'),homeBalance=el('homeCashWalletBalance');
- if(cashBalance&&homeBalance){const syncWalletBalance=()=>{homeBalance.textContent=cashBalance.textContent||'₹0.00'};syncWalletBalance();new MutationObserver(syncWalletBalance).observe(cashBalance,{childList:true,subtree:true,characterData:true});}
+ // No separate Wallet preview on Dashboard; wallet page remains accessible from Header Menu.
  const services=document.createElement('section');services.className='card';services.innerHTML='<h2>🏛️ सरकारी योजनाएँ और सेवाएँ</h2><p class="note">हर सेवा का अलग पेज खोलें। वहाँ उपलब्ध आवेदन, शुल्क और दस्तावेज की जानकारी देखें।</p><div class="list"><a class="item" href="schemes.html">सरकारी योजनाएँ खोलें →</a><a class="item" href="services.html">सभी सेवाएँ खोलें →</a><a class="item" href="customer.html?from=customer-account&amp;service=%E0%A4%85%E0%A4%A8%E0%A5%8D%E0%A4%AF%20%E0%A4%B8%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE">नया आवेदन करें →</a></div>';
  pages.services.append(services);
  const workCard=document.createElement('section');workCard.className='card';
@@ -481,10 +479,10 @@ function setupCustomerPages(){
  const siteHeader=document.querySelector('body > .wrap > .head');if(siteHeader)siteHeader.classList.add('customer-signed-in-hide');
  dash.append(persistentHeader,layout);
  // Final document-wide cleanup: keep exactly the new Menu control and remove any stale duplicate Customer Menu bar.
- document.querySelectorAll('button,a,[role="button"]').forEach(node=>{
-  if(node===menuToggle)return;
+ document.querySelectorAll('button,a,[role="button"],summary,div').forEach(node=>{
+  if(node===menuToggle||node.contains(menuToggle)||node.querySelector('.customer-nav'))return;
   const label=(node.textContent||'').replace(/[☰⌄⌃›→]/g,'').replace(/\\s+/g,' ').trim().toLowerCase();
-  if(label==='customer menu')node.remove();
+  if(label==='customer menu'||label==='customer menu navigation')node.remove();
  });
  document.querySelectorAll('.customer-menu-trigger,#customerMenuToggle').forEach(node=>{if(node!==menuToggle)node.remove()});
  const goHome=()=>navButtons.home.click();
