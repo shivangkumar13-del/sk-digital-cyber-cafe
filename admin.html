@@ -752,7 +752,7 @@ th {
  </div>
  <div class="card">
   <div class="sk-manage-tools"><input id="siteVisitorsSearch" type="search" placeholder="IP, नाम, Role, शहर या Page खोजें..." oninput="filterSiteVisitors()"><select id="siteVisitorsRole" onchange="filterSiteVisitors()"><option value="">सभी Role</option><option>Guest</option><option>Customer</option><option>Staff</option><option>Special Staff</option><option>Admin</option></select><span id="siteVisitorsCount" class="sk-manage-count">0 sessions</span></div>
-  <div class="table-wrap"><table><thead><tr><th>Status / Role</th><th>नाम / User ID</th><th>Customer / Staff ID और Mobile</th><th>IP Address</th><th>अनुमानित Location</th><th>Page</th><th>Login Time</th><th>Last Active</th><th>Device / Browser</th></tr></thead><tbody id="siteVisitorsRows"><tr><td colspan="9">Visitor data लोड हो रहा है...</td></tr></tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th>Status / Role</th><th>नाम / User ID</th><th>Customer / Staff ID और Mobile</th><th>IP Address</th><th>अनुमानित Location</th><th>Page</th><th>Login Time</th><th>Last Active</th><th>Logout Time</th><th>Device / Browser</th></tr></thead><tbody id="siteVisitorsRows"><tr><td colspan="9">Visitor data लोड हो रहा है...</td></tr></tbody></table></div>
   <p class="small">IP से मिली Location तभी दिखेगी जब edge headers उपलब्ध हों। शहर/राज्य न मिले तो Location को उपलब्ध नहीं बताया जाएगा। यह monitor सुरक्षा और site operations के लिए है; Password कभी रिकॉर्ड नहीं होता।</p>
  </div>
 </section>
@@ -2964,10 +2964,10 @@ function filterSiteVisitors(){
  const q=(document.getElementById('siteVisitorsSearch')?.value||'').trim().toLowerCase();
  const role=document.getElementById('siteVisitorsRole')?.value||'';
  const now=Date.now();
- const rows=allSiteVisitors.filter(v=>(!role||v.visitor_role===role)&&(!q||[v.display_name,v.user_id,v.account_id,v.mobile,v.ip_address,v.country_code,v.region_name,v.city_name,v.page_path,v.visitor_role,v.user_agent].join(' ').toLowerCase().includes(q)));
+ const rows=allSiteVisitors.filter(v=>(!role||v.visitor_role===role)&&(!q||[v.display_name,v.user_id,v.account_id,v.mobile,v.ip_address,v.country_code,v.region_name,v.city_name,v.page_path,v.visitor_role,v.user_agent,v.logged_out_at].join(' ').toLowerCase().includes(q)));
  const count=document.getElementById('siteVisitorsCount');if(count)count.textContent=rows.length+' / '+allSiteVisitors.length+' sessions';
  const host=document.getElementById('siteVisitorsRows');if(!host)return;host.replaceChildren();
- if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=9;td.textContent='कोई Visitor Session नहीं मिला।';tr.append(td);host.append(tr);return;}
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=10;td.textContent='कोई Visitor Session नहीं मिला।';tr.append(td);host.append(tr);return;}
  rows.forEach(v=>{
   const tr=document.createElement('tr');
   const add=(value)=>{const td=document.createElement('td');td.textContent=value||'—';tr.append(td);return td};
@@ -2980,15 +2980,16 @@ function filterSiteVisitors(){
   add(v.page_path||'/');
   add(v.last_login_at?new Date(v.last_login_at).toLocaleString('hi-IN'):'Guest / Login नहीं');
   add(new Date(v.last_seen_at).toLocaleString('hi-IN'));
+  add(v.logged_out_at?new Date(v.logged_out_at).toLocaleString('hi-IN'):'—');
   add(v.user_agent||'—');
   host.append(tr);
  });
 }
 async function loadSiteVisitors(){
  const host=document.getElementById('siteVisitorsRows');if(!host)return;
- host.innerHTML='<tr><td colspan="9">Visitor data लोड हो रहा है...</td></tr>';
- const {data,error}=await db.from('site_visitors').select('session_id,user_id,visitor_role,display_name,account_id,mobile,page_path,ip_address,country_code,region_name,city_name,user_agent,started_at,last_seen_at,last_login_at').gte('last_seen_at',new Date(Date.now()-30*24*60*60*1000).toISOString()).order('last_seen_at',{ascending:false}).limit(500);
- if(error){host.innerHTML='<tr><td colspan="9">Visitor Monitor लोड नहीं हुआ: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
+ host.innerHTML='<tr><td colspan="10">Visitor data लोड हो रहा है...</td></tr>';
+ const {data,error}=await db.from('site_visitors').select('session_id,user_id,visitor_role,display_name,account_id,mobile,page_path,ip_address,country_code,region_name,city_name,user_agent,started_at,last_seen_at,last_login_at,logged_out_at').gte('last_seen_at',new Date(Date.now()-30*24*60*60*1000).toISOString()).order('last_seen_at',{ascending:false}).limit(500);
+ if(error){host.innerHTML='<tr><td colspan="10">Visitor Monitor लोड नहीं हुआ: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
  allSiteVisitors=data||[];
  const now=Date.now(),online=allSiteVisitors.filter(v=>now-new Date(v.last_seen_at).getTime()<=120000);
  const logged=online.filter(v=>!!v.user_id),guests=online.filter(v=>!v.user_id);
