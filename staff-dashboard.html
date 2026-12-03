@@ -1639,12 +1639,16 @@ async function loadAssignedWork(){
     ' · भेजने वाला: '+safe(d.uploader_role)+
     ' · '+safe(d.status);
 
-   const b=document.createElement('button');
-   b.textContent='खोलें';
-
-   b.onclick=()=>openStaffDoc(d);
-
-   row.append(title,b);
+   const actions=document.createElement('div');
+   actions.className='actions';
+   const viewButton=document.createElement('button');
+   viewButton.textContent='देखें';
+   viewButton.onclick=()=>openStaffDoc(d);
+   const downloadButton=document.createElement('button');
+   downloadButton.textContent='⬇ डाउनलोड / सेव करें';
+   downloadButton.onclick=()=>downloadStaffDoc(d);
+   actions.append(viewButton,downloadButton);
+   row.append(title,actions);
    box.appendChild(row);
   });
 
@@ -1685,16 +1689,27 @@ async function openStaffDoc(d){
   alert('Document का File Path उपलब्ध नहीं है।');
   return;
  }
-
- const {data,error}=await db.storage
-  .from(DOC_BUCKET)
-  .createSignedUrl(d.file_path,90);
-
- if(error){
-  alert('Download Error: '+error.message);
+ const {data,error}=await db.storage.from(DOC_BUCKET).createSignedUrl(d.file_path,120);
+ if(error||!data?.signedUrl){
+  alert('Document नहीं खुला: '+(error?.message||'Secure link नहीं बना'));
   return;
  }
+ window.open(data.signedUrl,'_blank','noopener');
+}
 
+// Staff can save an assigned document to the phone/computer Downloads folder.
+async function downloadStaffDoc(d){
+ if(!d.file_path){
+  alert('Document का File Path उपलब्ध नहीं है।');
+  return;
+ }
+ const {data,error}=await db.storage.from(DOC_BUCKET).createSignedUrl(
+  d.file_path,300,{download:d.file_name||true}
+ );
+ if(error||!data?.signedUrl){
+  alert('Document डाउनलोड नहीं हुआ: '+(error?.message||'Secure download link नहीं बना'));
+  return;
+ }
  window.open(data.signedUrl,'_blank','noopener');
 }
 
