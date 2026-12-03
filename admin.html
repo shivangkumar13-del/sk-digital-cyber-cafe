@@ -2186,7 +2186,6 @@ async function sendStaffCredentialsWhatsApp(staffUserId) {
   if (password === null) return;
   if (password.length < 8 || password.length > 72) { msg('Password 8 से 72 अक्षरों का होना चाहिए।'); return; }
   if (!confirm('पहले Staff का Login Password बदलकर फिर ID और Password WhatsApp पर भेजें?')) return;
-  const wa = window.open('about:blank', '_blank');
   try {
     const { data, error } = await db.functions.invoke('admin-staff-accounts', {
       body: { action: 'reset', staff_user_id: staffUserId, password }
@@ -2198,11 +2197,9 @@ async function sendStaffCredentialsWhatsApp(staffUserId) {
       '\nPassword: ' + password +
       '\nLogin: https://skdigi.pages.dev/staff.html' +
       '\nपहली बार Login पर नया Password सेट करना पड़ सकता है। कृपया Password किसी अन्य व्यक्ति से साझा न करें।';
-    if (wa) wa.location.href = 'https://wa.me/91' + phone + '?text=' + encodeURIComponent(message);
-    else window.location.href = 'https://wa.me/91' + phone + '?text=' + encodeURIComponent(message);
-    msg('Password सेट हो गया। WhatsApp संदेश तैयार है।');
+    window.location.href = 'whatsapp://send?phone=91' + phone + '&text=' + encodeURIComponent(message);
+    msg('Password सेट हो गया। WhatsApp ऐप खुलने पर संदेश भेज दें।');
   } catch (error) {
-    if (wa) wa.close();
     msg('Password/WhatsApp तैयार नहीं हुआ: ' + (error?.message || 'कृपया दोबारा प्रयास करें।'));
   }
 }
@@ -2289,7 +2286,7 @@ function sendCreatedStaffWhatsApp() {
     '\nPassword: ' + details.password +
     '\nLogin: https://skdigi.pages.dev/staff.html' +
     '\nकृपया Password किसी अन्य व्यक्ति से साझा न करें।';
-  window.open('https://wa.me/91' + details.mobile + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  window.location.href = 'whatsapp://send?phone=91' + details.mobile + '&text=' + encodeURIComponent(text);
 }
 
 /* CUSTOMERS */
