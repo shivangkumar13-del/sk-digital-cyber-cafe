@@ -1340,7 +1340,7 @@ async function loadAssignments() {
   const host = document.getElementById('assignmentRows');
   host.textContent = 'Loading...';
 
-  const [ar, sr, xr, dr, cr, schemeResult] = await Promise.all([
+  const [ar, sr, xr, dr, cr, schemeResult, lr] = await Promise.all([
     db.from('applications').select('*').order('created_at', { ascending: false }),
     db.from('staff_profiles').select('*').eq('active', true),
     db.from('work_assignments').select('*'),
