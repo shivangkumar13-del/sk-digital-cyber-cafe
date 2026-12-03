@@ -2157,8 +2157,8 @@ async function resetStaffPassword(staffId) {
 async function sendStaffCredentialsWhatsApp(staffUserId) {
   const staff = allStaff.find(item => item.user_id === staffUserId);
   if (!staff) { msg('Staff रिकॉर्ड नहीं मिला।'); return; }
-  const phone = String(staff.mobile || '').replace(/\\D/g, '');
-  if (!/^[6-9]\\d{9}$/.test(phone)) { msg('इस Staff का सही मोबाइल नंबर उपलब्ध नहीं है।'); return; }
+  const phone = String(staff.mobile || '').replace(/\D/g, '');
+  if (!/^[6-9]\d{9}$/.test(phone)) { msg('इस Staff का सही मोबाइल नंबर उपलब्ध नहीं है।'); return; }
   const password = prompt('इस Staff के लिए Password लिखें। यही Password सेट करके WhatsApp पर भेजा जाएगा (8–72 अक्षर):');
   if (password === null) return;
   if (password.length < 8 || password.length > 72) { msg('Password 8 से 72 अक्षरों का होना चाहिए।'); return; }
@@ -2171,10 +2171,10 @@ async function sendStaffCredentialsWhatsApp(staffUserId) {
     if (error) throw error;
     if (!data?.success) throw new Error(data?.error || 'Password अपडेट नहीं हुआ।');
     const message = 'नमस्ते ' + (staff.staff_name || 'Staff') + ', आपका SK Digital Cyber Cafe Login विवरण:' +
-      '\\nStaff ID: ' + staff.staff_code +
-      '\\nPassword: ' + password +
-      '\\nLogin: https://skdigi.pages.dev/staff.html' +
-      '\\nपहली बार Login पर नया Password सेट करना पड़ सकता है। कृपया Password किसी अन्य व्यक्ति से साझा न करें।';
+      '\nStaff ID: ' + staff.staff_code +
+      '\nPassword: ' + password +
+      '\nLogin: https://skdigi.pages.dev/staff.html' +
+      '\nपहली बार Login पर नया Password सेट करना पड़ सकता है। कृपया Password किसी अन्य व्यक्ति से साझा न करें।';
     if (wa) wa.location.href = 'https://wa.me/91' + phone + '?text=' + encodeURIComponent(message);
     else window.location.href = 'https://wa.me/91' + phone + '?text=' + encodeURIComponent(message);
     msg('Password सेट हो गया। WhatsApp संदेश तैयार है।');
