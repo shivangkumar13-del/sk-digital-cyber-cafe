@@ -330,7 +330,7 @@ th {
 
 <div id="loginBox" class="card sk-form-card">
   <h2>SK Digital Cyber Cafe</h2>
-  <h3>Master Admin Login</h3>
+  <h3>Control Center Access</h3>
 
   <label>Email ID या मोबाइल नंबर</label>
   <input type="text" id="adminMobile" autocomplete="username" maxlength="254" placeholder="पुराना Email ID या 10 अंकों का मोबाइल नंबर">
@@ -456,7 +456,7 @@ th {
   </div>
   <div class="card">
     <h3>Done Applications</h3>
-    <p class="small">Staff/Admin द्वारा पूरा किए गए आवेदन यहाँ दिखाई देंगे।</p>
+    <p class="small">टीम द्वारा पूरे किए गए आवेदन यहाँ दिखाई देंगे।</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Application No.</th><th>Applicant</th><th>Mobile</th><th>Service</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
@@ -478,7 +478,7 @@ th {
 
 <!-- STAFF WORK / ASSIGNMENT SECTION -->
 <section id="assignments" class="section">
-  <h2>Staff Work Management</h2>
+  <h2>Team Task Management</h2>
 
   <div class="card">
     <p class="small">
@@ -486,12 +486,12 @@ th {
       Instructions और Deadline भी दे सकते हैं।
     </p>
 
-    <button onclick="loadAssignments()">Refresh Staff Work</button>
+    <button onclick="loadAssignments()">Refresh Tasks</button>
 
     <div id="assignmentRows">Loading Assignments...</div>
   </div>
   <div class="card">
-    <div class="sk-manage-head"><div><h3>📋 Staff Work History / किसे कौन-सा काम दिया</h3><p class="small">किस सदस्य को कौन-सा आवेदन, कब दिया, कब वापस आया और वर्तमान स्थिति।</p></div><button class="light" onclick="loadAssignmentHistory()">↻ Refresh History</button></div>
+    <div class="sk-manage-head"><div><h3>📋 Team Task History / किसे कौन-सा काम दिया</h3><p class="small">किस सदस्य को कौन-सा आवेदन, कब दिया, कब वापस आया और वर्तमान स्थिति।</p></div><button class="light" onclick="loadAssignmentHistory()">↻ Refresh History</button></div>
     <div class="table-wrap"><table><thead><tr><th>आवेदन / ग्राहक</th><th>Team</th><th>दिया गया</th><th>आखिरी अपडेट</th><th>स्थिति</th><th>योजना / लिंक</th></tr></thead><tbody id="assignmentHistoryRows"><tr><td colspan="6">History लोड हो रही है...</td></tr></tbody></table></div>
   </div>
 </section>
@@ -581,8 +581,8 @@ th {
 <section id="referrals" class="section">
   <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REWARDS</span><h2>🎁 Referral & Coin Management</h2><p class="small">Customer Chat से बनी ID Requests, पहली Login पर ₹20 Bonus Coins और Referral Payouts प्रबंधित करें।</p></div><button class="light" onclick="loadReferralAdmin()">↻ Refresh</button></div>
   <div class="card" id="staffCustomerApprovalCard">
-    <h3>🛡️ Staff द्वारा बनाई गई Customer ID — Admin Approval</h3>
-    <p class="small">Staff द्वारा बनाई गई नई IDs यहाँ Pending रहेंगी। Approve करते समय Customer और बनाने वाले Staff—दोनों का Bonus अलग-अलग तय करें। Approve होने पर Customer Login Active होगा और Bonus Wallet में जुड़ेगा।</p>
+    <h3>🛡️ Team द्वारा बनाई Customer ID — Approval</h3>
+    <p class="small">टीम द्वारा बनाई नई IDs यहाँ Pending रहेंगी। Approve करते समय Customer और ID बनाने वाले सदस्य—दोनों का Bonus अलग-अलग तय करें। Approve होने पर Customer Login Active होगा और Bonus Wallet में जुड़ेगा।</p>
     <button class="light" type="button" onclick="loadStaffCustomerApprovals()">↻ Pending IDs Refresh</button>
     <div class="table-wrap"><table><thead><tr><th>Customer</th><th>बनाने वाला Staff</th><th>Customer Bonus (Coins)</th><th>Staff Bonus (₹)</th><th>Action</th></tr></thead><tbody id="staffCustomerApprovalRows"><tr><td colspan="5">Pending IDs लोड हो रही हैं...</td></tr></tbody></table></div>
     <p id="staffCustomerApprovalMessage" class="small" aria-live="polite"></p>
@@ -626,7 +626,7 @@ th {
     <p class="small">
       Customer द्वारा Upload किए गए Documents और Staff द्वारा
       जमा किए गए Final Documents यहाँ देखे जा सकते हैं।
-      केवल Admin द्वारा Approved Final Documents Customer को दिखाई देंगे।
+      केवल मंजूर Final Documents Customer को दिखाई देंगे।
     </p>
 
     <button onclick="loadDocuments()">Refresh Documents</button>
@@ -729,8 +729,8 @@ th {
 <section id="specialStaff" class="section">
 <div class="sk-page-intro"><div><span class="sk-eyebrow">SPECIAL STAFF WORKSPACE</span><h2>⭐ Service Desk Management</h2><p class="small">Service Desk Login यहीं बनाएँ। आवेदन, श्रम कार्ड और Renewal Due यहाँ Manage करें।</p></div></div>
 <div class="card"><h3>➕ नया Service Desk Login बनाएँ</h3><div class="form-grid"><label>पूरा नाम<input id="newSpecialName" maxlength="100"></label><label>मोबाइल नंबर<input id="newSpecialMobile" inputmode="numeric" maxlength="10"></label><label>शुरुआती Password<input id="newSpecialPassword" type="password" minlength="8" maxlength="72"></label></div><button class="green" id="createSpecialBtn" onclick="createSpecialStaff()">Create Service Desk Login</button><p id="specialCreateMessage" class="small" aria-live="polite"></p></div>
-<div class="card"><h3>📌 Special Staff को काम Assign करें</h3><div class="form-grid"><label>Service Desk चुनें<select id="assignSpecialTarget"><option value="">Service Desk चुनें</option></select></label><label>ग्राहक का नाम<input id="assignSpecialName" maxlength="120"></label><label>ग्राहक मोबाइल<input id="assignSpecialMobile" maxlength="20"></label><label>योजना / सेवा<select id="assignSpecialScheme" required><option value="">योजना / सेवा चुनें</option></select></label><label>काम का प्रकार<select id="assignSpecialCategory"><option value="general">सामान्य काम</option><option value="shram_card">श्रम कार्ड / श्रम विभाग</option></select></label></div><label>निर्देश<textarea id="assignSpecialNote" rows="2" maxlength="1000"></textarea></label><button class="green" onclick="assignSpecialStaffWork()">Assign Work</button><p id="assignSpecialMessage" class="small"></p></div><div class="card"><div class="sk-manage-head"><h3>Special Team Directory</h3><button class="light" onclick="loadSpecialStaffAdmin()">↻ Refresh</button></div><div class="sk-manage-tools"><input id="specialStaffManagementSearch" type="search" placeholder="नाम, ID या मोबाइल खोजें..." oninput="filterSpecialStaffAdmin()"><select id="specialStaffManagementStatus" onchange="filterSpecialStaffAdmin()"><option value="">सभी Service Desk सदस्य</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="specialStaffManagementCount" class="sk-manage-count">0 Special Staff</span></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Mobile</th><th>Status</th><th>Controls</th></tr></thead><tbody id="specialStaffRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div></div>
-<div class="card"><h3>📥 Special Staff → Admin को भेजे आवेदन</h3><p class="small">ये आवेदन योजना के नाम के अनुसार अलग-अलग समूहों में दिखेंगे।</p><button class="light" onclick="loadSpecialAppsAdmin()">↻ Refresh Applications</button><div id="specialAppsIncomingRows">आवेदन लोड हो रहे हैं...</div></div><div class="card"><h3>📌 Admin द्वारा Special Staff को Assign किए गए काम</h3><p class="small">ये काम, Special Staff द्वारा Admin को भेजे गए आवेदनों से अलग रहेंगे।</p><div id="specialAppsAssignedRows">काम लोड हो रहे हैं...</div></div><div class="card"><h3>🗂️ Special Staff के अपने आवेदन</h3><div id="specialAppsOwnRows">आवेदन लोड हो रहे हैं...</div></div>
+<div class="card"><h3>📌 Service Desk को काम दें</h3><div class="form-grid"><label>Service Desk चुनें<select id="assignSpecialTarget"><option value="">Service Desk चुनें</option></select></label><label>ग्राहक का नाम<input id="assignSpecialName" maxlength="120"></label><label>ग्राहक मोबाइल<input id="assignSpecialMobile" maxlength="20"></label><label>योजना / सेवा<select id="assignSpecialScheme" required><option value="">योजना / सेवा चुनें</option></select></label><label>काम का प्रकार<select id="assignSpecialCategory"><option value="general">सामान्य काम</option><option value="shram_card">श्रम कार्ड / श्रम विभाग</option></select></label></div><label>निर्देश<textarea id="assignSpecialNote" rows="2" maxlength="1000"></textarea></label><button class="green" onclick="assignSpecialStaffWork()">Assign Work</button><p id="assignSpecialMessage" class="small"></p></div><div class="card"><div class="sk-manage-head"><h3>Special Team Directory</h3><button class="light" onclick="loadSpecialStaffAdmin()">↻ Refresh</button></div><div class="sk-manage-tools"><input id="specialStaffManagementSearch" type="search" placeholder="नाम, ID या मोबाइल खोजें..." oninput="filterSpecialStaffAdmin()"><select id="specialStaffManagementStatus" onchange="filterSpecialStaffAdmin()"><option value="">सभी Service Desk सदस्य</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="specialStaffManagementCount" class="sk-manage-count">0 Special Staff</span></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Mobile</th><th>Status</th><th>Controls</th></tr></thead><tbody id="specialStaffRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div></div>
+<div class="card"><h3>📥 Service Desk से आए आवेदन</h3><p class="small">ये आवेदन योजना के नाम के अनुसार अलग-अलग समूहों में दिखेंगे।</p><button class="light" onclick="loadSpecialAppsAdmin()">↻ Refresh Applications</button><div id="specialAppsIncomingRows">आवेदन लोड हो रहे हैं...</div></div><div class="card"><h3>📌 Admin द्वारा Special Staff को Assign किए गए काम</h3><p class="small">ये काम, Service Desk द्वारा Admin को भेजे गए आवेदनों से अलग रहेंगे।</p><div id="specialAppsAssignedRows">काम लोड हो रहे हैं...</div></div><div class="card"><h3>🗂️ Special Staff के अपने आवेदन</h3><div id="specialAppsOwnRows">आवेदन लोड हो रहे हैं...</div></div>
 </section>
 <!-- PAYMENTS SECTION -->
 <section id="payments" class="section">
@@ -783,12 +783,12 @@ th {
 <section id="staffWallet" class="section">
  <div class="sk-page-intro"><div><span class="sk-eyebrow">STAFF PAYOUT & COMMISSION</span><h2>💰 Team Wallet Management</h2><p class="small">Staff Salary, Bonus, Commission, Wallet Adjustments और Withdrawal Requests।</p></div><button class="light" onclick="loadStaffWalletAdmin()">↻ Refresh</button></div>
  <div class="card">
-  <h3>Staff Wallet Balance & Commission Rate</h3>
+  <h3>Team Wallet & Commission</h3>
   <div class="table-wrap"><table><thead><tr><th>Team</th><th>Balance</th><th>कुल Commission</th><th>Commission Rate</th><th>Update</th></tr></thead><tbody id="staffWalletAdminRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
  </div>
  <div class="card">
   <h3>Admin Credit / Debit / Salary / Bonus</h3>
-  <p class="small" style="color:#b00020;font-weight:800">Staff Wallet: 1 Coin = ₹1 — Admin यहाँ Balance में रुपये/Coins जोड़ सकता है।</p>
+  <p class="small" style="color:#b00020;font-weight:800">Team Wallet: 1 Coin = ₹1 — Admin यहाँ Balance में रुपये/Coins जोड़ सकता है।</p>
   <label>Staff चुनें</label><select id="staffWalletTarget"><option value="">Staff चुनें</option></select>
   <label>रकम ₹ (1₹ = 1 Coin भेजने की क्षमता)</label><input id="staffWalletAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Amount">
   <label>Action</label><select id="staffWalletDirection"><option value="credit">Credit — Wallet / Salary / Bonus</option><option value="commission">Commission — Commission + Main Wallet</option><option value="debit">Debit — Admin Only Return / Correction</option></select>
@@ -799,19 +799,19 @@ th {
   <h3>🏦 Staff Bank Account Withdrawal Requests</h3>
   <div class="table-wrap"><table><thead><tr><th>Team</th><th>Amount</th><th>UPI / Bank Details</th><th>Status</th><th>Request</th><th>Action</th></tr></thead><tbody id="staffWalletWithdrawalRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
  </div>
- <div class="card"><h3>Recent Staff Wallet Transactions</h3><div class="table-wrap"><table><thead><tr><th>Team</th><th>Type</th><th>Amount</th><th>Direction</th><th>Description</th><th>Date</th></tr></thead><tbody id="staffWalletLedgerRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div></div>
- <div class="card"><h3>🧾 Staff Application Expenses — Admin Review</h3><p class="small">Staff द्वारा ग्राहक के आवेदन पर Wallet से खर्च किए गए सरकारी शुल्क और अन्य खर्च यहाँ जाँचें। Reject करने पर रकम Staff Wallet में वापस जाएगी।</p><button class="light" onclick="loadStaffApplicationExpensesAdmin()">↻ खर्च Refresh</button><div id="staffApplicationExpensesAdmin">खर्च लोड हो रहे हैं...</div></div>
+ <div class="card"><h3>Team Wallet Transactions</h3><div class="table-wrap"><table><thead><tr><th>Team</th><th>Type</th><th>Amount</th><th>Direction</th><th>Description</th><th>Date</th></tr></thead><tbody id="staffWalletLedgerRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div></div>
+ <div class="card"><h3>🧾 Team Expenses — Review</h3><p class="small">टीम द्वारा ग्राहक के आवेदन पर Wallet से खर्च किए गए सरकारी शुल्क और अन्य खर्च यहाँ जाँचें। Reject करने पर रकम Staff Wallet में वापस जाएगी।</p><button class="light" onclick="loadStaffApplicationExpensesAdmin()">↻ खर्च Refresh</button><div id="staffApplicationExpensesAdmin">खर्च लोड हो रहे हैं...</div></div>
 </section>
 
 <!-- CUSTOMER PAYOUTS -->
 <section id="customerPayouts" class="section">
- <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER PAYOUT MANAGEMENT</span><h2>🏦 Customer Payment Requests</h2><p class="small">Customer द्वारा दिए गए Bank / UPI विवरण और भुगतान अनुरोध। Staff को यह जानकारी उपलब्ध नहीं होगी।</p></div><button class="light" onclick="loadCustomerPayoutRequests()">↻ Refresh</button></div>
+ <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER PAYOUT MANAGEMENT</span><h2>🏦 Customer Payment Requests</h2><p class="small">Customer द्वारा दिए गए Bank / UPI विवरण और भुगतान अनुरोध। टीम को यह जानकारी उपलब्ध नहीं होगी।</p></div><button class="light" onclick="loadCustomerPayoutRequests()">↻ Refresh</button></div>
  <div class="card"><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Amount</th><th>Bank / UPI Details</th><th>Status</th><th>Request Date</th><th>Admin Action</th></tr></thead><tbody id="customerPayoutRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div></div>
 </section>
 
 <!-- CUSTOMER SUPPORT CHAT -->
 <section id="chat" class="section">
- <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER SUPPORT</span><h2>💬 Customer Chat Inbox</h2><p class="small">Homepage से आने वाले ग्राहकों के संदेश यहाँ मिलेंगे। बातचीत Staff को Assign कर सकते हैं।</p></div><button class="light" onclick="loadCustomerChats()">↻ Refresh</button></div>
+ <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER SUPPORT</span><h2>💬 Customer Chat Inbox</h2><p class="small">Homepage से आने वाले ग्राहकों के संदेश यहाँ मिलेंगे। बातचीत टीम को सौंप सकते हैं।</p></div><button class="light" onclick="loadCustomerChats()">↻ Refresh</button></div>
  <div class="card staff-admin-chat">
   <aside>
    <h3>Customer Inbox</h3>
@@ -838,7 +838,7 @@ th {
 
 <!-- PRIVATE ADMIN TO STAFF CHAT -->
 <section id="staffChat" class="section">
- <div class="sk-page-intro"><div><span class="sk-eyebrow">TEAM COMMUNICATION</span><h2>Admin ↔ Staff Chat</h2><p class="small">Staff को चुनें और निजी संदेश भेजें।</p></div><button class="light" onclick="loadStaffChat()">↻ Refresh</button></div>
+ <div class="sk-page-intro"><div><span class="sk-eyebrow">TEAM COMMUNICATION</span><h2>Control Center ↔ Team</h2><p class="small">टीम सदस्य चुनें और निजी संदेश भेजें।</p></div><button class="light" onclick="loadStaffChat()">↻ Refresh</button></div>
  <div class="card staff-admin-chat">
   <aside>
    <h3>Active Staff</h3>
@@ -848,7 +848,7 @@ th {
    <h3 id="staffChatHeading">Staff चुनें</h3>
    <div id="staffAdminThread" class="staff-admin-thread" aria-live="polite">बातचीत देखने के लिए Staff चुनें।</div>
    <div class="staff-admin-compose">
-    <textarea id="staffAdminInput" maxlength="4000" placeholder="Staff को संदेश लिखें..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendStaffAdminMessage()}"></textarea>
+    <textarea id="staffAdminInput" maxlength="4000" placeholder="टीम को संदेश लिखें..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendStaffAdminMessage()}"></textarea>
     <button id="staffAdminSend" onclick="sendStaffAdminMessage()" disabled>Send</button>
    </div>
    <p id="staffAdminStatus" class="small" aria-live="polite"></p>
@@ -1380,7 +1380,7 @@ async function deleteApplication(id) {
 async function loadAssignmentHistory(){
  const host=document.getElementById('assignmentHistoryRows');
  if(!host)return;
- host.innerHTML='<tr><td colspan="6">Staff Work History लोड हो रही है...</td></tr>';
+ host.innerHTML='<tr><td colspan="6">Team Task History लोड हो रही है...</td></tr>';
  try{
   const [wr,ar,sr,cr]=await Promise.all([
    db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,status,staff_notes,admin_notes,official_url,scheme_title,government_fee,work_fee,staff_reward_coins,approved_at,created_at,updated_at').order('created_at',{ascending:false}).limit(500),
@@ -1403,7 +1403,7 @@ async function loadAssignmentHistory(){
    const official=w.official_url?'<a href="'+safe(w.official_url)+'" target="_blank" rel="noopener">Official Link</a>':safe(w.scheme_title||app?.service||'-');
    const notes=[w.staff_notes,w.admin_notes].filter(Boolean).join(' | ');
    return '<tr><td><b>'+safe(title)+'</b> — '+safe(customerName)+'<br><small>'+safe(app?.mobile||customer?.mobile||'-')+'</small></td><td>'+safe(person?.staff_name||'Staff')+' ('+safe(person?.staff_code||'-')+')</td><td>'+safe(w.created_at?new Date(w.created_at).toLocaleString('hi-IN'):'-')+'</td><td>'+safe(w.updated_at?new Date(w.updated_at).toLocaleString('hi-IN'):'-')+'</td><td><b>'+safe(label)+'</b><br><small>सरकारी फीस ₹'+Number(w.government_fee||0).toFixed(2)+' · काम फीस ₹'+Number(w.work_fee||0).toFixed(2)+' · Staff Coins '+Number(w.staff_reward_coins||0)+'</small>'+(w.approved_at?'<br><small>Approved: '+safe(new Date(w.approved_at).toLocaleString('hi-IN'))+'</small>':'')+(notes?'<br><small>'+safe(notes)+'</small>':'')+'</td><td>'+official+'</td></tr>';
-  }).join('')||'<tr><td colspan="6">अभी कोई Staff Work History उपलब्ध नहीं है।</td></tr>';
+  }).join('')||'<tr><td colspan="6">अभी कोई Team Task History उपलब्ध नहीं है।</td></tr>';
  }catch(error){
   host.innerHTML='<tr><td colspan="6">History नहीं खुली: '+safe(error?.message||'Unknown error')+' <button class="light" onclick="loadAssignmentHistory()">दोबारा कोशिश करें</button></td></tr>';
  }
@@ -1560,7 +1560,7 @@ async function loadAssignments() {
     box.appendChild(status);
 
     const fileLabel = document.createElement('label');
-    fileLabel.textContent = 'आवेदन के साथ Staff को भेजने वाले सभी दस्तावेज़ चुनें';
+    fileLabel.textContent = 'आवेदन के साथ टीम के लिए दस्तावेज़ चुनें';
     box.appendChild(fileLabel);
 
     const file = document.createElement('input');
@@ -1831,7 +1831,7 @@ async function assignApplication(id) {
 
   const fileInput = document.getElementById('admin-files-' + id);
   if (fileInput) fileInput.value = '';
-  msg('Staff को आवेदन Assign हो गया' + (sentCount ? ' और ' + sentCount + ' दस्तावेज़ एक साथ भेज दिए गए।' : '।') + (schemeUrl ? ' सरकारी पोर्टल लिंक भी जोड़ दिया गया।' : ' ध्यान दें: इस आवेदन के लिए सरकारी लिंक नहीं चुना गया।'));
+  msg('टीम को काम सौंप दिया गया' + (sentCount ? ' और ' + sentCount + ' दस्तावेज़ भेज दिए गए।' : '।') + (schemeUrl ? ' सरकारी पोर्टल लिंक भी जोड़ दिया गया।' : ' ध्यान दें: इस आवेदन के लिए सरकारी लिंक नहीं चुना गया।'));
   loadAssignments();
 }
 
@@ -2147,7 +2147,7 @@ async function resetStaffPassword(staffId) {
     const { data, error } = await db.functions.invoke('admin-staff-accounts', { body: { action: 'reset', staff_user_id: staffId, password } });
     if (error) throw error;
     if (!data?.success) throw new Error(data?.error || 'Password अपडेट नहीं हुआ।');
-    msg('Staff Password अपडेट हो गया। नया Password Staff को सुरक्षित तरीके से दें।');
+    msg('टीम का Password अपडेट हो गया। नया Password सुरक्षित तरीके से दें।');
   } catch (error) { msg('Password अपडेट नहीं हुआ: ' + (error?.message || 'कृपया दोबारा प्रयास करें।')); }
 }
 
@@ -3060,7 +3060,7 @@ async function approveStaffCustomerId(customerUserId){
  if(!Number.isInteger(customerBonus)||customerBonus<0||customerBonus>100000||!Number.isFinite(staffBonus)||staffBonus<0||staffBonus>100000){
   host.textContent='दोनों Bonus सही भरें।';return;
  }
- if(!confirm('Customer को '+customerBonus+' Bonus Coins और ID बनाने वाले Staff को ₹'+staffBonus+' Bonus देकर Customer ID Approve करनी है?'))return;
+ if(!confirm('Customer को '+customerBonus+' Bonus Coins और ID ID बनाने वाले सदस्य को ₹'+staffBonus+' Bonus देकर Customer ID Approve करनी है?'))return;
  host.textContent='Approval और Bonus सुरक्षित किए जा रहे हैं...';
  const {data,error}=await db.rpc('admin_approve_staff_customer_id',{
   p_customer_user_id:customerUserId,
@@ -3172,7 +3172,7 @@ async function loadSpecialAppsAdmin(){
  if(appsResult.error||customersResult.error){const msg='सूची लोड नहीं हुई: '+(appsResult.error||customersResult.error).message;incomingHost.textContent=msg;assignedHost.textContent=msg;ownHost.textContent=msg;return}
  const rows=appsResult.data||[],customers=customersResult.data||[];
  const incoming=rows.filter(x=>x.source_type==='staff_to_admin'),assigned=rows.filter(x=>x.source_type==='admin_assigned'),own=rows.filter(x=>!['staff_to_admin','admin_assigned'].includes(x.source_type));
- if(!incoming.length)incomingHost.innerHTML='<p class="small">Special Staff से Admin को अभी कोई आवेदन नहीं आया है।</p>';
+ if(!incoming.length)incomingHost.innerHTML='<p class="small">Service Desk से अभी कोई आवेदन नहीं आया है।</p>';
  else{
   const groups=new Map();incoming.forEach(x=>{const key=String(x.scheme_name||'अन्य योजना').trim()||'अन्य योजना';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)});
   incomingHost.innerHTML=[...groups.entries()].map(([scheme,list])=>'<div class="card" style="background:#f7faff"><h3>'+specialEsc(scheme)+' <span class="small">('+list.length+')</span></h3>'+list.map(x=>specialApplicationCardHtml(x,customers)).join('')+'</div>').join('');
