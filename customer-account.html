@@ -223,8 +223,8 @@ body{background:#eaf1fb!important;color:#172b4d}
 #customerQuickApply .customer-scheme-actions a:active{transform:scale(.97)}
 @media(max-width:600px){#customerQuickApply .customer-scheme-actions{gap:5px;margin-top:5px}#customerQuickApply .customer-scheme-actions a{min-height:29px;padding:6px 3px;font-size:10px}}
 </style>
-<style id="permanent-free-mode">.sk-coin-rate-banner,#cashWalletCard,#dashboard .card:has(#coinHistoryList),#dashboard .card:has(#coinPurchaseAmount),#dashboard .card:has(#payoutRequestAmount),#dashboard .card:has(#referralCoinsEarned),#referralPayoutCard{display:none!important}</style>
-<style id="permanent-free-mode">.sk-coin-rate-banner,#cashWalletCard,#dashboard .card:has(#coinHistoryList),#dashboard .card:has(#coinPurchaseAmount),#dashboard .card:has(#payoutRequestAmount),#dashboard .card:has(#referralCoinsEarned),#referralPayoutCard{display:none!important}</style>
+<style id="permanent-free-mode">.sk-coin-rate-banner,#cashWalletCard,#dashboard .card:has(#coinHistoryList),#dashboard .card:has(#coinPurchaseAmount),#dashboard .card:has(#payoutRequestAmount),#dashboard .card:has(#referralsEarned),#referralPayoutCard{display:none!important}</style>
+<style id="permanent-free-mode">.sk-coin-rate-banner,#cashWalletCard,#dashboard .card:has(#coinHistoryList),#dashboard .card:has(#coinPurchaseAmount),#dashboard .card:has(#payoutRequestAmount),#dashboard .card:has(#referralsEarned),#referralPayoutCard{display:none!important}</style>
 </head>
 <body><div class="sk-coin-rate-banner" hidden style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
 <span aria-hidden="true" style="position:absolute;inset:0;z-index:-1;opacity:.2;background-image:radial-gradient(circle at 20px 20px,#ffd76a 0 10px,transparent 11px),radial-gradient(circle at 20px 20px,transparent 11px,#ffe6a0 12px 13px,transparent 14px),radial-gradient(circle at 80px 48px,#ffd76a 0 8px,transparent 9px),radial-gradient(circle at 80px 48px,transparent 9px,#ffe6a0 10px 11px,transparent 12px);background-size:100px 70px"></span>
@@ -266,12 +266,12 @@ body{background:#eaf1fb!important;color:#172b4d}
 <div class="item">🗂️ <b>Document Locker</b><br><small>अपने दस्तावेज सुरक्षित रूप से रखें और दोबारा उपयोग करें</small></div>
 <div class="item">👨‍👩‍👧 <b>Family Profiles</b><br><small>परिवार के सदस्यों के अलग-अलग प्रोफाइल</small></div>
 <div class="item">🎁 <b>Customer ID सहायता</b><br><small>ज़रूरत होने पर टीम से नई Customer ID बनवाने की जानकारी लें</small></div>
-</div><p class="note">Wallet Coins,  और  का हिसाब अलग रहेगा। हर Coin का मूल्य ₹1 है।</p></section>
+</div><p class="note">Wallet s,  और  का हिसाब अलग रहेगा। हर  का मूल्य ₹1 है।</p></section>
 </div>
 <section id="dashboard" class="hidden">
-<div id="customerOfferTicker" role="region" aria-label="विशेष मुफ्त आवेदन ऑफर"><span class="ticker-label">🎉 SPECIAL OFFER</span><span class="ticker-window"><span class="ticker-track">सभी केंद्र सेवाएँ हमेशा निःशुल्क • कोई Coin या Wallet नहीं • सरकारी पोर्टल शुल्क लागू होने पर अलग रहेगा •</span></span></div>
+<div id="customerOfferTicker" role="region" aria-label="विशेष मुफ्त आवेदन ऑफर"><span class="ticker-label">🎉 SPECIAL OFFER</span><span class="ticker-window"><span class="ticker-track">सभी केंद्र सेवाएँ हमेशा निःशुल्क • कोई  या Wallet नहीं • सरकारी पोर्टल शुल्क लागू होने पर अलग रहेगा •</span></span></div>
 <div class="card"><div class="dash-head"><div><h2 id="welcome">नमस्ते!</h2><p class="note" id="customerNumber">Customer ID: —</p></div><button class="secondary" onclick="signOut()">Logout</button></div>
-<div class="stats"><div class="stat"><span>कुल आवेदन</span><b id="appCount">0</b></div></div><span hidden id="walletCoins"></span><span hidden id="purchasedCoins"></span><span hidden id="promoCoins"></span>
+<div class="stats"><div class="stat"><span>कुल आवेदन</span><b id="appCount">0</b></div></div><span hidden id="wallets"></span><span hidden id="purchaseds"></span><span hidden id="promos"></span>
 </div>
 <section class="card" id="cashWalletCard">
 <h2>💰 रुपये वाला Wallet</h2>
@@ -286,26 +286,26 @@ body{background:#eaf1fb!important;color:#172b4d}
 <h3>मेरी Add Money Requests</h3><div id="cashWalletRequests" class="list"></div></section>
 <div class="grid" style="margin-top:16px">
 <section class="card">
-<h2>🪙 Coin Transaction History</h2>
-<p class="note">हर Credit और Debit का पूरा रिकॉर्ड। 1 Coin = ₹1। Wallet, Purchased और Free / Promotional Coins अलग दिखेंगे।</p>
+<h2>🪙  Transaction History</h2>
+<p class="note">हर Credit और Debit का पूरा रिकॉर्ड। । Wallet, Purchased और Free / Promotional s अलग दिखेंगे।</p>
 <div id="coinHistoryList" class="list">लोड हो रहा है...</div>
 </section>
 <section class="card">
-<h2>💳 Purchased Coins खरीदें</h2>
-<p class="note">Admin द्वारा सेट किए गए UPI/Bank विवरण पर भुगतान करें। 1 Coin = ₹1, इसलिए पूरे रुपये में जितना भुगतान करेंगे उतने ही Coins माँगे जाएँगे। UTR/Transaction ID जमा करें; बैंक/UPI में भुगतान सत्यापित होने के बाद ही Coins जारी होंगे। Screenshot अकेले भुगतान का प्रमाण नहीं है।</p>
+<h2>💳 Purchased s खरीदें</h2>
+<p class="note">Admin द्वारा सेट किए गए UPI/Bank विवरण पर भुगतान करें। , इसलिए पूरे रुपये में जितना भुगतान करेंगे उतने ही s माँगे जाएँगे। UTR/Transaction ID जमा करें; बैंक/UPI में भुगतान सत्यापित होने के बाद ही s जारी होंगे। Screenshot अकेले भुगतान का प्रमाण नहीं है।</p>
 <div id="coinPaymentDestination" class="list">Payment Details लोड हो रहे हैं...</div>
-<div class="field"><label>आपने कितना भुगतान किया? (₹)</label><input id="coinPurchaseAmount" type="number" min="1" max="1000000" step="1" placeholder="जैसे 100" oninput="document.getElementById('coinPurchaseRequestedCoins').value=this.value"></div>
-<div class="field"><label>कितने Coins चाहिए? (₹1 = 1 Coin)</label><input id="coinPurchaseRequestedCoins" type="number" min="1" max="1000000" step="1" placeholder="भुगतान राशि के बराबर" readonly></div>
+<div class="field"><label>आपने कितना भुगतान किया? (₹)</label><input id="coinPurchaseAmount" type="number" min="1" max="1000000" step="1" placeholder="जैसे 100" oninput="document.getElementById('coinPurchaseRequesteds').value=this.value"></div>
+<div class="field"><label>कितने s चाहिए? (₹1 = 1 )</label><input id="coinPurchaseRequesteds" type="number" min="1" max="1000000" step="1" placeholder="भुगतान राशि के बराबर" readonly></div>
 <div class="field"><label>UPI UTR / Transaction ID</label><input id="coinPurchaseUtr" maxlength="100" placeholder="Payment के बाद मिला UTR / Ref No."></div>
 <div class="field"><label>Payment Transaction Slip / Screenshot (PDF, JPG, PNG • अधिकतम 5 MB)</label><input id="coinPurchaseSlip" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>
 <div class="field"><label>नोट (वैकल्पिक)</label><textarea id="coinPurchaseNote" maxlength="500" placeholder="यदि कोई जानकारी देनी हो"></textarea></div>
-<button id="coinPurchaseSubmitBtn" disabled onclick="submitCoinPurchaseRequest()">Payment Verification Request भेजें</button>
+<button id="coinPurchaseSubmitBtn" disabled onclick="submitPurchaseRequest()">Payment Verification Request भेजें</button>
 <div id="coinPurchaseMessage" class="msg"></div>
-<h3>मेरी Coin Purchase Requests</h3><div id="coinPurchaseHistory" class="list">लोड हो रहा है...</div>
+<h3>मेरी  Purchase Requests</h3><div id="coinPurchaseHistory" class="list">लोड हो रहा है...</div>
 </section>
 <section class="card">
 <h2>🏦 Bank / UPI Details & Payout</h2>
-<p class="note">अपना सही बैंक खाता या UPI ID जोड़ें। Admin द्वारा जाँच के बाद ही भुगतान भेजा जाएगा। यह सुविधा Coins को रुपये में बदलने या Coins withdrawal करने के लिए नहीं है।</p>
+<p class="note">अपना सही बैंक खाता या UPI ID जोड़ें। Admin द्वारा जाँच के बाद ही भुगतान भेजा जाएगा। यह सुविधा s को रुपये में बदलने या s withdrawal करने के लिए नहीं है।</p>
 <div class="field"><label>भुगतान का तरीका</label><select id="payoutMethodType" onchange="togglePayoutMethodFields()"><option value="UPI">UPI</option><option value="BANK">Bank NEFT / IMPS</option></select></div>
 <div class="field"><label>Account Holder का नाम</label><input id="payoutHolderName" maxlength="120" placeholder="बैंक खाते में दर्ज नाम"></div>
 <div id="payoutUpiFields"><div class="field"><label>UPI ID</label><input id="payoutUpiId" maxlength="256" placeholder="name@upi"></div></div>
@@ -439,7 +439,7 @@ function setupCustomerPages(){
  }
  const persistentHeader=document.createElement('div');persistentHeader.className='customer-persistent-header';
  const offer=document.createElement('div');offer.id='customerHeaderOffer';offer.setAttribute('role','region');offer.setAttribute('aria-label','Special Offer');
- offer.innerHTML='<span class="customer-header-offer-label">🎉 SPECIAL OFFER</span><span class="customer-header-offer-window"><span class="customer-header-offer-track">सभी केंद्र सेवाएँ हमेशा निःशुल्क • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें • SK Digital Cyber Cafe की विशेष सुविधा • &nbsp;&nbsp;&nbsp; हमेशा सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application Coin नहीं कटेगा • आज ही आवेदन करें •</span></span>';
+ offer.innerHTML='<span class="customer-header-offer-label">🎉 SPECIAL OFFER</span><span class="customer-header-offer-window"><span class="customer-header-offer-track">सभी केंद्र सेवाएँ हमेशा निःशुल्क • कोई Application  नहीं कटेगा • आज ही आवेदन करें • SK Digital Cyber Cafe की विशेष सुविधा • &nbsp;&nbsp;&nbsp; हमेशा सभी ऑनलाइन आवेदन बिल्कुल मुफ्त • कोई Application  नहीं कटेगा • आज ही आवेदन करें •</span></span>';
  const layout=document.createElement('div');layout.className='customer-layout';
  const side=document.createElement('nav');side.id='customerSidebarMenu';side.className='customer-sidebar';side.innerHTML='';
  const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.id='customerMenuToggle';menuToggle.className='customer-menu-trigger';menuToggle.innerHTML='<span>☰ Menu</span><span class="menu-chevron" aria-hidden="true">⌄</span>';menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-controls','customerSidebarMenu');
@@ -559,7 +559,7 @@ function setupCustomerPages(){
   openCustomerPage('applications');
  });
  homeChatCards.forEach(card=>pages.home.append(card));
- const promo=document.createElement('section');promo.className='card';promo.innerHTML='<h2>⭐ Bonus Wallet</h2><p class="note">यह आपके Free / Promotional Coins का अलग सारांश है। ये रुपये नहीं हैं और इन्हें Main Wallet के Cash Balance में नहीं जोड़ा जाता।</p><div class="stats"><div class="stat"><span>Bonus Coins</span><b id="bonusWalletCoins">0</b></div></div><p class="note">Bonus Wallet का Credit / Debit विवरण Transaction History में देखें।</p>';
+ const promo=document.createElement('section');promo.className='card';promo.innerHTML='<h2>⭐ Bonus Wallet</h2><p class="note">यह आपके Free / Promotional s का अलग सारांश है। ये रुपये नहीं हैं और इन्हें Main Wallet के Cash Balance में नहीं जोड़ा जाता।</p><div class="stats"><div class="stat"><span>Bonus s</span><b id="bonusWallets">0</b></div></div><p class="note">Bonus Wallet का Credit / Debit विवरण Transaction History में देखें।</p>';
  pages.bonus.append(promo);
  // Wallet shortcuts are native links so they work even if dashboard navigation scripts are unavailable.
  // No separate Wallet preview on Dashboard; wallet page remains accessible from Header Menu.
@@ -569,7 +569,7 @@ function setupCustomerPages(){
  workCard.innerHTML='<h2>➕ ग्राहक के रूप में नया काम दें</h2><p class="note">यहाँ से कोई भी सेवा या योजना चुनें, अपनी जानकारी भरें और जरूरी दस्तावेज अपलोड करके आवेदन जमा करें। Login चालू रहने पर आवेदन अपने Customer Account से जुड़ जाएगा और Admin के Pending Applications में दिखाई देगा।</p><a class="btn" href="customer.html?from=customer-account">अभी नया काम दें / आवेदन करें →</a>';
  pages.services.append(workCard);
  const newWorkNav=document.createElement('button');newWorkNav.type='button';newWorkNav.className='customer-nav';newWorkNav.textContent='➕ नया काम दें';newWorkNav.onclick=()=>{window.location.href='customer.html?from=customer-account&service='+encodeURIComponent('अन्य सरकारी योजना')};side.append(newWorkNav);
- const tx=pages.transactions.querySelector('#coinHistoryList');if(tx){const label=document.createElement('p');label.className='note';label.textContent='Coin transaction history (Purchased और Promotional Coins अलग-अलग दर्ज)';tx.before(label)}
+ const tx=pages.transactions.querySelector('#coinHistoryList');if(tx){const label=document.createElement('p');label.className='note';label.textContent=' transaction history (Purchased और Promotional s अलग-अलग दर्ज)';tx.before(label)}
  const walletBalance=el('cashWalletBalance');if(walletBalance){const note=document.createElement('p');note.className='note';note.textContent='Main Wallet — रुपये में उपलब्ध बैलेंस';walletBalance.closest('.stats')?.before(note)}
  const oldGrid=dash.querySelector(':scope > .grid');if(oldGrid&&!oldGrid.children.length)oldGrid.remove();
  const siteHeader=document.querySelector('body > .wrap > .head');if(siteHeader)siteHeader.classList.add('customer-signed-in-hide');
@@ -594,7 +594,7 @@ function setupCustomerPages(){
  }
  const goHome=()=>navButtons.home.click();
  const logout=dash.querySelector('button[onclick="signOut()"]');if(logout)logout.addEventListener('click',goHome);
- const bonus=el('promoCoins');if(bonus)el('bonusWalletCoins').textContent=bonus.textContent;
+ const bonus=el('promos');if(bonus)el('bonusWallets').textContent=bonus.textContent;
 }
 async function afterLogin(){
  if(customerGeneralChatTimer)clearInterval(customerGeneralChatTimer);
@@ -614,7 +614,7 @@ async function afterLogin(){
  el('welcome').textContent='नमस्ते, '+(profile.full_name||'Customer')+'!';
   showCustomerOffer();
  el('customerNumber').textContent='Customer Login ID: '+(profile.customer_login_id||profile.customer_number||'—');
- await Promise.all([loadCashWallet(),loadBalances(),loadCoinHistory(),loadCoinPurchasePaymentDetails(),loadCoinPurchaseRequests(),loadApplications(),loadFamily(),loadReferrals(),loadCustomerReferralChat(),loadCustomerGeneralChat(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
+ await Promise.all([loadCashWallet(),loadBalances(),loadHistory(),loadPurchasePaymentDetails(),loadPurchaseRequests(),loadApplications(),loadFamily(),loadReferrals(),loadCustomerReferralChat(),loadCustomerGeneralChat(),loadLockerDocuments(),loadPreviousDocuments(),loadPayoutMethods(),loadPayoutRequests()]);
  if(window.SKDocumentRequests)await window.SKDocumentRequests.mount({db,hostId:'customerDocumentRequests',role:'customer',userId:currentUser.id});
  const applyParams=new URLSearchParams(window.location.search);if(applyParams.get('next')==='apply'){const service=applyParams.get('service')||'श्रमिक कार्ड';history.replaceState(history.state,'',window.location.pathname);location.assign('customer.html?service='+encodeURIComponent(service));return;}
  customerGeneralChatTimer=setInterval(()=>{if(document.visibilityState==='visible'&&currentUser)loadCustomerGeneralChat()},10000);
@@ -650,7 +650,7 @@ async function submitCashWalletTopup(){
  message('cashWalletMessage','Add Money Request जमा हो गई। सत्यापन के बाद Balance अपडेट होगा।','ok');await loadCashWallet();
 }
 
-async function loadCoinPurchasePaymentDetails(){
+async function loadPurchasePaymentDetails(){
  const host=el('coinPaymentDestination');host.innerHTML='';
  const submit=el('coinPurchaseSubmitBtn');submit.disabled=true;
  const {data,error}=await db.from('payment_settings').select('method,display_name,upi_id,bank_name,account_name,account_number,ifsc').eq('active',true).order('method').limit(5);
@@ -666,12 +666,12 @@ async function loadCoinPurchasePaymentDetails(){
   item.append(title,document.createElement('br'),details);host.append(item);
  });
 }
-async function submitCoinPurchaseRequest(){
- const amount=Number(el('coinPurchaseAmount').value),coins=Number(el('coinPurchaseRequestedCoins').value);
+async function submitPurchaseRequest(){
+ const amount=Number(el('coinPurchaseAmount').value),coins=Number(el('coinPurchaseRequesteds').value);
  const utr=el('coinPurchaseUtr').value.trim(),note=el('coinPurchaseNote').value.trim();
  const slip=el('coinPurchaseSlip')?.files?.[0];
  if(!Number.isInteger(amount)||amount<1||amount>1000000||!Number.isInteger(coins)||coins!==amount||utr.length<6||utr.length>100){
-  message('coinPurchaseMessage','1 Coin = ₹1 के अनुसार सही भुगतान राशि और UTR/Transaction ID भरें।','error');return;
+  message('coinPurchaseMessage',' के अनुसार सही भुगतान राशि और UTR/Transaction ID भरें।','error');return;
  }
  if(!slip||slip.size>5*1024*1024||!['application/pdf','image/jpeg','image/png'].includes(slip.type)){
   message('coinPurchaseMessage','Payment Slip अनिवार्य है। केवल PDF/JPG/PNG और अधिकतम 5 MB।','error');return;
@@ -689,39 +689,39 @@ async function submitCoinPurchaseRequest(){
    customer_note:note||null,payment_slip_path:path
   });
   if(error)throw error;
-  ['coinPurchaseAmount','coinPurchaseRequestedCoins','coinPurchaseUtr','coinPurchaseNote','coinPurchaseSlip'].forEach(id=>{if(el(id))el(id).value=''});
-  message('coinPurchaseMessage','Request और Payment Slip जमा हो गई। Admin बैंक/UPI में भुगतान जाँचकर Approve करेगा, तभी Coins जुड़ेंगे।','ok');
-  await loadCoinPurchaseRequests();
+  ['coinPurchaseAmount','coinPurchaseRequesteds','coinPurchaseUtr','coinPurchaseNote','coinPurchaseSlip'].forEach(id=>{if(el(id))el(id).value=''});
+  message('coinPurchaseMessage','Request और Payment Slip जमा हो गई। Admin बैंक/UPI में भुगतान जाँचकर Approve करेगा, तभी s जुड़ेंगे।','ok');
+  await loadPurchaseRequests();
  }catch(error){
   if(path)await db.storage.from('customer-coin-payment-slips').remove([path]);
   message('coinPurchaseMessage','Request जमा नहीं हुई: '+(error.message||'त्रुटि'),'error');
  }finally{btn.disabled=false;}
 }
-async function loadCoinPurchaseRequests(){
+async function loadPurchaseRequests(){
  const host=el('coinPurchaseHistory');host.innerHTML='';
  const {data,error}=await db.from('customer_coin_purchase_requests').select('id,amount_inr,requested_coins,utr,status,approved_coins,admin_note,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
  if(error){host.textContent='Purchase History लोड नहीं हुई: '+error.message;return}
- if(!data?.length){host.textContent='अभी कोई Coin Purchase Request नहीं है।';return}
+ if(!data?.length){host.textContent='अभी कोई  Purchase Request नहीं है।';return}
  data.forEach(r=>{
   const item=document.createElement('div');item.className='item';
   const title=document.createElement('b');title.textContent='₹'+Number(r.amount_inr).toFixed(2)+' • '+r.status.toUpperCase();
-  const detail=document.createElement('div');detail.textContent='माँगे गए Coins: '+r.requested_coins+' • UTR: '+r.utr;
+  const detail=document.createElement('div');detail.textContent='माँगे गए s: '+r.requested_coins+' • UTR: '+r.utr;
   item.append(title,document.createElement('br'),detail);
-  if(r.approved_coins){const approved=document.createElement('div');approved.textContent='जारी Coins: '+r.approved_coins;item.append(approved)}
+  if(r.approved_coins){const approved=document.createElement('div');approved.textContent='जारी s: '+r.approved_coins;item.append(approved)}
   if(r.admin_note){const note=document.createElement('small');note.textContent='Admin Note: '+r.admin_note;item.append(document.createElement('br'),note)}
   const date=document.createElement('small');date.textContent=new Date(r.created_at).toLocaleString('hi-IN');item.append(document.createElement('br'),date);host.append(item);
  });
 }
 
-async function loadCoinHistory(){
+async function loadHistory(){
  const host=el('coinHistoryList');
  const {data,error}=await db.from('customer_coin_ledger').select('id,coin_type,amount,reason,reference_type,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
  host.innerHTML='';
- if(error){host.textContent='Coin History लोड नहीं हुई: '+error.message;return}
- if(!data?.length){host.textContent='अभी कोई Coin Transaction नहीं है।';return}
+ if(error){host.textContent=' History लोड नहीं हुई: '+error.message;return}
+ if(!data?.length){host.textContent='अभी कोई  Transaction नहीं है।';return}
  data.forEach(row=>{
   const item=document.createElement('div');item.className='item';
-  const coinLabel=row.coin_type==='wallet'?'Wallet':(row.coin_type==='purchased'?'Purchased':'Free / Promotional');const title=document.createElement('b');title.textContent=coinLabel+' Coins: '+(row.amount>0?'+':'')+row.amount+' (₹'+Math.abs(Number(row.amount))+')';
+  const coinLabel=row.coin_type==='wallet'?'Wallet':(row.coin_type==='purchased'?'Purchased':'Free / Promotional');const title=document.createElement('b');title.textContent=coinLabel+' s: '+(row.amount>0?'+':'')+row.amount+' (₹'+Math.abs(Number(row.amount))+')';
   const reason=document.createElement('div');reason.textContent=row.reason;
   const meta=document.createElement('small');meta.textContent=new Date(row.created_at).toLocaleString('hi-IN');
   item.append(title,document.createElement('br'),reason,document.createElement('br'),meta);host.append(item);
@@ -730,7 +730,7 @@ async function loadCoinHistory(){
 
 async function loadBalances(){
  const {data}=await db.from('customer_coin_balances').select('purchased_coins,promotional_coins,wallet_coins').eq('customer_user_id',currentUser.id).maybeSingle();
- el('purchasedCoins').textContent=data?.purchased_coins??0;el('promoCoins').textContent=data?.promotional_coins??0;el('walletCoins').textContent=data?.wallet_coins??0;
+ el('purchaseds').textContent=data?.purchased_coins??0;el('promos').textContent=data?.promotional_coins??0;el('wallets').textContent=data?.wallet_coins??0;
 }
 
 
@@ -837,14 +837,14 @@ async function loadReferrals(){
  if(r.error){box.textContent='Referral History लोड नहीं हुई: '+r.error.message;return}
  const earned=(r.data||[]).filter(x=>x.status==='rewarded').reduce((s,x)=>s+Number(x.reward_coins||0),0);
  const reserved=(p.data||[]).filter(x=>['Pending','Approved','Paid'].includes(x.status)).reduce((s,x)=>s+Number(x.coin_amount||0),0);
- el('referralCoinsEarned').textContent=earned;
- el('referralCoinsAvailable').textContent=Math.max(0,earned-reserved);
+ el('referralsEarned').textContent=earned;
+ el('referralsAvailable').textContent=Math.max(0,earned-reserved);
  if(!r.data?.length)box.textContent='अभी कोई सफल Referral नहीं है।';
- (r.data||[]).forEach(x=>{const d=document.createElement('div');d.className='item';d.textContent=(x.status==='rewarded'?'✅ सफल Referral':'⏳ '+x.status)+' · '+Number(x.reward_coins||0)+' Coins · '+new Date(x.created_at).toLocaleDateString('hi-IN');box.append(d)});
+ (r.data||[]).forEach(x=>{const d=document.createElement('div');d.className='item';d.textContent=(x.status==='rewarded'?'✅ सफल Referral':'⏳ '+x.status)+' · '+Number(x.reward_coins||0)+' s · '+new Date(x.created_at).toLocaleDateString('hi-IN');box.append(d)});
  const ph=el('referralPayoutHistory');ph.innerHTML='';
  if(p.error)ph.textContent='Payout History लोड नहीं हुई: '+p.error.message;
  else if(!p.data?.length)ph.textContent='अभी कोई Payout Request नहीं है।';
- else (p.data||[]).forEach(x=>{const d=document.createElement('div');d.className='item';d.textContent='₹'+Number(x.amount_inr).toFixed(2)+' ('+x.coin_amount+' Coins) · '+x.status+(x.transaction_reference?' · Ref: '+x.transaction_reference:'')+(x.admin_note?' · Admin: '+x.admin_note:'');ph.append(d)});
+ else (p.data||[]).forEach(x=>{const d=document.createElement('div');d.className='item';d.textContent='₹'+Number(x.amount_inr).toFixed(2)+' ('+x.coin_amount+' s) · '+x.status+(x.transaction_reference?' · Ref: '+x.transaction_reference:'')+(x.admin_note?' · Admin: '+x.admin_note:'');ph.append(d)});
 }
 async function requestReferralPayout(){
  const btn=el('referralPayoutRequestBtn');btn.disabled=true;
@@ -855,7 +855,7 @@ async function requestReferralPayout(){
  await loadReferrals();
 }
 function shareHomepageOffer(){
- const text='SK Digital Cyber Cafe पर ऑनलाइन सरकारी फॉर्म और डिजिटल सेवाएँ आसानी से करवाएँ। Customer ID Request हर सफल नए Customer पर ₹20 Bonus Coins मिलते हैं। शर्त: दोस्त की Customer ID Staff से बने और पहली Login के बाद Active हो। '+location.origin+'/';
+ const text='SK Digital Cyber Cafe पर ऑनलाइन सरकारी फॉर्म और डिजिटल सेवाएँ आसानी से करवाएँ। Customer ID Request हर सफल नए Customer पर कोई बोनस या भुगतान नहीं मिलते हैं। शर्त: दोस्त की Customer ID Staff से बने और पहली Login के बाद Active हो। '+location.origin+'/';
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
 }
 let customerGeneralThreadId=null, customerGeneralChatTimer=null;
@@ -1076,7 +1076,7 @@ async function signOut(){await db.auth.signOut();currentUser=null;profile=null;e
   <div class="offer-spark">🎉 🇮🇳 🎉</div>
   <h2 id="customerOfferTitle">SK Digital Cyber Cafe</h2>
   <div class="offer-free">आवेदन बिल्कुल FREE!</div>
-  <p><b>15 दिसंबर 2026 तक</b><br>सभी केंद्र सेवाएँ हमेशा निःशुल्क हैं। सरकारी पोर्टल का आधिकारिक शुल्क, यदि लागू हो, अलग रहेगा।</p>
+  <p><b>हमेशा</b><br>सभी केंद्र सेवाएँ हमेशा निःशुल्क हैं। सरकारी पोर्टल का आधिकारिक शुल्क, यदि लागू हो, अलग रहेगा।</p>
   <button type="button" onclick="closeCustomerOffer()">ठीक है, आवेदन करें</button>
  </div>
 </div>
