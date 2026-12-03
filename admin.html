@@ -1410,7 +1410,7 @@ async function loadAssignments() {
   const [ar, sr, xr, dr, cr, schemeResult, lr] = await Promise.all([
     db.from('applications').select('id,applicant_name,mobile,service,status,created_at,application_number,customer_user_id').order('created_at',{ascending:false}).limit(250),
     db.from('staff_profiles').select('user_id,staff_name,staff_code,active').eq('active',true).limit(200),
-    db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,instructions,deadline,status,staff_notes,admin_notes,created_at,updated_at,official_url,scheme_title,government_fee,work_fee,staff_reward_coins,approved_at').order('created_at',{ascending:false}).limit(500),
+    db.from('work_assignments').select('id,application_id,staff_user_id,assigned_by,instructions,deadline,status,staff_notes,admin_notes,created_at,updated_at,official_url,scheme_title,approved_at').order('created_at',{ascending:false}).limit(500),
     db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,notes,status,created_at').order('created_at',{ascending:false}).limit(500),
     db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(500),
     db.from('public_schemes').select('title,official_url').eq('active',true).not('official_url','is',null).order('sort_order').limit(100),
@@ -1910,7 +1910,7 @@ async function openAdminDocument(bucket, path, name) {
   else window.location.href = data.signedUrl;
 }
 
-async function approveStaffWorkAndCreditCoins(assignmentId, documentId) {
+async function approveStaffWork(assignmentId, documentId) {
   if (!assignmentId || !documentId) { msg('Assignment या Final Slip ID नहीं मिली।'); return; }
   if (!confirm('Final Slip Approve करके काम Close करना है?')) return;
   const { data, error } = await db.rpc('admin_approve_staff_assignment', {
