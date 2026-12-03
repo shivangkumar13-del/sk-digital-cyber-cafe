@@ -423,6 +423,8 @@ th {
     <h3>⚠️ आज के जरूरी Alerts</h3>
     <div class="grid">
       <div class="stat"><span>नए Guest Requests</span><strong id="alertGuestRequests">0</strong><button class="light" onclick="showSection('workRequests',document.querySelector('button[onclick*=workRequests]'));loadPublicServiceRequests()">अनुरोध खोलें</button></div>
+      <div class="stat"><span>नई शिकायतें</span><strong id="alertNewComplaints">0</strong><button class="light" onclick="showSection('workRequests',document.querySelector('button[onclick*=workRequests]'));loadPublicServiceRequests()">शिकायतें खोलें</button></div>
+      <div class="stat"><span>आज बने Customer IDs</span><strong id="alertNewCustomers">0</strong><button class="light" onclick="showSection('customers',document.querySelector('button[onclick*=customers]'))">Customers खोलें</button></div>
       <div class="stat"><span>Review के लिए Documents</span><strong id="alertSubmittedDocuments">0</strong><button class="light" onclick="showSection('applications',document.querySelector('button[onclick*=applications]'))">Applications खोलें</button></div>
       <div class="stat"><span>Deadline पार Assignments</span><strong id="alertOverdueAssignments">0</strong><button class="light" onclick="showSection('assignments',document.querySelector('button[onclick*=assignments]'))">Assignments खोलें</button></div>
     </div>
@@ -1102,20 +1104,25 @@ async function loadAdminNotifications() {
 /* DASHBOARD */
 
 async function loadDashboard() {
-  const [a,pending,s,customers,recent,guestRequests,submittedDocs,overdueAssignments] = await Promise.all([
+  const dayStart=new Date();dayStart.setHours(0,0,0,0);
+  const [a,pending,s,customers,recent,guestRequests,newComplaints,newCustomers,submittedDocs,overdueAssignments] = await Promise.all([
     db.from('applications').select('id',{count:'exact',head:true}),
     db.from('applications').select('id',{count:'exact',head:true}).not('status','in','("Done","Rejected")'),
     db.from('staff_profiles').select('user_id',{count:'exact',head:true}).eq('active',true),
     db.from('customer_profiles').select('user_id',{count:'exact',head:true}),
     db.from('applications').select('id,applicant_name,application_number,service,status,created_at').order('created_at',{ascending:false}).limit(8),
-    db.from('public_service_requests').select('id',{count:'exact',head:true}).eq('status','New'),
+    db.from('public_service_requests').select('id',{count:'exact',head:true}).eq('status','New').eq('request_type','work'),
+    db.from('public_service_requests').select('id',{count:'exact',head:true}).eq('status','New').eq('request_type','complaint'),
+    db.from('customer_profiles').select('user_id',{count:'exact',head:true}).gte('created_at',dayStart.toISOString()),
     db.from('application_documents').select('id',{count:'exact',head:true}).eq('status','Submitted'),
     db.from('work_assignments').select('id',{count:'exact',head:true}).lt('deadline',new Date().toISOString()).in('status',['Assigned','Correction','Submitted'])
   ]);
-  if(a.error||pending.error||s.error||customers.error||recent.error||guestRequests.error||submittedDocs.error||overdueAssignments.error){
-    msg('Dashboard load error: '+(a.error||pending.error||s.error||customers.error||recent.error||guestRequests.error||submittedDocs.error||overdueAssignments.error).message);return;
+  if(a.error||pending.error||s.error||customers.error||recent.error||guestRequests.error||newComplaints.error||newCustomers.error||submittedDocs.error||overdueAssignments.error){
+    msg('Dashboard load error: '+(a.error||pending.error||s.error||customers.error||recent.error||guestRequests.error||newComplaints.error||newCustomers.error||submittedDocs.error||overdueAssignments.error).message);return;
   }
   document.getElementById('alertGuestRequests').textContent=guestRequests.count||0;
+  document.getElementById('alertNewComplaints').textContent=newComplaints.count||0;
+  document.getElementById('alertNewCustomers').textContent=newCustomers.count||0;
   document.getElementById('alertSubmittedDocuments').textContent=submittedDocs.count||0;
   document.getElementById('alertOverdueAssignments').textContent=overdueAssignments.count||0;
   document.getElementById('totalApplications').textContent=a.count||0;
