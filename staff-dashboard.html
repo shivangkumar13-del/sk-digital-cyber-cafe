@@ -400,7 +400,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  <div class="card">
   <h3>📁 Admin द्वारा दिए गए Customer Applications</h3>
   <p class="small">यहाँ केवल आपके नाम Assign किए गए आवेदन और उनके दस्तावेज दिखाई देंगे।</p>
-  <p class="small"><b>ध्यान दें:</b> सरकारी फीस और अन्य खर्च इसी एक Staff Wallet से कटेंगे। खर्च Admin Review के लिए जाएगा; Reject होने पर राशि Wallet में वापस होगी।</p>
+  <p class="small"><b>ध्यान दें:</b> सरकारी फीस, काम की फीस और मिलने वाले Coins Admin पहले से तय करेगा। आपको केवल सरकारी पोर्टल पर आवेदन जमा करके Final Slip अपलोड करनी है।</p>
   <button onclick="loadAssignedWork()">Refresh</button>
   <div id="assignedList">लोड हो रहा है...</div>
  </div>
@@ -1517,13 +1517,12 @@ async function loadAssignedWork(){
   db.from('staff_application_expenses').select('*').in('assignment_id',assignments.map(x=>x.id)).order('created_at',{ascending:false})
  ]);
 
- if(ar.error||dr.error||er.error){
-  host.textContent='Error: '+(ar.error||dr.error||er.error).message;
+ if(ar.error||dr.error){
+  host.textContent='Error: '+(ar.error||dr.error).message;
   return;
  }
  const apps=ar.data||[];
  const docs=dr.data||[];
- const expenses=er.data||[];
 
  host.innerHTML='';
 
@@ -1602,32 +1601,12 @@ async function loadAssignedWork(){
    box.appendChild(row);
   });
 
-  const expenseHeading=document.createElement('h4');
-  expenseHeading.textContent='💳 इस ग्राहक के काम का खर्च';
-  box.appendChild(expenseHeading);
-  const expenseCategory=document.createElement('select');
-  ['सरकारी फीस','पोर्टल / आवेदन शुल्क','फोटो / प्रिंट / स्कैन','यात्रा खर्च','अन्य खर्च'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;expenseCategory.appendChild(o);});
-  const expenseAmount=document.createElement('input');expenseAmount.type='number';expenseAmount.min='0.01';expenseAmount.step='0.01';expenseAmount.placeholder='खर्च की रकम ₹ / Coins';
-  const expenseNotes=document.createElement('textarea');expenseNotes.maxLength=500;expenseNotes.placeholder='खर्च का विवरण / रसीद नंबर';
-  const expenseSave=document.createElement('button');expenseSave.textContent='Staff Wallet से खर्च दर्ज करें';
-  expenseSave.onclick=async()=>{
-   const amount=Number(expenseAmount.value);
-   if(!Number.isFinite(amount)||amount<=0){alert('खर्च की सही रकम भरें।');return;}
-   if(!confirm('₹'+amount.toFixed(2)+' इस ग्राहक के काम के लिए आपके Staff Wallet से काटे जाएँगे। जारी रखें?'))return;
-   expenseSave.disabled=true;expenseSave.textContent='खर्च सेव हो रहा है...';
-   const {data,error}=await db.rpc('staff_submit_application_expense',{p_assignment_id:x.id,p_category:expenseCategory.value,p_amount:amount,p_notes:expenseNotes.value.trim(),p_receipt_path:null});
-   expenseSave.disabled=false;expenseSave.textContent='Staff Wallet से खर्च दर्ज करें';
-   if(error){alert('खर्च दर्ज नहीं हुआ: '+error.message);return;}
-   alert('खर्च दर्ज हो गया। Wallet से रकम कट गई और Admin Review में भेज दिया गया।');
-   await Promise.all([loadAssignedWork(),loadStaffWallet()]);
-  };
-  box.append(expenseHeading,expenseCategory,expenseAmount,expenseNotes,expenseSave);
-  const myExpenses=expenses.filter(e=>e.assignment_id===x.id);
-  myExpenses.forEach(e=>{
-   const row=document.createElement('p');row.className='small';
-   row.textContent=e.category+' · ₹'+Number(e.amount).toFixed(2)+' · '+e.status+(e.notes?' · '+e.notes:'');
-   box.appendChild(row);
-  });
+  const feeSummary=document.createElement('div');
+  feeSummary.className='item';
+  feeSummary.textContent='Admin द्वारा तय रकम: सरकारी फीस ₹'+Number(x.government_fee||0).toFixed(2)
+    +' · काम की फीस ₹'+Number(x.work_fee||0).toFixed(2)
+    +' · Approval पर मिलने वाले Coins '+Number(x.staff_reward_coins||0);
+  box.appendChild(feeSummary);
 
   const label=document.createElement('label');
   label.textContent='काम पूरा होने पर Final File / Receipt Upload करें';
@@ -1766,7 +1745,7 @@ async function submitStaffFinal(a,assignment){
   return;
  }
 
- alert('Final File Admin को वापस जमा हो गई। अब Admin के Staff Work में Returned दिखेगी। Approval के बाद Customer इसे डाउनलोड कर सकेगा।');
+ alert('Final Slip Admin को Approval के लिए जमा हो गई। Admin Approval के बाद काम Close होगा और तय Coins Wallet में जुड़ेंगे।');
 
  await loadAssignedWork();
 }
