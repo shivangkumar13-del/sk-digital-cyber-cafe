@@ -213,6 +213,14 @@ body{background:#eaf1fb!important;color:#172b4d}
 <link rel="preconnect" href="https://vbanawzfmubiezizuntg.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="//vbanawzfmubiezizuntg.supabase.co">
 <link rel="stylesheet" href="assets/mobile-compact.css?v=20261203">
+<style id="customer-scheme-two-actions">
+#customerQuickApply .customer-scheme-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px;min-width:0}
+#customerQuickApply .customer-scheme-actions a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:32px;padding:7px 5px;border-radius:9px;font-size:11px;font-weight:900;text-align:center;text-decoration:none;white-space:nowrap;transition:transform .18s,box-shadow .18s}
+#customerQuickApply .scheme-info-action{background:#edf4fc;color:#245b91;border:1px solid #cbdcf0}
+#customerQuickApply .scheme-apply-action{background:linear-gradient(120deg,#16834b,#269d68);color:#fff;border:1px solid #16834b;box-shadow:0 3px 8px #16834b20}
+#customerQuickApply .customer-scheme-actions a:active{transform:scale(.97)}
+@media(max-width:600px){#customerQuickApply .customer-scheme-actions{gap:5px;margin-top:5px}#customerQuickApply .customer-scheme-actions a{min-height:29px;padding:6px 3px;font-size:10px}}
+</style>
 </head>
 <body><div class="sk-coin-rate-banner" style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
 <span aria-hidden="true" style="position:absolute;inset:0;z-index:-1;opacity:.2;background-image:radial-gradient(circle at 20px 20px,#ffd76a 0 10px,transparent 11px),radial-gradient(circle at 20px 20px,transparent 11px,#ffe6a0 12px 13px,transparent 14px),radial-gradient(circle at 80px 48px,#ffd76a 0 8px,transparent 9px),radial-gradient(circle at 80px 48px,transparent 9px,#ffe6a0 10px 11px,transparent 12px);background-size:100px 70px"></span>
@@ -484,12 +492,14 @@ function setupCustomerPages(){
    host.replaceChildren();
    data.forEach((scheme,index)=>{
     const [bg,border]=palette[index%palette.length];
-    const link=document.createElement('a');link.className='customer-quick-option';link.href='customer.html?from=customer-account&service='+encodeURIComponent(scheme.title||'अन्य सरकारी योजना');link.style.background='linear-gradient(135deg,'+bg+',#ffffff)';link.style.borderLeft='4px solid '+border;link.style.borderColor=border+'55';link.style.borderLeftWidth='4px';link.style.borderLeftColor=border;
+    const card=document.createElement('article');card.className='customer-quick-option';card.style.background='linear-gradient(135deg,'+bg+',#ffffff)';card.style.borderColor=border+'55';card.style.borderLeft='4px solid '+border;
     const icon=document.createElement('span');icon.className='quick-icon';icon.textContent='🏛️';icon.style.background=bg;
     const title=document.createElement('strong');title.textContent=scheme.title||'सरकारी योजना';
-    const desc=document.createElement('small');desc.textContent=scheme.summary||scheme.category||'योजना का आवेदन';
-    const action=document.createElement('b');action.textContent='आवेदन करें →';
-    link.append(icon,title,desc,action);host.append(link);
+    const desc=document.createElement('small');desc.textContent=scheme.summary||scheme.category||'योजना की जानकारी और आवेदन';
+    const actions=document.createElement('div');actions.className='customer-scheme-actions';
+    const info=document.createElement('a');info.className='scheme-info-action';info.href='scheme-details.html?id='+encodeURIComponent(scheme.id);info.textContent='जानकारी';
+    const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='customer.html?from=customer-account&service='+encodeURIComponent(scheme.title||'अन्य सरकारी योजना');apply.textContent='आवेदन करें';
+    actions.append(info,apply);card.append(icon,title,desc,actions);host.append(card);
    });
   }catch(error){console.error('Customer schemes load failed:',error);host.innerHTML='<p class="note">योजनाएँ लोड नहीं हो सकीं। कृपया सभी योजनाओं की सूची खोलें।</p>';}
  })();
