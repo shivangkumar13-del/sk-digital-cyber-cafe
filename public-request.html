@@ -56,7 +56,7 @@ button:disabled{opacity:.6;cursor:wait}.secondary{background:#eef5ff;color:#1746
 <script>
 const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co';
 const SUPABASE_KEY='sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'sk-digital-customer-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 function showMessage(id,text,isError){const node=$(id);node.textContent=text;node.className='msg show'+(isError?' error':'')}
 function saveTracking(number,token){try{localStorage.setItem('sk_public_request_'+number,token)}catch(e){}}
