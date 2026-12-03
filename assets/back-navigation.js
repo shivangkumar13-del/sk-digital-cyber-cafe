@@ -13,6 +13,14 @@
  function stateFor(view){return Object.assign({},history.state||{},{[key]:view})}
  if(!history.state||!history.state[key])history.replaceState(stateFor(base),'',location.href);
  let replaying=false;
+ let activeView=base;
+ function keyboardIsOpen(){
+  const el=document.activeElement;
+  const editable=!!el && (el.matches('input,textarea,select,[contenteditable="true"]'));
+  const vv=window.visualViewport;
+  const viewportShrunk=!!vv && (window.innerHeight-vv.height)>120;
+  return viewportShrunk || (editable && !vv);
+ }
  function viewFromClick(target){
   if(base.kind==='admin'){
    const b=target.closest('button[onclick*="showSection("]');if(!b)return null;
@@ -38,7 +46,7 @@
   const view=viewFromClick(e.target);if(!view)return;
   const current=history.state&&history.state[key];
   if(current&&current.kind===view.kind&&current.id===view.id)return;
-  try{history.pushState(stateFor(view),'',location.href)}catch(_){}
+  try{history.pushState(stateFor(view),'',location.href);activeView=view}catch(_){}
  },true);
  function restore(view){
   replaying=true;
@@ -66,6 +74,13 @@
   }finally{replaying=false}
  }
  window.addEventListener('popstate',function(e){
-  const view=e.state&&e.state[key];if(view)restore(view);
+  if(keyboardIsOpen()){
+   try{history.pushState(stateFor(activeView),'',location.href)}catch(_){}
+   const el=document.activeElement;
+   if(el && typeof el.blur==='function') el.blur();
+   return;
+  }
+  const view=e.state&&e.state[key];
+  if(view){activeView=view;restore(view)}
  });
 })();
