@@ -332,6 +332,7 @@ th {
  </style>
 <style id="permanent-free-mode">#cashWallet,#payments,#staffWallet,#customerPayouts,#referrals > .card:not(#staffCustomerApprovalCard),#settings .card:has(#settingPaymentNote){display:none!important}.sk-app-nav button[onclick*="showSection('referrals'"],.sk-app-nav button[onclick*="showSection('cashWallet'"],.sk-app-nav button[onclick*="showSection('payments'"],.sk-app-nav button[onclick*="showSection('staffWallet'"],.sk-app-nav button[onclick*="showSection('customerPayouts'"]{display:none!important}#servicePrice,#serviceCoinFee,.service-admin-item input[id^="serviceEditCharge-"],.service-admin-item input[id^="serviceEditCoinFee-"],label[for^="serviceEditCharge-"],label[for^="serviceEditCoinFee-"]{display:none!important}</style>
 <style id="permanent-free-mode">#cashWallet,#payments,#staffWallet,#customerPayouts,#referrals > .card:not(#staffCustomerApprovalCard),#settings .card:has(#settingPaymentNote){display:none!important}.sk-app-nav button[onclick*="showSection('referrals'"],.sk-app-nav button[onclick*="showSection('cashWallet'"],.sk-app-nav button[onclick*="showSection('payments'"],.sk-app-nav button[onclick*="showSection('staffWallet'"],.sk-app-nav button[onclick*="showSection('customerPayouts'"]{display:none!important}#servicePrice,#serviceCoinFee,.service-admin-item input[id^="serviceEditCharge-"],.service-admin-item input[id^="serviceEditCoinFee-"],label[for^="serviceEditCharge-"],label[for^="serviceEditCoinFee-"]{display:none!important}</style>
+<style id="permanent-free-mode-approval">#staffCustomerApprovalCard th:nth-child(3),#staffCustomerApprovalCard th:nth-child(4),#staffCustomerApprovalCard td:nth-child(3),#staffCustomerApprovalCard td:nth-child(4){display:none!important}</style>
 </head>
 
 <body class="sk-admin-page">
@@ -1752,8 +1753,8 @@ async function assignApplication(id) {
   const governmentFee = Number(document.getElementById('as-govfee-' + id)?.value || 0);
   const workFee = 0;
   const rewardCoins = 0;
-  if (![governmentFee, workFee, rewardCoins].every(v => Number.isFinite(v) && v >= 0) || rewardCoins <= 0 || rewardCoins > 100000) {
-    msg('सरकारी फीस और काम की फीस सही भरें तथा Staff Coins 1 या उससे अधिक रखें।'); return;
+  if (!Number.isFinite(governmentFee) || governmentFee < 0) {
+    msg('सरकारी पोर्टल शुल्क सही भरें। केंद्र सेवा शुल्क हमेशा निःशुल्क है।'); return;
   }
 
   const existing = await db.from('work_assignments')
