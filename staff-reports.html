@@ -1,205 +1,139 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Staff Reports - SK Digital Cyber Cafe</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="theme-color" content="#1746a2">
+<meta name="robots" content="noindex,nofollow">
+<title>Staff Work Reports | SK Digital Cyber Cafe</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#eef3fa;font-family:Arial,sans-serif;color:#172b45}
-header{background:linear-gradient(120deg,#09264b,#087bd1);color:white;padding:22px 16px}
-header h2{margin:0 0 7px}
-header p{margin:0;color:#d7e8ff;font-size:13px}
-.container{max-width:1100px;margin:auto;padding:16px}
-.card{background:white;border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 4px 16px #16365b12}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat{background:linear-gradient(135deg,#123d70,#087bd1);color:white;border-radius:14px;padding:16px}
-.stat small{color:#d7e8ff}
-.stat h2{margin:10px 0 0;font-size:23px}
-button{border:0;border-radius:10px;padding:12px 16px;background:#087bd1;color:white;font-weight:bold;cursor:pointer}
-button.gold{background:#e5a928;color:#172b45}
-button.dark{background:#123d70}
-input,select{padding:12px;border:1px solid #ccd7e5;border-radius:9px;width:100%;background:white}
-.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tablewrap{overflow:auto}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:12px;border-bottom:1px solid #e6edf5;text-align:left;font-size:13px}
-th{background:#edf4fc;color:#123d70}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.muted{color:#718096;font-size:13px}
-.error{color:#b42318}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr}.container{padding:10px}.stat h2{font-size:19px}}
-
-/* SK Digital animated premium layer */
-body{background-size:220% 220%;animation:skBackground 24s ease infinite;}
-@keyframes skBackground{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.card,.panel,.box,.stat,.stat-card,.scheme,.item{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;}
-.card:hover,.panel:hover,.box:hover,.stat:hover,.stat-card:hover,.scheme:hover,.item:hover{transform:translateY(-2px);box-shadow:0 12px 28px #16365b20;}
-button{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;}
-button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px 20px #087bd133;}
-@media(prefers-reduced-motion:reduce){body{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+:root{font-family:system-ui,-apple-system,"Noto Sans Devanagari",Arial,sans-serif;color:#17345a;background:#f3f7fc}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f5f9ff,#fff 55%,#f0fff5);min-height:100vh}
+header{background:linear-gradient(110deg,#1746a2,#087e59);color:#fff;padding:17px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 4px 16px #17345a20}
+.brand{font-weight:950;font-size:18px}.brand small{display:block;font-size:11px;opacity:.9}
+a{color:inherit;text-decoration:none}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid #c9d9ee;border-radius:10px;padding:10px 14px;background:#fff;color:#1746a2;font-weight:850;cursor:pointer;min-height:40px}
+button.primary{background:linear-gradient(120deg,#1746a2,#087e59);border:0;color:#fff}
+button:disabled{opacity:.55;cursor:wait}
+main{width:min(1180px,94%);margin:22px auto 44px}
+h1{margin:0 0 5px;color:#1746a2;font-size:clamp(23px,4vw,32px)}
+.muted{color:#64758b;font-size:13px;line-height:1.55;margin:0}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+.stat{background:#fff;border:1px solid #dbe5f1;border-radius:15px;padding:15px;box-shadow:0 5px 18px #17345a0a}
+.stat small{display:block;color:#64758b;font-weight:750}.stat strong{display:block;font-size:26px;color:#1746a2;margin-top:5px}
+.panel{background:#fff;border:1px solid #dbe5f1;border-radius:16px;padding:16px;box-shadow:0 6px 20px #17345a0a;margin:14px 0}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+input{flex:1 1 240px;min-width:0;padding:11px 12px;border:1px solid #cbd9e8;border-radius:10px;font:inherit;color:#17345a;background:#fff}
+.table-wrap{overflow:auto;border:1px solid #e1e9f2;border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th,td{padding:12px 11px;border-bottom:1px solid #e8eef5;text-align:left;font-size:13px;white-space:nowrap}
+th{background:#edf4fc;color:#1746a2;font-weight:900;position:sticky;top:0}
+tbody tr:hover{background:#f8fbff}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#edf4fc;color:#1746a2;font-size:11px;font-weight:850}
+.pill.good{background:#eaf8ef;color:#176443}.pill.warn{background:#fff6e6;color:#93610a}.pill.bad{background:#fff0f0;color:#9b2626}
+.message{padding:12px;border-radius:10px;background:#eef5ff;color:#1746a2;font-size:13px;white-space:pre-wrap}
+.message.error{background:#fff0f0;color:#9b2626}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){main{width:95%;margin-top:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat strong{font-size:22px}.panel{padding:12px}}
 </style>
-<link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/site.css?v=20261130-panels1"><link rel="stylesheet" href="assets/mobile-compact.css?v=20261203">
-<style id="permanent-free-mode">.stat:has(#fee),.stat:has(#paid),.stat:has(#due),.stat:has(#expense){display:none!important}table:first-of-type th:nth-child(n+5),table:first-of-type td:nth-child(n+5),table:nth-of-type(2) th:nth-child(n+3):nth-child(-n+5),table:nth-of-type(2) td:nth-child(n+3):nth-child(-n+5){display:none!important}</style>
-<style id="permanent-free-mode-export">button[onclick="downloadCSV()"]{display:none!important}</style>
 </head>
-<body class="sk-report-page">
-<header class="sk-app-header">
-<h2>SK DIGITAL CYBER CAFE</h2>
-<p>Premium Admin Panel · Staff Reports</p>
+<body>
+<header>
+ <div class="brand">SK DIGITAL CYBER CAFE<small>Staff Work Performance Reports</small></div>
+ <div class="actions">
+  <button onclick="location.href='admin.html'">← Admin Dashboard</button>
+  <button onclick="location.href='index.html'">Homepage</button>
+ </div>
 </header>
-<div class="container">
-<div class="card">
-<div class="actions">
-<button class="dark" onclick="location.href='admin.html'">← Admin Panel</button><button onclick="location.href='index.html'">Home</button>
-<button class="gold" onclick="loadReports()">Refresh Report</button>
-<button onclick="downloadCSV()">Download Excel CSV</button>
-</div>
-</div>
-
-<div class="card">
-<h3>Report Filter</h3>
-<div class="filters">
-<div><label>Report Type</label><select id="period" onchange="loadReports()"><option value="all">All Time</option><option value="today">Today</option><option value="month">This Month</option></select></div>
-<div><label>From Date</label><input type="date" id="fromDate"></div>
-<div><label>To Date</label><input type="date" id="toDate"></div>
-</div>
-<br><button onclick="loadReports()">Apply Filter</button>
-<p class="muted" id="message">Report देखने के लिए Admin Login करें।</p>
-</div>
-
-<div class="stats">
-<div class="stat"><small>Total Applications</small><h2 id="apps">0</h2></div>
-<div class="stat"><small>Total Customers</small><h2 id="customers">0</h2></div>
-<div class="stat"><small>Total Work</small><h2 id="works">0</h2></div>
-<div class="stat"><small>Total Fee</small><h2 id="fee">₹0</h2></div>
-<div class="stat"><small>Total Received</small><h2 id="paid">₹0</h2></div>
-<div class="stat"><small>Remaining Balance</small><h2 id="due">₹0</h2></div>
-<div class="stat"><small>Total Expenses</small><h2 id="expense">₹0</h2></div>
-<div class="stat"><small>Total Staff</small><h2 id="staff">0</h2></div>
-</div>
-
-<div class="card">
-<h3>Staff Wise Report</h3>
-<div class="tablewrap">
-<table>
-<thead><tr><th>Staff</th><th>Applications</th><th>Customers</th><th>Work</th><th>Total Fee</th><th>Received</th><th>Due</th><th>Expense</th></tr></thead>
-<tbody id="staffRows"><tr><td colspan="8">Loading...</td></tr></tbody>
-</table>
-</div>
-</div>
-<div class="card">
-<h3>Work Summary</h3>
-<div class="tablewrap">
-<table>
-<thead><tr><th>Customer</th><th>Service</th><th>Fee</th><th>Paid</th><th>Due</th><th>Status</th><th>Date</th></tr></thead>
-<tbody id="workRows"><tr><td colspan="7">Loading...</td></tr></tbody>
-</table>
-</div>
-</div>
-</div>
-
+<main>
+ <h1>टीम कार्य रिपोर्ट</h1>
+ <p class="muted">कर्मचारियों को सौंपे गए काम, पूरे हुए काम, लंबित काम और बनाए गए Customer IDs का रिकॉर्ड। इस रिपोर्ट में कोई वेतन, कमीशन या भुगतान विवरण नहीं है।</p>
+ <div id="message" class="message" role="status" aria-live="polite" style="margin-top:14px">Admin Login जाँचा जा रहा है...</div>
+ <section class="stats" aria-label="कार्य सारांश">
+  <div class="stat"><small>Active Staff</small><strong id="activeStaff">—</strong></div>
+  <div class="stat"><small>कुल सौंपे गए काम</small><strong id="totalWork">—</strong></div>
+  <div class="stat"><small>पूरे हुए काम</small><strong id="completedWork">—</strong></div>
+  <div class="stat"><small>लंबित काम</small><strong id="pendingWork">—</strong></div>
+  <div class="stat"><small>समय-सीमा पार</small><strong id="overdueWork">—</strong></div>
+ </section>
+ <section class="panel">
+  <div class="toolbar">
+   <input id="staffSearch" type="search" placeholder="कर्मचारी का नाम या Staff ID खोजें..." autocomplete="off">
+   <button class="primary" id="refreshButton" type="button">↻ Refresh</button>
+   <button id="csvButton" type="button">CSV डाउनलोड</button>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>कर्मचारी</th><th>Staff ID</th><th>खाता</th><th>कुल काम</th><th>पूरा</th><th>लंबित</th><th>समय-सीमा पार</th><th>बनाए Customer IDs</th></tr></thead>
+    <tbody id="reportRows"><tr><td colspan="8">रिपोर्ट लोड हो रही है...</td></tr></tbody>
+   </table>
+  </div>
+ </section>
+ <p class="muted">रिपोर्ट केवल Active Admin के लिए है। लंबित में Assigned और In Progress जैसे सभी गैर-अंतिम काम शामिल हैं।</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://vbanawzfmubiezizuntg.supabase.co";
-const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZiYW5hd3pmbXViaWV6aXp1bnRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3OTgzNzUsImV4cCI6MjExMTM3NDM3NX0.53BbdqW6rEteoO61L3FAu-buOl8GQK1jidM8ORbEh9I";
-const ADMIN_UID="5087da7c-bc55-428b-8b95-eae51cb7a360";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let csvRows=[];
-
-function money(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
-function show(id,value){document.getElementById(id).textContent=value}
-function dateFilter(rows){
- const period=document.getElementById("period").value;
- const from=document.getElementById("fromDate").value;
- const to=document.getElementById("toDate").value;
- return rows.filter(r=>{
-  const d=(r.created_at||"").slice(0,10);
-  const now=new Date();
-  const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  const month=today.slice(0,7);
-  if(period==="today" && d!==today)return false;
-  if(period==="month" && !d.startsWith(month))return false;
-  if(from && d<from)return false;
-  if(to && d>to)return false;
-  return true;
+const db=window.supabase.createClient('https://vbanawzfmubiezizuntg.supabase.co','sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9');
+const $=id=>document.getElementById(id);
+let reportRows=[];
+function message(text,error=false){$('message').textContent=text;$('message').className='message'+(error?' error':'')}
+function completed(status){return ['completed','done','approved'].includes(String(status||'').toLowerCase())}
+function rejected(status){return ['rejected','cancelled','canceled'].includes(String(status||'').toLowerCase())}
+function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const term=$('staffSearch').value.trim().toLowerCase();
+ const rows=reportRows.filter(r=>!term||[r.staff_name,r.staff_code].join(' ').toLowerCase().includes(term));
+ $('reportRows').replaceChildren();
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='इस खोज में कोई कर्मचारी नहीं मिला।';tr.append(td);$('reportRows').append(tr);return}
+ rows.forEach(r=>{
+  const tr=document.createElement('tr');
+  const cells=[r.staff_name,r.staff_code,r.active?'Active':'Inactive',r.total,r.completed,r.pending,r.overdue,r.customers];
+  cells.forEach((value,i)=>{const td=document.createElement('td');if(i===2){const span=document.createElement('span');span.className='pill '+(r.active?'good':'warn');span.textContent=value;td.append(span)}else td.textContent=String(value??'—');tr.append(td)});
+  $('reportRows').append(tr);
  });
 }
-async function getAll(table){
- const {data,error}=await db.from(table).select("*").order("created_at",{ascending:false});
- if(error)throw error;
- return data||[];
-}
 async function loadReports(){
- show("message","रिपोर्ट लोड हो रही है...");
+ const btn=$('refreshButton');btn.disabled=true;message('टीम रिपोर्ट लोड हो रही है...');
  try{
-  const {data:{user},error:authError}=await db.auth.getUser();
-  if(authError||!user)throw new Error("पहले Admin Login करें।");
-  if(user.id!==ADMIN_UID)throw new Error("यह रिपोर्ट केवल Admin देख सकता है।");
-
-  const [apps0,customers0,works0,profiles0]=await Promise.all([
-   getAll("applications"),getAll("customers"),getAll("work_entries"),getAll("staff_profiles")
+  const {data:{user},error:userError}=await db.auth.getUser();
+  if(userError||!user){location.replace('admin.html');return}
+  const {data:isAdmin,error:roleError}=await db.rpc('is_active_admin');
+  if(roleError||isAdmin!==true){message('यह रिपोर्ट केवल Active Admin देख सकता है।',true);return}
+  const [staffResult,workResult,customerResult]=await Promise.all([
+   db.from('staff_profiles').select('user_id,staff_name,staff_code,active').order('staff_name').limit(500),
+   db.from('work_assignments').select('id,staff_user_id,status,deadline,created_at').order('created_at',{ascending:false}).limit(2000),
+   db.from('customer_profiles').select('user_id,created_by_staff_id').not('created_by_staff_id','is',null).limit(2000)
   ]);
-  const apps=dateFilter(apps0),customers=dateFilter(customers0),works=dateFilter(works0);
-  const staffMap={};
-  profiles0.forEach(p=>{
-   const id=p.user_id;
-   staffMap[id]={id,name:p.staff_name||p.full_name||p.name||p.email||"Staff",apps:0,customers:0,works:0,fee:0,paid:0,due:0,expense:0};
+  const error=staffResult.error||workResult.error||customerResult.error;if(error)throw error;
+  const staff=staffResult.data||[],work=workResult.data||[],customers=customerResult.data||[];
+  const byStaff=new Map();
+  staff.forEach(s=>byStaff.set(s.user_id,{user_id:s.user_id,staff_name:s.staff_name||'Staff',staff_code:s.staff_code||'—',active:s.active===true,total:0,completed:0,pending:0,overdue:0,customers:0}));
+  customers.forEach(c=>{const r=byStaff.get(c.created_by_staff_id);if(r)r.customers++});
+  const now=Date.now();
+  work.forEach(w=>{
+   const r=byStaff.get(w.staff_user_id);if(!r)return;
+   r.total++;
+   if(completed(w.status)){r.completed++}
+   else if(!rejected(w.status)){r.pending++;if(w.deadline&&new Date(w.deadline).getTime()<now)r.overdue++}
   });
-  function getStaff(id){
-   if(!staffMap[id])staffMap[id]={id,name:"Staff",apps:0,customers:0,works:0,fee:0,paid:0,due:0,expense:0};
-   return staffMap[id];
-  }
-  apps.forEach(r=>{if(r.staff_user_id)getStaff(r.staff_user_id).apps++});
-  customers.forEach(r=>{if(r.staff_user_id)getStaff(r.staff_user_id).customers++});
-  works.forEach(r=>{
-   if(!r.staff_user_id)return;
-   const s=getStaff(r.staff_user_id);
-   s.works++;s.fee+=Number(r.total_fee||0);
-   s.paid+=Number(r.paid||0);
-   s.due+=Math.max(0,Number(r.total_fee||0)-Number(r.paid||0));
-   s.expense+=Number(r.expense||0);
-  });
-  show("apps",apps.length);show("customers",customers.length);show("works",works.length);
-  show("fee",money(works.reduce((a,r)=>a+Number(r.total_fee||0),0)));
-  show("paid",money(works.reduce((a,r)=>a+Number(r.paid||0),0)));
-  show("due",money(works.reduce((a,r)=>a+Math.max(0,Number(r.total_fee||0)-Number(r.paid||0)),0)));
-  show("expense",money(works.reduce((a,r)=>a+Number(r.expense||0),0)));
-  show("staff",Object.keys(staffMap).length);
-
-  const staffList=Object.values(staffMap);
-  document.getElementById("staffRows").innerHTML=staffList.map(s=>
-   `<tr><td>${safe(s.name)}</td><td>${s.apps}</td><td>${s.customers}</td><td>${s.works}</td><td>${money(s.fee)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td>${money(s.expense)}</td></tr>`
-  ).join("")||'<tr><td colspan="8">कोई रिकॉर्ड नहीं मिला</td></tr>';
-
-  document.getElementById("workRows").innerHTML=works.map(r=>
-   `<tr><td>${safe(r.customer_name)}</td><td>${safe(r.service)}</td><td>${money(r.total_fee)}</td><td>${money(r.paid)}</td><td>${money(Math.max(0,Number(r.total_fee||0)-Number(r.paid||0)))}</td><td>${safe(r.status)}</td><td>${safe((r.created_at||"").slice(0,10))}</td></tr>`
-  ).join("")||'<tr><td colspan="7">कोई रिकॉर्ड नहीं मिला</td></tr>';
-
-  csvRows=[["Staff","Applications","Customers","Work","Fee","Received","Due","Expense"],
-   ...staffList.map(s=>[s.name,s.apps,s.customers,s.works,s.fee,s.paid,s.due,s.expense])];
-  show("message","रिपोर्ट सफलतापूर्वक अपडेट हो गई।");
- }catch(e){
-  show("message","Error: "+e.message);
-  document.getElementById("staffRows").innerHTML='<tr><td colspan="8" class="error">'+safe(e.message)+'</td></tr>';
- }
+  reportRows=[...byStaff.values()].sort((a,b)=>b.total-a.total||a.staff_name.localeCompare(b.staff_name,'hi'));
+  const totals=reportRows.reduce((a,r)=>({active:a.active+(r.active?1:0),total:a.total+r.total,completed:a.completed+r.completed,pending:a.pending+r.pending,overdue:a.overdue+r.overdue}),{active:0,total:0,completed:0,pending:0,overdue:0});
+  $('activeStaff').textContent=totals.active;$('totalWork').textContent=totals.total;$('completedWork').textContent=totals.completed;$('pendingWork').textContent=totals.pending;$('overdueWork').textContent=totals.overdue;
+  render();message('रिपोर्ट अपडेट हो गई। '+reportRows.length+' कर्मचारियों का रिकॉर्ड जाँचा गया।');
+ }catch(e){message('रिपोर्ट लोड नहीं हुई: '+(e.message||'अज्ञात त्रुटि'),true);$('reportRows').innerHTML='<tr><td colspan="8">डेटा उपलब्ध नहीं है। Refresh करके प्रयास करें।</td></tr>'}
+ finally{btn.disabled=false}
 }
-function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function downloadCSV(){
- if(!csvRows.length){alert("पहले रिपोर्ट लोड करें");return}
- const csv=csvRows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
- const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SK-Staff-Report.csv";a.click();URL.revokeObjectURL(a.href);
+ const rows=[['कर्मचारी','Staff ID','खाता','कुल काम','पूरा','लंबित','समय-सीमा पार','बनाए Customer IDs'],...reportRows.map(r=>[r.staff_name,r.staff_code,r.active?'Active':'Inactive',r.total,r.completed,r.pending,r.overdue,r.customers])];
+ const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='SK-Digital-Staff-Work-Report.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
-(async()=>{
- const {data:{user}}=await db.auth.getUser();
- if(user)await loadReports();
- else show("message","पहले Admin Login करें।");
-})();
+$('refreshButton').addEventListener('click',loadReports);
+$('staffSearch').addEventListener('input',render);
+$('csvButton').addEventListener('click',downloadCSV);
+loadReports();
 </script>
-<script src="assets/js/sk-money-highlight.js" defer></script>
 </body>
-  </html>
-  
+</html>
