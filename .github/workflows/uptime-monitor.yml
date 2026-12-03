@@ -31,12 +31,20 @@ jobs:
             "/admin.html"
             "/staff.html"
             "/staff-dashboard.html"
+            "/staff-reports.html"
             "/customer-account.html"
+            "/customer.html"
             "/customer-wallet.html"
+            "/public-request.html"
             "/special-staff.html"
             "/special-staff-dashboard.html"
             "/schemes.html"
+            "/scheme-details.html"
             "/services.html"
+            "/demo-dashboard.html"
+            "/documents.html"
+            "/privacy.html"
+            "/terms.html"
           )
           for base in "${bases[@]}"; do
             for path in "${paths[@]}"; do
