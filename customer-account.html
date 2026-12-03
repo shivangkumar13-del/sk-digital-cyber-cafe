@@ -480,7 +480,7 @@ function setupCustomerPages(){
 
  // Fast scheme loading: show the last successful list immediately, then refresh from Supabase.
  (()=>{
-  const host=el('customerDynamicSchemes');if(!host)return;
+  const host=quickApply.querySelector('#customerDynamicSchemes');if(!host)return;
   const palette=[['#e9f7ef','#16834b'],['#fff0e7','#df8750'],['#eaf2ff','#4d7fca'],['#fff8df','#b28a27'],['#f4edff','#8b65bd'],['#e5f7f7','#299a9a'],['#fff0f4','#c75d83'],['#eef5e8','#6d963c']];
   const renderSchemes=(rows)=>{
    if(!Array.isArray(rows)||!rows.length){host.innerHTML='<p class="note">अभी कोई सक्रिय योजना प्रकाशित नहीं है।</p>';return;}
