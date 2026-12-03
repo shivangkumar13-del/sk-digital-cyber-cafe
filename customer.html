@@ -235,18 +235,18 @@ body.direct-application .hero,body.direct-application #servicePickerPanel,body.d
 </style>
 </head>
 <body class="sk-customer-page">
-<div class="sk-coin-rate-banner" style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
+<div class="sk-coin-rate-banner" hidden style="position:relative;isolation:isolate;overflow:hidden;width:100%;box-sizing:border-box;padding:9px 12px;text-align:center;background:linear-gradient(110deg,#8f0019,#c01832 48%,#8f0019);color:#fff;font-size:clamp(15px,3.4vw,23px);font-weight:900;letter-spacing:.35px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #5d0013">
 <span aria-hidden="true" style="position:absolute;inset:0;z-index:-1;opacity:.2;background-image:radial-gradient(circle at 20px 20px,#ffd76a 0 10px,transparent 11px),radial-gradient(circle at 20px 20px,transparent 11px,#ffe6a0 12px 13px,transparent 14px),radial-gradient(circle at 80px 48px,#ffd76a 0 8px,transparent 9px),radial-gradient(circle at 80px 48px,transparent 9px,#ffe6a0 10px 11px,transparent 12px);background-size:100px 70px"></span>
-<div style="position:relative;text-shadow:0 2px 3px #52000c">🪙 1 COIN = ₹1 (एक कॉइन = एक रुपया) 🪙</div>
-<div style="position:relative;margin-top:3px;font-size:clamp(11px,2.3vw,15px);font-weight:800;letter-spacing:0;text-shadow:0 1px 2px #52000c">Coins पाने के लिए Login करें • Real पैसा कमाएँ</div>
+<div style="position:relative;text-shadow:0 2px 3px #52000c">🪙 सभी केंद्र सेवाएँ हमेशा निःशुल्क 🪙</div>
+<div style="position:relative;margin-top:3px;font-size:clamp(11px,2.3vw,15px);font-weight:800;letter-spacing:0;text-shadow:0 1px 2px #52000c">केंद्र सेवा शुल्क ₹0 • सरकारी शुल्क अलग हो सकता है</div>
 </div>
 <div class="main-shell">
 <header class="brand">
  <h1>🌟 SK DIGITAL CYBER CAFE 🌟</h1>
  <p>आपका अपना डिजिटल सेवा केंद्र • सरकारी योजनाएँ और ऑनलाइन आवेदन</p>
  <div class="portal-header-slider" id="portalHeaderSlider" aria-label="SK Digital जानकारी स्लाइडर">
-  <div class="portal-slide active"><strong>🎉 विशेष ऑफर</strong><span>15 दिसंबर 2026 तक सभी ऑनलाइन आवेदन बिल्कुल मुफ्त</span><small>आज ही आवेदन करें</small></div>
-  <div class="portal-slide"><strong>🪙 1 COIN = ₹1</strong><span>Coins और Wallet की पूरी जानकारी</span><small>Customer Login के बाद देखें</small></div>
+  <div class="portal-slide active"><strong>🎉 विशेष ऑफर</strong><span>सभी ऑनलाइन आवेदन हमेशा केंद्र सेवा शुल्क के बिना</span><small>आज ही आवेदन करें</small></div>
+  <div class="portal-slide"><strong>सभी केंद्र सेवाएँ निःशुल्क</strong><span>कोई Coins, Wallet या Recharge नहीं</span><small>सरकारी पोर्टल का शुल्क अलग हो सकता है</small></div>
   <div class="portal-slide"><strong>🌟 SK DIGITAL CYBER CAFE</strong><span>सरकारी योजनाएँ • प्रमाण पत्र • ऑनलाइन आवेदन</span><small>आपका अपना डिजिटल सेवा केंद्र</small></div>
   <div class="portal-slider-dots" aria-hidden="true"><i class="active"></i><i></i><i></i></div>
  </div>
@@ -572,8 +572,6 @@ async function openApplicationForm(){
   if(!customerPortalUser){requireCustomerLogin();return;}
   if(!selectedScheme){alert('पहले योजना या सेवा चुनें।');return;}
 
-  const promoEnd=new Date(2026,11,15,23,59,59);
-  const freeOfferActive=new Date()<=promoEnd;
   $('appService').value=selectedScheme;
   let feeNote=$('applicationCoinFeeNotice');
   if(!feeNote){
@@ -581,23 +579,7 @@ async function openApplicationForm(){
     feeNote.style.cssText='padding:12px 14px;margin:10px 0;border:1px solid #b7d7f5;border-radius:12px;background:#eff7ff;color:#123d68;font-weight:800';
     $('applicationPanel').prepend(feeNote);
   }
-  if(freeOfferActive){
-    feeNote.textContent='🎉 विशेष ऑफर: 15 दिसंबर 2026 तक आवेदन बिल्कुल मुफ्त। कोई Coin नहीं कटेगा।';
-  }else{
-    const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('hi-IN').replace(/[\s\u200B-\u200D\uFEFF]+/g,'').trim();
-    const aliases={'farmerid':'फार्मरआईडी','pmकिसानसम्माननिधि':'pmकिसान','pmकिसानयोजना':'pmकिसान','aay':'आयप्रमाणपत्र','jati':'जातिप्रमाणपत्र','niwas':'निवासप्रमाणपत्र','नयाश्रमिककार्ड':'श्रमिककार्ड','नयालेबरकार्ड':'श्रमिककार्ड','labourcard':'श्रमिककार्ड','laborcard':'श्रमिककार्ड','समूहिकशादी':'सामूहिकशादीअनुदान','सामूहिकविवाह':'सामूहिकशादीअनुदान','समूहिकविवाह':'सामूहिकशादीअनुदान','छात्रवृत्ति':'scholarship','aadhaaraddresscorrection':'आधारपता सुधार','aadharaddresscorrection':'आधारपता सुधार','pancard':'नयापैनकार्ड','नयापैनकार्ड':'नयापैनकार्ड','votercard':'नयावोटरकार्ड','नयावोटरकार्ड':'नयावोटरकार्ड','नगरनिगमआवासयोजना':'नगरनिगमआवास','आधारपैनलिंककरना':'आधार-पैन लिंक करना','aadhaar-panlink':'आधार-पैन लिंक करना','aadhar-panlink':'आधार-पैन लिंक करना'};
-    const wanted=aliases[normalize(selectedScheme)]||normalize(selectedScheme);
-    const {data:services,error:serviceError}=await db.from('services').select('name,coin_fee,active').eq('active',true);
-    if(serviceError){alert('सेवा की Coin फीस जाँची नहीं जा सकी। कृपया दोबारा प्रयास करें।');return;}
-    const service=(services||[]).find(s=>normalize(s.name)===wanted);
-    const fee=Number(service?.coin_fee||0);
-    if(!service||!Number.isInteger(fee)||fee<1){alert('इस सेवा की Coin फीस Admin ने अभी तय नहीं की है। आवेदन फिलहाल नहीं खुलेगा।');return;}
-    const {data:balance,error:balanceError}=await db.from('customer_coin_balances').select('purchased_coins').eq('customer_user_id',customerPortalUser.id).maybeSingle();
-    if(balanceError){alert('आपका Coin Balance जाँचा नहीं जा सका। कृपया दोबारा प्रयास करें।');return;}
-    const available=Number(balance?.purchased_coins||0);
-    if(available<fee){alert('इस आवेदन के लिए '+fee+' Paid Coins चाहिए। आपके पास '+available+' Purchased Coins हैं। पहले Customer Dashboard में Coins खरीदें और Admin Approval लें।');return;}
-    feeNote.textContent='इस आवेदन की फीस: '+fee+' Paid Coins • सफल आवेदन जमा होने पर फीस अपने आप कटेगी।';
-  }
+  feeNote.textContent='SK Digital Cyber Cafe की केंद्र सेवा सहायता हमेशा निःशुल्क है। सरकारी पोर्टल का आधिकारिक शुल्क, यदि लागू हो, अलग रहेगा।';
   showPanel('applicationPanel');
   await loadRequiredDocumentsForCustomer(selectedScheme);
   $('applicationPanel').scrollIntoView({behavior:'smooth',block:'start'});
@@ -855,7 +837,7 @@ async function submitDirectApplication() {
     pendingApplicationResult = result;
 
     showSubmissionResult(
-      'आवेदन सफलतापूर्वक जमा हो गया। '+(result.free_offer?'🎉 फ्री ऑफर के तहत कोई Coin नहीं कटा।':Number(result.coins_deducted||0)+' Paid Coins कटे।')+' दस्तावेज़ अपलोड हो रहे हैं...',
+      'आवेदन सफलतापूर्वक जमा हो गया। '+('निःशुल्क सेवा के तहत कोई Coin या केंद्र शुल्क नहीं लिया गया।')+' दस्तावेज़ अपलोड हो रहे हैं...',
       result.tracking_code || ''
     );
 
