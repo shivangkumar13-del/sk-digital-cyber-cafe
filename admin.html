@@ -1643,6 +1643,18 @@ async function assignApplication(id) {
     return;
   }
 
+  // Customer-uploaded documents already belong to this application. Attach them
+  // to the assignment so the assigned staff member can read them under RLS.
+  const linkedCustomerDocs = await db.from('application_documents')
+    .update({ assignment_id: savedAssignment.id })
+    .eq('application_id', id)
+    .is('assignment_id', null);
+  if (linkedCustomerDocs.error) {
+    msg('काम Assign हुआ, लेकिन ग्राहक के पुराने दस्तावेज़ Staff से Link नहीं हुए: ' + linkedCustomerDocs.error.message);
+    await loadAssignments();
+    return;
+  }
+
   let sentCount = 0;
   for (const file of selectedFiles) {
     const path = id + '/' + crypto.randomUUID() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
