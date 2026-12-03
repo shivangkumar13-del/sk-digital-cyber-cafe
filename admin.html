@@ -1701,8 +1701,8 @@ async function assignApplication(id) {
   const governmentFee = Number(document.getElementById('as-govfee-' + id)?.value || 0);
   const workFee = Number(document.getElementById('as-workfee-' + id)?.value || 0);
   const rewardCoins = Number(document.getElementById('as-coins-' + id)?.value || 0);
-  if (![governmentFee, workFee, rewardCoins].every(v => Number.isFinite(v) && v >= 0) || rewardCoins > 100000) {
-    msg('सरकारी फीस, काम की फीस और Staff Coins की सही रकम भरें।'); return;
+  if (![governmentFee, workFee, rewardCoins].every(v => Number.isFinite(v) && v >= 0) || rewardCoins <= 0 || rewardCoins > 100000) {
+    msg('सरकारी फीस और काम की फीस सही भरें तथा Staff Coins 1 या उससे अधिक रखें।'); return;
   }
 
   const existing = await db.from('work_assignments')
