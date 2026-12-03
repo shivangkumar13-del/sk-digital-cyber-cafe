@@ -288,6 +288,18 @@ th {
 .staff-admin-compose textarea{margin:0;min-height:50px}
 @media(max-width:700px){.staff-admin-chat{grid-template-columns:1fr}.staff-admin-list{max-height:180px}.staff-admin-thread{height:52vh;min-height:280px}.staff-admin-compose{grid-template-columns:1fr}}
 
+ 
+.sk-manage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sk-manage-head h3{margin:0}
+.sk-manage-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.sk-manage-tools input{flex:1 1 240px;min-width:160px;margin:0;padding:9px 11px}
+.sk-manage-tools select{width:auto;min-width:120px;margin:0;padding:9px 11px}
+.sk-manage-count{display:inline-flex;align-items:center;border-radius:20px;background:#eaf5ee;color:#166534;padding:7px 11px;font-size:12px;font-weight:800}
+#staffRows td{padding:7px 9px;vertical-align:middle}
+#staffRows button{padding:7px 9px;font-size:11px;margin:2px}
+#staffRows td:last-child{min-width:180px}
+#customerRows td{padding:8px 9px}
+@media(max-width:600px){.sk-manage-tools{align-items:stretch}.sk-manage-tools input,.sk-manage-tools select{width:100%;flex-basis:100%}.sk-manage-head{align-items:flex-start}}
 </style>
 <link rel="stylesheet" href="assets/site.css?v=20261130-panels1">
 <style>
@@ -489,8 +501,8 @@ th {
   </div>
 
   <div class="card">
-    <h3>Active Staff Members</h3>
-    <button onclick="loadStaff()">Refresh Staff</button>
+    <div class="sk-manage-head"><div><h3>Staff Directory</h3><p class="small">कुल Staff और Active/Inactive स्थिति एक जगह।</p></div><button class="light" onclick="loadStaff()">↻ Refresh</button></div>
+    <div class="sk-manage-tools"><input id="staffManagementSearch" type="search" placeholder="नाम, Staff ID, मोबाइल या Login ID खोजें..." oninput="filterAdminStaff()"><select id="staffManagementStatus" onchange="filterAdminStaff()"><option value="">सभी Staff</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="staffManagementCount" class="sk-manage-count">0 Staff</span></div>
 
     <div class="table-wrap">
       <table>
@@ -528,6 +540,7 @@ th {
   </div>
 
   <div class="card">
+    <div class="sk-manage-tools"><span id="customerManagementCount" class="sk-manage-count">0 Customers</span><span class="small">नाम / मोबाइल / Email से खोजें</span></div>
     <div class="table-wrap">
       <table>
         <thead>
@@ -1790,10 +1803,23 @@ async function loadStaff() {
     ...s, photoUrl: photoUrls[s.user_id] || '',
     login_email: (s.login_email || '').trim().toLowerCase()
   }));
-  host.innerHTML = allStaff.map(s => `
+  renderAdminStaff();
+}
+
+function filterAdminStaff(){renderAdminStaff();}
+function renderAdminStaff(){
+  const host=document.getElementById('staffRows');
+  const term=(document.getElementById('staffManagementSearch')?.value||'').trim().toLowerCase();
+  const status=document.getElementById('staffManagementStatus')?.value||'';
+  const rows=allStaff.filter(s=>{
+    const hay=[s.staff_name,s.staff_code,s.login_email,s.mobile].join(' ').toLowerCase();
+    return (!term||hay.includes(term))&&(!status||(status==='active'?s.active:!s.active));
+  });
+  const count=document.getElementById('staffManagementCount');if(count)count.textContent=rows.length+' / '+allStaff.length+' Staff';
+  host.innerHTML = rows.map(s => `
     <tr>
-      <td><div style="display:flex;align-items:center;gap:12px;min-width:190px">
-        ${s.photoUrl ? `<img src="${s.photoUrl}" alt="Staff profile" style="width:92px;height:92px;object-fit:cover;border-radius:12px;border:2px solid #dbe5f5;background:#f1f5f9">` : `<div style="width:92px;height:92px;border-radius:12px;background:#e8efff;color:#1746a2;display:grid;place-items:center;font-size:28px;font-weight:800">${safe((s.staff_name||'S').trim().charAt(0).toUpperCase())}</div>`}
+      <td><div style="display:flex;align-items:center;gap:12px;min-width:140px">
+        ${s.photoUrl ? `<img src="${s.photoUrl}" alt="Staff profile" style="width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid #dbe5f5;background:#f1f5f9">` : `<div style="width:44px;height:44px;border-radius:50%;background:#e8efff;color:#1746a2;display:grid;place-items:center;font-size:17px;font-weight:800">${safe((s.staff_name||'S').trim().charAt(0).toUpperCase())}</div>`}
         <b>${safe(s.staff_name || '-')}</b></div></td>
       <td>${safe(s.staff_code || '-')}</td>
       <td>${safe(s.login_email || 'Login email unavailable')}</td>
@@ -1807,6 +1833,7 @@ async function loadStaff() {
       </td>
     </tr>
   `).join('') || '<tr><td colspan="6">No Staff</td></tr>';
+  const select = document.getElementById('paymentStaff');
   if (select) select.innerHTML = '<option value="">Staff चुनें</option>' +
     allStaff.filter(s => s.active).map(s => `<option value="${safe(s.user_id)}">${safe(s.staff_name || s.staff_code || 'Staff')}</option>`).join('');
 }
@@ -1957,6 +1984,7 @@ async function loadCustomers() {
 function renderCustomers(rows) {
   const host = document.getElementById('customerRows');
 
+  const count=document.getElementById('customerManagementCount');if(count)count.textContent=rows.length+' / '+allCustomers.length+' Customers';
   host.innerHTML = rows.map(c => `
     <tr>
       <td>${safe(c.full_name || c.name || '-')}</td>
@@ -1974,7 +2002,8 @@ function filterCustomers() {
 
   renderCustomers(allCustomers.filter(c =>
     String(c.full_name || c.name || '').toLowerCase().includes(q) ||
-    String(c.mobile || '').toLowerCase().includes(q)
+    String(c.mobile || '').toLowerCase().includes(q) ||
+    String(c.email || '').toLowerCase().includes(q)
   ));
 }
 
