@@ -389,6 +389,7 @@ th {
   <button onclick="showSection('chat',this)">Customer Chat</button>
   <button onclick="showSection('staffChat',this)">💬 Team Chat</button>
   <button onclick="showSection('settings',this)">Settings</button>
+<button onclick="openTeamProfileManager(this)">👥 Team Profile Manager</button>
 <button onclick="showSection(&quot;publicSchemesAdmin&quot;,this)">📢 योजना / Slider Manager</button></nav>
 
 <div class="container">
@@ -2681,15 +2682,28 @@ function teamProfileFieldMarkup(p){
  '<label>फोटो URL / Path</label><input data-team-field="photo" data-team-id="'+esc(p.id)+'" value="'+esc(p.photo||'')+'" maxlength="500" placeholder="assets/photo.jpg या https://...">'+
  '</div>';
 }
+function openTeamProfileManager(button){
+ showSection('settings',button);
+ loadTeamProfilesAdmin();
+ const card=document.getElementById('teamProfileAdminCard');
+ window.setTimeout(()=>card?.scrollIntoView({behavior:'smooth',block:'start'}),120);
+}
 async function loadTeamProfilesAdmin(){
  const host=document.getElementById('teamProfileAdminFields');if(!host)return;
- const status=document.getElementById('teamProfileAdminStatus');if(status)status.textContent='Profiles लोड हो रही हैं...';
- const {data,error}=await db.from('site_settings').select('setting_value').eq('setting_key','team_profiles').maybeSingle();
- if(error){if(status)status.textContent='लोड नहीं हुआ: '+error.message;return;}
- const saved=Array.isArray(data?.setting_value?.profiles)?data.setting_value.profiles:[];
- const merged=TEAM_PROFILE_DEFAULTS.map(base=>({...base,...(saved.find(x=>x.id===base.id)||{})}));
- host.innerHTML=merged.map(teamProfileFieldMarkup).join('');
- if(status)status.textContent=data?'Saved profiles लोड हो गईं।':'Default profiles दिख रही हैं। Save करने पर वेबसाइट पर लागू होंगी।';
+ const status=document.getElementById('teamProfileAdminStatus');
+ const defaults=TEAM_PROFILE_DEFAULTS.map(p=>({...p}));
+ host.innerHTML=defaults.map(teamProfileFieldMarkup).join('');
+ if(status)status.textContent='Profiles लोड हो रही हैं...';
+ try{
+  const {data,error}=await db.from('site_settings').select('setting_value').eq('setting_key','team_profiles').maybeSingle();
+  if(error)throw error;
+  const saved=Array.isArray(data?.setting_value?.profiles)?data.setting_value.profiles:[];
+  const merged=TEAM_PROFILE_DEFAULTS.map(base=>({...base,...(saved.find(x=>x.id===base.id)||{})}));
+  host.innerHTML=merged.map(teamProfileFieldMarkup).join('');
+  if(status)status.textContent=data?'Saved profiles लोड हो गईं।':'Default profiles दिख रही हैं। अभी बदलाव करके Save कर सकते हैं।';
+ }catch(error){
+  if(status)status.textContent='Saved data लोड नहीं हुई; Default profiles दिखाई जा रही हैं। कारण: '+(error?.message||'Connection error');
+ }
 }
 async function saveTeamProfiles(){
  const status=document.getElementById('teamProfileAdminStatus');
