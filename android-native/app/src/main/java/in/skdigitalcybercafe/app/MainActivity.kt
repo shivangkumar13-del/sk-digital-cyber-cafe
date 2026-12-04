@@ -237,7 +237,7 @@ private object SkApi {
         val id=s.uid
         val specs:List<Triple<String,String,String>> = when(s.role) {
             "Customer"->when(tab) {
-                "योजनाएँ"->listOf(Triple("सरकारी योजनाएँ","public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=featured.desc,sort_order.asc&limit=30","योजनाएँ अभी उपलब्ध नहीं हैं।"))
+                "योजनाएँ"->listOf(Triple("सरकारी योजनाएँ","public_schemes?select=title,category,summary,description,benefits,eligibility,documents,application_steps,official_url&active=eq.true&order=featured.desc,sort_order.asc&limit=100","योजनाएँ अभी उपलब्ध नहीं हैं।"))
                 "सहायता चैट"->listOf(Triple("मेरी Chat Requests","customer_chat_threads?select=id,customer_name,customer_mobile,status,last_message_at,created_at&customer_user_id=eq.$id&order=last_message_at.desc&limit=20","अभी कोई Chat Request नहीं है।"))
                 "सूचनाएँ"->listOf(Triple("मेरी सूचनाएँ","user_notifications?select=title,body,created_at,read_at&recipient_user_id=eq.$id&order=created_at.desc&limit=30","कोई नई सूचना नहीं है।"))
                 else->listOf(Triple("मेरे आवेदन","applications?select=id,application_number,applicant_name,service,status,created_at,message&customer_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई आवेदन नहीं है।"))
@@ -438,7 +438,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
     }
 }
 
-private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध");else->listOf("Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ")}
+private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ","प्रोफाइल")}
 
 @Composable
 private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
@@ -468,6 +468,31 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
         if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=7.dp),color=Blue)
         if(message.isNotBlank())Text(message,Modifier.padding(14.dp),color=Color(0xFFB3261E),fontSize=12.sp)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(15.dp)){
+            if(tab=="प्रोफाइल") Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(20.dp),elevation=CardDefaults.cardElevation(2.dp)){
+                Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
+                    Box(Modifier.size(82.dp).background(Brush.linearGradient(listOf(Blue,Color(0xFF62A5F4))),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center){
+                        val initials=s.name.trim().split(Regex("\\s+")).take(2).mapNotNull{it.firstOrNull()?.uppercaseChar()}.joinToString("")
+                        Text(initials,color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=28.sp)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text(s.name,color=Ink,fontWeight=FontWeight.ExtraBold,fontSize=20.sp)
+                    Text(s.role,color=Blue,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+                    Spacer(Modifier.height(18.dp))
+                    HorizontalDivider(color=Color(0xFFE5EDF6))
+                    Spacer(Modifier.height(12.dp))
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("Account Role",color=Color(0xFF71849A),fontSize=12.sp);Text(s.role,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=12.sp)}
+                    Spacer(Modifier.height(10.dp))
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("Account Name",color=Color(0xFF71849A),fontSize=12.sp);Text(s.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=12.sp)}
+                    Spacer(Modifier.height(10.dp))
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("User ID",color=Color(0xFF71849A),fontSize=12.sp);Text(s.uid.take(8)+"…",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=12.sp)}
+                    Spacer(Modifier.height(16.dp))
+                    Surface(color=Color(0xFFEAF7EF),shape=RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth()){
+                        Text("आपका Login सुरक्षित session में सेव है। App बंद करने पर दोबारा Login की जरूरत सामान्यतः नहीं होगी।",Modifier.padding(12.dp),color=Green,fontSize=12.sp)
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Text("SK Digital Cyber Cafe • Android App v2.0.0",color=Color(0xFF71849A),fontSize=11.sp)
+                }
+            }
             if(tab=="सहायता चैट"||tab=="Customer Chat") {
                 Text("Customer और टीम के बीच संदेश",color=Ink,fontWeight=FontWeight.Bold,fontSize=16.sp)
                 if(chatThread==null) Text(if(s.role=="Customer")"Chat तैयार की जा रही है…" else "बातचीत देखने के लिए नीचे किसी Customer की Chat Request चुनें।",color=Blue,fontSize=12.sp)
@@ -534,10 +559,10 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                     leadingIcon={Icon(Icons.Default.Search,null)}
                 )
             }
-            sections.forEach{section->
+            if(tab!="प्रोफाइल") sections.forEach{section->
                 val visibleRows = if(s.role=="Customer"&&tab=="योजनाएँ"&&schemeQuery.isNotBlank()) {
                     section.rows.filter { item ->
-                        val haystack=listOf("title","name","scheme_name","category","description","benefits","eligibility","details")
+                        val haystack=listOf("title","name","scheme_name","category","summary","description","benefits","eligibility","documents","application_steps","details")
                             .joinToString(" "){item.optString(it)}.lowercase()
                         haystack.contains(schemeQuery.trim().lowercase())
                     }
