@@ -53,7 +53,7 @@ private val Pale = Color(0xFFF5F9FF)
 private const val BASE = BuildConfig.SUPABASE_URL
 private const val API_KEY = BuildConfig.SUPABASE_ANON_KEY
 
-data class SkSession(val access: String, val refresh: String, val uid: String, val role: String, val name: String)
+data class SkSession(val access: String, val refresh: String, val uid: String, val role: String, val name: String, val mustChangePassword:Boolean=false)
 data class Section(val title: String, val rows: List<JSONObject>, val empty: String)
 
 private object SecureSession {
@@ -63,8 +63,8 @@ private object SecureSession {
         EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
     )
-    fun save(c: Context, s: SkSession) { prefs(c).edit().putString("a",s.access).putString("r",s.refresh).putString("u",s.uid).putString("role",s.role).putString("name",s.name).apply() }
-    fun get(c: Context): SkSession? { val p=prefs(c); val a=p.getString("a",null)?:return null; val r=p.getString("r",null)?:return null; val u=p.getString("u",null)?:return null; return SkSession(a,r,u,p.getString("role","Customer")?:"Customer",p.getString("name","Customer")?:"Customer") }
+    fun save(c: Context, s: SkSession) { prefs(c).edit().putString("a",s.access).putString("r",s.refresh).putString("u",s.uid).putString("role",s.role).putString("name",s.name).putBoolean("m",s.mustChangePassword).apply() }
+    fun get(c: Context): SkSession? { val p=prefs(c); val a=p.getString("a",null)?:return null; val r=p.getString("r",null)?:return null; val u=p.getString("u",null)?:return null; return SkSession(a,r,u,p.getString("role","Customer")?:"Customer",p.getString("name","Customer")?:"Customer",p.getBoolean("m",false)) }
     fun clear(c: Context) { prefs(c).edit().clear().apply() }
 }
 
@@ -180,6 +180,12 @@ private object SkApi {
         if(!result.optBoolean("success",false)) throw IOException(result.optString("error","Team ID नहीं बन पाई।"))
         result
     }
+    suspend fun changePassword(s:SkSession,password:String)=withContext(Dispatchers.IO) {
+        if(password.length !in 8..72) throw IOException("नया Password 8 से 72 अक्षरों का रखें।")
+        val body=JSONObject().put("password",password).put("data",JSONObject().put("must_change_password",false))
+        val r=raw("/auth/v1/user","PUT",s.access,body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"Password बदल नहीं पाया।"))
+    }
     suspend fun approveCustomer(s:SkSession,customerId:String)=withContext(Dispatchers.IO) {
         val r=raw("/rest/v1/rpc/admin_approve_staff_customer_id","POST",s.access,JSONObject().put("p_customer_user_id",customerId))
         if(r.code !in 200..299) throw IOException(err(r.body,"Customer ID approve नहीं हुई।"))
@@ -206,7 +212,8 @@ private object SkApi {
             val first=raw("/rest/v1/rpc/complete_customer_first_login","POST",access,JSONObject())
             if(first.code !in 200..299) throw IOException(err(first.body,"Customer account activation check पूरा नहीं हुआ।"))
         }
-        return SkSession(access,refresh,uid,role,name).also { SecureSession.save(c,it) }
+        val mustChange=u.optJSONObject("user_metadata")?.optBoolean("must_change_password",false)?:false
+        return SkSession(access,refresh,uid,role,name,mustChange).also { SecureSession.save(c,it) }
     }
     private suspend fun refresh(c:Context,s:SkSession):SkSession?=withContext(Dispatchers.IO) {
         try { val r=raw("/auth/v1/token?grant_type=refresh_token","POST",body=JSONObject().put("refresh_token",s.refresh)); if(r.code !in 200..299)return@withContext null; val j=JSONObject(r.body); val n=s.copy(access=j.optString("access_token"),refresh=j.optString("refresh_token",s.refresh)); if(n.access.isBlank())null else n.also{SecureSession.save(c,it)} } catch(_:Exception){null}
@@ -221,7 +228,8 @@ private object SkApi {
         val s=SecureSession.get(c)?:return null
         val n=refresh(c,s)?:run{SecureSession.clear(c);return null}
         val u=user(n.access); val name=verify(n.role,u.optString("id"),n.access)
-        return n.copy(uid=u.optString("id"),name=name).also{SecureSession.save(c,it)}
+        val mustChange=u.optJSONObject("user_metadata")?.optBoolean("must_change_password",false)?:false
+        return n.copy(uid=u.optString("id"),name=name,mustChangePassword=mustChange).also{SecureSession.save(c,it)}
     }
     private suspend fun rows(c:Context,path:String):List<JSONObject> { val a=JSONArray(authorized(c,"/rest/v1/$path")); return (0 until a.length()).map{a.getJSONObject(it)} }
     suspend fun sections(c:Context,s:SkSession,tab:String):List<Section> {
@@ -301,7 +309,12 @@ private fun SKApp(context:Context) {
             }) {
                 busy=true;message=""
                 scope.launch { try {session=SkApi.login(context,role,id,password);tab=when(role){"Customer"->"मेरे आवेदन";"Staff"->"मेरे Assignments";"Special Staff"->"मेरे आवेदन";else->"Applications"};password=""}catch(e:Exception){message=e.message?:"Login नहीं हुआ।"}finally{busy=false} }
-            } else Dashboard(session!!,tab,sections,chatThread,chatRows,loading,message,{tab=it},{
+            } else if(session!!.mustChangePassword) ForcePasswordChange(session!!,busy,message,{newPassword ->
+                val s=session ?: return@ForcePasswordChange
+                busy=true;message=""
+                scope.launch { try { SkApi.changePassword(s,newPassword);session=s.copy(mustChangePassword=false);SecureSession.save(context,session!!);message="Password सफलतापूर्वक बदल गया।" }catch(e:Exception){message=e.message?:"Password नहीं बदला।"}finally{busy=false} }
+            }) { SecureSession.clear(context);session=null;sections=emptyList();chatThread=null;chatRows=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
+            else Dashboard(session!!,tab,sections,chatThread,chatRows,loading,message,{tab=it},{
                 session?.let { s -> loading=true;scope.launch{try{
                     if(s.role=="Customer"&&tab=="सहायता चैट"){val t=SkApi.customerChatStart(s);chatThread=t;chatRows=SkApi.customerChatRead(s,t.optString("id"))}
                     else if(tab=="Customer Chat"&&chatThread!=null)chatRows=SkApi.operatorChatMessages(context,chatThread!!.optString("id"))
@@ -348,6 +361,30 @@ private fun SKApp(context:Context) {
                 scope.launch { try { SkApi.approveCustomer(s,customerId);sections=SkApi.sections(context,s,tab);message="Customer ID Active कर दी गई।" }catch(e:Exception){message=e.message?:"Approval नहीं हुआ।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
+    }
+}
+
+@Composable
+private fun ForcePasswordChange(s:SkSession,busy:Boolean,message:String,onChange:(String)->Unit,onLogout:()->Unit) {
+    var newPassword by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+        Text("पहली Login पर Password बदलें",fontSize=22.sp,fontWeight=FontWeight.ExtraBold,color=Ink)
+        Spacer(Modifier.height(8.dp))
+        Text(s.role+" • "+s.name,color=Color(0xFF60758C),fontSize=13.sp)
+        Spacer(Modifier.height(18.dp))
+        Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp)){
+            Column(Modifier.padding(16.dp)){
+                Text("आपकी सुरक्षा के लिए अस्थायी Password बदलना जरूरी है।",color=Ink,fontSize=13.sp)
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(newPassword,{newPassword=it},modifier=Modifier.fillMaxWidth(),label={Text("नया Password")},singleLine=true,visualTransformation=PasswordVisualTransformation())
+                OutlinedTextField(confirm,{confirm=it},modifier=Modifier.fillMaxWidth(),label={Text("नया Password दोबारा लिखें")},singleLine=true,visualTransformation=PasswordVisualTransformation())
+                if(message.isNotBlank()) Text(message,color=Color(0xFFB3261E),fontSize=12.sp)
+                Spacer(Modifier.height(12.dp))
+                Button(onClick={onChange(newPassword)},enabled=!busy&&newPassword.length>=8&&newPassword==confirm,modifier=Modifier.fillMaxWidth()){Text(if(busy)"बदल रहा है…" else "Password बदलें")}
+            }
+        }
+        TextButton(onClick=onLogout){Text("Logout")}
     }
 }
 
