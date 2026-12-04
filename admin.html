@@ -876,7 +876,15 @@ const SUPABASE_KEY =
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      storage: window.localStorage
+    }
+  }
 );
 
 let currentAdmin = null;
@@ -1034,38 +1042,47 @@ async function adminLogout() {
 /* SESSION CHECK */
 
 async function checkAdminSession() {
-  const { data } = await db.auth.getSession();
+  const output = document.getElementById('loginMessage');
+  if (output) output.textContent = 'पिछला Admin Session सुरक्षित रूप से जाँचा जा रहा है...';
+  try {
+    const { data, error: sessionError } = await db.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!data?.session?.user) {
+      if (output) output.textContent = 'इस ब्राउज़र में पुराना Login Session नहीं मिला। कृपया Login करें।';
+      return;
+    }
 
-  if (!data.session) return;
+    const user = data.session.user;
+    const { data: admin, error } = await db.from('admin_users')
+      .select('user_id,display_name,active')
+      .eq('user_id', user.id)
+      .eq('active', true)
+      .maybeSingle();
 
-  const user = data.session.user;
+    if (error) {
+      if (output) output.textContent = 'Session मौजूद है, लेकिन Admin अनुमति जाँची नहीं जा सकी: ' + error.message;
+      return;
+    }
+    if (!admin) {
+      if (output) output.textContent = 'Session मौजूद है, लेकिन यह Account Active Admin के रूप में दर्ज नहीं है। Admin से जाँच कराएँ।';
+      return;
+    }
 
-  const { data: admin, error } = await db.from('admin_users')
-    .select('*')
-    .eq('user_id', user.id)
-    .eq('active', true)
-    .maybeSingle();
-
-  if (error || !admin) return;
-
-  currentAdmin = user;
-
-  document.getElementById('loginBox').style.display = 'none';
-  document.getElementById('adminApp').style.display = 'block';
-
-  document.getElementById('adminName').textContent =
-    admin.display_name || user.email || 'Admin';
-
-  document.getElementById('adminInfo').textContent =
-    'Login: ' + (user.email || '') +
-    ' | Admin ID: ' + user.id;
-
-  await loadDashboard();
-  if (!window.staffAdminChatPoll) {
-    window.staffAdminChatPoll = setInterval(() => {
-      const panel = document.getElementById('staffChat');
-      if (currentAdmin && panel?.classList.contains('active')) loadStaffChat();
-    }, 12000);
+    currentAdmin = user;
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('adminApp').style.display = 'block';
+    document.getElementById('adminName').textContent = admin.display_name || user.email || 'Admin';
+    document.getElementById('adminInfo').textContent = 'Login: ' + (user.email || '') + ' | Admin ID: ' + user.id;
+    if (output) output.textContent = '';
+    await loadDashboard();
+    if (!window.staffAdminChatPoll) {
+      window.staffAdminChatPoll = setInterval(() => {
+        const panel = document.getElementById('staffChat');
+        if (currentAdmin && panel?.classList.contains('active')) loadStaffChat();
+      }, 12000);
+    }
+  } catch (error) {
+    if (output) output.textContent = 'Admin Session restore नहीं हुआ: ' + (error?.message || 'कृपया दोबारा Login करें।');
   }
 }
 </script>
