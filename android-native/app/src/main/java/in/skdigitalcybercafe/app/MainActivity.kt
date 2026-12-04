@@ -100,6 +100,18 @@ private object SkApi {
         else if(!p.optBoolean("active",false)) throw IOException("यह ID Active नहीं है। Admin से संपर्क करें।")
         when(role) { "Admin"->p.optString("display_name").ifBlank{"Admin"}; "Staff"->p.optString("staff_name").ifBlank{"Staff"}; else->p.optString("full_name").ifBlank{role} }
     }
+    suspend fun guestRequest(name:String,mobile:String,type:String,service:String,details:String):JSONObject=withContext(Dispatchers.IO) {
+        val body=JSONObject().put("p_full_name",name).put("p_mobile",mobile).put("p_request_type",type).put("p_service_name",service).put("p_details",details)
+        val r=raw("/rest/v1/rpc/submit_public_service_request","POST",body=body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"अनुरोध जमा नहीं हुआ।"))
+        JSONObject(r.body)
+    }
+    suspend fun submitCustomerApplication(s:SkSession,name:String,mobile:String,service:String,address:String,details:String):String=withContext(Dispatchers.IO) {
+        val body=JSONObject().put("p_applicant_name",name).put("p_mobile",mobile).put("p_service",service).put("p_address",address).put("p_message",details)
+        val r=raw("/rest/v1/rpc/submit_application","POST",s.access,body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"आवेदन जमा नहीं हुआ।"))
+        r.body.trim().trim('"')
+    }
     suspend fun login(c:Context,role:String,id:String,password:String):SkSession {
         if(API_KEY.isBlank()) throw IOException("Supabase public key सेट नहीं है।")
         if(id.isBlank()||password.isBlank()) throw IOException("Login ID और Password भरें।")
@@ -112,6 +124,10 @@ private object SkApi {
         val access=auth.optString("access_token"); val refresh=auth.optString("refresh_token")
         if(access.isBlank()||refresh.isBlank()) throw IOException("Secure Login session नहीं मिली।")
         val u=user(access); val uid=u.optString("id"); val name=verify(role,uid,access)
+        if(role=="Customer") {
+            val first=raw("/rest/v1/rpc/complete_customer_first_login","POST",access,JSONObject())
+            if(first.code !in 200..299) throw IOException(err(first.body,"Customer account activation check पूरा नहीं हुआ।"))
+        }
         return SkSession(access,refresh,uid,role,name).also { SecureSession.save(c,it) }
     }
     private suspend fun refresh(c:Context,s:SkSession):SkSession?=withContext(Dispatchers.IO) {
@@ -178,18 +194,32 @@ private fun SKApp(context:Context) {
         Surface(Modifier.fillMaxSize(),color=Pale) {
             LaunchedEffect(Unit){busy=true;try{session=SkApi.restore(context)}catch(_:Exception){SecureSession.clear(context)};busy=false}
             LaunchedEffect(session?.uid,tab){val s=session?:return@LaunchedEffect;loading=true;try{sections=SkApi.sections(context,s,tab);message=""}catch(e:Exception){message=e.message?:"डेटा लोड नहीं हुआ।"};loading=false}
-            if(session==null) Login(role,id,password,busy,message,{role=it},{id=it},{password=it}) {
+            if(session==null) Login(role,id,password,busy,message,{role=it},{id=it},{password=it},{
+                name,mobile,type,service,details ->
+                busy=true;message=""
+                scope.launch { try { val result=SkApi.guestRequest(name,mobile,type,service,details);message="अनुरोध जमा हो गया। Request No: "+result.optString("request_number"); }catch(e:Exception){message=e.message?:"अनुरोध जमा नहीं हुआ।"}finally{busy=false} }
+            }) {
                 busy=true;message=""
                 scope.launch { try {session=SkApi.login(context,role,id,password);tab=when(role){"Customer"->"मेरे आवेदन";"Staff"->"मेरे Assignments";"Special Staff"->"मेरे आवेदन";else->"Applications"};password=""}catch(e:Exception){message=e.message?:"Login नहीं हुआ।"}finally{busy=false} }
             } else Dashboard(session!!,tab,sections,loading,message,{tab=it},{
                 session?.let { s -> loading=true;scope.launch{try{sections=SkApi.sections(context,s,tab);message=""}catch(e:Exception){message=e.message?:"Refresh नहीं हुआ।"}finally{loading=false}} }
-            }) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
+            },{name,mobile,service,address,details ->
+                val s=session ?: return@Dashboard
+                busy=true;message=""
+                scope.launch { try { val number=SkApi.submitCustomerApplication(s,name,mobile,service,address,details);message="आवेदन जमा हो गया। आवेदन संख्या: $number";tab="मेरे आवेदन";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"आवेदन जमा नहीं हुआ।"}finally{busy=false} }
+            },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
 }
 
 @Composable
-private fun Login(role:String,id:String,password:String,busy:Boolean,message:String,onRole:(String)->Unit,onId:(String)->Unit,onPassword:(String)->Unit,onLogin:()->Unit) {
+private fun Login(role:String,id:String,password:String,busy:Boolean,message:String,onRole:(String)->Unit,onId:(String)->Unit,onPassword:(String)->Unit,onGuestSubmit:(String,String,String,String,String)->Unit,onLogin:()->Unit) {
+    var guestOpen by remember { mutableStateOf(false) }
+    var guestType by remember { mutableStateOf("work") }
+    var guestName by remember { mutableStateOf("") }
+    var guestMobile by remember { mutableStateOf("") }
+    var guestService by remember { mutableStateOf("") }
+    var guestDetails by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
         Spacer(Modifier.height(10.dp))
         Box(Modifier.size(104.dp).background(Brush.linearGradient(listOf(Color(0xFF2C83EC),Color(0xFF104C9D))),RoundedCornerShape(28.dp)),contentAlignment=Alignment.Center){
@@ -212,6 +242,20 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
                 Spacer(Modifier.height(8.dp));Text("आपकी ID और भूमिका सुरक्षित रूप से सत्यापित होती है।",color=Color(0xFF71849A),fontSize=11.sp)
             }
         }
+        Spacer(Modifier.height(14.dp))
+        OutlinedButton(onClick={guestOpen=!guestOpen},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp)){Text(if(guestOpen)"Guest Request बंद करें" else "बिना ID के काम / शिकायत भेजें")}
+        if(guestOpen) Card(Modifier.fillMaxWidth().padding(top=10.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp)){
+            Column(Modifier.padding(15.dp)){
+                Text("Guest Request",fontWeight=FontWeight.Bold,color=Ink,fontSize=18.sp)
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(selected=guestType=="work",onClick={guestType="work"},label={Text("नया काम")});FilterChip(selected=guestType=="complaint",onClick={guestType="complaint"},label={Text("शिकायत")})}
+                OutlinedTextField(guestName,{guestName=it},modifier=Modifier.fillMaxWidth(),label={Text("पूरा नाम")},singleLine=true)
+                OutlinedTextField(guestMobile,{guestMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("10 अंकों का मोबाइल")},singleLine=true)
+                OutlinedTextField(guestService,{guestService=it},modifier=Modifier.fillMaxWidth(),label={Text(if(guestType=="complaint")"शिकायत का विषय" else "योजना / सेवा का नाम")},singleLine=true)
+                OutlinedTextField(guestDetails,{guestDetails=it},modifier=Modifier.fillMaxWidth(),label={Text("काम / शिकायत की पूरी जानकारी")},minLines=3)
+                Text(if(guestType=="work")"बिना Customer ID के प्रति मोबाइल अधिकतम 5 काम के आवेदन।" else "शिकायत इस 5 आवेदन की सीमा में नहीं गिनी जाती।",fontSize=11.sp,color=Color(0xFF60758C))
+                Button(onClick={onGuestSubmit(guestName,guestMobile,guestType,guestService,guestDetails)},enabled=!busy&&guestName.trim().length>=2&&guestMobile.length==10&&guestDetails.trim().length>=5,modifier=Modifier.fillMaxWidth()){Text(if(busy)"भेजा जा रहा है…" else "अनुरोध जमा करें")}
+            }
+        }
         Spacer(Modifier.height(18.dp));Row(verticalAlignment=Alignment.CenterVertically){Icon(Icons.Default.VerifiedUser,null,tint=Green,modifier=Modifier.size(17.dp));Spacer(Modifier.width(6.dp));Text("सुरक्षित • सरल • हमेशा मुफ्त",color=Green,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
     }
 }
@@ -219,7 +263,13 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ");"Staff"->listOf("मेरे Assignments","मेरे काम","टीम संदेश");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध");else->listOf("Applications","Guest Requests","Staff","योजनाएँ")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
+    var showApplication by remember { mutableStateOf(false) }
+    var applicant by remember { mutableStateOf(s.name) }
+    var applicantMobile by remember { mutableStateOf("") }
+    var applicantService by remember { mutableStateOf("") }
+    var applicantAddress by remember { mutableStateOf("") }
+    var applicantDetails by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize()){
         Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Blue,Color(0xFF2C83EC)))).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
             Column(Modifier.weight(1f)){Text("SK Digital Cyber Cafe",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp);Text(s.role+" • "+s.name,color=Color(0xFFEAF2FF),fontSize=12.sp)}
@@ -231,6 +281,20 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Bool
         if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=7.dp),color=Blue)
         if(message.isNotBlank())Text(message,Modifier.padding(14.dp),color=Color(0xFFB3261E),fontSize=12.sp)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(15.dp)){
+            if(s.role=="Customer" && tab=="मेरे आवेदन") {
+                Button(onClick={showApplication=!showApplication},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp)){Text(if(showApplication)"आवेदन फॉर्म बंद करें" else "+ नया आवेदन करें")}
+                if(showApplication) Card(Modifier.fillMaxWidth().padding(top=10.dp,bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
+                    Column(Modifier.padding(14.dp)){
+                        Text("नया आवेदन",fontWeight=FontWeight.Bold,color=Ink,fontSize=18.sp)
+                        OutlinedTextField(applicant,{applicant=it},modifier=Modifier.fillMaxWidth(),label={Text("आवेदक का नाम")},singleLine=true)
+                        OutlinedTextField(applicantMobile,{applicantMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("मोबाइल नंबर")},singleLine=true)
+                        OutlinedTextField(applicantService,{applicantService=it},modifier=Modifier.fillMaxWidth(),label={Text("योजना / सेवा का नाम")},singleLine=true)
+                        OutlinedTextField(applicantAddress,{applicantAddress=it},modifier=Modifier.fillMaxWidth(),label={Text("पता (वैकल्पिक)")},singleLine=true)
+                        OutlinedTextField(applicantDetails,{applicantDetails=it},modifier=Modifier.fillMaxWidth(),label={Text("अतिरिक्त जानकारी (वैकल्पिक)")},minLines=2)
+                        Button(onClick={onSubmitApplication(applicant,applicantMobile,applicantService,applicantAddress,applicantDetails)},enabled=!busy&&applicant.trim().isNotEmpty()&&applicantMobile.length==10&&applicantService.trim().isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text(if(busy)"जमा हो रहा है…" else "आवेदन जमा करें")}
+                    }
+                }
+            }
             sections.forEach{section->
                 Text(section.title,color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(8.dp))
                 if(section.rows.isEmpty())Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color.White)){Text(section.empty,Modifier.padding(15.dp),color=Color(0xFF71849A),fontSize=13.sp)}
