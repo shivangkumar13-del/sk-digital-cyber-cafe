@@ -490,7 +490,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                     }
                     OutlinedTextField(teamName,{teamName=it},modifier=Modifier.fillMaxWidth(),label={Text("पूरा नाम")},singleLine=true)
                     OutlinedTextField(teamMobile,{teamMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("10 अंकों का मोबाइल")},singleLine=true)
-                    OutlinedTextField(teamPassword,{teamPassword=it},modifier=Modifier.fillMaxWidth(),label={Text("अस्थायी पासवर्ड (कम से कम 8 अक्षर)")},singleLine=true)
+                    OutlinedTextField(teamPassword,{teamPassword=it},modifier=Modifier.fillMaxWidth(),label={Text("अस्थायी पासवर्ड (कम से कम 8 अक्षर)")},singleLine=true,visualTransformation=PasswordVisualTransformation())
                     Button(onClick={onCreateTeam(teamName,teamMobile,teamPassword,teamRole=="Special Staff")},enabled=!busy&&teamName.trim().length>=2&&teamMobile.length==10&&teamPassword.length>=8,modifier=Modifier.fillMaxWidth()){Text(if(busy)"ID बनाई जा रही है…" else "ID बनाएँ")}
                     Text("नई ID पर पहली Login में पासवर्ड बदलना आवश्यक होगा।",fontSize=11.sp,color=Color(0xFF60758C))
                 }
