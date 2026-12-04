@@ -581,12 +581,15 @@ th {
             <th>Staff Name</th>
             <th>Staff ID</th>
             <th>Login Email / ID</th>
-            <th>Mobile</th>            <th>Status</th>
+            <th>Mobile</th>
+            <th>Joined</th>
+            <th>Access</th>
+            <th>Status</th>
             <th>Admin Controls</th>
           </tr>
         </thead>
         <tbody id="staffRows">
-          <tr><td colspan="6">Loading...</td></tr>
+          <tr><td colspan="8">Loading...</td></tr>
         </tbody>
       </table>
     </div>
@@ -2201,82 +2204,90 @@ function filterDocuments() {
 
 /* STAFF */
 
+let staffDirectoryLoadToken = 0;
+
 async function loadStaff() {
-  const host = document.getElementById('staffRows');
-  if (!host) return;
-  host.innerHTML = '<tr><td colspan="6">Staff सूची लोड हो रही है...</td></tr>';
-  const count = document.getElementById('staffManagementCount');
-  if (count) count.textContent = 'लोड हो रहा है...';
-  try {
-    // पहले Directory के जरूरी fields लाएँ और तुरंत दिखाएँ; Photo API पर निर्भर न रहें।
-    const { data, error } = await db.from('staff_profiles')
-      .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions,photo_path')
-      .order('staff_name', { ascending: true })
-      .limit(500);
-    if (error) throw error;
-    const staffRows = Array.isArray(data) ? data : [];
-    allStaff = staffRows.map(s => ({
-      ...s,
-      photoUrl: '',
-      login_email: (s.login_email || '').trim().toLowerCase()
-    }));
+  const host=document.getElementById('staffRows');
+  if(!host)return;
+  const loadToken=++staffDirectoryLoadToken;
+  host.innerHTML='<tr><td colspan="8">टीम की जानकारी लोड हो रही है...</td></tr>';
+  const count=document.getElementById('staffManagementCount');
+  if(count)count.textContent='लोड हो रहा है...';
+  try{
+    const {data,error}=await db.from('staff_profiles')
+      .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions,photo_path,created_at')
+      .order('created_at',{ascending:false})
+      .limit(100);
+    if(error)throw error;
+    if(loadToken!==staffDirectoryLoadToken)return;
+    const staffRows=Array.isArray(data)?data:[];
+    allStaff=staffRows.map(s=>({...s,photoUrl:'',login_email:(s.login_email||'').trim().toLowerCase()}));
     renderAdminStaff();
-    if (!staffRows.length) {
-      host.innerHTML = '<tr><td colspan="6">अभी कोई Staff Account नहीं मिला।</td></tr>';
+    if(count)count.textContent=allStaff.length+' सदस्य';
+    if(!staffRows.length){
+      host.innerHTML='<tr><td colspan="8">अभी कोई Staff Account नहीं मिला।</td></tr>';
       return;
     }
-    // Photos अलग से लोड होंगी; इनके fail होने पर Staff Directory खुली रहेगी।
-    try {
-      const photoResult = await db.functions.invoke('admin-staff-accounts', {
-        body: { action: 'get_photo_urls', staff_user_ids: staffRows.map(s => s.user_id) }
-      });
-      if (!photoResult.error && photoResult.data?.photos) {
-        const photoUrls = photoResult.data.photos;
-        allStaff = allStaff.map(s => ({ ...s, photoUrl: photoUrls[s.user_id] || '' }));
-        renderAdminStaff();
-      } else if (photoResult.error) {
-        console.warn('Staff photo lookup failed:', photoResult.error);
-      }
-    } catch (photoError) {
-      console.warn('Staff photo lookup failed:', photoError);
-    }
-  } catch (error) {
-    allStaff = [];
-    host.innerHTML = `<tr><td colspan="6">Staff सूची लोड नहीं हुई: ${safe(error?.message || 'कनेक्शन जाँचें और Refresh करें।')}</td></tr>`;
-    if (count) count.textContent = 'लोड नहीं हुआ';
-    console.error('Admin Staff Directory load failed:', error);
+    // फोटो signed URL अलग background में आएँ; Directory को फोटो सेवा का इंतज़ार न करना पड़े।
+    loadAdminStaffPhotos(staffRows,loadToken);
+  }catch(error){
+    if(loadToken!==staffDirectoryLoadToken)return;
+    allStaff=[];
+    host.innerHTML='<tr><td colspan="8">टीम सूची लोड नहीं हुई: '+safe(error?.message||'कनेक्शन जाँचें और Refresh करें।')+'</td></tr>';
+    if(count)count.textContent='लोड नहीं हुआ';
+    console.error('Admin Staff Directory load failed:',error);
   }
+}
+
+async function loadAdminStaffPhotos(staffRows,loadToken){
+  try{
+    const photoResult=await db.functions.invoke('admin-staff-accounts',{
+      body:{action:'get_photo_urls',staff_user_ids:staffRows.filter(s=>s.photo_path).map(s=>s.user_id)}
+    });
+    if(loadToken!==staffDirectoryLoadToken)return;
+    if(photoResult.error){console.warn('Staff photo lookup failed:',photoResult.error);return;}
+    const photoUrls=photoResult.data?.photos||{};
+    allStaff=allStaff.map(s=>({...s,photoUrl:photoUrls[s.user_id]||''}));
+    renderAdminStaff();
+  }catch(error){console.warn('Staff photo lookup failed:',error);}
 }
 
 function filterAdminStaff(){renderAdminStaff();}
 function renderAdminStaff(){
   const host=document.getElementById('staffRows');
+  if(!host)return;
   const term=(document.getElementById('staffManagementSearch')?.value||'').trim().toLowerCase();
   const status=document.getElementById('staffManagementStatus')?.value||'';
   const rows=allStaff.filter(s=>{
     const hay=[s.staff_name,s.staff_code,s.login_email,s.mobile].join(' ').toLowerCase();
     return (!term||hay.includes(term))&&(!status||(status==='active'?s.active:!s.active));
   });
-  const count=document.getElementById('staffManagementCount');if(count)count.textContent=rows.length+' / '+allStaff.length+' Staff';
-  host.innerHTML = rows.map(s => `
+  const count=document.getElementById('staffManagementCount');
+  if(count)count.textContent=rows.length+' / '+allStaff.length+' सदस्य';
+  host.innerHTML=rows.map(s=>{
+    const access=Object.entries(s.permissions||{}).filter(([,enabled])=>enabled).map(([key])=>({services:'Services',customers:'Customers',applications:'Applications',daily_summary:'Daily Summary'}[key]||key)).join(', ')||'कोई अतिरिक्त अनुमति नहीं';
+    const joined=s.created_at?new Date(s.created_at).toLocaleDateString('hi-IN'):'—';
+    return `
     <tr>
       <td><div style="display:flex;align-items:center;gap:12px;min-width:140px">
-        ${s.photoUrl ? `<img src="${s.photoUrl}" alt="Staff profile" style="width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid #dbe5f5;background:#f1f5f9">` : `<div style="width:44px;height:44px;border-radius:50%;background:#e8efff;color:#1746a2;display:grid;place-items:center;font-size:17px;font-weight:800">${safe((s.staff_name||'S').trim().charAt(0).toUpperCase())}</div>`}
-        <b>${safe(s.staff_name || '-')}</b></div></td>
-      <td>${safe(s.staff_code || '-')}</td>
-      <td>${safe(s.login_email || 'Login email unavailable')}</td>
-      <td>${safe(s.mobile || '-')}</td>
-      <td><span class="badge">${s.active ? 'Active' : 'Inactive'}</span></td>
+        ${s.photoUrl?`<img src="${s.photoUrl}" alt="Staff profile" loading="lazy" style="width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid #dbe5f5;background:#f1f5f9">`:`<div style="width:44px;height:44px;border-radius:50%;background:#e8efff;color:#1746a2;display:grid;place-items:center;font-size:17px;font-weight:800">${safe((s.staff_name||'S').trim().charAt(0).toUpperCase())}</div>`}
+        <b>${safe(s.staff_name||'-')}</b></div></td>
+      <td>${safe(s.staff_code||'-')}</td>
+      <td>${safe(s.login_email||'Login email unavailable')}</td>
+      <td>${safe(s.mobile||'-')}</td>
+      <td>${safe(joined)}</td>
+      <td>${safe(access)}</td>
+      <td><span class="badge">${s.active?'Active':'Inactive'}</span></td>
       <td>
         <input id="staffPhotoFile-${safe(s.user_id)}" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="changeStaffPhoto(event,'${safe(s.user_id)}')">
         <button class="light" onclick="document.getElementById('staffPhotoFile-${safe(s.user_id)}').click()">📷 Change Photo</button>
         <a class="light" href="https://skdigi.pages.dev/staff.html" target="_blank" rel="noopener" style="display:inline-block;padding:8px 10px;border-radius:9px;text-decoration:none;margin:3px">🔗 Staff Login Link</a>
-        ${s.login_email ? `<button class="light" onclick="resetStaffPassword('${safe(s.user_id)}')">Set New Password</button>` : ''}
-        <button class="green" onclick="sendStaffCredentialsWhatsApp('${safe(s.user_id)}')" ${s.mobile ? '' : 'disabled'}>📲 Password सेट + WhatsApp भेजें</button>
-        <button class="orange" onclick="toggleStaff('${safe(s.user_id)}',${!!s.active})">${s.active ? 'Deactivate' : 'Activate'}</button>
+        ${s.login_email?`<button class="light" onclick="resetStaffPassword('${safe(s.user_id)}')">Set New Password</button>`:''}
+        <button class="green" onclick="sendStaffCredentialsWhatsApp('${safe(s.user_id)}')" ${s.mobile?'':'disabled'}>📲 Password सेट + WhatsApp भेजें</button>
+        <button class="orange" onclick="toggleStaff('${safe(s.user_id)}',${!!s.active})">${s.active?'Deactivate':'Activate'}</button>
       </td>
-    </tr>
-  `).join('') || '<tr><td colspan="6">No Staff</td></tr>';
+    </tr>`;
+  }).join('')||'<tr><td colspan="8">इस खोज/स्थिति में कोई टीम सदस्य नहीं मिला।</td></tr>';
 }
 
 async function changeStaffPhoto(event, staffId) {
