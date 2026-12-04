@@ -1367,7 +1367,7 @@ async function loadDigitalRegister(){
    db.from('customer_profiles').select('user_id,customer_number,full_name,mobile').limit(3000),
    db.from('work_assignments').select('id,application_id,staff_user_id,status,updated_at,approved_at,created_at').order('updated_at',{ascending:false}).limit(3000),
    db.from('staff_profiles').select('user_id,staff_name,staff_code').limit(1000),
-   db.from('application_documents').select('id,application_id,file_name,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(3000),
+   db.from('application_documents').select('id,application_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(3000),
    db.from('special_staff_applications').select('id,special_staff_user_id,applicant_name,applicant_mobile,applicant_address,scheme_name,applicant_details,staff_note,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
    db.from('special_staff_profiles').select('user_id,full_name,special_staff_code').limit(500),
    db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000)
@@ -1431,8 +1431,40 @@ function filterDigitalRegister(){
  host.innerHTML=rows.map(row=>{
   const type=row.kind==='special'?'श्रम आवेदन':row.kind==='request'?(row.requestType==='complaint'?'शिकायत':'Guest Request'):'आवेदन';
   const receipt=row.kind==='application'&&row.status==='Done'?'<button class="green" data-id="'+safe(row.id)+'" onclick="printDigitalReceipt(this.dataset.id)">🖨️ Final Receipt</button>':'<span class="small">'+(row.kind==='request'?'Request Record':'काम पूरा होने पर')+'</span>';
-  return '<tr><td>'+safe(registerDate(row.date))+'</td><td><b>'+safe(row.number)+'</b><br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
+  return '<tr><td>'+safe(registerDate(row.date))+'</td><td><button type="button" class="light" style="margin:0;padding:6px 8px" data-kind="'+safe(row.kind)+'" data-id="'+safe(row.id)+'" onclick="printDigitalApplicationPacket(this.dataset.kind,this.dataset.id)" title="आवेदन और दस्तावेज़ एक साथ प्रिंट करें"><b>'+safe(row.number)+'</b></button><br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
  }).join('')||'<tr><td colspan="9">इस खोज में कोई रिकॉर्ड नहीं मिला।</td></tr>';
+}
+async function printDigitalApplicationPacket(kind,id){
+ const popup=window.open('','_blank');
+ if(!popup){msg('Print खोलने के लिए Popup की अनुमति दें।');return;}
+ popup.document.write('<!doctype html><html><head><meta charset="utf-8"><title>SK Digital — आवेदन प्रिंट</title></head><body style="font-family:Arial,sans-serif;padding:24px">आवेदन और दस्तावेज़ तैयार हो रहे हैं...</body></html>');
+ const rows=buildDigitalRegisterRows();
+ const row=rows.find(x=>x.kind===kind&&String(x.id)===String(id));
+ if(!row){popup.close();msg('आवेदन रिकॉर्ड नहीं मिला।');return;}
+ if(kind!=='application'){
+  popup.document.body.innerHTML='<h2>यह रिकॉर्ड: '+safe(row.number)+'</h2><p>इस प्रकार के अनुरोध के संलग्न दस्तावेज़ अभी Digital Register में उपलब्ध नहीं हैं।</p><p>ग्राहक: '+safe(row.name)+' | मोबाइल: '+safe(row.mobile)+'</p><p>सेवा: '+safe(row.service)+'</p>';
+  popup.focus();popup.print();return;
+ }
+ try{
+  const appDocs=digitalRegisterDocuments.filter(d=>String(d.application_id)===String(id));
+  const signed=await Promise.all(appDocs.map(async d=>{
+   if(!d.file_path)return {...d,url:''};
+   const result=await db.storage.from(DOC_BUCKET).createSignedUrl(d.file_path,300);
+   return {...d,url:result.data?.signedUrl||'',urlError:result.error?.message||''};
+  }));
+  const esc=safe;
+  const docHtml=signed.map((d,i)=>{
+   const name=esc(d.file_name||d.document_type||('दस्तावेज़ '+(i+1)));
+   if(!d.url)return '<div class="doc"><b>'+name+'</b><p>फाइल लिंक उपलब्ध नहीं: '+esc(d.urlError||'Storage path नहीं मिला')+'</p></div>';
+   const mime=(d.mime_type||'').toLowerCase(),ext=(d.file_name||'').split('.').pop().toLowerCase();
+   if(mime.startsWith('image/')||['jpg','jpeg','png','webp','gif'].includes(ext))return '<section class="doc"><h3>'+name+'</h3><p>दस्तावेज़ प्रकार: '+esc(d.document_type||'—')+' · जमा किया: '+esc(d.uploader_role||'—')+'</p><img src="'+esc(d.url)+'" alt="'+name+'"></section>';
+   if(mime==='application/pdf'||ext==='pdf')return '<section class="doc pdf"><h3>'+name+'</h3><p>दस्तावेज़ प्रकार: '+esc(d.document_type||'—')+'</p><iframe title="'+name+'" src="'+esc(d.url)+'"></iframe><p><a href="'+esc(d.url)+'">PDF अलग से खोलें</a></p></section>';
+   return '<section class="doc"><b>'+name+'</b><p>'+esc(d.document_type||'दस्तावेज़')+'</p><a href="'+esc(d.url)+'">दस्तावेज़ खोलें</a></section>';
+  }).join('')||'<p>इस आवेदन के साथ कोई अपलोड दस्तावेज़ दर्ज नहीं है।</p>';
+  popup.document.open();
+  popup.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>'+esc(row.number)+' — SK Digital</title><style>body{font-family:Arial,sans-serif;color:#172033;margin:24px}h1{color:#1746a2;font-size:22px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:1px solid #ccd5e3;padding:14px;border-radius:10px}.meta div{padding:4px}.doc{page-break-inside:avoid;border:1px solid #d7deea;border-radius:8px;padding:14px;margin:14px 0}.doc img{display:block;max-width:100%;max-height:900px;object-fit:contain;margin:12px auto}.doc iframe{width:100%;height:950px;border:0}.tools{margin-bottom:18px}@media print{.tools{display:none}.doc{break-inside:avoid}body{margin:10mm}.doc iframe{height:950px}}@media(max-width:600px){.meta{grid-template-columns:1fr}}</style></head><body><div class="tools"><button onclick="window.print()">🖨️ Print / PDF सेव करें</button></div><h1>SK Digital Cyber Cafe — आवेदन एवं दस्तावेज़ रिकॉर्ड</h1><div class="meta"><div><b>आवेदन नंबर:</b> '+esc(row.number)+'</div><div><b>तारीख:</b> '+esc(registerDate(row.date))+'</div><div><b>ग्राहक का नाम:</b> '+esc(row.name)+'</div><div><b>मोबाइल:</b> '+esc(row.mobile)+'</div><div><b>Customer ID:</b> '+esc(row.customerId)+'</div><div><b>सेवा:</b> '+esc(row.service)+'</div><div><b>स्थिति:</b> '+esc(row.status)+'</div><div><b>टीम सदस्य:</b> '+esc(row.team)+'</div></div><h2>दिए गए दस्तावेज़ ('+signed.length+')</h2>'+docHtml+'<p style="margin-top:28px;font-size:11px;color:#64748b">यह SK Digital Cyber Cafe का आंतरिक रिकॉर्ड है।</p><script>window.addEventListener("load",()=>{const imgs=[...document.images];Promise.all(imgs.map(i=>i.complete?Promise.resolve():new Promise(r=>{i.onload=r;i.onerror=r}))).then(()=>setTimeout(()=>window.print(),700));});<\/script></body></html>');
+  popup.document.close();popup.focus();
+ }catch(error){popup.document.body.innerHTML='<p>Print packet तैयार नहीं हुआ: '+safe(error?.message||'Unknown error')+'</p>';msg('Print packet नहीं बना: '+(error?.message||'त्रुटि'));}
 }
 function exportDigitalRegister(){
  const rows=buildDigitalRegisterRows().filter(row=>{
