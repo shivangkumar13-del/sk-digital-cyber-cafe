@@ -2,6 +2,7 @@ package com.skdigitalcybercafe.app
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.util.Base64
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -193,6 +194,20 @@ private object SkApi {
             .put("sender_name",s.name).put("message",message.trim())
         val r=raw("/rest/v1/customer_chat_messages","POST",s.access,body)
         if(r.code !in 200..299) throw IOException(err(r.body,"संदेश नहीं भेजा जा सका।"))
+    }
+    suspend fun updateStaffPhoto(c:Context,s:SkSession,staffUserId:String,uri:Uri):String=withContext(Dispatchers.IO) {
+        if(s.role!="Admin") throw IOException("केवल Admin फोटो बदल सकता है।")
+        val mime=c.contentResolver.getType(uri) ?: throw IOException("JPG, PNG या WEBP फोटो चुनें।")
+        if(mime !in listOf("image/jpeg","image/png","image/webp")) throw IOException("JPG, PNG या WEBP फोटो ही स्वीकार है।")
+        val bytes=c.contentResolver.openInputStream(uri)?.use{it.readBytes()} ?: throw IOException("फोटो पढ़ी नहीं जा सकी।")
+        if(bytes.isEmpty()||bytes.size>2*1024*1024) throw IOException("फोटो 2 MB से छोटी रखें।")
+        val body=JSONObject().put("action","update_photo").put("staff_user_id",staffUserId)
+            .put("photo_mime",mime).put("photo_base64",Base64.encodeToString(bytes,Base64.NO_WRAP))
+        val r=raw("/functions/v1/admin-staff-accounts","POST",s.access,body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"Staff फोटो अपडेट नहीं हुई।"))
+        val result=JSONObject(r.body)
+        if(!result.optBoolean("success",false)) throw IOException(result.optString("error","Staff फोटो अपडेट नहीं हुई।"))
+        "Staff की प्रोफाइल फोटो अपडेट हो गई।"
     }
     suspend fun createTeamAccount(s:SkSession,name:String,mobile:String,password:String,special:Boolean):JSONObject=withContext(Dispatchers.IO) {
         val fn=if(special)"admin-special-staff-accounts" else "admin-staff-accounts"
@@ -402,6 +417,10 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { SkApi.submitSpecialStaffApplication(s,name,mobile,address,scheme,details);sections=SkApi.sections(context,s,tab);message="श्रमिक आवेदन Admin को भेज दिया गया।" }catch(e:Exception){message=e.message?:"आवेदन जमा नहीं हुआ।"}finally{busy=false} }
+            },{staffId,uri ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { message=SkApi.updateStaffPhoto(context,s,staffId,uri);sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"Staff फोटो अपडेट नहीं हुई।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -482,7 +501,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ","प्रोफाइल")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     var schemeQuery by remember { mutableStateOf("") }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
@@ -493,6 +512,10 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     val staffFinalPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         if(uri!=null&&selectedStaffApplicationId.isNotBlank()&&selectedStaffAssignmentId.isNotBlank())
             onStaffFinalUpload(selectedStaffApplicationId,selectedStaffAssignmentId,uri)
+    }
+    var selectedPhotoStaffId by remember { mutableStateOf("") }
+    val staffPhotoPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+        if(uri!=null&&selectedPhotoStaffId.isNotBlank()) onUpdateStaffPhoto(selectedPhotoStaffId,uri)
     }
     var chatText by remember { mutableStateOf("") }
     var teamRole by remember { mutableStateOf("Staff") }
@@ -649,6 +672,10 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                                 if(detail.isNotBlank()){Spacer(Modifier.height(5.dp));Text(detail,color=Color(0xFF60758C),fontSize=11.sp)}
                                 val body=item.optString("body").ifBlank{item.optString("message").ifBlank{item.optString("benefits").ifBlank{item.optString("details").ifBlank{item.optString("staff_note")}}}}
                                 if(body.isNotBlank()){Spacer(Modifier.height(5.dp));Text(body,color=Color(0xFF536A80),fontSize=12.sp,maxLines=3)}
+                                if(s.role=="Admin"&&tab=="Staff"&&item.optString("user_id").isNotBlank()&&item.has("staff_code")) {
+                                    Spacer(Modifier.height(8.dp))
+                                    OutlinedButton(onClick={selectedPhotoStaffId=item.optString("user_id");staffPhotoPicker.launch(arrayOf("image/jpeg","image/png","image/webp"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Staff Profile Photo बदलें")}
+                                }
                                 if(s.role=="Staff"&&tab=="मेरे Assignments"&&item.optString("application_id").isNotBlank()&&item.optString("id").isNotBlank()) {
                                     Spacer(Modifier.height(8.dp))
                                     OutlinedButton(onClick={
