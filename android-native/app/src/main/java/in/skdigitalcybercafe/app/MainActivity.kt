@@ -338,7 +338,7 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 chatThread=thread
                 busy=true
-                scope.launch { try { chatRows=SkApi.operatorChatMessages(context,s,thread.optString("id"));message="" }catch(e:Exception){message=e.message?:"Chat लोड नहीं हुई।"}finally{busy=false} }
+                scope.launch { try { chatRows=SkApi.operatorChatMessages(context,thread.optString("id"));message="" }catch(e:Exception){message=e.message?:"Chat लोड नहीं हुई।"}finally{busy=false} }
             },{teamName,teamMobile,teamPassword,special ->
                 val s=session ?: return@Dashboard
                 busy=true
