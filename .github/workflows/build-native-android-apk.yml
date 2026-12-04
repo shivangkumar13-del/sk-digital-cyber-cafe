@@ -1,4 +1,4 @@
-name: Build SK Digital Native Android APK v2.1.0 Signed
+name: Build SK Digital Native Android APK v2.2.0 Signed + Auto Update
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
       - ".github/workflows/build-native-android-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -51,15 +51,29 @@ jobs:
           APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs android-native/app/build/outputs/apk/release/app-release.apk
-      - name: Upload APKs
+      - name: Upload APKs as build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sk-digital-native-apks-v2.1.0
+          name: sk-digital-native-apks-v2.2.0
           path: |
             android-native/app/build/outputs/apk/debug/app-debug.apk
             android-native/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publish signed APK for in-app auto update
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.2.0
+          name: SK Digital Android v2.2.0
+          body: |
+            SK_VERSION_CODE=5
+            SK_VERSION_NAME=2.2.0
+
+            SK Digital Cyber Cafe Android app release.
+            In-app updater checks this public release and verifies package identity and version before opening Android's installer.
+          files: android-native/app/build/outputs/apk/release/app-release.apk
+          make_latest: true
+          fail_on_unmatched_files: true
       - name: Remove temporary signing key
         if: always()
         run: rm -f android-native/app/sk-release.jks
