@@ -320,6 +320,20 @@ private object SkApi {
         return n.copy(uid=u.optString("id"),name=name,mustChangePassword=mustChange).also{SecureSession.save(c,it)}
     }
     private suspend fun rows(c:Context,path:String):List<JSONObject> { val a=JSONArray(authorized(c,"/rest/v1/$path")); return (0 until a.length()).map{a.getJSONObject(it)} }
+    suspend fun adminSaveRecord(s:SkSession,table:String,id:String,body:JSONObject,action:String)=withContext(Dispatchers.IO) {
+        if(s.role!="Admin") throw IOException("केवल Admin यह बदलाव कर सकता है।")
+        if(table !in listOf("services","public_schemes")) throw IOException("यह रिकॉर्ड संपादित नहीं किया जा सकता।")
+        if(action !in listOf("create","update","delete")) throw IOException("कार्रवाई सही नहीं है।")
+        if(action!="create"&&id.isBlank()) throw IOException("रिकॉर्ड ID नहीं मिली।")
+        val path=when(action) {
+            "create"->"/rest/v1/$table"
+            "update"->"/rest/v1/$table?id=eq.$id"
+            else->"/rest/v1/$table?id=eq.$id"
+        }
+        val method=when(action){"create"->"POST";"update"->"PATCH";else->"DELETE"}
+        val r=raw(path,method,s.access,if(action=="delete")null else body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"रिकॉर्ड सेव नहीं हुआ।"))
+    }
     suspend fun adminSetActive(s:SkSession,table:String,id:String,active:Boolean)=withContext(Dispatchers.IO) {
         if(s.role!="Admin") throw IOException("केवल Admin यह बदलाव कर सकता है।")
         if(table !in listOf("services","public_schemes") || id.isBlank()) throw IOException("रिकॉर्ड की जानकारी सही नहीं है।")
@@ -526,6 +540,14 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { SkApi.adminSetApplicationFee(s,amount);sections=SkApi.sections(context,s,tab);message="₹$amount सेवा शुल्क सेव हो गया। सरकारी शुल्क अलग रहेगा।" }catch(e:Exception){message=e.message?:"शुल्क सेव नहीं हुआ।"}finally{busy=false} }
+            },{table,recordId,body,action ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try {
+                    SkApi.adminSaveRecord(s,table,recordId,body,action)
+                    sections=SkApi.sections(context,s,tab)
+                    message=when(action){"create"->"नया रिकॉर्ड जोड़ दिया गया।";"update"->"रिकॉर्ड अपडेट हो गया।";else->"रिकॉर्ड हटा दिया गया।"}
+                }catch(e:Exception){message=e.message?:"रिकॉर्ड सेव नहीं हुआ।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -606,7 +628,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Control Room","Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","Services","योजनाएँ","Settings","प्रोफाइल")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onAdminToggleActive:(String,String,Boolean)->Unit,onAdminSaveFee:(Int)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onAdminToggleActive:(String,String,Boolean)->Unit,onAdminSaveFee:(Int)->Unit,onAdminRecord:(String,String,JSONObject,String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     var schemeQuery by remember { mutableStateOf("") }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
@@ -644,6 +666,16 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     var showSpecialForm by remember { mutableStateOf(false) }
     var adminFeeText by remember { mutableStateOf("50") }
     var adminFeeCurrent by remember { mutableStateOf<Int?>(null) }
+    var adminRecordTitle by remember { mutableStateOf("") }
+    var adminRecordDescription by remember { mutableStateOf("") }
+    var adminRecordCategory by remember { mutableStateOf("") }
+    var adminRecordSummary by remember { mutableStateOf("") }
+    var adminRecordBenefits by remember { mutableStateOf("") }
+    var adminRecordEligibility by remember { mutableStateOf("") }
+    var adminRecordDocuments by remember { mutableStateOf("") }
+    var adminRecordSteps by remember { mutableStateOf("") }
+    var adminEditingId by remember { mutableStateOf("") }
+    var adminDeleteTarget by remember { mutableStateOf<Pair<String,String>?>(null) }
     LaunchedEffect(tab,sections) {
         if(s.role=="Admin" && tab=="Settings") {
             val setting=sections.flatMap { it.rows }.firstOrNull { it.optString("setting_key")=="application_service_fee" }
@@ -769,7 +801,44 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                     leadingIcon={Icon(Icons.Default.Search,null)}
                 )
             }
-            if(s.role=="Admin"&&tab=="Settings") Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
+            if(s.role=="Admin" && adminDeleteTarget!=null) {
+        AlertDialog(
+            onDismissRequest={adminDeleteTarget=null},
+            title={Text("रिकॉर्ड हटाएँ?")},
+            text={Text("यह रिकॉर्ड स्थायी रूप से हटाया जाएगा। यह कार्रवाई वापस नहीं होगी।")},
+            confirmButton={TextButton(onClick={val target=adminDeleteTarget;adminDeleteTarget=null;if(target!=null)onAdminRecord(target.first,target.second,JSONObject(),"delete")}){Text("हाँ, हटाएँ",color=Color(0xFFB3261E))}},
+            dismissButton={TextButton(onClick={adminDeleteTarget=null}){Text("रद्द करें")}}
+        )
+    }
+    if(s.role=="Admin" && (tab=="Services"||tab=="योजनाएँ")) Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
+        Column(Modifier.padding(14.dp)) {
+            Text(if(tab=="Services")"सेवा जोड़ें / संपादित करें" else "योजना जोड़ें / संपादित करें",fontWeight=FontWeight.Bold,color=Ink,fontSize=17.sp)
+            OutlinedTextField(adminRecordTitle,{adminRecordTitle=it},modifier=Modifier.fillMaxWidth(),label={Text(if(tab=="Services")"सेवा का नाम" else "योजना का नाम")},singleLine=true)
+            if(tab=="Services") {
+                OutlinedTextField(adminRecordDescription,{adminRecordDescription=it},modifier=Modifier.fillMaxWidth(),label={Text("सेवा विवरण")},minLines=2)
+            } else {
+                OutlinedTextField(adminRecordCategory,{adminRecordCategory=it},modifier=Modifier.fillMaxWidth(),label={Text("श्रेणी")},singleLine=true)
+                OutlinedTextField(adminRecordSummary,{adminRecordSummary=it},modifier=Modifier.fillMaxWidth(),label={Text("संक्षिप्त जानकारी")},minLines=2)
+                OutlinedTextField(adminRecordDescription,{adminRecordDescription=it},modifier=Modifier.fillMaxWidth(),label={Text("पूरी जानकारी")},minLines=2)
+                OutlinedTextField(adminRecordBenefits,{adminRecordBenefits=it},modifier=Modifier.fillMaxWidth(),label={Text("लाभ")},minLines=2)
+                OutlinedTextField(adminRecordEligibility,{adminRecordEligibility=it},modifier=Modifier.fillMaxWidth(),label={Text("पात्रता")},minLines=2)
+                OutlinedTextField(adminRecordDocuments,{adminRecordDocuments=it},modifier=Modifier.fillMaxWidth(),label={Text("जरूरी दस्तावेज़")},minLines=2)
+                OutlinedTextField(adminRecordSteps,{adminRecordSteps=it},modifier=Modifier.fillMaxWidth(),label={Text("आवेदन प्रक्रिया")},minLines=2)
+            }
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Button(onClick={
+                    val table=if(tab=="Services")"services" else "public_schemes"
+                    val body=if(table=="services") JSONObject().put("name",adminRecordTitle.trim()).put("description",adminRecordDescription.trim()).put("active",true).put("sort_order",1000)
+                    else JSONObject().put("title",adminRecordTitle.trim()).put("category",adminRecordCategory.trim()).put("summary",adminRecordSummary.trim()).put("description",adminRecordDescription.trim()).put("benefits",adminRecordBenefits.trim()).put("eligibility",adminRecordEligibility.trim()).put("documents",adminRecordDocuments.trim()).put("application_steps",adminRecordSteps.trim()).put("active",true).put("featured",false).put("sort_order",1000)
+                    onAdminRecord(table,adminEditingId,body,if(adminEditingId.isBlank())"create" else "update")
+                    adminEditingId="";adminRecordTitle="";adminRecordDescription="";adminRecordCategory="";adminRecordSummary="";adminRecordBenefits="";adminRecordEligibility="";adminRecordDocuments="";adminRecordSteps=""
+                },enabled=!busy&&adminRecordTitle.trim().length>=2,modifier=Modifier.weight(1f)){Text(if(busy)"सेव…" else if(adminEditingId.isBlank())"नई एंट्री सेव करें" else "बदलाव सेव करें")}
+                if(adminEditingId.isNotBlank()) OutlinedButton(onClick={adminEditingId="";adminRecordTitle="";adminRecordDescription="";adminRecordCategory="";adminRecordSummary="";adminRecordBenefits="";adminRecordEligibility="";adminRecordDocuments="";adminRecordSteps=""},modifier=Modifier.weight(1f)){Text("रद्द करें")}
+            }
+            Text("सभी बदलाव Admin Login से ही सेव होंगे। नई योजना स्वतः प्रकाशित होगी; प्रकाशित करने से पहले विवरण जाँच लें।",fontSize=11.sp,color=Color(0xFF60758C))
+        }
+    }
+    if(s.role=="Admin"&&tab=="Settings") Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                 Column(Modifier.padding(14.dp)){
                     Text("Customer आवेदन सेवा शुल्क",fontWeight=FontWeight.Bold,color=Ink,fontSize=16.sp)
                     Text("Supabase में सेव वर्तमान शुल्क: "+(adminFeeCurrent?.let{"₹$it"}?:"लोड हो रहा है…")+" प्रति आवेदन। सरकारी विभाग का शुल्क अलग रहेगा।",color=Color(0xFF60758C),fontSize=12.sp)
@@ -831,6 +900,20 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                                     },enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Final Document जमा करें")}
                                 }
                                 if(s.role=="Admin"&&(tab=="Services"||tab=="योजनाएँ")&&item.optString("id").isNotBlank()) {
+                                    Spacer(Modifier.height(6.dp))
+                                    OutlinedButton(onClick={
+                                        adminEditingId=item.optString("id")
+                                        adminRecordTitle=item.optString(if(tab=="Services")"name" else "title")
+                                        adminRecordDescription=item.optString("description")
+                                        adminRecordCategory=item.optString("category")
+                                        adminRecordSummary=item.optString("summary")
+                                        adminRecordBenefits=item.optString("benefits")
+                                        adminRecordEligibility=item.optString("eligibility")
+                                        adminRecordDocuments=item.optString("documents")
+                                        adminRecordSteps=item.optString("application_steps")
+                                    },enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("✏️ संपादित करें")}
+                                    OutlinedButton(onClick={adminDeleteTarget=Pair(if(tab=="Services")"services" else "public_schemes",item.optString("id"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("रिकॉर्ड हटाएँ",color=Color(0xFFB3261E))}
+
                                     Spacer(Modifier.height(8.dp))
                                     OutlinedButton(onClick={onAdminToggleActive(if(tab=="Services")"services" else "public_schemes",item.optString("id"),!item.optBoolean("active"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){
                                         Text(if(item.optBoolean("active"))"सेवा / योजना बंद करें" else "सेवा / योजना प्रकाशित करें")
