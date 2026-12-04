@@ -1470,8 +1470,28 @@ async function recordInstall(source){
 }
 if(isStandalone()){if(btn)btn.remove();recordInstall('standalone_launch');}
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(btn)btn.classList.add('show');});
-if(btn)btn.addEventListener('click',async()=>{if(!installPrompt){alert('Chrome के मेन्यू (⋮) में जाकर “Add to Home screen” या “Install app” चुनें।');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;btn.classList.remove('show');});
-window.addEventListener('appinstalled',()=>{installPrompt=null;if(btn)btn.remove();recordInstall('appinstalled');});
+async function startSkInstall(){
+ if(isStandalone()){alert('SK Digital ऐप पहले से आपके मोबाइल में इंस्टॉल है।');return;}
+ if(installPrompt){
+  try{installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(btn)btn.classList.remove('show');
+   if(choice?.outcome==='accepted')return;
+  }catch(e){console.warn('Install prompt failed',e);installPrompt=null;}
+ }
+ showSkInstallHelp();
+}
+function showSkInstallHelp(){
+ let modal=document.getElementById('skPwaHelp');
+ if(!modal){
+  modal=document.createElement('div');modal.id='skPwaHelp';
+  modal.style.cssText='position:fixed;inset:0;z-index:100000;background:#071b36aa;display:flex;align-items:center;justify-content:center;padding:18px';
+  modal.innerHTML='<div style="width:min(420px,100%);background:#fff;border-radius:20px;padding:22px;box-shadow:0 18px 55px #001b3d55;color:#17345d;font-family:Arial,sans-serif"><div style="font-size:24px;font-weight:900;color:#1746a2">📲 SK Digital ऐप इंस्टॉल करें</div><p style="line-height:1.6">अगर Install का पॉपअप अपने-आप नहीं आया, तो Chrome के ऊपर <b>⋮ तीन डॉट</b> दबाएँ और <b>Install app</b> या <b>Add to Home screen</b> चुनें। फिर Install/जोड़ें दबाएँ।</p><p style="font-size:13px;color:#52647b;line-height:1.5">इंस्टॉल होने के बाद SK Digital का आइकन मोबाइल की Home Screen पर दिखेगा। ऐप चलाने के लिए इंटरनेट जरूरी है।</p><button id="skPwaHelpClose" style="width:100%;border:0;border-radius:11px;background:#1746a2;color:#fff;padding:13px;font-weight:800;font-size:15px">ठीक है</button></div>';
+  document.body.append(modal);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
+  modal.querySelector('#skPwaHelpClose').addEventListener('click',()=>modal.remove());
+ }
+}
+if(btn)btn.addEventListener('click',startSkInstall);
+document.querySelectorAll('.sk-pwa-head-link').forEach(link=>link.addEventListener('click',startSkInstall));
+window.addEventListener('appinstalled',()=>{installPrompt=null;if(btn)btn.remove();document.querySelectorAll('.sk-pwa-head-link').forEach(link=>{link.textContent='✓ ऐप इंस्टॉल हो गया';link.disabled=true;});recordInstall('appinstalled');});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('PWA service worker registration failed',err)));}
 })();
 </script>
