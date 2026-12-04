@@ -758,11 +758,11 @@ body:has(>.sk-topbar) .sk-hero{padding-top:14px!important;padding-bottom:18px!im
 .sk-demo-login{background:linear-gradient(120deg,#25834e,#d88a35)!important}
 
 
-/* Global high-contrast footer and readable text fixes */
+/* Footer: light charcoal background with high-contrast white text */
 html body .sk-footer,
 html body footer#skDarkFooter.sk-footer{
- background:#087e59!important;
- background-image:linear-gradient(145deg,#087e59 0%,#0b8b62 58%,#087e59 100%)!important;
+ background:#30343b!important;
+ background-image:linear-gradient(145deg,#383d45 0%,#2d3239 58%,#262b32 100%)!important;
  color:#ffffff!important;
 }
 html body .sk-footer :is(h1,h2,h3,h4,h5,h6,strong,b,span,small,p,li,label){
