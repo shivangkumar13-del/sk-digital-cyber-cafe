@@ -675,6 +675,9 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     var adminRecordDocuments by remember { mutableStateOf("") }
     var adminRecordSteps by remember { mutableStateOf("") }
     var adminEditingId by remember { mutableStateOf("") }
+    var adminEditingActive by remember { mutableStateOf(true) }
+    var adminEditingFeatured by remember { mutableStateOf(false) }
+    var adminEditingSortOrder by remember { mutableStateOf(1000) }
     var adminDeleteTarget by remember { mutableStateOf<Pair<String,String>?>(null) }
     LaunchedEffect(tab,sections) {
         if(s.role=="Admin" && tab=="Settings") {
@@ -828,8 +831,8 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Button(onClick={
                     val table=if(tab=="Services")"services" else "public_schemes"
-                    val body=if(table=="services") JSONObject().put("name",adminRecordTitle.trim()).put("description",adminRecordDescription.trim()).put("active",true).put("sort_order",1000)
-                    else JSONObject().put("title",adminRecordTitle.trim()).put("category",adminRecordCategory.trim()).put("summary",adminRecordSummary.trim()).put("description",adminRecordDescription.trim()).put("benefits",adminRecordBenefits.trim()).put("eligibility",adminRecordEligibility.trim()).put("documents",adminRecordDocuments.trim()).put("application_steps",adminRecordSteps.trim()).put("active",true).put("featured",false).put("sort_order",1000)
+                    val body=if(table=="services") JSONObject().put("name",adminRecordTitle.trim()).put("description",adminRecordDescription.trim()).put("active",if(adminEditingId.isBlank())true else adminEditingActive).put("sort_order",adminEditingSortOrder)
+                    else JSONObject().put("title",adminRecordTitle.trim()).put("category",adminRecordCategory.trim()).put("summary",adminRecordSummary.trim()).put("description",adminRecordDescription.trim()).put("benefits",adminRecordBenefits.trim()).put("eligibility",adminRecordEligibility.trim()).put("documents",adminRecordDocuments.trim()).put("application_steps",adminRecordSteps.trim()).put("active",if(adminEditingId.isBlank())true else adminEditingActive).put("featured",adminEditingFeatured).put("sort_order",adminEditingSortOrder)
                     onAdminRecord(table,adminEditingId,body,if(adminEditingId.isBlank())"create" else "update")
                     adminEditingId="";adminRecordTitle="";adminRecordDescription="";adminRecordCategory="";adminRecordSummary="";adminRecordBenefits="";adminRecordEligibility="";adminRecordDocuments="";adminRecordSteps=""
                 },enabled=!busy&&adminRecordTitle.trim().length>=2,modifier=Modifier.weight(1f)){Text(if(busy)"सेव…" else if(adminEditingId.isBlank())"नई एंट्री सेव करें" else "बदलाव सेव करें")}
@@ -903,6 +906,9 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                                     Spacer(Modifier.height(6.dp))
                                     OutlinedButton(onClick={
                                         adminEditingId=item.optString("id")
+                                        adminEditingActive=item.optBoolean("active",true)
+                                        adminEditingFeatured=item.optBoolean("featured",false)
+                                        adminEditingSortOrder=item.optInt("sort_order",1000)
                                         adminRecordTitle=item.optString(if(tab=="Services")"name" else "title")
                                         adminRecordDescription=item.optString("description")
                                         adminRecordCategory=item.optString("category")
