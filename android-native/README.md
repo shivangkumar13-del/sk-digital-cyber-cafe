@@ -1,20 +1,37 @@
 # SK Digital Native Android
 
-यह अलग Kotlin + Jetpack Compose Android app है; वेबसाइट का WebView wrapper नहीं है। Live website और उसका deploy workflow इससे अलग रहेंगे।
+यह Kotlin + Jetpack Compose में बना अलग Native Android app है; वेबसाइट का WebView wrapper नहीं है। यह `native-android` branch में रहता है। Live website और उसकी `main` branch इससे अलग हैं।
 
 ## Build
-JDK 17, Android SDK Platform 35 और Gradle 8.9 चाहिए।
-इस directory से `gradle assembleDebug` चलाएँ।
-APK: `app/build/outputs/apk/debug/app-debug.apk`
+- JDK 17, Android SDK Platform 35 और Gradle 8.9
+- `android-native` directory से `gradle assembleDebug`
+- APK: `app/build/outputs/apk/debug/app-debug.apk`
+- GitHub Actions workflow: `.github/workflows/build-native-android-apk.yml`
 
-## Supabase
-Build environment में `SK_SUPABASE_URL` और `SK_SUPABASE_ANON_KEY` दिए जा सकते हैं। URL मौजूदा project URL पर default है। Android client में केवल public anon/publishable key इस्तेमाल होगी; service-role/secret key कभी नहीं।
+## Backend और सुरक्षा
+- मौजूदा Supabase project का URL और केवल public anon/publishable key उपयोग होती है।
+- Build environment में `SK_SUPABASE_URL` और `SK_SUPABASE_ANON_KEY` सेट किए जा सकते हैं।
+- Service-role/secret key Android app में कभी न डालें।
+- Login के बाद चुनी हुई भूमिका का active profile server-side RLS/API permissions के साथ जाँचा जाता है।
+- Session encrypted Android preferences में रखी जाती है।
+- Customer Login ID फिलहाल वही 10 अंकों का मोबाइल नंबर है जो Customer account बनाते समय दिया गया था।
 
-## स्थिति
-- Native Kotlin/Compose project foundation
-- Light Royal Blue + White + Green login shell
-- Customer, Staff, Special Staff और Admin role entry selection
-- Adaptive launcher icon resources
-- GitHub Actions APK build + artifact workflow
+## अभी मौजूद Native सुविधाएँ
+- Customer, Staff, Special Staff और Admin के अलग role login
+- Guest work request / complaint submission
+- Customer application submission, scheme listing, notifications listing और सहायता chat
+- Staff assignments, work list, customer chat और team inbox
+- Special Staff के श्रमिक आवेदन और document requests
+- Admin application/guest request views, customer approvals और Staff/Special Staff account creation
+- Customer document upload: PDF/JPG/PNG, अधिकतम 5 MB; camera capture
+- पहली login पर temporary password बदलना
+- Royal Blue + White + Green light UI और Android launcher icon
 
-अभी वास्तविक Supabase login, role authorization, database-backed dashboards, private document upload, camera capture और push notifications लागू/परीक्षित नहीं हैं। इन्हें पूरा और test किए बिना APK को production-ready नहीं माना जाएगा।
+## अभी बाकी / परीक्षण आवश्यक
+- वास्तविक accounts से प्रत्येक role का end-to-end login और permission testing
+- सभी dashboard tabs की live-data/RLS जाँच और error handling
+- Staff profile/photo management के पूर्ण Native controls
+- Push notifications (अभी केवल ऐप में notifications list)
+- Release signing, Play Store / direct-install release APK और व्यापक device testing
+
+Debug APK सफलतापूर्वक बनना केवल compile/build की पुष्टि है; इसे production-ready घोषित करने से पहले ऊपर के परीक्षण पूरे करने होंगे।
