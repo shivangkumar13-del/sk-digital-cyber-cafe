@@ -5,7 +5,7 @@ plugins {
 }
 
 val skSupabaseUrl = providers.environmentVariable("SK_SUPABASE_URL").map { it.takeIf(String::isNotBlank) ?: "https://vbanawzfmubiezizuntg.supabase.co" }.orElse("https://vbanawzfmubiezizuntg.supabase.co").get()
-val skSupabaseAnonKey = providers.environmentVariable("SK_SUPABASE_ANON_KEY").map { it.takeIf(String::isNotBlank) ?: "sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZj0B9" }.orElse("sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZj0B9").get()
+val skSupabaseAnonKey = providers.environmentVariable("SK_SUPABASE_ANON_KEY").map { it.takeIf(String::isNotBlank) ?: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZiYW5hd3pmbXViaWV6aXp1bnRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3OTgzNzUsImV4cCI6MjExMTM3NDM3NX0.53BbdqW6rEteoO61L3FAu-buOl8GQK1jidM8ORbEh9I" }.orElse("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZiYW5hd3pmbXViaWV6aXp1bnRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3OTgzNzUsImV4cCI6MjExMTM3NDM3NX0.53BbdqW6rEteoO61L3FAu-buOl8GQK1jidM8ORbEh9I").get()
 
 android {
     namespace = "com.skdigitalcybercafe.app"
