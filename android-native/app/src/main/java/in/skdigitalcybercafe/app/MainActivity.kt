@@ -776,7 +776,6 @@ private fun SKApp(context:Context) {
                     val status=result.optString("account_status","Pending")
                     val shareText="SK Digital Cyber Cafe Customer Login\nनाम: $customerNameValue\nLogin ID: $login\nPassword: $customerPasswordValue\nस्थिति: $status"
                     message="Customer ID बन गई। Login ID: $login • स्थिति: $status"
-                    customerName="";customerMobile="";customerAddress="";customerPassword=""
                     sections=SkApi.sections(context,s,tab)
                     val send=Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,shareText)
                     context.startActivity(Intent.createChooser(send,"Customer Login विवरण Share करें"))
