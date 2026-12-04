@@ -1,4 +1,4 @@
-name: Build SK Digital Native Android APK v2
+name: Build SK Digital Native Android APK v2 Final
 
 on:
   workflow_dispatch:
