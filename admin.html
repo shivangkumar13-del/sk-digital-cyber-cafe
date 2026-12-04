@@ -557,7 +557,7 @@ th {
 
   <div class="card" id="createStaffAccountCard">
     <h3>➕ नया Team Login बनाएँ</h3>
-    <p class="small">सभी जानकारी Admin भरेगा। फोटो Staff Profile में सुरक्षित रहेगी। ID और Password बनने के बाद WhatsApp संदेश तैयार होगा।</p>
+    <p class="small">नाम, मोबाइल और Password भरें। फोटो देना वैकल्पिक है—बाद में भी Admin जोड़ या बदल सकता है। ID और Password बनने के बाद WhatsApp संदेश तैयार होगा।</p>
     <div class="form-grid">
       <label>टीम सदस्य का नाम<input id="newStaffName" type="text" maxlength="100" autocomplete="name" placeholder="पूरा नाम"></label>
       <label>मोबाइल नंबर<input id="newStaffMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल"></label>
@@ -2418,23 +2418,38 @@ async function createStaffAccount() {
   if (name.length < 2 || name.length > 100) { status.textContent = 'Staff का सही पूरा नाम लिखें।'; return; }
   if (!/^[6-9]\d{9}$/.test(mobile)) { status.textContent = 'सही 10 अंकों का मोबाइल नंबर भरें।'; return; }
   if (password.length < 8 || password.length > 72) { status.textContent = 'Password 8 से 72 अक्षरों का होना चाहिए।'; return; }
-  if (!photo) { status.textContent = 'प्रोफ़ाइल फोटो चुनना जरूरी है।'; return; }
-  if (!['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 2 * 1024 * 1024) { status.textContent = 'JPG, PNG या WEBP फोटो 2 MB से छोटी चुनें।'; return; }
+  if (photo && (!['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 2 * 1024 * 1024)) { status.textContent = 'JPG, PNG या WEBP फोटो 2 MB से छोटी चुनें।'; return; }
   button.disabled = true;
   status.textContent = 'Staff Account सुरक्षित रूप से बनाया जा रहा है...';
   document.getElementById('sendStaffWhatsAppBtn').hidden = true;
   try {
-    const dataUrl = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.onerror = () => reject(new Error('Photo पढ़ी नहीं जा सकी।'));
-      reader.readAsDataURL(photo);
-    });
-    const base64 = dataUrl.split(',')[1];
+    const { data: sessionData, error: sessionError } = await db.auth.getSession();
+    if (sessionError || !sessionData?.session?.access_token) throw new Error('Admin session समाप्त है। दोबारा Login करें।');
+    let base64 = '';
+    if (photo) {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Photo पढ़ी नहीं जा सकी।'));
+        reader.readAsDataURL(photo);
+      });
+      base64 = dataUrl.split(',')[1] || '';
+    }
     const { data, error } = await db.functions.invoke('admin-staff-accounts', {
-      body: { action: 'create', full_name: name, mobile, password, photo_base64: base64, photo_mime: photo.type }
+      headers: { Authorization: 'Bearer ' + sessionData.session.access_token },
+      body: { action: 'create', full_name: name, mobile, password, photo_base64: base64, photo_mime: photo?.type || '' }
     });
-    if (error) throw error;
+    if (error) {
+      let detail = error.message || 'Server error';
+      try {
+        const response = error.context;
+        if (response && typeof response.clone === 'function') {
+          const payload = await response.clone().json();
+          detail = payload?.error || payload?.message || detail;
+        }
+      } catch (_) {}
+      throw new Error(detail);
+    }
     if (!data?.success) throw new Error(data?.error || 'Staff Account नहीं बना।');
     createdStaffWhatsAppDetails = { mobile, staffId: data.staff_id, password, name };
     status.textContent = 'Staff ID बन गई: ' + data.staff_id + ' — अब WhatsApp पर भेजें।';
