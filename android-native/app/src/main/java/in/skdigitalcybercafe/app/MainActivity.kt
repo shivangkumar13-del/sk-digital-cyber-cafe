@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.*
@@ -442,6 +443,7 @@ private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आव
 @Composable
 private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
+    var schemeQuery by remember { mutableStateOf("") }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
     val documentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null&&latestApplicationId.isNotBlank())onUploadDocument(latestApplicationId,uri)}
     val cameraPicker=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){bitmap->if(bitmap!=null&&latestApplicationId.isNotBlank())onCameraDocument(latestApplicationId,bitmap)}
@@ -520,10 +522,29 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                     }
                 }
             }
+            if(s.role=="Customer"&&tab=="योजनाएँ") {
+                OutlinedTextField(
+                    value=schemeQuery,
+                    onValueChange={schemeQuery=it},
+                    modifier=Modifier.fillMaxWidth().padding(bottom=12.dp),
+                    label={Text("योजना खोजें")},
+                    placeholder={Text("योजना का नाम या शब्द लिखें")},
+                    singleLine=true,
+                    shape=RoundedCornerShape(14.dp),
+                    leadingIcon={Icon(Icons.Default.Search,null)}
+                )
+            }
             sections.forEach{section->
+                val visibleRows = if(s.role=="Customer"&&tab=="योजनाएँ"&&schemeQuery.isNotBlank()) {
+                    section.rows.filter { item ->
+                        val haystack=listOf("title","name","scheme_name","category","description","benefits","eligibility","details")
+                            .joinToString(" "){item.optString(it)}.lowercase()
+                        haystack.contains(schemeQuery.trim().lowercase())
+                    }
+                } else section.rows
                 Text(section.title,color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(8.dp))
-                if(section.rows.isEmpty())Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color.White)){Text(section.empty,Modifier.padding(15.dp),color=Color(0xFF71849A),fontSize=13.sp)}
-                section.rows.forEach{item->
+                if(visibleRows.isEmpty())Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color.White)){Text(if(schemeQuery.isNotBlank()&&s.role=="Customer"&&tab=="योजनाएँ")"इस शब्द से कोई योजना नहीं मिली। दूसरा नाम या शब्द खोजें।" else section.empty,Modifier.padding(15.dp),color=Color(0xFF71849A),fontSize=13.sp)}
+                visibleRows.forEach{item->
                     if(item.has("_error"))Card(Modifier.fillMaxWidth().padding(bottom=8.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFFFFF4F2))){Text(item.optString("_error"),Modifier.padding(13.dp),color=Color(0xFFB3261E),fontSize=12.sp)}
                     else{
                         val heading=listOf("title","scheme_title","applicant_name","full_name","subject","service","service_name","request_number","staff_name","customer_name","scheme_name").firstNotNullOfOrNull{key->item.optString(key).takeIf{it.isNotBlank()}}?:"रिकॉर्ड"
