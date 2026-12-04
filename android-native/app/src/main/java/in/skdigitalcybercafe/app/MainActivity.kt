@@ -599,7 +599,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
                 Button(onClick={onGuestSubmit(guestName,guestMobile,guestType,guestService,guestDetails)},enabled=!busy&&guestName.trim().length>=2&&guestMobile.length==10&&guestDetails.trim().length>=5,modifier=Modifier.fillMaxWidth()){Text(if(busy)"भेजा जा रहा है…" else "अनुरोध जमा करें")}
             }
         }
-        Spacer(Modifier.height(18.dp));Row(verticalAlignment=Alignment.CenterVertically){Icon(Icons.Default.VerifiedUser,null,tint=Green,modifier=Modifier.size(17.dp));Spacer(Modifier.width(6.dp));Text("सुरक्षित • सरल • हमेशा मुफ्त",color=Green,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
+        Spacer(Modifier.height(18.dp));Row(verticalAlignment=Alignment.CenterVertically){Icon(Icons.Default.VerifiedUser,null,tint=Green,modifier=Modifier.size(17.dp));Spacer(Modifier.width(6.dp));Text("सुरक्षित • सरल • पारदर्शी सेवा",color=Green,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
     }
 }
 
@@ -643,6 +643,15 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     var specialDetails by remember { mutableStateOf("") }
     var showSpecialForm by remember { mutableStateOf(false) }
     var adminFeeText by remember { mutableStateOf("50") }
+    var adminFeeCurrent by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(tab,sections) {
+        if(s.role=="Admin" && tab=="Settings") {
+            val setting=sections.flatMap { it.rows }.firstOrNull { it.optString("setting_key")=="application_service_fee" }
+            val value=setting?.optJSONObject("setting_value")
+            val amount=value?.optInt("amount",-1) ?: -1
+            if(amount>=0) { adminFeeCurrent=amount; adminFeeText=amount.toString() }
+        }
+    }
     Column(Modifier.fillMaxSize()){
         Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Blue,Color(0xFF2C83EC)))).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
             Column(Modifier.weight(1f)){Text("SK Digital Cyber Cafe",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp);Text(s.role+" • "+s.name+"  |  Digital Seva",color=Color(0xFFEAF2FF),fontSize=12.sp)}
@@ -691,7 +700,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                         Text("आपका Login सुरक्षित session में सेव है। App बंद करने पर दोबारा Login की जरूरत सामान्यतः नहीं होगी।",Modifier.padding(12.dp),color=Green,fontSize=12.sp)
                     }
                     Spacer(Modifier.height(14.dp))
-                    Text("SK Digital Cyber Cafe • Android App v2.2.0",color=Color(0xFF71849A),fontSize=11.sp)
+                    Text("SK Digital Cyber Cafe • Android App v3.0.0 Beta 1",color=Color(0xFF71849A),fontSize=11.sp)
                 }
             }
             if(tab=="सहायता चैट"||tab=="Customer Chat") {
@@ -763,7 +772,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
             if(s.role=="Admin"&&tab=="Settings") Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                 Column(Modifier.padding(14.dp)){
                     Text("Customer आवेदन सेवा शुल्क",fontWeight=FontWeight.Bold,color=Ink,fontSize=16.sp)
-                    Text("वर्तमान निर्धारित शुल्क ₹50 प्रति आवेदन है। सरकारी विभाग का शुल्क अलग रहेगा।",color=Color(0xFF60758C),fontSize=12.sp)
+                    Text("Supabase में सेव वर्तमान शुल्क: "+(adminFeeCurrent?.let{"₹$it"}?:"लोड हो रहा है…")+" प्रति आवेदन। सरकारी विभाग का शुल्क अलग रहेगा।",color=Color(0xFF60758C),fontSize=12.sp)
                     OutlinedTextField(value=adminFeeText,onValueChange={adminFeeText=it.filter(Char::isDigit).take(6)},modifier=Modifier.fillMaxWidth(),label={Text("सेवा शुल्क (₹)")},singleLine=true)
                     Button(onClick={adminFeeText.toIntOrNull()?.let(onAdminSaveFee) },enabled=!busy&&adminFeeText.toIntOrNull()!=null,modifier=Modifier.fillMaxWidth()){Text(if(busy)"सेव हो रहा है…" else "शुल्क सेव करें")}
                 }
