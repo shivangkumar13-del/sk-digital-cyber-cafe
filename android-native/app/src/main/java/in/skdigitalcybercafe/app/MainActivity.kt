@@ -371,8 +371,29 @@ private fun SKApp(context:Context) {
     var chatRows by remember{mutableStateOf<List<JSONObject>>(emptyList())}
     var loading by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
+    var updateInfo by remember { mutableStateOf<AppUpdate?>(null) }
+    var updateBusy by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { updateInfo = try { AppUpdater.check(context) } catch (_: Exception) { null } }
     MaterialTheme(colorScheme=lightColorScheme(primary=Blue,secondary=Green,background=Pale)) {
         Surface(Modifier.fillMaxSize(),color=Pale) {
+            if(updateInfo!=null) {
+                val availableUpdate=updateInfo!!
+                AlertDialog(
+                    onDismissRequest={ if(!updateBusy) updateInfo=null },
+                    title={Text("SK Digital का नया अपडेट उपलब्ध है",fontWeight=FontWeight.Bold,color=Ink)},
+                    text={Text("नया संस्करण ${availableUpdate.versionName} उपलब्ध है। ऐप को सुरक्षित और बेहतर रखने के लिए अपडेट करें।",color=Color(0xFF536A80))},
+                    confirmButton={
+                        TextButton(enabled=!updateBusy,onClick={
+                            updateBusy=true
+                            scope.launch {
+                                try { AppUpdater.downloadAndInstall(context,availableUpdate); updateInfo=null }
+                                catch(e:Exception) { message=e.message?: "अपडेट शुरू नहीं हो सका।"; updateBusy=false }
+                            }
+                        }) { Text(if(updateBusy)"डाउनलोड हो रहा है…" else "अपडेट करें") }
+                    },
+                    dismissButton={TextButton(enabled=!updateBusy,onClick={updateInfo=null}){Text("बाद में")}}
+                )
+            }
             LaunchedEffect(Unit){busy=true;try{session=SkApi.restore(context)}catch(_:Exception){SecureSession.clear(context)};busy=false}
             LaunchedEffect(session?.uid,session?.mustChangePassword,tab){
                 val s=session?:return@LaunchedEffect
@@ -591,7 +612,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     var showSpecialForm by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()){
         Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Blue,Color(0xFF2C83EC)))).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
-            Column(Modifier.weight(1f)){Text("SK Digital Cyber Cafe",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp);Text(s.role+" • "+s.name,color=Color(0xFFEAF2FF),fontSize=12.sp)}
+            Column(Modifier.weight(1f)){Text("SK Digital Cyber Cafe",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp);Text(s.role+" • "+s.name+"  |  Digital Seva",color=Color(0xFFEAF2FF),fontSize=12.sp)}
             IconButton(onClick=onRefresh){Icon(Icons.Default.Refresh,null,tint=Color.White)}
             TextButton(onClick=onLogout){Text("Logout",color=Color.White,fontWeight=FontWeight.Bold)}
         }
@@ -637,7 +658,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                         Text("आपका Login सुरक्षित session में सेव है। App बंद करने पर दोबारा Login की जरूरत सामान्यतः नहीं होगी।",Modifier.padding(12.dp),color=Green,fontSize=12.sp)
                     }
                     Spacer(Modifier.height(14.dp))
-                    Text("SK Digital Cyber Cafe • Android App v2.0.0",color=Color(0xFF71849A),fontSize=11.sp)
+                    Text("SK Digital Cyber Cafe • Android App v2.2.0",color=Color(0xFF71849A),fontSize=11.sp)
                 }
             }
             if(tab=="सहायता चैट"||tab=="Customer Chat") {
