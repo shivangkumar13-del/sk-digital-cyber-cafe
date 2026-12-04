@@ -261,12 +261,30 @@ private fun SKApp(context:Context) {
     var message by remember{mutableStateOf("")}
     var tab by remember{mutableStateOf("मेरे आवेदन")}
     var sections by remember{mutableStateOf<List<Section>>(emptyList())}
+    var chatThread by remember{mutableStateOf<JSONObject?>(null)}
+    var chatRows by remember{mutableStateOf<List<JSONObject>>(emptyList())}
     var loading by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
     MaterialTheme(colorScheme=lightColorScheme(primary=Blue,secondary=Green,background=Pale)) {
         Surface(Modifier.fillMaxSize(),color=Pale) {
             LaunchedEffect(Unit){busy=true;try{session=SkApi.restore(context)}catch(_:Exception){SecureSession.clear(context)};busy=false}
-            LaunchedEffect(session?.uid,tab){val s=session?:return@LaunchedEffect;loading=true;try{sections=SkApi.sections(context,s,tab);message=""}catch(e:Exception){message=e.message?:"डेटा लोड नहीं हुआ।"};loading=false}
+            LaunchedEffect(session?.uid,tab){
+                val s=session?:return@LaunchedEffect
+                loading=true
+                try {
+                    if(s.role=="Customer"&&tab=="सहायता चैट") {
+                        val thread=SkApi.customerChatStart(s)
+                        chatThread=thread
+                        chatRows=SkApi.customerChatRead(s,thread.optString("id"))
+                        sections=emptyList()
+                    } else {
+                        if(tab!="Customer Chat"){chatThread=null;chatRows=emptyList()}
+                        sections=SkApi.sections(context,s,tab)
+                    }
+                    message=""
+                } catch(e:Exception){message=e.message?:"डेटा लोड नहीं हुआ।"}
+                finally{loading=false}
+            }
             if(session==null) Login(role,id,password,busy,message,{role=it},{id=it},{password=it},{
                 name,mobile,type,service,details ->
                 busy=true;message=""
@@ -274,16 +292,30 @@ private fun SKApp(context:Context) {
             }) {
                 busy=true;message=""
                 scope.launch { try {session=SkApi.login(context,role,id,password);tab=when(role){"Customer"->"मेरे आवेदन";"Staff"->"मेरे Assignments";"Special Staff"->"मेरे आवेदन";else->"Applications"};password=""}catch(e:Exception){message=e.message?:"Login नहीं हुआ।"}finally{busy=false} }
-            } else Dashboard(session!!,tab,sections,loading,message,{tab=it},{
-                session?.let { s -> loading=true;scope.launch{try{sections=SkApi.sections(context,s,tab);message=""}catch(e:Exception){message=e.message?:"Refresh नहीं हुआ।"}finally{loading=false}} }
+            } else Dashboard(session!!,tab,sections,chatThread,chatRows,loading,message,{tab=it},{
+                session?.let { s -> loading=true;scope.launch{try{
+                    if(s.role=="Customer"&&tab=="सहायता चैट"){val t=SkApi.customerChatStart(s);chatThread=t;chatRows=SkApi.customerChatRead(s,t.optString("id"))}
+                    else if(tab=="Customer Chat"&&chatThread!=null)chatRows=SkApi.operatorChatMessages(context,chatThread!!.optString("id"))
+                    else sections=SkApi.sections(context,s,tab)
+                    message=""
+                }catch(e:Exception){message=e.message?:"Refresh नहीं हुआ।"}finally{loading=false}} }
             },{name,mobile,service,address,details ->
                 val s=session ?: return@Dashboard
                 busy=true;message=""
                 scope.launch { try { val number=SkApi.submitCustomerApplication(s,name,mobile,service,address,details);message="आवेदन जमा हो गया। आवेदन संख्या: $number";tab="मेरे आवेदन";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"आवेदन जमा नहीं हुआ।"}finally{busy=false} }
-            },{customerId,customerName,customerMobile,chatText ->
+            },{threadId,chatText ->
                 val s=session ?: return@Dashboard
                 busy=true
-                scope.launch { try { SkApi.sendChat(s,customerId,customerName,customerMobile,chatText);sections=SkApi.sections(context,s,tab);message="संदेश भेज दिया गया।" }catch(e:Exception){message=e.message?:"संदेश नहीं भेजा गया।"}finally{busy=false} }
+                scope.launch { try {
+                    if(s.role=="Customer") SkApi.customerChatSend(s,threadId,chatText) else SkApi.operatorChatSend(s,threadId,chatText)
+                    chatRows=if(s.role=="Customer")SkApi.customerChatRead(s,threadId) else SkApi.operatorChatMessages(context,threadId)
+                    message="संदेश भेज दिया गया।"
+                }catch(e:Exception){message=e.message?:"संदेश नहीं भेजा गया।"}finally{busy=false} }
+            },{thread ->
+                val s=session ?: return@Dashboard
+                chatThread=thread
+                busy=true
+                scope.launch { try { chatRows=SkApi.operatorChatMessages(context,thread.optString("id"));message="" }catch(e:Exception){message=e.message?:"Chat लोड नहीं हुई।"}finally{busy=false} }
             },{applicationId,uri ->
                 val s=session ?: return@Dashboard
                 busy=true
@@ -352,16 +384,12 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध");else->listOf("Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String,String,String)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
     val documentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null&&latestApplicationId.isNotBlank())onUploadDocument(latestApplicationId,uri)}
     val cameraPicker=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){bitmap->if(bitmap!=null&&latestApplicationId.isNotBlank())onCameraDocument(latestApplicationId,bitmap)}
     var chatText by remember { mutableStateOf("") }
-    var chatMobile by remember { mutableStateOf("") }
-    var targetCustomerId by remember { mutableStateOf(if(s.role=="Customer") s.uid else "") }
-    var targetCustomerName by remember { mutableStateOf(if(s.role=="Customer") s.name else "") }
-    var targetCustomerMobile by remember { mutableStateOf("") }
     var applicant by remember { mutableStateOf(s.name) }
     var applicantMobile by remember { mutableStateOf("") }
     var applicantService by remember { mutableStateOf("") }
@@ -380,10 +408,18 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Bool
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(15.dp)){
             if(tab=="सहायता चैट"||tab=="Customer Chat") {
                 Text("Customer और टीम के बीच संदेश",color=Ink,fontWeight=FontWeight.Bold,fontSize=16.sp)
-                if(s.role!="Customer") Text(if(targetCustomerId.isBlank())"किसी ग्राहक के संदेश पर टैप करके बातचीत चुनें।" else "चुनी गई बातचीत: $targetCustomerName • $targetCustomerMobile",color=Blue,fontSize=12.sp)
-                else OutlinedTextField(chatMobile,{chatMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("आपका मोबाइल नंबर")},singleLine=true)
+                if(chatThread==null) Text(if(s.role=="Customer")"Chat तैयार की जा रही है…" else "बातचीत देखने के लिए नीचे किसी Customer की Chat Request चुनें।",color=Blue,fontSize=12.sp)
+                else Text("बातचीत: "+chatThread.optString("customer_name")+" • "+chatThread.optString("customer_mobile"),color=Blue,fontSize=12.sp)
+                chatRows.forEach { msg ->
+                    Card(Modifier.fillMaxWidth().padding(vertical=4.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(12.dp)){
+                        Column(Modifier.padding(11.dp)){
+                            Text(msg.optString("sender_name").ifBlank{msg.optString("sender_role")},fontWeight=FontWeight.Bold,color=Ink,fontSize=12.sp)
+                            Text(msg.optString("message"),color=Color(0xFF536A80),fontSize=13.sp)
+                        }
+                    }
+                }
                 OutlinedTextField(chatText,{chatText=it},modifier=Modifier.fillMaxWidth(),label={Text("अपना संदेश लिखें")},minLines=2)
-                Button(onClick={onSendChat(targetCustomerId.ifBlank{s.uid},targetCustomerName.ifBlank{s.name},if(s.role=="Customer")chatMobile else targetCustomerMobile,chatText)},enabled=!busy&&chatText.trim().isNotEmpty()&&(s.role=="Customer"&&chatMobile.length==10||s.role!="Customer"&&targetCustomerId.isNotBlank()),modifier=Modifier.fillMaxWidth()){Text(if(busy)"भेजा जा रहा है…" else "संदेश भेजें")}
+                Button(onClick={onSendChat(chatThread?.optString("id").orEmpty(),chatText)},enabled=!busy&&chatThread!=null&&chatText.trim().isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text(if(busy)"भेजा जा रहा है…" else "संदेश भेजें")}
                 Spacer(Modifier.height(12.dp))
             }
             if(s.role=="Customer" && tab=="मेरे आवेदन") {
@@ -419,11 +455,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Bool
                         val heading=listOf("title","scheme_title","applicant_name","full_name","subject","service","service_name","request_number","staff_name","customer_name","scheme_name").firstNotNullOfOrNull{key->item.optString(key).takeIf{it.isNotBlank()}}?:"रिकॉर्ड"
                         val detail=listOf("application_number","mobile","applicant_mobile","category","instructions","summary","customer_mobile","special_staff_code","staff_code").mapNotNull{key->item.optString(key).takeIf{it.isNotBlank()}}.joinToString(" • ")
                         val status=item.optString("status").ifBlank{item.optString("account_status").ifBlank{if(item.has("active"))if(item.optBoolean("active"))"Active" else "Inactive" else ""}}
-                        Card(Modifier.fillMaxWidth().padding(bottom=8.dp).then(if((tab=="Customer Chat"||tab=="सहायता चैट")&&s.role!="Customer") Modifier.clickable {
-                            targetCustomerId=item.optString("customer_id")
-                            targetCustomerName=item.optString("customer_name")
-                            targetCustomerMobile=item.optString("customer_mobile")
-                        } else Modifier),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(15.dp),elevation=CardDefaults.cardElevation(1.dp)){
+                        Card(Modifier.fillMaxWidth().padding(bottom=8.dp).then(if(tab=="Customer Chat"&&s.role!="Customer") Modifier.clickable { onSelectChat(item) } else Modifier),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(15.dp),elevation=CardDefaults.cardElevation(1.dp)){
                             Column(Modifier.padding(13.dp)){
                                 Row(verticalAlignment=Alignment.CenterVertically){Text(heading,Modifier.weight(1f),color=Ink,fontWeight=FontWeight.Bold,fontSize=13.sp);if(status.isNotBlank())Surface(color=if(status.contains("complete",true)||status=="Active")Color(0xFFE3F5E9) else Color(0xFFFFF3DB),shape=RoundedCornerShape(30.dp)){Text(status,Modifier.padding(horizontal=8.dp,vertical=4.dp),fontSize=10.sp,color=if(status=="Active"||status.contains("complete",true))Green else Color(0xFF8A5A00))}}
                                 if(detail.isNotBlank()){Spacer(Modifier.height(5.dp));Text(detail,color=Color(0xFF60758C),fontSize=11.sp)}
@@ -439,7 +471,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Bool
                 }
                 Spacer(Modifier.height(15.dp))
             }
-            if(sections.isEmpty()&&!loading)Text("Refresh दबाकर डेटा दोबारा लोड करें।",color=Color(0xFF71849A))
+            if(sections.isEmpty()&&!loading&&tab!="सहायता चैट")Text("Refresh दबाकर डेटा दोबारा लोड करें।",color=Color(0xFF71849A))
             Text("सभी सेवाएँ हमेशा मुफ्त • SK Digital Cyber Cafe",Modifier.fillMaxWidth().padding(vertical=15.dp),color=Green,fontSize=12.sp)
         }
     }
