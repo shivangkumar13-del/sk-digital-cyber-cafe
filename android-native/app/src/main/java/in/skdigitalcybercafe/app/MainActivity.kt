@@ -340,6 +340,15 @@ private object SkApi {
                 else->listOf(Triple("मेरे श्रमिक आवेदन","special_staff_applications?select=id,applicant_name,applicant_mobile,scheme_name,status,created_at,renewal_due_at,staff_note,special_staff_application_documents(id,file_name,file_path,mime_type,document_type,created_at)&special_staff_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई आवेदन नहीं है।"))
             }
             else->when(tab) {
+                "Control Room"->listOf(
+                    Triple("आवेदन स्थिति","applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=30","अभी कोई आवेदन नहीं है।"),
+                    Triple("Customer Accounts","customer_profiles?select=user_id,customer_number,full_name,mobile,account_status,created_at&order=created_at.desc&limit=30","Customer सूची खाली है।"),
+                    Triple("Staff Team","staff_profiles?select=user_id,staff_name,staff_code,mobile,active&order=created_at.desc&limit=30","Staff सूची खाली है।"),
+                    Triple("Special Staff Team","special_staff_profiles?select=user_id,full_name,special_staff_code,mobile,active&order=created_at.desc&limit=30","Special Staff सूची खाली है।"),
+                    Triple("नए अनुरोध","public_service_requests?select=request_number,full_name,mobile,service_name,status,created_at&order=created_at.desc&limit=20","कोई नया Request नहीं है।")
+                )
+                "Services"->listOf(Triple("सेवा प्रबंधन — वर्तमान सूची","services?select=id,name,description,active,sort_order&order=sort_order.asc,created_at.asc&limit=100","सेवा सूची खाली है।"))
+                "Settings"->listOf(Triple("Admin Settings — सुरक्षित कॉन्फ़िगरेशन","site_settings?select=setting_key,setting_value,updated_at&order=setting_key.asc&limit=100","कोई Site Setting नहीं मिली।"))
                 "Guest Requests"->listOf(Triple("Guest / Customer Requests","public_service_requests?select=request_number,full_name,mobile,service_name,status,created_at,customer_verified&order=created_at.desc&limit=60","कोई नया Request नहीं है।"))
                 "Customer Chat"->listOf(Triple("Customer Chat Threads","customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,last_message_at,created_at&order=last_message_at.desc&limit=100","अभी कोई Chat Request नहीं है।"))
                 "Customers"->listOf(Triple("Customer Accounts","customer_profiles?select=user_id,customer_number,full_name,mobile,account_status,created_at&order=created_at.desc&limit=100","Customer सूची खाली है।"))
@@ -570,7 +579,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
     }
 }
 
-private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ","प्रोफाइल")}
+private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Control Room","Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","Services","योजनाएँ","Settings","प्रोफाइल")}
 
 @Composable
 private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
@@ -739,14 +748,14 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                 visibleRows.forEach{item->
                     if(item.has("_error"))Card(Modifier.fillMaxWidth().padding(bottom=8.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFFFFF4F2))){Text(item.optString("_error"),Modifier.padding(13.dp),color=Color(0xFFB3261E),fontSize=12.sp)}
                     else{
-                        val heading=listOf("title","scheme_title","applicant_name","full_name","subject","service","service_name","request_number","staff_name","customer_name","scheme_name").firstNotNullOfOrNull{key->item.optString(key).takeIf{it.isNotBlank()}}?:"रिकॉर्ड"
-                        val detail=listOf("application_number","mobile","applicant_mobile","category","instructions","summary","customer_mobile","special_staff_code","staff_code").mapNotNull{key->item.optString(key).takeIf{it.isNotBlank()}}.joinToString(" • ")
+                        val heading=listOf("title","scheme_title","applicant_name","full_name","subject","service","service_name","request_number","staff_name","customer_name","scheme_name","name","setting_key").firstNotNullOfOrNull{key->item.optString(key).takeIf{it.isNotBlank()}}?:"रिकॉर्ड"
+                        val detail=listOf("application_number","mobile","applicant_mobile","category","instructions","summary","description","customer_mobile","special_staff_code","staff_code","sort_order").mapNotNull{key->item.optString(key).takeIf{it.isNotBlank()}}.joinToString(" • ")
                         val status=item.optString("status").ifBlank{item.optString("account_status").ifBlank{if(item.has("active"))if(item.optBoolean("active"))"Active" else "Inactive" else ""}}
                         Card(Modifier.fillMaxWidth().padding(bottom=8.dp).then(if(tab=="Customer Chat"&&s.role!="Customer") Modifier.clickable { onSelectChat(item) } else Modifier),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(15.dp),elevation=CardDefaults.cardElevation(1.dp)){
                             Column(Modifier.padding(13.dp)){
                                 Row(verticalAlignment=Alignment.CenterVertically){Text(heading,Modifier.weight(1f),color=Ink,fontWeight=FontWeight.Bold,fontSize=13.sp);if(status.isNotBlank())Surface(color=if(status.contains("complete",true)||status=="Active")Color(0xFFE3F5E9) else Color(0xFFFFF3DB),shape=RoundedCornerShape(30.dp)){Text(status,Modifier.padding(horizontal=8.dp,vertical=4.dp),fontSize=10.sp,color=if(status=="Active"||status.contains("complete",true))Green else Color(0xFF8A5A00))}}
                                 if(detail.isNotBlank()){Spacer(Modifier.height(5.dp));Text(detail,color=Color(0xFF60758C),fontSize=11.sp)}
-                                val body=item.optString("body").ifBlank{item.optString("message").ifBlank{item.optString("benefits").ifBlank{item.optString("details").ifBlank{item.optString("staff_note")}}}}
+                                val body=item.optString("body").ifBlank{item.optString("message").ifBlank{item.optString("benefits").ifBlank{item.optString("details").ifBlank{item.optString("staff_note").ifBlank{item.optString("setting_value")}}}}}
                                 if(body.isNotBlank()){Spacer(Modifier.height(5.dp));Text(body,color=Color(0xFF536A80),fontSize=12.sp,maxLines=3)}
                                 val specialDocs=item.optJSONArray("special_staff_application_documents")
                                 if(specialDocs!=null&&specialDocs.length()>0) {
