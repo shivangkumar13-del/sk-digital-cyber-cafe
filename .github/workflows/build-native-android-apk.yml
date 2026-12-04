@@ -28,9 +28,6 @@ jobs:
           gradle-version: "8.9"
       - name: Build Android APK
         working-directory: android-native
-        env:
-          SK_SUPABASE_URL: ${{ secrets.SK_SUPABASE_URL }}
-          SK_SUPABASE_ANON_KEY: ${{ secrets.SK_SUPABASE_ANON_KEY }}
         run: gradle --no-daemon --stacktrace assembleDebug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
