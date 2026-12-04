@@ -967,6 +967,11 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                                         Text(if(item.optBoolean("active"))"सेवा / योजना बंद करें" else "सेवा / योजना प्रकाशित करें")
                                     }
                                 }
+                                if(s.role=="Admin"&&tab=="Scheme Proposals"&&status=="Pending") {
+                                    Spacer(Modifier.height(8.dp))
+                                    Button(onClick={onAdminRecord("staff_scheme_proposals",item.optString("id"),JSONObject().put("admin_note",proposalAdminNote.trim()),"approve")},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Approve करके प्रकाशित करें")}
+                                    OutlinedButton(onClick={onAdminRecord("staff_scheme_proposals",item.optString("id"),JSONObject().put("admin_note",proposalAdminNote.trim()),"reject")},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Reject करें")}
+                                }
                                 if(s.role=="Admin"&&tab=="Customers"&&status=="Pending") {
                                     Spacer(Modifier.height(8.dp))
                                     Button(onClick={onApproveCustomer(item.optString("user_id"))},enabled=!busy&&item.optString("user_id").isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Customer ID Approve करें")}
