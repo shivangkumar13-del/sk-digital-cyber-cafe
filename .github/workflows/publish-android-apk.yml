@@ -1,80 +1,51 @@
-name: Build and Publish SK Digital Android App
+name: Publish SK Digital Native Android App
 
 on:
   push:
     branches: [main]
     paths:
-      - 'index.html'
-      - 'assets/**'
-      - '*.html'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'capacitor.config.json'
+      - 'app-download.html'
+      - 'sw.js'
       - '.github/workflows/publish-android-apk.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: sk-digital-android-release
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build-and-publish:
+  publish-native-apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout website
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Download verified native Android APK build
+        uses: actions/download-artifact@v4
         with:
-          node-version: 22
+          name: sk-digital-native-debug-apk
+          repository: shivangkumar13-del/sk-digital-cyber-cafe
+          run-id: 47321485807
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Capacitor
-        run: npm install --no-audit --no-fund
-
-      - name: Prepare website bundle
+      - name: Prepare customer download file
         run: |
-          mkdir -p web
-          rsync -a ./ web/ \
-            --exclude='.git/' --exclude='.github/' --exclude='node_modules/' \
-            --exclude='android/' --exclude='web/' --exclude='supabase/' \
-            --exclude='docs/' --exclude='package.json' --exclude='package-lock.json' \
-            --exclude='capacitor.config.json' --exclude='wrangler.toml' \
-            --exclude='worker.js' --exclude='worker-redirect.js'
+          APK="$(find release -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          cp "$APK" sk-digital-cyber-cafe.apk
+          file sk-digital-cyber-cafe.apk
+          ls -lh sk-digital-cyber-cafe.apk
 
-      - name: Create Android project
-        run: npx cap add android
-
-      - name: Sync Android project
-        run: npx cap sync android
-
-      - name: Build installable APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Name customer APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk sk-digital-cyber-cafe.apk
-
-      - name: Publish APK download
+      - name: Publish permanent APK download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
           name: SK Digital Android App
-          body: Installable Android APK for SK Digital Cyber Cafe.
+          body: |
+            SK Digital Cyber Cafe native Android application.
+            Install the APK on an Android phone after downloading.
           prerelease: false
           make_latest: true
           overwrite_files: true
