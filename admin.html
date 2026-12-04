@@ -581,7 +581,7 @@ th {
           </tr>
         </thead>
         <tbody id="staffRows">
-          <tr><td colspan="5">Loading...</td></tr>
+          <tr><td colspan="6">Loading...</td></tr>
         </tbody>
       </table>
     </div>
@@ -2151,35 +2151,46 @@ async function loadStaff() {
   const host = document.getElementById('staffRows');
   if (!host) return;
   host.innerHTML = '<tr><td colspan="6">Staff सूची लोड हो रही है...</td></tr>';
+  const count = document.getElementById('staffManagementCount');
+  if (count) count.textContent = 'लोड हो रहा है...';
   try {
+    // पहले Directory के जरूरी fields लाएँ और तुरंत दिखाएँ; Photo API पर निर्भर न रहें।
     const { data, error } = await db.from('staff_profiles')
       .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions,photo_path')
-      .order('staff_name');
+      .order('staff_name', { ascending: true })
+      .limit(500);
     if (error) throw error;
-    const staffRows = data || [];
-    let photoUrls = {};
-    if (staffRows.length) {
-      const photoResult = await db.functions.invoke('admin-staff-accounts', {
-        body: { action: 'get_photo_urls', staff_user_ids: staffRows.map(s => s.user_id) }
-      });
-      if (photoResult.error) {
-        console.warn('Staff photo lookup failed:', photoResult.error);
-        msg('Staff सूची खुल गई है, लेकिन कुछ Profile Photos अभी लोड नहीं हुईं।');
-      } else {
-        photoUrls = photoResult.data?.photos || {};
-      }
-    }
+    const staffRows = Array.isArray(data) ? data : [];
     allStaff = staffRows.map(s => ({
       ...s,
-      photoUrl: photoUrls[s.user_id] || '',
+      photoUrl: '',
       login_email: (s.login_email || '').trim().toLowerCase()
     }));
     renderAdminStaff();
+    if (!staffRows.length) {
+      host.innerHTML = '<tr><td colspan="6">अभी कोई Staff Account नहीं मिला।</td></tr>';
+      return;
+    }
+    // Photos अलग से लोड होंगी; इनके fail होने पर Staff Directory खुली रहेगी।
+    try {
+      const photoResult = await db.functions.invoke('admin-staff-accounts', {
+        body: { action: 'get_photo_urls', staff_user_ids: staffRows.map(s => s.user_id) }
+      });
+      if (!photoResult.error && photoResult.data?.photos) {
+        const photoUrls = photoResult.data.photos;
+        allStaff = allStaff.map(s => ({ ...s, photoUrl: photoUrls[s.user_id] || '' }));
+        renderAdminStaff();
+      } else if (photoResult.error) {
+        console.warn('Staff photo lookup failed:', photoResult.error);
+      }
+    } catch (photoError) {
+      console.warn('Staff photo lookup failed:', photoError);
+    }
   } catch (error) {
     allStaff = [];
     host.innerHTML = `<tr><td colspan="6">Staff सूची लोड नहीं हुई: ${safe(error?.message || 'कनेक्शन जाँचें और Refresh करें।')}</td></tr>`;
-    const count = document.getElementById('staffManagementCount');
     if (count) count.textContent = 'लोड नहीं हुआ';
+    console.error('Admin Staff Directory load failed:', error);
   }
 }
 
