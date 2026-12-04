@@ -2986,17 +2986,26 @@ async function loadSpecialStaffOptions(){const sel=document.getElementById('assi
 </script><script defer src="assets/mobile-navigation.js?v=20261203"></script>
 
 <script>
-/* Browser Back से dashboard छोड़ते ही session समाप्त करके homepage खोलें. */
+/* Browser Back पर केवल dashboard navigation संभालें; Admin session समाप्त न करें। */
 (function(){
- if(window.__skDashboardExitInstalled)return;
- window.__skDashboardExitInstalled=true;
- let leaving=false;
- try{history.pushState({skDashboardExit:true},'',window.location.href)}catch(e){}
- window.addEventListener('popstate',async function(){
-  if(leaving)return;
-  leaving=true;
-  try{await db.auth.signOut()}catch(e){}
-  location.replace('/');
+ if(window.__skDashboardBackInstalled)return;
+ window.__skDashboardBackInstalled=true;
+ let handling=false;
+ try{history.pushState({skDashboardStay:true},'',window.location.href)}catch(e){}
+ window.addEventListener('popstate',function(){
+  if(handling)return;
+  handling=true;
+  try{history.pushState({skDashboardStay:true},'',window.location.href)}catch(e){}
+  const active=document.querySelector('.section.active');
+  if(active){
+   const id=active.id;
+   if(id&&typeof showSection==='function'){
+    const home=document.querySelector('[onclick*="showSection(\\'dashboard"]');
+    if(home)home.click();
+    else if(id!=='dashboard')showSection('dashboard');
+   }
+  }
+  setTimeout(()=>{handling=false;},250);
  });
 })();
 </script>
