@@ -375,6 +375,7 @@ private object SkApi {
                 "मेरे काम"->listOf(Triple("मेरे बनाए आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&staff_user_id=eq.$id&order=created_at.desc&limit=40","अभी कोई आवेदन नहीं है।"))
                 "Customer Chat"->listOf(Triple("Customer Chat Threads","customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,last_message_at,created_at&order=last_message_at.desc&limit=100","अभी कोई Chat Request नहीं है।"))
                 "टीम संदेश"->listOf(Triple("काम के संदेश","work_inbox_items?select=subject,customer_name,customer_mobile,status,details,created_at&recipient_user_id=eq.$id&order=created_at.desc&limit=40","कोई नया संदेश नहीं है।"))
+                "योजना प्रस्ताव"->listOf(Triple("मेरे योजना प्रस्ताव","staff_scheme_proposals?select=id,title,category,summary,status,admin_note,created_at,reviewed_at&staff_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई योजना प्रस्ताव नहीं भेजा गया है।"))
                 else->listOf(Triple("मुझे दिए गए काम","work_assignments?select=id,application_id,scheme_title,status,instructions,deadline,created_at&staff_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई काम Assign नहीं हुआ है।"))
             }
             "Special Staff"->when(tab) {
@@ -389,6 +390,7 @@ private object SkApi {
                     Triple("Special Staff Team","special_staff_profiles?select=user_id,full_name,special_staff_code,mobile,active&order=created_at.desc&limit=30","Special Staff सूची खाली है।"),
                     Triple("नए अनुरोध","public_service_requests?select=request_number,full_name,mobile,service_name,status,created_at&order=created_at.desc&limit=20","कोई नया Request नहीं है।")
                 )
+                "Scheme Proposals"->listOf(Triple("Staff के योजना प्रस्ताव","staff_scheme_proposals?select=id,staff_user_id,title,category,summary,description,benefits,eligibility,documents,application_steps,official_url,status,admin_note,created_at&order=created_at.asc&limit=100","कोई योजना प्रस्ताव नहीं है।"))
                 "Services"->listOf(Triple("सेवा प्रबंधन — वर्तमान सूची","services?select=id,name,description,active,sort_order&order=sort_order.asc,created_at.asc&limit=100","सेवा सूची खाली है।"))
                 "Settings"->listOf(Triple("Admin Settings — सुरक्षित कॉन्फ़िगरेशन","site_settings?select=setting_key,setting_value,updated_at&order=setting_key.asc&limit=100","कोई Site Setting नहीं मिली।"))
                 "Guest Requests"->listOf(Triple("Guest / Customer Requests","public_service_requests?select=request_number,full_name,mobile,service_name,status,created_at,customer_verified&order=created_at.desc&limit=60","कोई नया Request नहीं है।"))
@@ -637,7 +639,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
     }
 }
 
-private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Control Room","Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","Services","योजनाएँ","Settings","प्रोफाइल")}
+private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","योजना प्रस्ताव","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Control Room","Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","Scheme Proposals","Services","योजनाएँ","Settings","प्रोफाइल")}
 
 @Composable
 private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onAdminToggleActive:(String,String,Boolean)->Unit,onAdminSaveFee:(Int)->Unit,onAdminRecord:(String,String,JSONObject,String)->Unit,busy:Boolean,onLogout:()->Unit) {
