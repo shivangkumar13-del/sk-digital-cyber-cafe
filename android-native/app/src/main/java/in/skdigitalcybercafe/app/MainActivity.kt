@@ -261,6 +261,17 @@ private object SkApi {
         if(!result.optBoolean("success",false)) throw IOException(result.optString("error","Staff फोटो अपडेट नहीं हुई।"))
         "Staff की प्रोफाइल फोटो अपडेट हो गई।"
     }
+    suspend fun createCustomerAccount(s:SkSession,name:String,mobile:String,address:String,password:String):JSONObject=withContext(Dispatchers.IO) {
+        if(s.role !in listOf("Admin","Staff")) throw IOException("केवल Admin या Staff Customer ID बना सकते हैं।")
+        if(name.trim().length<2 || !mobile.matches(Regex("^[6-9]\\d{9}$")) || password.length !in 8..72) throw IOException("नाम, सही मोबाइल और 8+ अक्षर का Password भरें।")
+        val body=JSONObject().put("action","create").put("full_name",name.trim()).put("mobile",mobile)
+            .put("address",address.trim()).put("password",password)
+        val r=raw("/functions/v1/staff-customer-accounts","POST",s.access,body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"Customer ID नहीं बनी।"))
+        val result=JSONObject(r.body)
+        if(!result.optBoolean("success",false)) throw IOException(result.optString("error","Customer ID नहीं बनी।"))
+        result
+    }
     suspend fun createTeamAccount(s:SkSession,name:String,mobile:String,password:String,special:Boolean):JSONObject=withContext(Dispatchers.IO) {
         val fn=if(special)"admin-special-staff-accounts" else "admin-staff-accounts"
         val body=JSONObject().put("action","create").put("full_name",name.trim()).put("mobile",mobile).put("password",password)
@@ -535,6 +546,7 @@ private object SkApi {
                 else->listOf(Triple("मेरे आवेदन","applications?select=id,application_number,applicant_name,service,status,created_at,message&customer_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई आवेदन नहीं है।"))
             }
             "Staff"->when(tab) {
+                "Customer ID"->emptyList()
                 "मेरे काम"->listOf(Triple("मेरे बनाए आवेदन","applications?select=id,application_number,applicant_name,mobile,service,address,message,status,created_at&staff_user_id=eq.$id&order=created_at.desc&limit=40","अभी कोई आवेदन नहीं है।"))
                 "Customer Chat"->listOf(Triple("Customer Chat Threads","customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,last_message_at,created_at&order=last_message_at.desc&limit=100","अभी कोई Chat Request नहीं है।"))
                 "टीम संदेश"->listOf(Triple("काम के संदेश","work_inbox_items?select=subject,customer_name,customer_mobile,status,details,created_at&recipient_user_id=eq.$id&order=created_at.desc&limit=40","कोई नया संदेश नहीं है।"))
@@ -755,6 +767,20 @@ private fun SKApp(context:Context) {
                     }
                     sections=SkApi.sections(context,s,tab)
                 }catch(e:Exception){message=e.message?:"रिकॉर्ड सेव नहीं हुआ।"}finally{busy=false} }
+            },{customerNameValue,customerMobileValue,customerAddressValue,customerPasswordValue ->
+                val s=session ?: return@Dashboard
+                busy=true;message=""
+                scope.launch { try {
+                    val result=SkApi.createCustomerAccount(s,customerNameValue,customerMobileValue,customerAddressValue,customerPasswordValue)
+                    val login=result.optString("login_id",customerMobileValue)
+                    val status=result.optString("account_status","Pending")
+                    val shareText="SK Digital Cyber Cafe Customer Login\nनाम: $customerNameValue\nLogin ID: $login\nPassword: $customerPasswordValue\nस्थिति: $status"
+                    message="Customer ID बन गई। Login ID: $login • स्थिति: $status"
+                    customerName="";customerMobile="";customerAddress="";customerPassword=""
+                    sections=SkApi.sections(context,s,tab)
+                    val send=Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,shareText)
+                    context.startActivity(Intent.createChooser(send,"Customer Login विवरण Share करें"))
+                }catch(e:Exception){message=e.message?:"Customer ID नहीं बनी।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -832,10 +858,10 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
     }
 }
 
-private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","Document Locker","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","योजना प्रस्ताव","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Control Room","Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","Scheme Proposals","Services","योजनाएँ","Settings","प्रोफाइल")}
+private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","Document Locker","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("Customer ID","मेरे Assignments","मेरे काम","योजना प्रस्ताव","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Control Room","Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","Scheme Proposals","Services","योजनाएँ","Settings","प्रोफाइल")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onLockerUpload:(Uri)->Unit,onLockerOpen:(String)->Unit,onLockerDelete:(String,String)->Unit,onExportApplicationPdf:(String)->Unit,onAdminToggleActive:(String,String,Boolean)->Unit,onAdminSaveFee:(Int)->Unit,onAdminRecord:(String,String,JSONObject,String)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onLockerUpload:(Uri)->Unit,onLockerOpen:(String)->Unit,onLockerDelete:(String,String)->Unit,onExportApplicationPdf:(String)->Unit,onAdminToggleActive:(String,String,Boolean)->Unit,onAdminSaveFee:(Int)->Unit,onAdminRecord:(String,String,JSONObject,String)->Unit,onCreateCustomerAccount:(String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     var schemeQuery by remember { mutableStateOf("") }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
@@ -861,6 +887,10 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     var teamName by remember { mutableStateOf("") }
     var teamMobile by remember { mutableStateOf("") }
     var teamPassword by remember { mutableStateOf("") }
+    var customerName by remember { mutableStateOf("") }
+    var customerMobile by remember { mutableStateOf("") }
+    var customerAddress by remember { mutableStateOf("") }
+    var customerPassword by remember { mutableStateOf("") }
     var applicant by remember { mutableStateOf(s.name) }
     var applicantMobile by remember { mutableStateOf("") }
     var applicantService by remember { mutableStateOf("") }
@@ -911,7 +941,29 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
             TextButton(onClick=onLogout){Text("Logout",color=Color.White,fontWeight=FontWeight.Bold)}
         }
         Text(when(s.role){"Customer"->"नमस्ते "+s.name+"!";"Staff"->"आपके काम और Assignments";"Special Staff"->"श्रम विभाग कार्य पोर्टल";else->"Admin Control Dashboard"},Modifier.padding(start=17.dp,top=17.dp,bottom=10.dp),color=Ink,fontWeight=FontWeight.Bold,fontSize=19.sp)
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal=12.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs(s.role).forEach{FilterChip(selected=tab==it,onClick={onTab(it)},label={Text(it,fontSize=11.sp)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Color(0xFFDCEAFF),selectedLabelColor=Blue))}}
+        Column(Modifier.fillMaxWidth().padding(horizontal=12.dp, vertical=4.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            tabs(s.role).chunked(3).forEach { group ->
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    group.forEach { item ->
+                        val glyph=when(item) {
+                            "मेरे आवेदन","Applications"->"📄";"Document Locker","Documents"->"🗂️";"योजनाएँ","Scheme Proposals"->"🏛️"
+                            "सूचनाएँ","Homepage Notice"->"🔔";"सहायता चैट","Customer Chat"->"💬";"प्रोफाइल"->"👤"
+                            "Customer ID","Customers"->"🪪";"मेरे Assignments","Team Tasks"->"📋";"मेरे काम"->"🧰"
+                            "टीम संदेश","Staff"->"👥";"Control Room"->"📊";"Shram Applications"->"🛠️"
+                            "Guest Requests"->"📝";"Services"->"🧾";"Settings"->"⚙️";"Guest Requests"->"📝"
+                            else->"📌"
+                        }
+                        Card(Modifier.weight(1f).clickable { onTab(item) },colors=CardDefaults.cardColors(containerColor=if(tab==item)Color(0xFFE2EEFF) else Color.White),border=androidx.compose.foundation.BorderStroke(1.dp,if(tab==item)Blue else Color(0xFFE1EAF5)),shape=RoundedCornerShape(13.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(vertical=9.dp,horizontal=4.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                Text(glyph,fontSize=20.sp)
+                                Text(item,fontSize=10.sp,fontWeight=FontWeight.SemiBold,color=if(tab==item)Blue else Ink,maxLines=1)
+                            }
+                        }
+                    }
+                    repeat(3-group.size){Spacer(Modifier.weight(1f))}
+                }
+            }
+        }
         if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=7.dp),color=Blue)
         if(message.isNotBlank())Text(message,Modifier.padding(14.dp),color=Color(0xFFB3261E),fontSize=12.sp)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(15.dp)){
@@ -996,6 +1048,18 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                 OutlinedTextField(chatText,{chatText=it},modifier=Modifier.fillMaxWidth(),label={Text("अपना संदेश लिखें")},minLines=2)
                 Button(onClick={onSendChat(chatThread?.optString("id").orEmpty(),chatText)},enabled=!busy&&chatThread!=null&&chatText.trim().isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text(if(busy)"भेजा जा रहा है…" else "संदेश भेजें")}
                 Spacer(Modifier.height(12.dp))
+            }
+            if((s.role=="Admin"&&tab=="Customers")||(s.role=="Staff"&&tab=="Customer ID")) Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
+                Column(Modifier.padding(14.dp)) {
+                    Text("नई Customer ID बनाएँ",fontWeight=FontWeight.Bold,color=Ink,fontSize=17.sp)
+                    Text(if(s.role=="Admin")"Admin द्वारा बनाई गई ID तुरंत Active होगी।" else "Staff द्वारा बनाई गई ID Admin Approval के बाद Active होगी।",fontSize=11.sp,color=Color(0xFF60758C))
+                    OutlinedTextField(customerName,{customerName=it},modifier=Modifier.fillMaxWidth(),label={Text("ग्राहक का पूरा नाम")},singleLine=true)
+                    OutlinedTextField(customerMobile,{customerMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("10 अंकों का मोबाइल नंबर")},singleLine=true)
+                    OutlinedTextField(customerAddress,{customerAddress=it},modifier=Modifier.fillMaxWidth(),label={Text("पूरा पता (वैकल्पिक)")},minLines=2)
+                    OutlinedTextField(customerPassword,{customerPassword=it},modifier=Modifier.fillMaxWidth(),label={Text("अस्थायी Password (कम से कम 8 अक्षर)")},singleLine=true,visualTransformation=PasswordVisualTransformation())
+                    Button(onClick={onCreateCustomerAccount(customerName,customerMobile,customerAddress,customerPassword)},enabled=!busy&&customerName.trim().length>=2&&customerMobile.length==10&&customerPassword.length>=8,modifier=Modifier.fillMaxWidth()){Text(if(busy)"Customer ID बनाई जा रही है…" else "Customer ID बनाएँ")}
+                    Text("Login ID मोबाइल नंबर होगा। Password ग्राहक को सुरक्षित तरीके से दें।",fontSize=11.sp,color=Color(0xFF60758C))
+                }
             }
             if(s.role=="Admin"&&tab=="Staff") Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                 Column(Modifier.padding(14.dp)){
