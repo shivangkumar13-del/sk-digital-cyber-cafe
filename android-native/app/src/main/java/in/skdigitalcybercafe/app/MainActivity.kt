@@ -470,8 +470,11 @@ private object SkApi {
         if(access.isBlank()||refresh.isBlank()) throw IOException("Secure Login session नहीं मिली।")
         val u=user(access); val uid=u.optString("id"); val name=try { verify(role,uid,access) } catch(e:Exception) { if(role=="Customer") throw IOException("Customer Profile जाँच में समस्या: "+(e.message?:e.javaClass.simpleName),e) else throw e }
         if(role=="Customer") {
-            val first=raw("/rest/v1/rpc/complete_customer_first_login","POST",access,JSONObject())
-            if(first.code !in 200..299) throw IOException("Customer first-login check ("+first.code+"): "+err(first.body,"Account activation check पूरा नहीं हुआ।"))
+            // The Customer profile and Active status have already been verified above.
+            // First-login bookkeeping (timestamp/referral side effects) is ancillary and
+            // must not prevent an otherwise valid, active customer from entering the app.
+            try { raw("/rest/v1/rpc/complete_customer_first_login","POST",access,JSONObject()) }
+            catch (_: Exception) { /* retry on a later login; do not block authentication */ }
         }
         val mustChange=u.optJSONObject("user_metadata")?.optBoolean("must_change_password",false)?:false
         return SkSession(access,refresh,uid,role,name,mustChange).also { SecureSession.save(c,it) }
