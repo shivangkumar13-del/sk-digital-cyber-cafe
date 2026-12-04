@@ -601,6 +601,22 @@ th {
 <section id="customers" class="section">
   <h2>Customer Management</h2>
 
+  <div class="card" style="border:1px solid #b9d9f5;background:#f7fbff">
+    <h3>➕ Admin द्वारा नया Customer ID बनाएँ</h3>
+    <p class="small">ग्राहक का नाम, मोबाइल और अस्थायी Password भरें। ID बनते ही WhatsApp पर Login विवरण भेजने का विकल्प मिलेगा।</p>
+    <div class="form-grid">
+      <label>ग्राहक का पूरा नाम<input id="adminNewCustomerName" maxlength="100" autocomplete="name" placeholder="ग्राहक का नाम"></label>
+      <label>मोबाइल नंबर<input id="adminNewCustomerMobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 अंकों का मोबाइल"></label>
+      <label>अस्थायी Password (कम से कम 8 अक्षर)<input id="adminNewCustomerPassword" type="text" minlength="8" maxlength="72" autocomplete="new-password" placeholder="ग्राहक के लिए Password"></label>
+      <label>पता (वैकल्पिक)<input id="adminNewCustomerAddress" maxlength="500" placeholder="गाँव / शहर"></label>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button type="button" class="green" id="adminCreateCustomerBtn" onclick="createAdminCustomerAccount()">Create Customer ID</button>
+      <button type="button" class="light" id="adminSendCustomerWhatsAppBtn" onclick="sendAdminCustomerWhatsApp()" hidden>📲 WhatsApp पर Login भेजें</button>
+    </div>
+    <p id="adminCreateCustomerStatus" class="small" role="status" aria-live="polite"></p>
+  </div>
+
   <div class="card">
     <input
       type="search"
@@ -2497,6 +2513,69 @@ function sendCreatedStaffWhatsApp() {
     '\nकृपया Password किसी अन्य व्यक्ति से साझा न करें।';
   window.location.href = 'whatsapp://send?phone=91' + details.mobile + '&text=' + encodeURIComponent(text);
 }
+
+/* ADMIN-CREATED CUSTOMER ACCOUNTS */
+let adminCreatedCustomerWhatsAppDetails = null;
+
+async function createAdminCustomerAccount() {
+  if (!currentAdmin?.id) { msg('पहले Admin Login करें।'); return; }
+  const fullName = document.getElementById('adminNewCustomerName').value.trim().replace(/\s+/g, ' ');
+  const mobile = document.getElementById('adminNewCustomerMobile').value.replace(/\D/g, '');
+  const password = document.getElementById('adminNewCustomerPassword').value;
+  const address = document.getElementById('adminNewCustomerAddress').value.trim();
+  const status = document.getElementById('adminCreateCustomerStatus');
+  const button = document.getElementById('adminCreateCustomerBtn');
+  if (fullName.length < 2 || fullName.length > 100) { status.textContent = 'ग्राहक का सही पूरा नाम लिखें।'; return; }
+  if (!/^[6-9]\d{9}$/.test(mobile)) { status.textContent = 'सही 10 अंकों का मोबाइल नंबर भरें।'; return; }
+  if (password.length < 8 || password.length > 72) { status.textContent = 'Password 8 से 72 अक्षरों का होना चाहिए।'; return; }
+  button.disabled = true;
+  status.textContent = 'Customer Account सुरक्षित रूप से बनाया जा रहा है...';
+  document.getElementById('adminSendCustomerWhatsAppBtn').hidden = true;
+  try {
+    const { data: sessionData, error: sessionError } = await db.auth.getSession();
+    if (sessionError || !sessionData?.session?.access_token) throw new Error('Admin session समाप्त है। दोबारा Login करें।');
+    const { data, error } = await db.functions.invoke('staff-customer-accounts', {
+      headers: { Authorization: 'Bearer ' + sessionData.session.access_token },
+      body: { action: 'create', full_name: fullName, mobile, password, address }
+    });
+    if (error) {
+      let detail = error.message || 'Server error';
+      try {
+        const response = error.context;
+        if (response && typeof response.clone === 'function') {
+          const payload = await response.clone().json();
+          detail = payload?.error || payload?.message || detail;
+        }
+      } catch (_) {}
+      throw new Error(detail);
+    }
+    if (!data?.success) throw new Error(data?.error || 'Customer ID नहीं बनी।');
+    adminCreatedCustomerWhatsAppDetails = { mobile, loginId: data.login_id || mobile, password, fullName, customerNumber: data.customer_number || '' };
+    status.textContent = 'Customer ID बन गई: ' + (data.customer_number || data.login_id || mobile) + ' · Login ID: ' + (data.login_id || mobile) + ' · Status: Active. अब WhatsApp पर भेजें।';
+    document.getElementById('adminSendCustomerWhatsAppBtn').hidden = false;
+    document.getElementById('adminNewCustomerPassword').value = '';
+    document.getElementById('adminNewCustomerName').value = '';
+    document.getElementById('adminNewCustomerMobile').value = '';
+    document.getElementById('adminNewCustomerAddress').value = '';
+    await loadCustomers();
+  } catch (error) {
+    status.textContent = 'Customer ID नहीं बनी: ' + (error?.message || 'कृपया दोबारा प्रयास करें।');
+  } finally { button.disabled = false; }
+}
+window.createAdminCustomerAccount = createAdminCustomerAccount;
+
+function sendAdminCustomerWhatsApp() {
+  const d = adminCreatedCustomerWhatsAppDetails;
+  if (!d) { msg('पहले Customer ID बनाएँ।'); return; }
+  const text = 'नमस्ते ' + d.fullName + ', आपका SK Digital Cyber Cafe Customer Account तैयार है।' +
+    '\nLogin ID: ' + d.loginId +
+    '\nTemporary Password: ' + d.password +
+    '\nLogin Link: https://skdigi.pages.dev/customer.html' +
+    '\nपहली Login के बाद अपना Password बदल लें और इसे किसी अन्य व्यक्ति से साझा न करें।';
+  const url = 'https://wa.me/91' + d.mobile + '?text=' + encodeURIComponent(text);
+  window.open(url, '_blank', 'noopener');
+}
+window.sendAdminCustomerWhatsApp = sendAdminCustomerWhatsApp;
 
 /* CUSTOMERS */
 
