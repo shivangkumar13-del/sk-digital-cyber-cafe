@@ -46,19 +46,21 @@ Deno.serve(async (req: Request) => {
         .select("user_id,full_name,mobile,account_status").eq("user_id", customerId).maybeSingle();
       if (profileError || !profile) return reply({ error: "Customer Profile नहीं मिला।" }, 404);
       if (profile.account_status === "Blocked") return reply({ error: "आपका Customer Account अभी बंद है।" }, 403);
-      if (profile.account_status !== "Active") return reply({ error: "Referral Request भेजने से पहले अपना Customer Account Active करें।" }, 403);
+      if (profile.account_status !== "Active") return reply({ error: "Customer ID अनुरोध भेजने से पहले अपना Customer Account Active करें।" }, 403);
 
       if (action === "customer_general_start") {
         if (!profile.mobile || !/^[6-9][0-9]{9}$/.test(profile.mobile)) return reply({ error: "आपके Customer Profile में सही मोबाइल नंबर नहीं है। Staff से अपडेट करवाएँ।" }, 400);
-        if (!(await allowRequest("customer_general_chat_start", await hash(customerId), 10, 3600))) {
-          return reply({ error: "आपने बहुत अधिक Chat Requests भेजी हैं। कृपया बाद में प्रयास करें।" }, 429);
-        }
+        // Reuse the customer's existing open thread before consuming the start limit.
+        // Dashboard refreshes must not count as creating new chat requests.
         const { data: existing, error: existingError } = await db.from("customer_chat_threads")
           .select("id,customer_name,customer_mobile,status,assigned_staff_id,created_at")
           .eq("customer_user_id", customerId).is("referred_customer_name", null)
           .eq("status", "Open").order("created_at", { ascending: false }).limit(1).maybeSingle();
         if (existingError) throw existingError;
         if (existing) return reply({ success: true, thread: existing, reused: true });
+        if (!(await allowRequest("customer_general_chat_start", await hash(customerId), 10, 3600))) {
+          return reply({ error: "आपने बहुत अधिक Chat Requests भेजी हैं। कृपया बाद में प्रयास करें।" }, 429);
+        }
         const privateToken = Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x => x.toString(16).padStart(2, "0")).join("");
         const { data: thread, error: createError } = await db.from("customer_chat_threads").insert({
           customer_name: clean(profile.full_name, 100) || "Customer",
@@ -76,8 +78,8 @@ Deno.serve(async (req: Request) => {
         if (referredName.length < 2) return reply({ error: "नए Customer का पूरा नाम भरें।" }, 400);
         if (!/^[6-9][0-9]{9}$/.test(referredMobile)) return reply({ error: "नए Customer का सही 10 अंकों का मोबाइल नंबर भरें।" }, 400);
         if (!profile.mobile || !/^[6-9][0-9]{9}$/.test(profile.mobile)) return reply({ error: "आपके Customer Profile में सही मोबाइल नंबर नहीं है। Staff से अपडेट करवाएँ।" }, 400);
-        if (profile.mobile === referredMobile) return reply({ error: "अपने ही मोबाइल नंबर पर Referral Request नहीं बन सकती।" }, 400);
-        if (!(await allowRequest("customer_referral_chat_start", await hash(customerId), 5, 3600))) {
+        if (profile.mobile === referredMobile) return reply({ error: "अपने ही मोबाइल नंबर पर नया Customer ID अनुरोध नहीं बन सकता।" }, 400);
+        if (!(await allowRequest("customer_id_request_start", await hash(customerId), 5, 3600))) {
           return reply({ error: "आज बहुत अधिक ID Requests भेजी गई हैं। कृपया बाद में प्रयास करें।" }, 429);
         }
         const { data: existingRequest } = await db.from("customer_chat_threads")
@@ -88,7 +90,7 @@ Deno.serve(async (req: Request) => {
         const { data: existingCustomer, error: existingCustomerError } = await db.from("customer_profiles")
           .select("user_id").eq("mobile", referredMobile).maybeSingle();
         if (existingCustomerError) throw existingCustomerError;
-        if (existingCustomer) return reply({ error: "इस मोबाइल नंबर पर Customer Account पहले से मौजूद है। Duplicate Referral Reward नहीं मिलेगा।" }, 409);
+        if (existingCustomer) return reply({ error: "इस मोबाइल नंबर पर Customer Account पहले से मौजूद है। इस मोबाइल नंबर पर Customer Account पहले से मौजूद है।" }, 409);
         const privateToken = Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x => x.toString(16).padStart(2, "0")).join("");
         const { data: thread, error: createError } = await db.from("customer_chat_threads").insert({
           customer_name: clean(profile.full_name, 100) || "Customer",
@@ -119,7 +121,7 @@ Deno.serve(async (req: Request) => {
       }
       if (action === "customer_send" || action === "customer_general_send") {
         if (thread.status !== "Open") return reply({ error: "यह Chat बंद कर दी गई है।" }, 403);
-        if (!(await allowRequest(action === "customer_general_send" ? "customer_general_chat_send" : "customer_referral_chat_send", await hash(thread.id), 8, 60))) {
+        if (!(await allowRequest(action === "customer_general_send" ? "customer_general_chat_send" : "customer_id_request_send", await hash(thread.id), 8, 60))) {
           return reply({ error: "आपने बहुत जल्दी संदेश भेजे हैं। एक मिनट बाद प्रयास करें।" }, 429);
         }
         const message = clean(body.message, 4000);
