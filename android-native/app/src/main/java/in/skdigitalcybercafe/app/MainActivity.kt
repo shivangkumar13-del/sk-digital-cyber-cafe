@@ -401,7 +401,7 @@ private fun SKApp(context:Context) {
             },{name,mobile,address,scheme,details ->
                 val s=session ?: return@Dashboard
                 busy=true
-                scope.launch { try { SkApi.submitSpecialStaffApplication(s,name,mobile,address,scheme,details);sections=SkApi.sections(context,s,tab);showSpecialForm=false;message="श्रमिक आवेदन Admin को भेज दिया गया।" }catch(e:Exception){message=e.message?:"आवेदन जमा नहीं हुआ।"}finally{busy=false} }
+                scope.launch { try { SkApi.submitSpecialStaffApplication(s,name,mobile,address,scheme,details);sections=SkApi.sections(context,s,tab);message="श्रमिक आवेदन Admin को भेज दिया गया।" }catch(e:Exception){message=e.message?:"आवेदन जमा नहीं हुआ।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
