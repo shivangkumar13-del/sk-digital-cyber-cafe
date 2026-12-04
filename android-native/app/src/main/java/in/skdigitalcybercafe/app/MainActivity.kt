@@ -317,6 +317,117 @@ private object SkApi {
         val r=raw("/rest/v1/special_staff_applications?id=eq.$applicationId","PATCH",s.access,patch)
         if(r.code !in 200..299) throw IOException(err(r.body,"आवेदन Admin को नहीं भेजा जा सका।"))
     }
+    suspend fun createApplicationRegisterPdf(c:Context,s:SkSession,applicationId:String):File=withContext(Dispatchers.IO) {
+        if(s.role!="Admin") throw IOException("Digital Register PDF केवल Admin बना सकता है।")
+        val appResult=raw("/rest/v1/applications?select=application_number,applicant_name,mobile,service,address,message,status,created_at&id=eq.$applicationId&limit=1","GET",s.access)
+        if(appResult.code !in 200..299) throw IOException(err(appResult.body,"आवेदन विवरण नहीं मिला।"))
+        val appArray=JSONArray(appResult.body)
+        if(appArray.length()==0) throw IOException("आवेदन रिकॉर्ड नहीं मिला।")
+        val app=appArray.getJSONObject(0)
+        val docResult=raw("/rest/v1/application_documents?select=id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at&application_id=eq.$applicationId&order=created_at.asc&limit=100","GET",s.access)
+        if(docResult.code !in 200..299) throw IOException(err(docResult.body,"आवेदन के दस्तावेज़ नहीं मिले।"))
+        val docs=JSONArray(docResult.body)
+        val pdf=PdfDocument()
+        var pageNumber=1
+        val titlePaint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.rgb(20,65,120);textSize=21f;typeface=android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD)}
+        val bodyPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=13f}
+        val smallPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.DKGRAY;textSize=10f}
+        fun newPage():PdfDocument.Page {
+            val info=PdfDocument.PageInfo.Builder(595,842,pageNumber++).create()
+            val page=pdf.startPage(info)
+            page.canvas.drawColor(android.graphics.Color.WHITE)
+            return page
+        }
+        fun addBitmapPage(bitmap:Bitmap,label:String) {
+            val page=newPage()
+            val canvas=page.canvas
+            canvas.drawText(label.take(80),28f,38f,titlePaint)
+            val maxW=539f;val maxH=770f
+            val scale=minOf(maxW/bitmap.width.toFloat(),maxH/bitmap.height.toFloat())
+            val w=bitmap.width*scale;val h=bitmap.height*scale
+            val left=(595f-w)/2f;val top=55f+(770f-h)/2f
+            canvas.drawBitmap(bitmap,null,android.graphics.RectF(left,top,left+w,top+h),Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+            pdf.finishPage(page)
+        }
+        try {
+            val cover=newPage()
+            val canvas=cover.canvas
+            canvas.drawText("SK DIGITAL CYBER CAFE",28f,42f,titlePaint)
+            canvas.drawText("DIGITAL REGISTER • APPLICATION FILE",28f,66f,bodyPaint)
+            var y=105f
+            val fields=listOf(
+                "आवेदन संख्या: "+app.optString("application_number"),
+                "आवेदक का नाम: "+app.optString("applicant_name"),
+                "मोबाइल: "+app.optString("mobile"),
+                "सेवा / योजना: "+app.optString("service"),
+                "स्थिति: "+app.optString("status"),
+                "पता: "+app.optString("address"),
+                "आवेदन दिनांक: "+app.optString("created_at"),
+                "विवरण: "+app.optString("message"),
+                "कुल दस्तावेज़: "+docs.length()
+            )
+            for(line in fields) {
+                var remaining=line
+                while(remaining.isNotBlank()) {
+                    var cut=remaining.length
+                    while(cut>1&&bodyPaint.measureText(remaining.substring(0,cut))>535f) cut--
+                    canvas.drawText(remaining.substring(0,cut),28f,y,bodyPaint)
+                    y+=22f
+                    remaining=remaining.substring(cut).trimStart()
+                }
+            }
+            y+=12f
+            canvas.drawText("जमा दस्तावेज़ों की सूची",28f,y,titlePaint);y+=28f
+            for(index in 0 until docs.length()) {
+                val d=docs.getJSONObject(index)
+                val label="${index+1}. ${d.optString("file_name")} • ${d.optString("document_type")} • ${d.optString("uploader_role")} • ${d.optString("status")}"
+                canvas.drawText(label.take(95),32f,y,smallPaint);y+=17f
+                if(y>800f) break
+            }
+            pdf.finishPage(cover)
+            for(index in 0 until docs.length()) {
+                val d=docs.getJSONObject(index)
+                val path=d.optString("file_path")
+                if(path.isBlank()) continue
+                val signedResult=raw("/storage/v1/object/sign/application-documents/"+path.split("/").joinToString("/") { java.net.URLEncoder.encode(it,"UTF-8") },"POST",s.access,JSONObject().put("expiresIn",600))
+                if(signedResult.code !in 200..299) continue
+                val signed=JSONObject(signedResult.body).optString("signedURL")
+                if(signed.isBlank()) continue
+                val url=if(signed.startsWith("http"))signed else BASE.trimEnd('/')+"/storage/v1"+(if(signed.startsWith("/"))signed else "/$signed")
+                val response=client.newCall(Request.Builder().url(url).get().build()).execute()
+                val bytes=response.use{if(it.code !in 200..299)null else it.body?.bytes()}
+                if(bytes==null||bytes.isEmpty()) continue
+                val label="दस्तावेज़ ${index+1}: "+d.optString("file_name")
+                if(d.optString("mime_type")=="application/pdf") {
+                    val temp=File(c.cacheDir,"register_doc_${System.currentTimeMillis()}_$index.pdf")
+                    temp.writeBytes(bytes)
+                    val descriptor=ParcelFileDescriptor.open(temp,ParcelFileDescriptor.MODE_READ_ONLY)
+                    val renderer=PdfRenderer(descriptor)
+                    try {
+                        for(pageIndex in 0 until renderer.pageCount) {
+                            val source=renderer.openPage(pageIndex)
+                            val width=1100
+                            val height=(width.toFloat()*source.height/source.width).toInt().coerceAtLeast(1)
+                            val bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888)
+                            source.render(bitmap,null,null,PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                            source.close()
+                            addBitmapPage(bitmap,label+" • Page "+(pageIndex+1))
+                            bitmap.recycle()
+                        }
+                    } finally { renderer.close();descriptor.close();temp.delete() }
+                } else {
+                    val bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.size) ?: continue
+                    addBitmapPage(bitmap,label)
+                    bitmap.recycle()
+                }
+            }
+            val directory=File(c.cacheDir,"reports")
+            if(!directory.exists()) directory.mkdirs()
+            val out=File(directory,"SK-Digital-Application-${app.optString("application_number")}.pdf")
+            FileOutputStream(out).use{pdf.writeTo(it)}
+            out
+        } finally { pdf.close() }
+    }
     suspend fun specialStaffDocumentSignedUrl(s:SkSession,path:String):String=withContext(Dispatchers.IO) {
         val encoded=path.split("/").joinToString("/") { java.net.URLEncoder.encode(it,"UTF-8") }
         val r=raw("/storage/v1/object/sign/special-staff-documents/"+encoded,"POST",s.access,JSONObject().put("expiresIn",600))
