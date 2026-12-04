@@ -13,10 +13,10 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
-        val projectUrl = System.getenv("SK_SUPABASE_URL") ?: "https://vbanawzfmubiezizuntg.supabase.co"
-        val anonKey = System.getenv("SK_SUPABASE_ANON_KEY") ?: ""
-        buildConfigField("String", "SUPABASE_URL", "\\"$projectUrl\\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\\"$anonKey\\"")
+        buildConfigField("String", "SUPABASE_URL", "\"$projectUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$anonKey\"")
+        buildConfigField("String", "SUPABASE_URL", "\"$projectUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$anonKey\"")
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
