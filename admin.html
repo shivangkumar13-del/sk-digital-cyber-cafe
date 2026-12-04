@@ -489,10 +489,13 @@ th {
 
     <select id="applicationStatusFilter" onchange="filterApplications()">
       <option value="">सभी Status</option>
+      <option value="New">New</option>
       <option value="Pending">Pending</option>
+      <option value="Assigned">Assigned</option>
       <option value="Processing">Processing</option>
       <option value="Done">Done</option>
       <option value="Rejected">Rejected</option>
+      <option value="Closed">Closed</option>
     </select>
 
     <button onclick="loadApps()">Refresh Applications</button>
