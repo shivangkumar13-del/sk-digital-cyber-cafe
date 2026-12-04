@@ -24,17 +24,17 @@ button:disabled{opacity:.6;cursor:wait}.secondary{background:#eef5ff;color:#1746
 <body>
 <header><div class="brand">SK DIGITAL CYBER CAFE<small>आपकी सुविधा, हमारा सम्मान</small></div><a href="/">← Homepage</a></header>
 <main>
-<section class="intro"><h1>📝 काम करवाएँ / शिकायत दर्ज करें</h1><p class="muted">Customer ID के बिना भी अनुरोध भेज सकते हैं। टीम आपका अनुरोध देखकर आपसे संपर्क करेगी। अनुरोध नंबर से उसकी स्थिति भी देख सकते हैं।</p></section>
+<section class="intro"><h1>📝 काम करवाएँ / शिकायत दर्ज करें</h1><p class="muted">बिना Customer ID के किसी भी उपलब्ध सरकारी योजना में आवेदन अनुरोध भेजें। एक मोबाइल नंबर से अधिकतम 5 योजना आवेदन। Admin जाँच के बाद योग्य वास्तविक ग्राहक का काम Staff को सौंपेगा।</p></section>
 <div class="grid">
 <section class="card">
 <h2 style="margin:0;color:#1746a2">नया अनुरोध भेजें</h2>
-<p class="note">कृपया सही मोबाइल नंबर दें। यहाँ Aadhaar नंबर, OTP, Password या बैंक की गोपनीय जानकारी न लिखें।</p>
+<p class="note">Guest के लिए अधिकतम 5 योजना आवेदन प्रति मोबाइल नंबर। शिकायत/सहायता अनुरोध इस सीमा में नहीं गिने जाएँगे। कृपया Aadhaar नंबर, OTP, Password या बैंक की गोपनीय जानकारी यहाँ न लिखें। दस्तावेज़ Admin/Staff के संपर्क करने पर सुरक्षित तरीके से दें।</p>
 <form id="requestForm">
 <label for="requestType">Request Type</label>
 <select id="requestType"><option value="work">Scheme / Service Application</option><option value="complaint">Complaint / Help</option></select>
 <label for="fullName">पूरा नाम *</label><input id="fullName" maxlength="100" autocomplete="name" required placeholder="अपना नाम लिखें">
 <label for="mobile">मोबाइल नंबर *</label><input id="mobile" inputmode="numeric" maxlength="10" autocomplete="tel" required placeholder="10 अंकों का मोबाइल नंबर">
-<label for="serviceName">कौन-सा काम / योजना? *</label><input id="serviceName" maxlength="160" required placeholder="जैसे आय प्रमाण पत्र, श्रमिक कार्ड, पेंशन">
+<label for="serviceName">कौन-सी सरकारी योजना? *</label><input id="serviceName" list="schemeOptions" maxlength="160" required placeholder="योजना का नाम खोजें या लिखें"><datalist id="schemeOptions"></datalist><div class="note">सूची में उपलब्ध कोई भी योजना चुनें। सूची में नाम न हो तो खुद लिख सकते हैं।</div>
 <label for="details">काम की जानकारी *</label><textarea id="details" maxlength="1500" required placeholder="आपको क्या काम करवाना है? जरूरी जानकारी लिखें..."></textarea>
 <button id="submitBtn" type="submit">अनुरोध भेजें</button>
 <div id="formMessage" class="msg" role="status" aria-live="polite"></div>
@@ -62,6 +62,16 @@ const $=id=>document.getElementById(id);
 function showMessage(id,text,isError){const node=$(id);node.textContent=text;node.className='msg show'+(isError?' error':'')}
 function saveTracking(number,token){try{localStorage.setItem('sk_public_request_'+number,token)}catch(e){}}
 function copyText(text){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{}).catch(()=>{})}}
+async function loadGuestSchemeOptions(){
+ try{
+  const {data,error}=await db.from('public_schemes').select('title').eq('active',true).order('sort_order',{ascending:true}).limit(500);
+  if(error)throw error;
+  const list=$('schemeOptions');list.replaceChildren();
+  [...new Set((data||[]).map(x=>(x.title||'').trim()).filter(Boolean))].forEach(title=>{const option=document.createElement('option');option.value=title;list.append(option)});
+ }catch(e){console.warn('Scheme list could not load',e)}
+}
+loadGuestSchemeOptions();
+try{const preset=new URLSearchParams(location.search).get('service');if(preset)$('serviceName').value=preset.slice(0,160)}catch(e){}
 function statusLabel(status){return ({New:'नया अनुरोध मिला',Contacted:'टीम ने संपर्क किया',Assigned:'काम टीम को सौंपा गया',Converted:'आवेदन में बदल दिया गया',Closed:'अनुरोध बंद किया गया',Spam:'अनुरोध अस्वीकार किया गया'})[status]||status||'स्थिति उपलब्ध नहीं'}
 function renderCreated(data){
  $('createdRequest').hidden=false;
