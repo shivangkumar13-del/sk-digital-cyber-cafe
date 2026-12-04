@@ -67,7 +67,8 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
     flowType:'implicit',
     detectSessionInUrl:true,
     persistSession:true,
-    autoRefreshToken:true
+    autoRefreshToken:true,
+    storageKey:'sk-digital-staff-auth-v1'
   }
 });
 
