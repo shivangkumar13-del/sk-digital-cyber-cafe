@@ -3,7 +3,7 @@ name: Build SK Digital Native Android APK v2
 on:
   workflow_dispatch:
   push:
-    branches: [native-android]
+    branches: [native-android, native-android-final]
     paths:
       - "android-native/**"
       - ".github/workflows/build-native-android-apk.yml"
