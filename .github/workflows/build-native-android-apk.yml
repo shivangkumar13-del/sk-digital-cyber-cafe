@@ -1,9 +1,9 @@
-name: Build SK Digital Native Android APK v2 Final Verified
+name: Build SK Digital Native Android APK v2.1.0 Signed
 
 on:
   workflow_dispatch:
   push:
-    branches: [native-android, native-android-final]
+    branches: [native-android-final]
     paths:
       - "android-native/**"
       - ".github/workflows/build-native-android-apk.yml"
@@ -26,13 +26,36 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build Android APK
+      - name: Prepare Android release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          echo "$KEYSTORE_BASE64" | base64 --decode > android-native/app/sk-release.jks
+          test -s android-native/app/sk-release.jks
+      - name: Build debug and signed release APKs
         working-directory: android-native
-        run: gradle --no-daemon --stacktrace assembleDebug
-      - name: Upload APK artifact
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+          gradle --no-daemon --stacktrace assembleDebug assembleRelease
+      - name: Verify release APK signature
+        run: |
+          apksigner verify --verbose --print-certs android-native/app/build/outputs/apk/release/app-release.apk
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: sk-digital-native-debug-apk
-          path: android-native/app/build/outputs/apk/debug/app-debug.apk
+          name: sk-digital-native-apks-v2.1.0
+          path: |
+            android-native/app/build/outputs/apk/debug/app-debug.apk
+            android-native/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f android-native/app/sk-release.jks
