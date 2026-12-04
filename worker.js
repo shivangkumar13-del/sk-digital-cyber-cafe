@@ -24,7 +24,20 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname !== "/api/visitor") {
-      return env.ASSETS.fetch(request);
+      const assetResponse = await env.ASSETS.fetch(request);
+      if ((url.pathname === "/" || url.pathname === "/index.html") &&
+          assetResponse.ok &&
+          (assetResponse.headers.get("content-type") || "").includes("text/html")) {
+        return new HTMLRewriter().on("body", {
+          element(element) {
+            element.append(
+              '<a class="sk-native-app-download" href="/app-download.html" aria-label="SK Digital Android App डाउनलोड करें">📲 ऐप डाउनलोड करें</a><style>.sk-native-app-download{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9997;display:flex;align-items:center;justify-content:center;min-height:48px;padding:11px 22px;border:2px solid #fff;border-radius:999px;background:linear-gradient(110deg,#087e59,#1746a2);color:#fff;text-decoration:none;font:900 15px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 5px 0 #0b326c,0 10px 25px #071b4c55;transition:filter .2s,transform .2s}.sk-native-app-download:hover{filter:brightness(1.12);transform:translateX(-50%) translateY(-2px)}@media(max-width:480px){.sk-native-app-download{bottom:10px;min-height:44px;padding:10px 18px;font-size:14px}}</style>',
+              { html: true }
+            );
+          }
+        }).transform(assetResponse);
+      }
+      return assetResponse;
     }
 
     const origin = request.headers.get("Origin") || "";
