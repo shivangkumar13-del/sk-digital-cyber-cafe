@@ -29,6 +29,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -181,8 +182,7 @@ private fun SKApp(context:Context) {
                 busy=true;message=""
                 scope.launch { try {session=SkApi.login(context,role,id,password);tab=when(role){"Customer"->"मेरे आवेदन";"Staff"->"मेरे Assignments";"Special Staff"->"मेरे आवेदन";else->"Applications"};password=""}catch(e:Exception){message=e.message?:"Login नहीं हुआ।"}finally{busy=false} }
             } else Dashboard(session!!,tab,sections,loading,message,{tab=it},{
-                val s=session?:return@Dashboard
-                loading=true;scope.launch{try{sections=SkApi.sections(context,s,tab);message=""}catch(e:Exception){message=e.message?:"Refresh नहीं हुआ।"}finally{loading=false}}
+                session?.let { s -> loading=true;scope.launch{try{sections=SkApi.sections(context,s,tab);message=""}catch(e:Exception){message=e.message?:"Refresh नहीं हुआ।"}finally{loading=false}} }
             }) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -221,7 +221,7 @@ private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आव
 @Composable
 private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onLogout:()->Unit) {
     Column(Modifier.fillMaxSize()){
-        Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Blue,Color(0xFF2C83EC))).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
+        Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Blue,Color(0xFF2C83EC)))).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
             Column(Modifier.weight(1f)){Text("SK Digital Cyber Cafe",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp);Text(s.role+" • "+s.name,color=Color(0xFFEAF2FF),fontSize=12.sp)}
             IconButton(onClick=onRefresh){Icon(Icons.Default.Refresh,null,tint=Color.White)}
             TextButton(onClick=onLogout){Text("Logout",color=Color.White,fontWeight=FontWeight.Bold)}
