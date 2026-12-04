@@ -202,7 +202,7 @@ private object SkApi {
         val auth=when(role) {
             "Staff"->staffSignIn(id.trim(),password)
             "Special Staff"->{val code=id.trim().uppercase(); if(!code.matches(Regex("SKSP[A-Z0-9]{6,12}"))) throw IOException("सही Special Staff ID भरें।"); signIn(code.lowercase()+"@special.skdigital.test",password)}
-            "Customer"->{val v=id.trim(); val email=when { v.matches(Regex("[6-9][0-9]{9}"))->v+"@skdigital.test"; v.uppercase().matches(Regex("SKC[A-Z2-9]{8}"))->v.lowercase()+"@skdigital.test"; else->throw IOException("सही Customer ID या 10 अंकों का मोबाइल डालें।") }; signIn(email,password)}
+            "Customer"->{val v=id.trim(); if(!v.matches(Regex("[6-9][0-9]{9}"))) throw IOException("Customer Login के लिए वही 10 अंकों का मोबाइल नंबर डालें जो ID बनाते समय दिया गया था।"); signIn(v+"@skdigital.test",password)}
             else->{if(!id.contains("@")) throw IOException("Admin Email ID भरें।"); signIn(id.trim().lowercase(),password)}
         }
         val access=auth.optString("access_token"); val refresh=auth.optString("refresh_token")
@@ -410,7 +410,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
                 Text("अपना लॉगिन चुनें",fontSize=19.sp,fontWeight=FontWeight.Bold,color=Ink);Spacer(Modifier.height(12.dp))
                 listOf("Customer","Staff","Special Staff","Admin").chunked(2).forEach{r->Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){r.forEach{v->val active=role==v;OutlinedButton(onClick={onRole(v)},modifier=Modifier.weight(1f),shape=RoundedCornerShape(12.dp),colors=ButtonDefaults.outlinedButtonColors(containerColor=if(active)Color(0xFFEAF2FF) else Color.White,contentColor=if(active)Blue else Ink),border=androidx.compose.foundation.BorderStroke(if(active)2.dp else 1.dp,if(active)Blue else Color(0xFFDCE6F2))){Text(v,fontSize=12.sp)}}}}
                 Spacer(Modifier.height(14.dp))
-                OutlinedTextField(id,onId,modifier=Modifier.fillMaxWidth(),label={Text(when(role){"Customer"->"Customer ID / मोबाइल";"Staff"->"Staff ID / मोबाइल";"Special Staff"->"Special Staff ID";else->"Admin Email ID"})},singleLine=true,leadingIcon={Icon(Icons.Default.Person,null)},shape=RoundedCornerShape(13.dp))
+                OutlinedTextField(id,onId,modifier=Modifier.fillMaxWidth(),label={Text(when(role){"Customer"->"10 अंकों का मोबाइल नंबर";"Staff"->"Staff ID / मोबाइल";"Special Staff"->"Special Staff ID";else->"Admin Email ID"})},singleLine=true,leadingIcon={Icon(Icons.Default.Person,null)},shape=RoundedCornerShape(13.dp))
                 Spacer(Modifier.height(9.dp))
                 OutlinedTextField(password,onPassword,modifier=Modifier.fillMaxWidth(),label={Text("पासवर्ड")},singleLine=true,visualTransformation=PasswordVisualTransformation(),leadingIcon={Icon(Icons.Default.Lock,null)},shape=RoundedCornerShape(13.dp))
                 Spacer(Modifier.height(14.dp))
