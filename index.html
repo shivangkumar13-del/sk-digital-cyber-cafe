@@ -713,15 +713,70 @@ body{background:#f7faff;color:#18345a}
 <div class="sk-notice-panel"><div class="sk-notice-icon">🔔</div><div><span class="sk-notice-label">LATEST UPDATE</span><h2>सूचना एवं घोषणाएँ</h2><p>नई सरकारी योजनाओं, आवेदन की तारीखों और सेवा संबंधी अपडेट के लिए हमसे संपर्क करें।</p></div><a class="sk-btn" href="contact.html">संपर्क करें</a></div>
 </section>
 </main>
-<footer class="sk-footer" id="skDarkFooter" style="background:#30343b !important;background-image:linear-gradient(145deg,#383d45 0%,#2d3239 58%,#262b32 100%) !important;color:#ffffff !important;">
+<style id="sk-community-promo-style">
+#sk-community-promo{width:min(1160px,94%);margin:22px auto 28px;padding:clamp(18px,3vw,28px);box-sizing:border-box;border:1px solid #b9d8f5;border-radius:20px;background:linear-gradient(120deg,#eef6ff,#fff 52%,#effcf4);box-shadow:0 10px 28px #1746a218;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+#sk-community-promo h2{margin:0 0 7px;color:#1746a2;font-size:clamp(19px,3vw,27px);line-height:1.3}
+#sk-community-promo p{margin:0;color:#40536d;font-size:14px;line-height:1.65}
+#sk-community-promo .sk-community-actions{display:grid;gap:9px;min-width:220px}
+#sk-community-promo a,#sk-community-promo button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 15px;border-radius:11px;font:800 13px Arial,sans-serif;text-decoration:none}
+#sk-community-promo .sk-community-id{background:linear-gradient(120deg,#1746a2,#087e59);color:#fff;box-shadow:0 4px 0 #0b326c}
+#sk-community-promo .sk-community-pending{background:#f1f5f9;color:#64748b;border:1px dashed #9aa9bb;cursor:not-allowed}
+#sk-community-popup{position:fixed;inset:0;z-index:100200;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:#061b3dcc;backdrop-filter:blur(5px)}
+#sk-community-popup.open{display:flex}
+#sk-community-popup .panel{position:relative;width:min(460px,100%);padding:26px 20px 20px;border:2px solid #d9eaff;border-radius:20px;background:linear-gradient(145deg,#fff,#eff8ff 58%,#effcf4);box-shadow:0 20px 60px #0005;text-align:center}
+#sk-community-popup h2{margin:8px 25px 9px;color:#1746a2;font-size:clamp(22px,6vw,30px);line-height:1.2}
+#sk-community-popup p{margin:0 0 15px;color:#42546b;font-size:14px;line-height:1.6}
+#sk-community-popup .close{position:absolute;right:10px;top:8px;border:0;background:#e7eef8;color:#24446d;border-radius:50%;width:34px;height:34px;font-size:21px;cursor:pointer}
+#sk-community-popup .actions{display:grid;gap:9px}
+#sk-community-popup .actions a,#sk-community-popup .actions button{display:flex;justify-content:center;align-items:center;min-height:45px;padding:10px;border-radius:10px;font-weight:900;text-decoration:none}
+#sk-community-popup .join-pending{background:#edf1f5;color:#66758a;border:1px dashed #a8b4c3;cursor:not-allowed}
+#sk-community-popup .make-id{background:linear-gradient(120deg,#1746a2,#087e59);color:#fff}
+@media(max-width:650px){#sk-community-promo{grid-template-columns:1fr;text-align:center;gap:13px;padding:17px 14px}#sk-community-promo .sk-community-actions{min-width:0;width:100%;grid-template-columns:1fr}#sk-community-promo p{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){#sk-community-promo{animation:skCommunityGlow 4s ease-in-out infinite alternate}@keyframes skCommunityGlow{to{box-shadow:0 13px 32px #13865322,0 0 0 3px #dff5e8}}}
+</style>
+<section id="sk-community-promo" aria-labelledby="sk-community-title">
+ <div>
+  <h2 id="sk-community-title">🇮🇳 सरकारी योजनाओं की जानकारी सबसे पहले पाएं!</h2>
+  <p>नई सरकारी योजनाओं, आवेदन की शुरुआत, पात्रता और जरूरी दस्तावेजों की जानकारी के लिए SK Digital Cyber Cafe Community से जुड़ें। अपनी Customer ID भी बनवाएं।</p>
+ </div>
+ <div class="sk-community-actions">
+  <a class="sk-community-id" href="customer-account.html">अपनी ID बनवाएं / Customer Login</a>
+  <a class="sk-community-id" href="https://chat.whatsapp.com/KanklM0njNiHDweNCWlroO" target="_blank" rel="noopener">WhatsApp Community से जुड़ें</a>
+ </div>
+</section>
+<div id="sk-community-popup" role="dialog" aria-modal="true" aria-labelledby="sk-community-popup-title">
+ <div class="panel">
+  <button class="close" type="button" aria-label="बंद करें">×</button>
+  <div style="font-size:34px" aria-hidden="true">🇮🇳📢</div>
+  <h2 id="sk-community-popup-title">सरकारी योजनाओं की जानकारी सबसे पहले पाएं!</h2>
+  <p>SK Digital Cyber Cafe से जुड़ें और नई योजनाओं, आवेदन अपडेट, पात्रता व जरूरी दस्तावेजों की जानकारी पाएं। अपनी ID आज ही बनवाएं।</p>
+  <div class="actions">
+   <a class="make-id" href="customer-account.html">अपनी ID बनवाएं</a>
+   <a class="make-id" href="https://chat.whatsapp.com/KanklM0njNiHDweNCWlroO" target="_blank" rel="noopener">WhatsApp Community से जुड़ें</a>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+ const popup=document.getElementById('sk-community-popup');
+ if(!popup)return;
+ const close=()=>{popup.classList.remove('open');try{localStorage.setItem('skCommunityPromoSeen',String(Date.now()));}catch(e){}};
+ popup.querySelector('.close').addEventListener('click',close);
+ popup.addEventListener('click',e=>{if(e.target===popup)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popup.classList.contains('open'))close();});
+ let seen=false;try{seen=Date.now()-Number(localStorage.getItem('skCommunityPromoSeen')||0)<86400000;}catch(e){}
+ if(!seen)setTimeout(()=>{if(!popup.classList.contains('open'))popup.classList.add('open');},12000);
+})();
+</script>
+<footer class="sk-footer" id="skFooter" style="background:linear-gradient(145deg,#ffffff,#f0f7ff 60%,#eefaf3) !important;color:#18324d !important;">
 <style>
-html body footer#skDarkFooter.sk-footer{background:#30343b!important;background-image:linear-gradient(145deg,#383d45 0%,#2d3239 58%,#262b32 100%)!important;color:#ffffff!important;padding:38px 0 18px;margin-top:36px;border-top:3px solid #6d8fe8}
+html body footer#skFooter.sk-footer{background:linear-gradient(145deg,#ffffff,#f0f7ff 60%,#eefaf3)!important;color:#18324d!important;padding:28px 0 18px;margin-top:24px;border-top:3px solid #1746a2}
 .sk-footer-inner{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:28px}
-.sk-footer-brand strong{font-size:21px;color:#fff!important;letter-spacing:.2px}.sk-footer p{color:#f0fff7!important;line-height:1.7;margin:9px 0}
-.sk-footer h3{font-size:15px;color:#fff!important;margin:0 0 13px}
+.sk-footer-brand strong{font-size:21px;color:#1746a2!important;letter-spacing:.2px}.sk-footer p{color:#42546b!important;line-height:1.7;margin:9px 0}
+.sk-footer h3{font-size:15px;color:#1746a2!important;margin:0 0 13px}
 .sk-footer-links{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
-.sk-footer a{color:#fff!important;text-decoration:underline;text-decoration-color:#ffffff88;text-underline-offset:3px;font-size:14px;transition:color .2s}.sk-footer a:hover{color:#8de0c2;text-decoration:underline}
-.sk-footer-bottom{border-top:1px solid #ffffff20;margin-top:25px;padding-top:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#d5f5e3;font-size:12px}
+.sk-footer a{color:#1746a2!important;text-decoration:underline;text-decoration-color:#1746a288;text-underline-offset:3px;font-size:14px;transition:color .2s}.sk-footer a:hover{color:#8de0c2;text-decoration:underline}
+.sk-footer-bottom{border-top:1px solid #d5e1f1;margin-top:25px;padding-top:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#52677e;font-size:12px}
 @media(max-width:650px){.sk-footer-inner{grid-template-columns:1fr 1fr;gap:22px}.sk-footer-brand{grid-column:1/-1}.sk-footer-links{grid-template-columns:1fr}.sk-footer{padding-top:28px}}
 
 .sk-footer-id-cta{display:flex;justify-content:center;padding:22px 16px 4px}
@@ -1231,61 +1286,7 @@ html body .sk-home-slider-section .sk-farmer-pair-heading span{font-size:12px!im
 <script src="assets/js/team-profiles.js" defer></script>
 <script src="assets/js/site-contact-settings.js" defer></script>
 
-<style id="sk-community-promo-style">
-#sk-community-promo{width:min(1160px,94%);margin:22px auto 28px;padding:clamp(18px,3vw,28px);box-sizing:border-box;border:1px solid #b9d8f5;border-radius:20px;background:linear-gradient(120deg,#eef6ff,#fff 52%,#effcf4);box-shadow:0 10px 28px #1746a218;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
-#sk-community-promo h2{margin:0 0 7px;color:#1746a2;font-size:clamp(19px,3vw,27px);line-height:1.3}
-#sk-community-promo p{margin:0;color:#40536d;font-size:14px;line-height:1.65}
-#sk-community-promo .sk-community-actions{display:grid;gap:9px;min-width:220px}
-#sk-community-promo a,#sk-community-promo button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 15px;border-radius:11px;font:800 13px Arial,sans-serif;text-decoration:none}
-#sk-community-promo .sk-community-id{background:linear-gradient(120deg,#1746a2,#087e59);color:#fff;box-shadow:0 4px 0 #0b326c}
-#sk-community-promo .sk-community-pending{background:#f1f5f9;color:#64748b;border:1px dashed #9aa9bb;cursor:not-allowed}
-#sk-community-popup{position:fixed;inset:0;z-index:100200;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:#061b3dcc;backdrop-filter:blur(5px)}
-#sk-community-popup.open{display:flex}
-#sk-community-popup .panel{position:relative;width:min(460px,100%);padding:26px 20px 20px;border:2px solid #d9eaff;border-radius:20px;background:linear-gradient(145deg,#fff,#eff8ff 58%,#effcf4);box-shadow:0 20px 60px #0005;text-align:center}
-#sk-community-popup h2{margin:8px 25px 9px;color:#1746a2;font-size:clamp(22px,6vw,30px);line-height:1.2}
-#sk-community-popup p{margin:0 0 15px;color:#42546b;font-size:14px;line-height:1.6}
-#sk-community-popup .close{position:absolute;right:10px;top:8px;border:0;background:#e7eef8;color:#24446d;border-radius:50%;width:34px;height:34px;font-size:21px;cursor:pointer}
-#sk-community-popup .actions{display:grid;gap:9px}
-#sk-community-popup .actions a,#sk-community-popup .actions button{display:flex;justify-content:center;align-items:center;min-height:45px;padding:10px;border-radius:10px;font-weight:900;text-decoration:none}
-#sk-community-popup .join-pending{background:#edf1f5;color:#66758a;border:1px dashed #a8b4c3;cursor:not-allowed}
-#sk-community-popup .make-id{background:linear-gradient(120deg,#1746a2,#087e59);color:#fff}
-@media(max-width:650px){#sk-community-promo{grid-template-columns:1fr;text-align:center;gap:13px;padding:17px 14px}#sk-community-promo .sk-community-actions{min-width:0;width:100%;grid-template-columns:1fr}#sk-community-promo p{font-size:12px}}
-@media(prefers-reduced-motion:no-preference){#sk-community-promo{animation:skCommunityGlow 4s ease-in-out infinite alternate}@keyframes skCommunityGlow{to{box-shadow:0 13px 32px #13865322,0 0 0 3px #dff5e8}}}
-</style>
-<section id="sk-community-promo" aria-labelledby="sk-community-title">
- <div>
-  <h2 id="sk-community-title">🇮🇳 सरकारी योजनाओं की जानकारी सबसे पहले पाएं!</h2>
-  <p>नई सरकारी योजनाओं, आवेदन की शुरुआत, पात्रता और जरूरी दस्तावेजों की जानकारी के लिए SK Digital Cyber Cafe Community से जुड़ें। अपनी Customer ID भी बनवाएं।</p>
- </div>
- <div class="sk-community-actions">
-  <a class="sk-community-id" href="customer-account.html">अपनी ID बनवाएं / Customer Login</a>
-  <a class="sk-community-id" href="https://chat.whatsapp.com/KanklM0njNiHDweNCWlroO" target="_blank" rel="noopener">WhatsApp Community से जुड़ें</a>
- </div>
-</section>
-<div id="sk-community-popup" role="dialog" aria-modal="true" aria-labelledby="sk-community-popup-title">
- <div class="panel">
-  <button class="close" type="button" aria-label="बंद करें">×</button>
-  <div style="font-size:34px" aria-hidden="true">🇮🇳📢</div>
-  <h2 id="sk-community-popup-title">सरकारी योजनाओं की जानकारी सबसे पहले पाएं!</h2>
-  <p>SK Digital Cyber Cafe से जुड़ें और नई योजनाओं, आवेदन अपडेट, पात्रता व जरूरी दस्तावेजों की जानकारी पाएं। अपनी ID आज ही बनवाएं।</p>
-  <div class="actions">
-   <a class="make-id" href="customer-account.html">अपनी ID बनवाएं</a>
-   <a class="make-id" href="https://chat.whatsapp.com/KanklM0njNiHDweNCWlroO" target="_blank" rel="noopener">WhatsApp Community से जुड़ें</a>
-  </div>
- </div>
-</div>
-<script>
-(function(){
- const popup=document.getElementById('sk-community-popup');
- if(!popup)return;
- const close=()=>{popup.classList.remove('open');try{localStorage.setItem('skCommunityPromoSeen',String(Date.now()));}catch(e){}};
- popup.querySelector('.close').addEventListener('click',close);
- popup.addEventListener('click',e=>{if(e.target===popup)close();});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popup.classList.contains('open'))close();});
- let seen=false;try{seen=Date.now()-Number(localStorage.getItem('skCommunityPromoSeen')||0)<86400000;}catch(e){}
- if(!seen)setTimeout(()=>{if(!popup.classList.contains('open'))popup.classList.add('open');},12000);
-})();
-</script>
+
 
 <script>
 (function(){
