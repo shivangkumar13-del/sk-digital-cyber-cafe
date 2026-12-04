@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
     }
 
     if (action !== "create") return reply({ error: "Invalid action" }, 400);
-    if (!staffResult.data) return reply({ error: "नई Customer ID केवल Active Staff बना सकता है।" }, 403);
+    if (!staffResult.data && !adminResult.data) return reply({ error: "केवल Active Admin या Staff नई Customer ID बना सकते हैं।" }, 403);
     const fullName = String(body?.full_name || "").trim();
     const address = String(body?.address || "").trim();
     if (fullName.length < 2 || fullName.length > 100) return reply({ error: "Customer का पूरा नाम भरें।" }, 400);
@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
         full_name: fullName,
         mobile,
         customer_login_id: loginId,
-        created_by_staff_id: userData.user.id,
+        ...(staffResult.data ? { created_by_staff_id: userData.user.id } : { created_by_admin_id: userData.user.id }),
       },
     });
     if (authCreateError || !authData.user) {
@@ -150,8 +150,8 @@ Deno.serve(async (req) => {
         full_name: fullName,
         mobile,
         address: address || null,
-        created_by_staff_id: userData.user.id,
-        account_status: "Pending",
+        created_by_staff_id: staffResult.data ? userData.user.id : null,
+        account_status: adminResult.data ? "Active" : "Pending",
       })
       .eq("user_id", authUser.id)
       .select("customer_number,customer_login_id,full_name,account_status")
@@ -191,8 +191,8 @@ Deno.serve(async (req) => {
       success: true, action: "create", login_id: savedProfile.customer_login_id,
       customer_number: savedProfile.customer_number, full_name: savedProfile.full_name, mobile,
       reused_existing_account: false,
-      account_status: "Pending",
-      approval_message: "Customer ID Admin Approval Pending है। Admin के Approve करने के बाद ही Login चालू होगा।",
+      account_status: savedProfile.account_status,
+      approval_message: adminResult.data ? "Admin द्वारा बनाई गई Customer ID तुरंत Active है।" : "Customer ID Admin Approval Pending है। Admin के Approve करने के बाद ही Login चालू होगा।",
       referral_reward_eligible: referralRewardEligible,
       referral_message: referralRewardEligible
         ? "Admin Approval के बाद Customer पहली Login करेगा तो Referrer को ₹20 Bonus Coins मिलेंगे।"
