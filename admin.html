@@ -2707,36 +2707,39 @@ async function saveTeamProfiles(){
 
 async function loadSettings() {
  const {data,error}=await db.from('site_settings').select('setting_key,setting_value');
+ if(error){msg('Site Settings लोड नहीं हुईं: '+error.message);return;}
  const settings=Object.fromEntries((data||[]).map(row=>[row.setting_key,row.setting_value]));
  const settingText=value=>value==null?'':(typeof value==='string'?value:(typeof value==='object'&&value.value!=null?String(value.value):JSON.stringify(value)));
  for(const [id,key] of [['settingShopName','shop_name'],['settingMobile','mobile'],['settingCustomerLoginWhatsApp','customer_login_whatsapp'],['settingContactWhatsApp','contact_whatsapp'],['settingContactCall','contact_call'],['settingAddress','address']]){const node=document.getElementById(id);if(node)node.value=settingText(settings[key]);}
  loadTeamProfilesAdmin();
- if(error)msg('Site Settings: '+error.message);
 }
 
+function normalizeAdminContactNumber(value){
+ return String(value||'').replace(/[^0-9]/g,'').replace(/^91(?=\\d{10}$)/,'');
+}
 async function saveSiteSettings() {
-  const now = new Date().toISOString();
-  const values = [
-    ['shop_name', document.getElementById('settingShopName').value.trim()],
-    ['mobile', document.getElementById('settingMobile').value.trim()],
-    ['customer_login_whatsapp', document.getElementById('settingCustomerLoginWhatsApp').value.replace(/[^0-9]/g, '')],
-    ['contact_whatsapp', document.getElementById('settingContactWhatsApp').value.replace(/[^0-9]/g, '')],
-    ['contact_call', document.getElementById('settingContactCall').value.replace(/[^0-9]/g, '')],
-    ['address', document.getElementById('settingAddress').value.trim()]
-  ].map(([setting_key, setting_value]) => ({
-    setting_key,
-    setting_value,
-    updated_at: now
-  }));
-
-  const { error } = await db.from('site_settings')
-    .upsert(values, { onConflict: 'setting_key' });
-
-  if (error) {
-    msg(error.message);
-    return;
+ const fields=[
+  ['shop_name','settingShopName','text'],
+  ['mobile','settingMobile','phone'],
+  ['customer_login_whatsapp','settingCustomerLoginWhatsApp','phone'],
+  ['contact_whatsapp','settingContactWhatsApp','phone'],
+  ['contact_call','settingContactCall','phone'],
+  ['address','settingAddress','text']
+ ];
+ const values=[];
+ for(const [key,id,type] of fields){
+  const node=document.getElementById(id);
+  const raw=node?.value?.trim()||'';
+  const value=type==='phone'?normalizeAdminContactNumber(raw):raw;
+  if(type==='phone'&&value&& !/^[6-9]\\d{9}$/.test(value)){
+   msg('कृपया '+node.previousElementSibling?.textContent+' में सही 10 अंकों का भारतीय मोबाइल नंबर भरें।');
+   node.focus();return;
   }
-  msg('Site Settings Saved');
+  values.push({setting_key:key,setting_value:value,updated_at:new Date().toISOString()});
+ }
+ const {error}=await db.from('site_settings').upsert(values,{onConflict:'setting_key'});
+ if(error){msg('Settings सेव नहीं हुईं: '+error.message);return;}
+ msg('Settings सफलतापूर्वक सेव हो गईं। खाली WhatsApp/Calling नंबर सार्वजनिक नहीं होंगे।');
 }
 
 /* INITIALIZATION */
