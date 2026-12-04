@@ -461,6 +461,18 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { message=SkApi.updateStaffPhoto(context,s,staffId,uri);sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"Staff फोटो अपडेट नहीं हुई।"}finally{busy=false} }
+            },{applicationId,uri ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { val name=SkApi.uploadSpecialStaffApplicationDocument(context,s,applicationId,uri);sections=SkApi.sections(context,s,tab);message="दस्तावेज़ अपलोड हुआ: "+name }catch(e:Exception){message=e.message?:"दस्तावेज़ अपलोड नहीं हुआ।"}finally{busy=false} }
+            },{applicationId ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { SkApi.submitSpecialStaffApplicationToAdmin(s,applicationId);sections=SkApi.sections(context,s,tab);message="श्रमिक आवेदन और दस्तावेज़ Admin को भेज दिए गए।" }catch(e:Exception){message=e.message?:"Admin को आवेदन नहीं भेजा गया।"}finally{busy=false} }
+            },{path ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { val url=SkApi.specialStaffDocumentSignedUrl(s,path);context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }catch(e:Exception){message=e.message?:"दस्तावेज़ नहीं खुला।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -541,7 +553,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ","प्रोफाइल")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     var schemeQuery by remember { mutableStateOf("") }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
@@ -556,6 +568,10 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     var selectedPhotoStaffId by remember { mutableStateOf("") }
     val staffPhotoPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         if(uri!=null&&selectedPhotoStaffId.isNotBlank()) onUpdateStaffPhoto(selectedPhotoStaffId,uri)
+    }
+    var selectedSpecialApplicationId by remember { mutableStateOf("") }
+    val specialDocumentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+        if(uri!=null&&selectedSpecialApplicationId.isNotBlank()) onSpecialDocUpload(selectedSpecialApplicationId,uri)
     }
     var chatText by remember { mutableStateOf("") }
     var teamRole by remember { mutableStateOf("Staff") }
@@ -712,6 +728,25 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                                 if(detail.isNotBlank()){Spacer(Modifier.height(5.dp));Text(detail,color=Color(0xFF60758C),fontSize=11.sp)}
                                 val body=item.optString("body").ifBlank{item.optString("message").ifBlank{item.optString("benefits").ifBlank{item.optString("details").ifBlank{item.optString("staff_note")}}}}
                                 if(body.isNotBlank()){Spacer(Modifier.height(5.dp));Text(body,color=Color(0xFF536A80),fontSize=12.sp,maxLines=3)}
+                                val specialDocs=item.optJSONArray("special_staff_application_documents")
+                                if(specialDocs!=null&&specialDocs.length()>0) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Text("अपलोड किए दस्तावेज़: ${specialDocs.length()}",color=Blue,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
+                                    for(docIndex in 0 until specialDocs.length()) {
+                                        val doc=specialDocs.optJSONObject(docIndex) ?: continue
+                                        Row(Modifier.fillMaxWidth().padding(top=5.dp),verticalAlignment=Alignment.CenterVertically) {
+                                            Text(doc.optString("file_name"),Modifier.weight(1f),color=Ink,fontSize=11.sp,maxLines=2)
+                                            TextButton(onClick={onOpenSpecialDoc(doc.optString("file_path"))},enabled=!busy){Text("देखें")}
+                                        }
+                                    }
+                                }
+                                if(s.role=="Special Staff"&&tab=="मेरे आवेदन"&&status=="Pending Documents"&&item.optString("id").isNotBlank()) {
+                                    Spacer(Modifier.height(8.dp))
+                                    OutlinedButton(onClick={selectedSpecialApplicationId=item.optString("id");specialDocumentPicker.launch(arrayOf("application/pdf","image/jpeg","image/png","image/webp"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("दस्तावेज़ जोड़ें (PDF / फोटो)")}
+                                    if(specialDocs!=null&&specialDocs.length()>0) {
+                                        Button(onClick={onSubmitSpecialToAdmin(item.optString("id"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("दस्तावेज़ पूरे — Admin को भेजें")}
+                                    }
+                                }
                                 if(s.role=="Admin"&&tab=="Staff"&&item.optString("user_id").isNotBlank()&&item.has("staff_code")) {
                                     Spacer(Modifier.height(8.dp))
                                     OutlinedButton(onClick={selectedPhotoStaffId=item.optString("user_id");staffPhotoPicker.launch(arrayOf("image/jpeg","image/png","image/webp"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Staff Profile Photo बदलें")}
