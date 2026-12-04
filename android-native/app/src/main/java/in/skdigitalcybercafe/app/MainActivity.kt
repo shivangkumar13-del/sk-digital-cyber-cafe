@@ -320,6 +320,18 @@ private object SkApi {
         return n.copy(uid=u.optString("id"),name=name,mustChangePassword=mustChange).also{SecureSession.save(c,it)}
     }
     private suspend fun rows(c:Context,path:String):List<JSONObject> { val a=JSONArray(authorized(c,"/rest/v1/$path")); return (0 until a.length()).map{a.getJSONObject(it)} }
+    suspend fun submitStaffSchemeProposal(s:SkSession,body:JSONObject)=withContext(Dispatchers.IO) {
+        if(s.role!="Staff") throw IOException("केवल Staff प्रस्ताव भेज सकता है।")
+        val payload=JSONObject(body.toString()).put("staff_user_id",s.uid).put("status","Pending")
+        val r=raw("/rest/v1/staff_scheme_proposals","POST",s.access,payload)
+        if(r.code !in 200..299) throw IOException(err(r.body,"योजना प्रस्ताव जमा नहीं हुआ।"))
+    }
+    suspend fun reviewStaffSchemeProposal(s:SkSession,id:String,decision:String,note:String)=withContext(Dispatchers.IO) {
+        if(s.role!="Admin") throw IOException("केवल Admin प्रस्ताव जाँच सकता है।")
+        val payload=JSONObject().put("p_proposal_id",id).put("p_decision",decision).put("p_admin_note",note)
+        val r=raw("/rest/v1/rpc/admin_review_staff_scheme_proposal","POST",s.access,payload)
+        if(r.code !in 200..299) throw IOException(err(r.body,"प्रस्ताव पर निर्णय सेव नहीं हुआ।"))
+    }
     suspend fun adminSaveRecord(s:SkSession,table:String,id:String,body:JSONObject,action:String)=withContext(Dispatchers.IO) {
         if(s.role!="Admin") throw IOException("केवल Admin यह बदलाव कर सकता है।")
         if(table !in listOf("services","public_schemes")) throw IOException("यह रिकॉर्ड संपादित नहीं किया जा सकता।")
