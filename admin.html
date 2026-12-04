@@ -443,6 +443,11 @@ th {
     </div>
   </div>
   <div class="card" style="margin-top:16px">
+    <h3>📊 Application Status Details</h3>
+    <p class="small">हाल के 1,000 आवेदनों के उपलब्ध रिकॉर्ड के आधार पर स्थिति का सार।</p>
+    <div id="dashboardStatusBreakdown" class="grid"><span class="small">स्थिति का सार लोड हो रहा है...</span></div>
+  </div>
+  <div class="card" style="margin-top:16px">
     <h3>🔔 Staff Notifications</h3>
     <p class="small">टीम द्वारा काम अपडेट करने पर यहाँ सूचना मिलेगी।</p>
     <button onclick="loadAdminNotifications()">Refresh Notifications</button>
@@ -1187,52 +1192,68 @@ async function loadAdminNotifications() {
 /* DASHBOARD */
 
 async function loadDashboard() {
-  const dayStart=new Date();dayStart.setHours(0,0,0,0);
-  const [a,pending,s,customers,recent,guestRequests,newComplaints,newCustomers,submittedDocs,overdueAssignments] = await Promise.all([
+  const startedAt = performance.now();
+  const dayStart = new Date(); dayStart.setHours(0,0,0,0);
+  const setText = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
+  const statusHost=document.getElementById('dashboardStatusBreakdown');
+  const recentHost=document.getElementById('recentApplications');
+  if(statusHost) statusHost.textContent='आवेदन स्थिति लोड हो रही है...';
+  if(recentHost) recentHost.textContent='हाल के आवेदन लोड हो रहे हैं...';
+
+  const [a,pending,staff,customers,recent,guestRequests,newComplaints,newCustomers,submittedDocs,overdueAssignments,statusRows] = await Promise.all([
     db.from('applications').select('id',{count:'exact',head:true}),
     db.from('applications').select('id',{count:'exact',head:true}).not('status','in','("Done","Rejected")'),
     db.from('staff_profiles').select('user_id',{count:'exact',head:true}).eq('active',true),
     db.from('customer_profiles').select('user_id',{count:'exact',head:true}),
-    db.from('applications').select('id,applicant_name,application_number,service,status,created_at').order('created_at',{ascending:false}).limit(8),
+    db.from('applications').select('id,applicant_name,mobile,application_number,service,status,created_at').order('created_at',{ascending:false}).limit(12),
     db.from('public_service_requests').select('id',{count:'exact',head:true}).eq('status','New').eq('request_type','work'),
     db.from('public_service_requests').select('id',{count:'exact',head:true}).eq('status','New').eq('request_type','complaint'),
     db.from('customer_profiles').select('user_id',{count:'exact',head:true}).gte('created_at',dayStart.toISOString()),
     db.from('application_documents').select('id',{count:'exact',head:true}).eq('status','Submitted'),
-    db.from('work_assignments').select('id',{count:'exact',head:true}).lt('deadline',new Date().toISOString()).in('status',['Assigned','Correction','Submitted'])
+    db.from('work_assignments').select('id',{count:'exact',head:true}).lt('deadline',new Date().toISOString()).in('status',['Assigned','Correction','Submitted']),
+    db.from('applications').select('status').order('created_at',{ascending:false}).limit(1000)
   ]);
-  if(a.error||pending.error||s.error||customers.error||recent.error||guestRequests.error||newComplaints.error||newCustomers.error||submittedDocs.error||overdueAssignments.error){
-    msg('Dashboard load error: '+(a.error||pending.error||s.error||customers.error||recent.error||guestRequests.error||newComplaints.error||newCustomers.error||submittedDocs.error||overdueAssignments.error).message);return;
+
+  const errors=[a,pending,staff,customers,recent,guestRequests,newComplaints,newCustomers,submittedDocs,overdueAssignments,statusRows].filter(x=>x.error);
+  if(errors.length) msg('Dashboard में कुछ जानकारी नहीं मिली: '+errors.map(x=>x.error.message).join(' | '));
+
+  setText('alertGuestRequests',guestRequests.error?'—':guestRequests.count||0);
+  setText('alertNewComplaints',newComplaints.error?'—':newComplaints.count||0);
+  setText('alertNewCustomers',newCustomers.error?'—':newCustomers.count||0);
+  setText('alertSubmittedDocuments',submittedDocs.error?'—':submittedDocs.count||0);
+  setText('alertOverdueAssignments',overdueAssignments.error?'—':overdueAssignments.count||0);
+  setText('totalApplications',a.error?'—':a.count||0);
+  setText('pendingApplications',pending.error?'—':pending.count||0);
+  setText('totalStaff',staff.error?'—':staff.count||0);
+  setText('totalCustomers',customers.error?'—':customers.count||0);
+
+  if(recentHost){
+    if(recent.error) recentHost.textContent='आवेदन विवरण उपलब्ध नहीं: '+recent.error.message;
+    else recentHost.innerHTML=(recent.data||[]).map(x=>`
+      <div class="item">
+        <b>${safe(x.applicant_name||'नाम उपलब्ध नहीं')}</b>
+        <p class="small">आवेदन: ${safe(x.application_number||x.id)} | मोबाइल: ${safe(x.mobile||'—')}</p>
+        <p class="small">सेवा: ${safe(x.service||'—')} | स्थिति: <b>${safe(x.status||'Pending')}</b></p>
+        <p class="small">तारीख: ${safe(x.created_at?new Date(x.created_at).toLocaleString('hi-IN'):'—')}</p>
+      </div>
+    `).join('')||'अभी कोई Application नहीं है।';
   }
-  document.getElementById('alertGuestRequests').textContent=guestRequests.count||0;
-  document.getElementById('alertNewComplaints').textContent=newComplaints.count||0;
-  document.getElementById('alertNewCustomers').textContent=newCustomers.count||0;
-  document.getElementById('alertSubmittedDocuments').textContent=submittedDocs.count||0;
-  document.getElementById('alertOverdueAssignments').textContent=overdueAssignments.count||0;
-  document.getElementById('totalApplications').textContent=a.count||0;
-  document.getElementById('pendingApplications').textContent=pending.count||0;
-  document.getElementById('totalStaff').textContent=s.count||0;
-  document.getElementById('totalCustomers').textContent=customers.count||0;
 
-  const host = document.getElementById('recentApplications');
-
-  if (recent.error) {
-    host.textContent = recent.error.message;
-    return;
+  if(statusHost){
+    if(statusRows.error) statusHost.textContent='स्थिति का सार उपलब्ध नहीं: '+statusRows.error.message;
+    else {
+      const counts={};
+      (statusRows.data||[]).forEach(x=>{const k=x.status||'Unknown';counts[k]=(counts[k]||0)+1;});
+      const order=['Pending','Assigned','Correction','Submitted','In Progress','Done','Rejected'];
+      const keys=[...order.filter(k=>counts[k]),...Object.keys(counts).filter(k=>!order.includes(k)).sort()];
+      statusHost.innerHTML=keys.length?keys.map(k=>'<div class="stat"><span>'+safe(k)+'</span><strong>'+counts[k]+'</strong></div>').join(''):'अभी कोई आवेदन रिकॉर्ड नहीं है।';
+      const note=document.createElement('p'); note.className='small'; note.textContent='यह सार हाल के '+(statusRows.data||[]).length+' रिकॉर्ड से बना है।'; statusHost.appendChild(note);
+    }
   }
 
-  host.innerHTML = (recent.data || []).map(x => `
-    <div class="item">
-      <b>${safe(x.applicant_name)}</b>
-      <p class="small">
-        ${safe(x.application_number || x.id)} |
-        ${safe(x.service)} |
-        ${safe(x.status)}
-      </p>
-    </div>
-  `).join('') || 'कोई Application नहीं है।';
-
-
-  await loadAdminNotifications();
+  // Notifications अलग से लोड हों; इनके कारण मुख्य Overview को रुकना नहीं चाहिए।
+  loadAdminNotifications().catch(error=>console.warn('Admin notifications load failed:',error));
+  setText('dashboardLoadTime','लोड समय: '+((performance.now()-startedAt)/1000).toFixed(1)+' सेकंड');
 }
 
 
