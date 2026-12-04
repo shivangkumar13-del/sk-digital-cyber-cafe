@@ -13,12 +13,13 @@ import okhttp3.Request
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import org.json.JSONArray
 import org.json.JSONObject
 
 data class AppUpdate(val versionName: String, val versionCode: Long, val downloadUrl: String)
 
 object AppUpdater {
-    private const val RELEASE_API = "https://api.github.com/repos/shivangkumar13-del/sk-digital-cyber-cafe/releases/latest"
+    private const val RELEASES_API = "https://api.github.com/repos/shivangkumar13-del/sk-digital-cyber-cafe/releases?per_page=20"
     private const val APK_ASSET = "sk-digital-native-release.apk"
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
@@ -27,33 +28,38 @@ object AppUpdater {
 
     suspend fun check(context: Context): AppUpdate? = withContext(Dispatchers.IO) {
         val request = Request.Builder()
-            .url(RELEASE_API)
+            .url(RELEASES_API)
             .header("Accept", "application/vnd.github+json")
             .header("X-GitHub-Api-Version", "2022-11-28")
             .header("User-Agent", "SK-Digital-Android-Updater")
             .get().build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("अपडेट सर्वर अभी उपलब्ध नहीं है।")
-            val release = JSONObject(response.body?.string().orEmpty())
-            val tag = release.optString("tag_name")
-            val versionName = tag.removePrefix("v")
-            val versionCode = Regex("SK_VERSION_CODE=(\\d+)")
-                .find(release.optString("body"))?.groupValues?.get(1)?.toLongOrNull()
-                ?: throw IOException("अपडेट की जानकारी अधूरी है।")
-            val assets = release.optJSONArray("assets") ?: throw IOException("APK उपलब्ध नहीं है।")
-            var downloadUrl = ""
-            for (i in 0 until assets.length()) {
-                val asset = assets.optJSONObject(i) ?: continue
-                if (asset.optString("name") == APK_ASSET) {
-                    downloadUrl = asset.optString("browser_download_url")
-                    break
-                }
-            }
-            if (!downloadUrl.startsWith("https://github.com/shivangkumar13-del/sk-digital-cyber-cafe/releases/download/"))
-                throw IOException("अपडेट लिंक सुरक्षित नहीं है।")
+            val releases = JSONArray(response.body?.string().orEmpty())
             val installed = context.packageManager.getPackageInfo(context.packageName, 0)
             val installedCode = if (Build.VERSION.SDK_INT >= 28) installed.longVersionCode else @Suppress("DEPRECATION") installed.versionCode.toLong()
-            if (versionCode <= installedCode) null else AppUpdate(versionName, versionCode, downloadUrl)
+            var best: AppUpdate? = null
+            for (i in 0 until releases.length()) {
+                val release = releases.optJSONObject(i) ?: continue
+                if (release.optBoolean("draft", true)) continue
+                val versionName = release.optString("tag_name").removePrefix("v")
+                val versionCode = Regex("SK_VERSION_CODE=(\\d+)")
+                    .find(release.optString("body"))?.groupValues?.get(1)?.toLongOrNull() ?: continue
+                if (versionCode <= installedCode || (best != null && versionCode <= best!!.versionCode)) continue
+                val assets = release.optJSONArray("assets") ?: continue
+                var downloadUrl = ""
+                for (j in 0 until assets.length()) {
+                    val asset = assets.optJSONObject(j) ?: continue
+                    if (asset.optString("name") == APK_ASSET) {
+                        downloadUrl = asset.optString("browser_download_url")
+                        break
+                    }
+                }
+                if (downloadUrl.startsWith("https://github.com/shivangkumar13-del/sk-digital-cyber-cafe/releases/download/")) {
+                    best = AppUpdate(versionName, versionCode, downloadUrl)
+                }
+            }
+            best
         }
     }
 
