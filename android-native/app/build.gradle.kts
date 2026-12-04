@@ -4,8 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val skSupabaseUrl = providers.environmentVariable("SK_SUPABASE_URL").orElse("https://vbanawzfmubiezizuntg.supabase.co").get()
-val skSupabaseAnonKey = providers.environmentVariable("SK_SUPABASE_ANON_KEY").orElse("sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9").get()
+val skSupabaseUrl = providers.environmentVariable("SK_SUPABASE_URL").map { it.takeIf(String::isNotBlank) ?: "https://vbanawzfmubiezizuntg.supabase.co" }.orElse("https://vbanawzfmubiezizuntg.supabase.co").get()
+val skSupabaseAnonKey = providers.environmentVariable("SK_SUPABASE_ANON_KEY").map { it.takeIf(String::isNotBlank) ?: "sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9" }.orElse("sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9").get()
 
 android {
     namespace = "com.skdigitalcybercafe.app"
