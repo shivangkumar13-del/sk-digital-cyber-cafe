@@ -38,6 +38,7 @@ import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
@@ -112,48 +113,36 @@ private object SkApi {
         if(r.code !in 200..299) throw IOException(err(r.body,"अनुरोध जमा नहीं हुआ।"))
         JSONObject(r.body)
     }
+    private suspend fun uploadDocumentBytes(s:SkSession,applicationId:String,fileName:String,mime:String,bytes:ByteArray):String=withContext(Dispatchers.IO) {
+        if(bytes.isEmpty()||bytes.size>5*1024*1024) throw IOException("फाइल खाली है या 5 MB से बड़ी है।")
+        if(mime !in listOf("application/pdf","image/jpeg","image/png")) throw IOException("केवल PDF, JPG या PNG फाइल स्वीकार है।")
+        val multipart=MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart("application_id",applicationId)
+            .addFormDataPart("document_type","Customer Document")
+            .addFormDataPart("notes","Android App upload")
+            .addFormDataPart("file",fileName,bytes.toRequestBody(mime.toMediaType()))
+            .build()
+        val request=Request.Builder().url(BASE.trimEnd('/')+"/functions/v1/customer-documents")
+            .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}")
+            .post(multipart).build()
+        client.newCall(request).execute().use {
+            val response=it.body?.string().orEmpty()
+            if(it.code !in 200..299) throw IOException(err(response,"दस्तावेज़ अपलोड नहीं हुआ।"))
+            val result=JSONObject(response)
+            if(!result.optBoolean("success",false)) throw IOException(result.optString("error","दस्तावेज़ अपलोड नहीं हुआ।"))
+            result.optString("message").ifBlank{"दस्तावेज़ सफलतापूर्वक जमा हो गया।"}
+        }
+    }
     suspend fun uploadCustomerDocument(c:Context,s:SkSession,applicationId:String,uri:Uri):String=withContext(Dispatchers.IO) {
         val mime=c.contentResolver.getType(uri) ?: throw IOException("केवल PDF, JPG या PNG फाइल चुनें।")
-        if(mime !in listOf("application/pdf","image/jpeg","image/png")) throw IOException("केवल PDF, JPG या PNG फाइल स्वीकार है।")
         val bytes=c.contentResolver.openInputStream(uri)?.use{it.readBytes()} ?: throw IOException("फाइल पढ़ी नहीं जा सकी।")
-        if(bytes.isEmpty()||bytes.size>5*1024*1024) throw IOException("फाइल खाली है या 5 MB से बड़ी है।")
-        val ext=when(mime){"application/pdf"->"pdf";"image/png"->"png";else->"jpg"}
-        val fileName="customer_${System.currentTimeMillis()}.$ext"
-        val path="$applicationId/$fileName"
-        val upload=Request.Builder().url(BASE.trimEnd('/')+"/storage/v1/object/application-documents/$path")
-            .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}")
-            .addHeader("Content-Type",mime).addHeader("x-upsert","false")
-            .post(bytes.toRequestBody(mime.toMediaType())).build()
-        client.newCall(upload).execute().use { if(it.code !in 200..299) throw IOException(err(it.body?.string().orEmpty(),"दस्तावेज़ अपलोड नहीं हुआ।")) }
-        val metadata=JSONObject().put("application_id",applicationId).put("uploaded_by",s.uid).put("uploader_role","customer")
-            .put("file_name",fileName).put("file_path",path).put("mime_type",mime).put("file_size",bytes.size)
-            .put("document_type","Other").put("status","Submitted").put("visible_to_customer",false)
-        val saved=raw("/rest/v1/application_documents","POST",s.access,metadata)
-        if(saved.code !in 200..299) throw IOException(err(saved.body,"फाइल अपलोड हुई, लेकिन आवेदन में दर्ज नहीं हो सकी।"))
-        fileName
+        val ext=when(mime){"application/pdf"->"pdf";"image/png"->"png";"image/jpeg"->"jpg";else->throw IOException("केवल PDF, JPG या PNG फाइल स्वीकार है।")}
+        uploadDocumentBytes(s,applicationId,"customer_${System.currentTimeMillis()}.$ext",mime,bytes)
     }
     suspend fun uploadCameraDocument(s:SkSession,applicationId:String,bitmap:Bitmap):String=withContext(Dispatchers.IO) {
         val out=ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG,88,out)
-        val bytes=out.toByteArray()
-        if(bytes.isEmpty()||bytes.size>5*1024*1024) throw IOException("कैमरा फोटो 5 MB से बड़ी है।")
-        val fileName="camera_${System.currentTimeMillis()}.jpg"
-        val path="$applicationId/$fileName"
-        val upload=Request.Builder().url(BASE.trimEnd('/')+"/storage/v1/object/application-documents/$path")
-            .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}")
-            .addHeader("Content-Type","image/jpeg").addHeader("x-upsert","false")
-            .post(bytes.toRequestBody("image/jpeg".toMediaType())).build()
-        client.newCall(upload).execute().use { if(it.code !in 200..299) throw IOException(err(it.body?.string().orEmpty(),"कैमरा फोटो अपलोड नहीं हुई।")) }
-        val metadata=JSONObject().put("application_id",applicationId).put("uploaded_by",s.uid).put("uploader_role","customer")
-            .put("file_name",fileName).put("file_path",path).put("mime_type","image/jpeg").put("file_size",bytes.size)
-            .put("document_type","Other").put("status","Submitted").put("visible_to_customer",false)
-        val saved=raw("/rest/v1/application_documents","POST",s.access,metadata)
-        if(saved.code !in 200..299) throw IOException(err(saved.body,"फोटो अपलोड हुई, लेकिन आवेदन में दर्ज नहीं हो सकी।"))
-        fileName
-    }
-    suspend fun approveCustomer(s:SkSession,customerId:String)=withContext(Dispatchers.IO) {
-        val r=raw("/rest/v1/rpc/admin_approve_staff_customer_id","POST",s.access,JSONObject().put("p_customer_user_id",customerId))
-        if(r.code !in 200..299) throw IOException(err(r.body,"Customer ID approve नहीं हुई।"))
+        uploadDocumentBytes(s,applicationId,"camera_${System.currentTimeMillis()}.jpg","image/jpeg",out.toByteArray())
     }
     suspend fun sendChat(s:SkSession,customerId:String,customerName:String,customerMobile:String,message:String)=withContext(Dispatchers.IO) {
         val body=JSONObject().put("customer_id",customerId).put("customer_name",customerName).put("customer_mobile",customerMobile)
