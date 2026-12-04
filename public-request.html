@@ -30,8 +30,8 @@ button:disabled{opacity:.6;cursor:wait}.secondary{background:#eef5ff;color:#1746
 <h2 style="margin:0;color:#1746a2">नया अनुरोध भेजें</h2>
 <p class="note">कृपया सही मोबाइल नंबर दें। यहाँ Aadhaar नंबर, OTP, Password या बैंक की गोपनीय जानकारी न लिखें।</p>
 <form id="requestForm">
-<label for="requestType">आप क्या करवाना चाहते हैं?</label>
-<select id="requestType"><option value="work">कोई काम / योजना का आवेदन करवाना है</option><option value="complaint">शिकायत / सहायता चाहिए</option></select>
+<label for="requestType">Request Type</label>
+<select id="requestType"><option value="work">Scheme / Service Application</option><option value="complaint">Complaint / Help</option></select>
 <label for="fullName">पूरा नाम *</label><input id="fullName" maxlength="100" autocomplete="name" required placeholder="अपना नाम लिखें">
 <label for="mobile">मोबाइल नंबर *</label><input id="mobile" inputmode="numeric" maxlength="10" autocomplete="tel" required placeholder="10 अंकों का मोबाइल नंबर">
 <label for="serviceName">कौन-सा काम / योजना? *</label><input id="serviceName" maxlength="160" required placeholder="जैसे आय प्रमाण पत्र, श्रमिक कार्ड, पेंशन">
@@ -42,7 +42,7 @@ button:disabled{opacity:.6;cursor:wait}.secondary{background:#eef5ff;color:#1746
 </form>
 </section>
 <section class="card">
-<h2 style="margin:0;color:#1746a2">अनुरोध की स्थिति देखें</h2>
+<h2 style="margin:0;color:#1746a2">Track Your Request</h2>
 <p class="note">अनुरोध भेजने पर मिला Request Number और Tracking Token डालें। उसी मोबाइल/ब्राउज़र में Token अपने-आप भी मिल सकता है।</p>
 <label for="trackNumber">Request Number</label><input id="trackNumber" placeholder="जैसे SKR-XXXXXXXXXX" autocomplete="off">
 <label for="trackToken">Tracking Token</label><input id="trackToken" placeholder="अनुरोध भेजते समय मिला Token" autocomplete="off">
@@ -57,7 +57,7 @@ button:disabled{opacity:.6;cursor:wait}.secondary{background:#eef5ff;color:#1746
 <script>
 const SUPABASE_URL='https://vbanawzfmubiezizuntg.supabase.co';
 const SUPABASE_KEY='sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'sk-digital-customer-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 function showMessage(id,text,isError){const node=$(id);node.textContent=text;node.className='msg show'+(isError?' error':'')}
 function saveTracking(number,token){try{localStorage.setItem('sk_public_request_'+number,token)}catch(e){}}
