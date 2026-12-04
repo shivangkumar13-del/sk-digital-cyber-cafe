@@ -130,9 +130,10 @@ Deno.serve(async (req) => {
     const photoMime = String(body?.photo_mime || "");
     if (fullName.length < 2 || fullName.length > 100) return reply({ error: "Staff का पूरा नाम सही भरें।" }, 400);
     if (!/^[6-9]\d{9}$/.test(mobile)) return reply({ error: "सही 10 अंकों का भारतीय मोबाइल नंबर भरें।" }, 400);
-    if (!["image/jpeg", "image/png", "image/webp"].includes(photoMime)) return reply({ error: "JPG, PNG या WEBP फोटो ही स्वीकार है।" }, 400);
-    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(photoBase64) || photoBase64.length > 2800000) {
-      return reply({ error: "फोटो खाली, गलत या 2 MB से बड़ी है।" }, 400);
+    const hasPhoto = Boolean(photoBase64 || photoMime);
+    if (hasPhoto && !["image/jpeg", "image/png", "image/webp"].includes(photoMime)) return reply({ error: "JPG, PNG या WEBP फोटो ही स्वीकार है।" }, 400);
+    if (hasPhoto && (!/^[A-Za-z0-9+/]+={0,2}$/.test(photoBase64) || photoBase64.length > 2800000)) {
+      return reply({ error: "फोटो गलत या 2 MB से बड़ी है।" }, 400);
     }
 
     const { data: duplicate, error: duplicateError } = await adminClient.from("staff_profiles")
@@ -141,7 +142,7 @@ Deno.serve(async (req) => {
     if (duplicate) return reply({ error: "इस मोबाइल नंबर पर Staff Account पहले से मौजूद है।" }, 409);
 
     const extension = photoMime === "image/jpeg" ? "jpg" : photoMime === "image/png" ? "png" : "webp";
-    const bytes = Uint8Array.from(atob(photoBase64), c => c.charCodeAt(0));
+    const bytes = hasPhoto ? Uint8Array.from(atob(photoBase64), c => c.charCodeAt(0)) : new Uint8Array();
     if (bytes.byteLength > 2 * 1024 * 1024) return reply({ error: "फोटो 2 MB से छोटी रखें।" }, 400);
 
     let staffCode = "";
@@ -163,17 +164,18 @@ Deno.serve(async (req) => {
     }
     if (!user) return reply({ error: "Unique Staff ID नहीं बन पाई। दोबारा प्रयास करें।" }, 500);
     createdUserId = user.id;
-    uploadedPath = user.id + "/profile." + extension;
-
-    const { error: uploadError } = await adminClient.storage.from("staff-avatars").upload(uploadedPath, bytes, {
-      contentType: photoMime, cacheControl: "3600", upsert: false,
-    });
-    if (uploadError) throw new Error("Staff Photo सेव नहीं हुई: " + uploadError.message);
+    if (hasPhoto) {
+      uploadedPath = user.id + "/profile." + extension;
+      const { error: uploadError } = await adminClient.storage.from("staff-avatars").upload(uploadedPath, bytes, {
+        contentType: photoMime, cacheControl: "3600", upsert: false,
+      });
+      if (uploadError) throw new Error("Staff Photo सेव नहीं हुई: " + uploadError.message);
+    }
 
     const { error: metadataError } = await adminClient.auth.admin.updateUserById(user.id, {
       user_metadata: {
         account_type: "staff", full_name: fullName, mobile, staff_code: staffCode,
-        staff_photo_path: uploadedPath, must_change_password: true,
+        ...(uploadedPath ? { staff_photo_path: uploadedPath } : {}), must_change_password: true,
       },
     });
     if (metadataError) throw new Error("Staff Photo Profile में सेव नहीं हुई: " + metadataError.message);
