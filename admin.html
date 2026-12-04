@@ -841,7 +841,8 @@ th {
     <label>Address</label>
     <textarea id="settingAddress" placeholder="Shop Address"></textarea>
 
-    <button onclick="saveSiteSettings()">Save Settings</button>
+    <button id="saveGeneralSettingsBtn" type="button" onclick="saveSiteSettings()">💾 Save General Settings</button>
+    <p id="generalSettingsStatus" class="small" aria-live="polite">Settings खोलने पर सेव की गई जानकारी यहाँ दिखाई देगी।</p>
   </div>
 
 
@@ -2760,17 +2761,39 @@ async function saveTeamProfiles(){
 /* SETTINGS */
 
 async function loadSettings() {
- const {data,error}=await db.from('site_settings').select('setting_key,setting_value');
- if(error){msg('Site Settings लोड नहीं हुईं: '+error.message);return;}
- const settings=Object.fromEntries((data||[]).map(row=>[row.setting_key,row.setting_value]));
- const settingText=value=>value==null?'':(typeof value==='string'?value:(typeof value==='object'&&value.value!=null?String(value.value):JSON.stringify(value)));
- for(const [id,key] of [['settingShopName','shop_name'],['settingMobile','mobile'],['settingCustomerLoginWhatsApp','customer_login_whatsapp'],['settingContactWhatsApp','contact_whatsapp'],['settingContactCall','contact_call'],['settingAddress','address']]){const node=document.getElementById(id);if(node)node.value=settingText(settings[key]);}
+ const status=document.getElementById('generalSettingsStatus');
+ const fields=[
+  ['settingShopName','shop_name'],
+  ['settingMobile','mobile'],
+  ['settingCustomerLoginWhatsApp','customer_login_whatsapp'],
+  ['settingContactWhatsApp','contact_whatsapp'],
+  ['settingContactCall','contact_call'],
+  ['settingAddress','address']
+ ];
+ if(status)status.textContent='सेव की गई General Settings लोड हो रही हैं...';
+ try{
+  const keys=fields.map(x=>x[1]);
+  const {data,error}=await db.from('site_settings').select('setting_key,setting_value').in('setting_key',keys);
+  if(error)throw error;
+  const settings=Object.fromEntries((data||[]).map(row=>[row.setting_key,row.setting_value]));
+  for(const [id,key] of fields){
+   const node=document.getElementById(id);
+   if(!node)continue;
+   const value=settings[key];
+   node.value=value==null?'':(typeof value==='string'?value:(typeof value==='object'&&value.value!=null?String(value.value):String(value)));
+  }
+  if(status)status.textContent='✓ General Settings डेटाबेस से लोड हो गई हैं। बदलाव करके Save कर सकते हैं।';
+ }catch(error){
+  if(status)status.textContent='Settings लोड नहीं हुईं: '+(error?.message||'Database connection error');
+ }
 }
 
 function normalizeAdminContactNumber(value){
- return String(value||'').replace(/[^0-9]/g,'').replace(/^91(?=\\d{10}$)/,'');
+ return String(value||'').replace(/[^0-9]/g,'').replace(/^91(?=\d{10}$)/,'');
 }
 async function saveSiteSettings() {
+ const status=document.getElementById('generalSettingsStatus');
+ const button=document.getElementById('saveGeneralSettingsBtn');
  const fields=[
   ['shop_name','settingShopName','text'],
   ['mobile','settingMobile','phone'],
@@ -2782,17 +2805,27 @@ async function saveSiteSettings() {
  const values=[];
  for(const [key,id,type] of fields){
   const node=document.getElementById(id);
-  const raw=node?.value?.trim()||'';
+  if(!node){if(status)status.textContent='Setting field नहीं मिला: '+id;return;}
+  const raw=node.value.trim();
   const value=type==='phone'?normalizeAdminContactNumber(raw):raw;
-  if(type==='phone'&&value&& !/^[6-9]\\d{9}$/.test(value)){
-   msg('कृपया '+node.previousElementSibling?.textContent+' में सही 10 अंकों का भारतीय मोबाइल नंबर भरें।');
+  if(type==='phone'&&value&&!/^[6-9]\d{9}$/.test(value)){
+   if(status)status.textContent='कृपया '+node.previousElementSibling?.textContent+' में सही 10 अंकों का भारतीय मोबाइल नंबर भरें।';
    node.focus();return;
   }
   values.push({setting_key:key,setting_value:value,updated_at:new Date().toISOString()});
  }
- const {error}=await db.from('site_settings').upsert(values,{onConflict:'setting_key'});
- if(error){msg('Settings सेव नहीं हुईं: '+error.message);return;}
- msg('Settings सफलतापूर्वक सेव हो गईं। खाली WhatsApp/Calling नंबर सार्वजनिक नहीं होंगे।');
+ if(button){button.disabled=true;button.textContent='सेव हो रहा है...';}
+ if(status)status.textContent='General Settings सुरक्षित की जा रही हैं...';
+ try{
+  const {error}=await db.from('site_settings').upsert(values,{onConflict:'setting_key'});
+  if(error)throw error;
+  if(status)status.textContent='✓ General Settings सफलतापूर्वक सेव हो गईं। खाली WhatsApp/Calling नंबर सार्वजनिक नहीं होंगे।';
+  if(typeof msg==='function')msg('General Settings सेव हो गईं।');
+ }catch(error){
+  if(status)status.textContent='Settings सेव नहीं हुईं: '+(error?.message||'Database connection error');
+ }finally{
+  if(button){button.disabled=false;button.textContent='💾 Save General Settings';}
+ }
 }
 
 /* INITIALIZATION */
