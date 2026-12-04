@@ -11,10 +11,10 @@ android {
     namespace = "com.skdigitalcybercafe.app"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.skdigitalcybercafe.app"
+        applicationId = "com.skdigitalcybercafe.nativeapp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0.0"
         buildConfigField("String", "SUPABASE_URL", "\"$skSupabaseUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$skSupabaseAnonKey\"")
