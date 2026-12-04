@@ -756,3 +756,29 @@ body:has(>.sk-topbar) .sk-hero{padding-top:14px!important;padding-bottom:18px!im
 .sk-header-tagline{background:linear-gradient(125deg,#267e4c,#4ba66b 48%,#d78b3a)!important;border-color:#e9d4a9!important;box-shadow:0 5px 0 #8a693d,0 10px 18px #6d57302a,inset 0 2px 2px #ffffff80!important}
 .sk-header-tagline:after{background:radial-gradient(circle at 12% 15%,#ffffff40,transparent 28%),radial-gradient(circle at 88% 90%,#fff0c433,transparent 32%)!important}
 .sk-demo-login{background:linear-gradient(120deg,#25834e,#d88a35)!important}
+
+
+/* Global high-contrast footer and readable text fixes */
+html body .sk-footer,
+html body footer#skDarkFooter.sk-footer{
+ background:#087e59!important;
+ background-image:linear-gradient(145deg,#087e59 0%,#0b8b62 58%,#087e59 100%)!important;
+ color:#ffffff!important;
+}
+html body .sk-footer :is(h1,h2,h3,h4,h5,h6,strong,b,span,small,p,li,label){
+ color:#ffffff!important;
+ text-shadow:none!important;
+}
+html body .sk-footer a,
+html body footer#skDarkFooter.sk-footer a{
+ color:#ffffff!important;
+ text-decoration:underline;
+ text-decoration-color:rgba(255,255,255,.55);
+ text-underline-offset:3px;
+}
+html body .sk-footer a:hover,
+html body footer#skDarkFooter.sk-footer a:hover{color:#fff4b8!important}
+html body .sk-footer .sk-footer-bottom{border-top-color:rgba(255,255,255,.38)!important;color:#ffffff!important}
+html body .sk-footer :is(.small,.muted,.text-muted){color:#f0fff7!important}
+html body .sk-footer :is(button,.btn){background:#ffffff!important;color:#075b3e!important;border:1px solid #ffffff!important}
+html body :is(.success,.text-success,.green-text)[style*="background"]{text-shadow:none}
