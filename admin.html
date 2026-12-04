@@ -2207,35 +2207,49 @@ function filterDocuments() {
 let staffDirectoryLoadToken = 0;
 
 async function loadStaff() {
-  const host=document.getElementById('staffRows');
-  if(!host)return;
-  const loadToken=++staffDirectoryLoadToken;
-  host.innerHTML='<tr><td colspan="8">टीम की जानकारी लोड हो रही है...</td></tr>';
-  const count=document.getElementById('staffManagementCount');
-  if(count)count.textContent='लोड हो रहा है...';
-  try{
-    const {data,error}=await db.from('staff_profiles')
+  const host = document.getElementById('staffRows');
+  if (!host) return;
+  const loadToken = ++staffDirectoryLoadToken;
+  const count = document.getElementById('staffManagementCount');
+  const showFailure = (message) => {
+    if (loadToken !== staffDirectoryLoadToken) return;
+    host.innerHTML = '<tr><td colspan="8" style="color:#a12622;white-space:normal">टीम सूची नहीं खुली: ' + safe(message) + '<br><button class="light" type="button" onclick="loadStaff()">दोबारा कोशिश करें</button></td></tr>';
+    if (count) count.textContent = 'लोड नहीं हुआ';
+  };
+  host.innerHTML = '<tr><td colspan="8">टीम की जानकारी लोड हो रही है...</td></tr>';
+  if (count) count.textContent = 'लोड हो रहा है...';
+
+  try {
+    const { data: sessionData, error: sessionError } = await db.auth.getSession();
+    if (sessionError) throw new Error('Admin Session जाँच: ' + sessionError.message);
+    if (!sessionData?.session?.user) throw new Error('Admin Session नहीं मिला। कृपया Admin में दोबारा Login करें।');
+
+    const query = db.from('staff_profiles')
       .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions,photo_path,created_at')
-      .order('created_at',{ascending:false})
+      .order('created_at', { ascending: false })
       .limit(100);
-    if(error)throw error;
-    if(loadToken!==staffDirectoryLoadToken)return;
-    const staffRows=Array.isArray(data)?data:[];
-    allStaff=staffRows.map(s=>({...s,photoUrl:'',login_email:(s.login_email||'').trim().toLowerCase()}));
+    const result = await Promise.race([
+      query,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('15 सेकंड में Supabase से जवाब नहीं आया। Internet जाँचकर फिर कोशिश करें।')), 15000))
+    ]);
+    const { data, error } = result;
+    if (error) throw new Error('Supabase: ' + error.message);
+    if (loadToken !== staffDirectoryLoadToken) return;
+
+    const staffRows = Array.isArray(data) ? data : [];
+    allStaff = staffRows.map(s => ({ ...s, photoUrl: '', login_email: (s.login_email || '').trim().toLowerCase() }));
     renderAdminStaff();
-    if(count)count.textContent=allStaff.length+' सदस्य';
-    if(!staffRows.length){
-      host.innerHTML='<tr><td colspan="8">अभी कोई Staff Account नहीं मिला।</td></tr>';
+    if (count) count.textContent = allStaff.length + ' सदस्य';
+    if (!staffRows.length) {
+      host.innerHTML = '<tr><td colspan="8">डेटाबेस से जवाब मिला, लेकिन Staff सूची खाली है।</td></tr>';
       return;
     }
-    // फोटो signed URL अलग background में आएँ; Directory को फोटो सेवा का इंतज़ार न करना पड़े।
-    loadAdminStaffPhotos(staffRows,loadToken);
-  }catch(error){
-    if(loadToken!==staffDirectoryLoadToken)return;
-    allStaff=[];
-    host.innerHTML='<tr><td colspan="8">टीम सूची लोड नहीं हुई: '+safe(error?.message||'कनेक्शन जाँचें और Refresh करें।')+'</td></tr>';
-    if(count)count.textContent='लोड नहीं हुआ';
-    console.error('Admin Staff Directory load failed:',error);
+    loadAdminStaffPhotos(staffRows, loadToken);
+  } catch (error) {
+    if (loadToken !== staffDirectoryLoadToken) return;
+    allStaff = [];
+    showFailure(error?.message || 'कनेक्शन जाँचें और Refresh करें।');
+    console.error('Admin Staff Directory load failed:', error);
   }
 }
 
