@@ -3150,10 +3150,19 @@ function specialApplicationCardHtml(a,customers){
 async function loadSpecialAppsAdmin(){
  const incomingHost=document.getElementById('specialAppsIncomingRows'),assignedHost=document.getElementById('specialAppsAssignedRows'),ownHost=document.getElementById('specialAppsOwnRows');if(!incomingHost||!assignedHost||!ownHost)return;
  incomingHost.textContent='आवेदन लोड हो रहे हैं...';assignedHost.textContent='काम लोड हो रहे हैं...';ownHost.textContent='आवेदन लोड हो रहे हैं...';
- const [appsResult,customersResult]=await Promise.all([
-  db.from('special_staff_applications').select('*,special_staff_profiles(full_name,special_staff_code)').order('created_at',{ascending:false}).limit(500),
-  db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(1000)
- ]);
+ let appsResult,customersResult;
+ try{
+  [appsResult,customersResult]=await Promise.all([
+   db.from('special_staff_applications').select('*,special_staff_profiles(full_name,special_staff_code)').order('created_at',{ascending:false}).limit(500),
+   db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').order('full_name').limit(1000)
+  ]);
+ }catch(loadError){
+  const message='लोडिंग में समस्या: '+(loadError?.message||'कनेक्शन धीमा है।');
+  incomingHost.textContent=message+' कृपया Refresh Applications दबाएँ।';
+  assignedHost.textContent=message;
+  ownHost.textContent=message;
+  return;
+ }
  if(appsResult.error||customersResult.error){const msg='सूची लोड नहीं हुई: '+(appsResult.error||customersResult.error).message;incomingHost.textContent=msg;assignedHost.textContent=msg;ownHost.textContent=msg;return}
  const rows=appsResult.data||[],customers=customersResult.data||[];
  specialStaffCustomerDirectory=customers;
