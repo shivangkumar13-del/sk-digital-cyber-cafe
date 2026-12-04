@@ -23,7 +23,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -67,6 +66,9 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Name APK for customers
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk sk-digital-cyber-cafe.apk
+
       - name: Publish APK download
         uses: softprops/action-gh-release@v2
         with:
@@ -75,6 +77,6 @@ jobs:
           prerelease: true
           make_latest: false
           overwrite_files: true
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: sk-digital-cyber-cafe.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
