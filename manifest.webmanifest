@@ -1,0 +1,29 @@
+{
+  "id": "/",
+  "name": "SK Digital Cyber Cafe",
+  "short_name": "SK Digital",
+  "description": "SK Digital Cyber Cafe — सरकारी योजनाएं, प्रमाण पत्र और ऑनलाइन सेवाएं",
+  "lang": "hi-IN",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "theme_color": "#1746a2",
+  "background_color": "#ffffff",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/assets/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
