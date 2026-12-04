@@ -1028,6 +1028,16 @@ async function adminLogin() {
     if (error) throw error;
     if (!data?.session || !data?.user) throw new Error('Login session नहीं मिला।');
 
+    // Supabase persistence की पुष्टि करें; Android Chrome में refresh के बाद restore के लिए
+    // session को उसी configured storage key पर explicitly लिखें।
+    try {
+      window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, JSON.stringify(data.session));
+      const savedAdminSession = window.localStorage.getItem(ADMIN_AUTH_STORAGE_KEY);
+      if (!savedAdminSession) throw new Error('Admin session browser storage में save नहीं हुआ।');
+    } catch (storageError) {
+      throw new Error('Browser में Admin session save नहीं हो पाया: ' + (storageError?.message || 'Storage unavailable'));
+    }
+
     const { data: admin, error: adminError } = await db.from('admin_users')
       .select('user_id,display_name,active')
       .eq('user_id', data.user.id)
@@ -1072,10 +1082,31 @@ async function checkAdminSession() {
   const output = document.getElementById('loginMessage');
   if (output) output.textContent = 'पिछला Admin Session सुरक्षित रूप से जाँचा जा रहा है...';
   try {
-    const { data, error: sessionError } = await db.auth.getSession();
+    let { data, error: sessionError } = await db.auth.getSession();
     if (sessionError) throw sessionError;
+
+    // यदि SDK ने session तुरंत hydrate न किया हो, तो saved session से restore की कोशिश करें।
     if (!data?.session?.user) {
-      if (output) output.textContent = 'इस ब्राउज़र में पुराना Login Session नहीं मिला। कृपया Login करें।';
+      let storedSession = null;
+      try {
+        const rawSession = window.localStorage.getItem(ADMIN_AUTH_STORAGE_KEY);
+        if (rawSession) storedSession = JSON.parse(rawSession);
+      } catch (storageError) {
+        throw new Error('Admin session browser storage से पढ़ा नहीं जा सका: ' + (storageError?.message || 'Storage error'));
+      }
+
+      if (storedSession?.access_token && storedSession?.refresh_token) {
+        const restored = await db.auth.setSession({
+          access_token: storedSession.access_token,
+          refresh_token: storedSession.refresh_token
+        });
+        if (restored.error) throw restored.error;
+        data = { session: restored.data.session };
+      }
+    }
+
+    if (!data?.session?.user) {
+      if (output) output.textContent = 'इस ब्राउज़र में Admin session सुरक्षित नहीं मिला। कृपया Login करें और Chrome में Site data/Storage block न रखें।';
       return;
     }
 
