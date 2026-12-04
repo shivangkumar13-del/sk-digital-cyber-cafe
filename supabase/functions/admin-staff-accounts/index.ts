@@ -181,7 +181,7 @@ Deno.serve(async (req) => {
     const { error: profileError } = await adminClient.from("staff_profiles").insert({
       user_id: user.id, staff_name: fullName, staff_code: staffCode, active: true,
       login_email: loginEmail, mobile, photo_path: uploadedPath,
-      permissions: { applications: true, customers: true, services: true, payments: true, daily_summary: true },
+      permissions: { applications: true, customers: true, services: true, daily_summary: true },
     });
     if (profileError) throw new Error("Staff Profile नहीं बनी: " + profileError.message);
 
