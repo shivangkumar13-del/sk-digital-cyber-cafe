@@ -300,6 +300,13 @@ html body .sk-home-slider-section .sk-scheme-slider .sk-scheme-more{background:l
 html body .sk-home-slider-section .sk-scheme-controls button{border-color:#ead2b8!important;background:#fffaf4!important;color:#80502c!important}
 html body .sk-home-slider-section .sk-scheme-dots button.active{background:#d98a4c!important}
 
+
+.sk-nav-id-cta{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;border:1px solid #a9c2ff;border-radius:11px;background:linear-gradient(110deg,#1746a2,#7651c8 58%,#13865b);color:#fff!important;font-size:12px;font-weight:950;letter-spacing:.15px;text-decoration:none!important;text-shadow:0 0 6px #fff,0 0 12px #a9c2ff;box-shadow:0 0 8px #5d8cff,0 0 17px #5d8cff88,0 4px 0 #172e65;animation:skHeaderIdGlow 1.8s ease-in-out infinite}
+.sk-nav-id-cta:after{content:"";position:absolute;inset:-40% auto -40% -45%;width:35%;background:linear-gradient(90deg,transparent,#ffffffa8,transparent);transform:skewX(-20deg);animation:skHeaderIdShine 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes skHeaderIdGlow{0%,100%{filter:brightness(1);box-shadow:0 0 8px #5d8cff,0 0 17px #5d8cff88,0 4px 0 #172e65}50%{filter:brightness(1.22);box-shadow:0 0 13px #91b3ff,0 0 26px #5d8cff,0 4px 0 #172e65}}
+@keyframes skHeaderIdShine{0%,35%{left:-45%}75%,100%{left:125%}}
+@media(max-width:700px){.sk-nav-actions{flex-wrap:wrap}.sk-nav-id-cta{font-size:10px;padding:7px 8px;min-height:32px}}
+@media(prefers-reduced-motion:reduce){.sk-nav-id-cta,.sk-nav-id-cta:after{animation:none}}
 </style>
 <link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"><style id="sk-homepage-refresh">
 /* Clean, spacious homepage refresh */
@@ -619,6 +626,7 @@ body{background:#f7faff;color:#18345a}
       <a href="contact.html">☎️ संपर्क</a>
     </div>
     <div class="sk-nav-actions">
+      <a class="sk-nav-id-cta" href="customer-account.html" aria-label="अपनी Customer ID बनवाएँ">✨ अपनी ID बनवाएँ ✨</a>
       <a class="sk-nav-login" href="customer-account.html">👤 Customer Login</a>
       <a class="sk-nav-demo" href="demo-dashboard.html">▶ Demo Login</a>
 
@@ -729,7 +737,6 @@ html body footer#skDarkFooter.sk-footer{background:#30343b!important;background-
  </div></div>
  <div><h3>जरूरी जानकारी</h3><div class="sk-footer-links"><a href="terms.html">नियम एवं शर्तें</a><a href="privacy.html">प्राइवेसी पॉलिसी</a><a href="disclaimer.html">डिस्क्लेमर</a><a href="about.html">हमारे बारे में</a></div><p>सरकारी सेवाओं के नियम, शुल्क और पात्रता संबंधित विभाग के अनुसार बदल सकते हैं।</p></div>
 </div>
-<div class="sk-footer-id-cta"><a href="customer-account.html" aria-label="अपनी Customer ID बनवाएँ">✨ अपनी Customer ID बनवाएँ ✨</a></div>
 <div class="sk-wrap sk-footer-bottom"><span>© <span id="year"></span> SK Digital Cyber Cafe. सर्वाधिकार सुरक्षित।</span><span>Digital Services • Sahson, Prayagraj</span></div>
 <div id="special-staff-login-footer" style="max-width:1180px;margin:20px auto 0;padding:0 16px 24px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap">
 <a href="other-login.html" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:14px;background:linear-gradient(110deg,#16834b,#159b70);color:#fff;border:1px solid #b7e8cf;font-weight:900;font-size:13px;text-decoration:none;box-shadow:0 5px 0 #11643d">🔐 Other Login →</a></div></footer>
