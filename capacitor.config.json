@@ -1,0 +1,6 @@
+{
+  "appId": "in.skdigitalcybercafe.app",
+  "appName": "SK Digital Cyber Cafe",
+  "webDir": "web",
+  "bundledWebRuntime": false
+}
