@@ -114,7 +114,7 @@ private object SkApi {
         if(r.code !in 200..299) throw IOException(err(r.body,"Account की भूमिका सत्यापित नहीं हुई।"))
         val a=JSONArray(r.body); if(a.length()==0) throw IOException("यह Login चुने गए $role खाते से जुड़ा नहीं है।")
         val p=a.getJSONObject(0)
-        if(role=="Customer") { if(p.optString("account_status")!="Active") throw IOException("आपकी Customer ID Active नहीं है। Admin Approval / सहायता लें।") }
+        if(role=="Customer") { val status=p.optString("account_status").trim(); if(!status.equals("Active",ignoreCase=true)) throw IOException("आपकी Customer ID Active नहीं है। वर्तमान स्थिति: "+status.ifBlank{"Unknown"}+". Admin Approval / सहायता लें।") }
         else if(!p.optBoolean("active",false)) throw IOException("यह ID Active नहीं है। Admin से संपर्क करें।")
         when(role) { "Admin"->p.optString("display_name").ifBlank{"Admin"}; "Staff"->p.optString("staff_name").ifBlank{"Staff"}; else->p.optString("full_name").ifBlank{role} }
     }
@@ -468,10 +468,10 @@ private object SkApi {
         }
         val access=auth.optString("access_token"); val refresh=auth.optString("refresh_token")
         if(access.isBlank()||refresh.isBlank()) throw IOException("Secure Login session नहीं मिली।")
-        val u=user(access); val uid=u.optString("id"); val name=verify(role,uid,access)
+        val u=user(access); val uid=u.optString("id"); val name=try { verify(role,uid,access) } catch(e:Exception) { if(role=="Customer") throw IOException("Customer Profile जाँच में समस्या: "+(e.message?:e.javaClass.simpleName),e) else throw e }
         if(role=="Customer") {
             val first=raw("/rest/v1/rpc/complete_customer_first_login","POST",access,JSONObject())
-            if(first.code !in 200..299) throw IOException(err(first.body,"Customer account activation check पूरा नहीं हुआ।"))
+            if(first.code !in 200..299) throw IOException("Customer first-login check ("+first.code+"): "+err(first.body,"Account activation check पूरा नहीं हुआ।"))
         }
         val mustChange=u.optJSONObject("user_metadata")?.optBoolean("must_change_password",false)?:false
         return SkSession(access,refresh,uid,role,name,mustChange).also { SecureSession.save(c,it) }
