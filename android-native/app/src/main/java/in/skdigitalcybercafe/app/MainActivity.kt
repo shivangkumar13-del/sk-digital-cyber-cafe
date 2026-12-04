@@ -272,7 +272,7 @@ private object SkApi {
         if(r.code !in 200..299) throw IOException(err(r.body,"दस्तावेज़ का लिंक नहीं बन पाया।"))
         val signed=JSONObject(r.body).optString("signedURL")
         if(signed.isBlank()) throw IOException("दस्तावेज़ का सुरक्षित लिंक नहीं मिला।")
-        if(signed.startsWith("http")) signed else BASE.trimEnd('/')+if(signed.startsWith("/"))signed else "/$signed"
+        if(signed.startsWith("http")) signed else BASE.trimEnd('/')+"/storage/v1"+(if(signed.startsWith("/"))signed else "/$signed")
     }
     suspend fun approveCustomer(s:SkSession,customerId:String)=withContext(Dispatchers.IO) {
         val r=raw("/rest/v1/rpc/admin_approve_staff_customer_id","POST",s.access,JSONObject().put("p_customer_user_id",customerId))
