@@ -609,6 +609,18 @@ body{background:#f7faff;color:#18345a}
 <link rel="stylesheet" href="assets/mobile-compact.css?v=20261203">
 
 <link rel="stylesheet" href="assets/button-3d.css?v=20261204">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SK Digital">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/svg+xml" href="/assets/pwa-icon.svg">
+<link rel="apple-touch-icon" href="/assets/pwa-icon.svg">
+<style id="sk-pwa-install-style">
+#skPwaInstall{display:none;position:fixed;left:14px;bottom:16px;z-index:9997;border:0;border-radius:999px;padding:12px 16px;background:linear-gradient(120deg,#1746a2,#087e59);color:#fff;font:800 13px Arial,sans-serif;box-shadow:0 7px 20px #123b7860;cursor:pointer}
+#skPwaInstall.show{display:block}
+@media(max-width:480px){#skPwaInstall{left:10px;bottom:12px;padding:10px 13px;font-size:12px}}
+</style>
 </head>
 <body>
 <div class="sk-site-topbar">
@@ -1424,4 +1436,15 @@ html body{background:#f5f8fc!important}
 @media(prefers-reduced-motion:reduce){.sk-feature,.sk-feature:hover{transition:none;transform:none}}
 </style>
 
-</body></html>
+<button id="skPwaInstall" type="button" aria-label="Install SK Digital app">📲 ऐप इंस्टॉल करें</button>
+<script id="sk-pwa-register">
+(()=>{let installPrompt=null;const btn=document.getElementById('skPwaInstall');if(!btn)return;
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+if(isStandalone()){btn.remove();return;}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;btn.classList.add('show');});
+btn.addEventListener('click',async()=>{if(!installPrompt){alert('Chrome के मेन्यू (⋮) में जाकर “Add to Home screen” या “Install app” चुनें।');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;btn.classList.remove('show');});
+window.addEventListener('appinstalled',()=>{installPrompt=null;btn.remove();});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('PWA service worker registration failed',err)));}
+})();
+</script>
+</body></html></html>
