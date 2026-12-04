@@ -382,7 +382,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Bool
                         Text("नवीनतम आवेदन में PDF / JPG / PNG (अधिकतम 5 MB) जोड़ें। फाइल निजी रहेगी।",color=Color(0xFF60758C),fontSize=12.sp)
                         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                             OutlinedButton(onClick={documentPicker.launch(arrayOf("application/pdf","image/jpeg","image/png"))},enabled=!busy,modifier=Modifier.weight(1f)){Text("फाइल चुनें")}
-                            OutlinedButton(onClick={cameraPicker::launch,enabled=!busy,modifier=Modifier.weight(1f)){Text("कैमरा फोटो")}
+                            OutlinedButton(onClick={cameraPicker.launch(null)},enabled=!busy,modifier=Modifier.weight(1f)){Text("कैमरा फोटो")}
                         }
                     }
                 }
