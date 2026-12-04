@@ -758,33 +758,20 @@ body:has(>.sk-topbar) .sk-hero{padding-top:14px!important;padding-bottom:18px!im
 .sk-demo-login{background:linear-gradient(120deg,#25834e,#d88a35)!important}
 
 
-/* Footer: light charcoal background with high-contrast white text */
-html body .sk-footer,
-html body footer#skDarkFooter.sk-footer{
- background:#30343b!important;
- background-image:linear-gradient(145deg,#383d45 0%,#2d3239 58%,#262b32 100%)!important;
- color:#ffffff!important;
+/* Footer follows the site's permanent light Royal Blue + White + Green theme */
+html body .sk-footer,html body footer#skFooter.sk-footer{
+ background:linear-gradient(145deg,#ffffff,#f0f7ff 60%,#eefaf3)!important;
+ background-image:linear-gradient(145deg,#ffffff,#f0f7ff 60%,#eefaf3)!important;
+ color:#18324d!important;
 }
-html body .sk-footer :is(h1,h2,h3,h4,h5,h6,strong,b,span,small,p,li,label){
- color:#ffffff!important;
- text-shadow:none!important;
-}
-html body .sk-footer a,
-html body footer#skDarkFooter.sk-footer a{
- color:#ffffff!important;
- text-decoration:underline;
- text-decoration-color:rgba(255,255,255,.55);
- text-underline-offset:3px;
-}
-html body .sk-footer a:hover,
-html body footer#skDarkFooter.sk-footer a:hover{color:#fff4b8!important}
-html body .sk-footer .sk-footer-bottom{border-top-color:rgba(255,255,255,.38)!important;color:#ffffff!important}
-html body .sk-footer :is(.small,.muted,.text-muted){color:#f0fff7!important}
-html body .sk-footer :is(button,.btn){background:#ffffff!important;color:#075b3e!important;border:1px solid #ffffff!important}
+html body .sk-footer :is(h1,h2,h3,h4,h5,h6,strong,b,span,small,p,li,label){color:#18324d!important;text-shadow:none!important}
+html body .sk-footer a{color:#1746a2!important;text-decoration-color:#1746a288}
+html body .sk-footer a:hover{color:#087e59!important}
+html body .sk-footer .sk-footer-bottom{border-top-color:#d5e1f1!important;color:#52677e!important}
+html body .sk-footer :is(button,.btn){background:#fff!important;color:#075b3e!important;border:1px solid #b8d7c8!important}
 html body :is(.success,.text-success,.green-text)[style*="background"]{text-shadow:none}
-
-
-/* Restore SK Digital's light Royal Blue + White theme; keep homepage footer charcoal */
+ 
+/* Restore SK Digital's light Royal Blue + White + Green theme throughout */
 :root{
  --sk-blue:#1746a2!important;--sk-blue2:#2563eb!important;--sk-purple:#7651c8!important;
  --sk-green:#13865b!important;--sk-ink:#18243b!important;--sk-muted:#68758b!important;
