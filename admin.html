@@ -3354,6 +3354,8 @@ async function loadPublicServiceRequests(){
  allPublicServiceRequests=requests.data||[];allRequestStaff=staff.data||[];filterPublicServiceRequests();
 }
 async function deletePublicServiceRequest(id,requestNumber){
+ const row=allPublicServiceRequests.find(x=>x.id===id);
+ if(row&&(row.assigned_staff_id||row.status==='Assigned'||row.status==='Converted')){alert('यह काम Staff को सौंपा जा चुका है या Application में बदल चुका है। पहले काम की स्थिति Admin से जाँचें; इसे यहाँ से Delete नहीं किया जा सकता।');return}
  if(!confirm('क्या आप '+requestNumber+' को स्थायी रूप से Delete करना चाहते हैं? यह रिकॉर्ड वापस नहीं आएगा।'))return;
  const {error}=await db.from('public_service_requests').delete().eq('id',id);
  if(error){alert('Delete नहीं हुआ: '+error.message);return}
