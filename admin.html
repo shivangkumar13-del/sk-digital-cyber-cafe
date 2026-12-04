@@ -543,6 +543,9 @@ th {
     <button onclick="loadAssignments()">Refresh Tasks</button>
 
     <div id="assignmentRows">Loading Assignments...</div>
+    <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+    <div class="sk-manage-head"><div><h3>👥 सभी दिए गए काम — Staff बदलें</h3><p class="small">Applications और Guest Requests किस Staff को दिए गए हैं, एक जगह देखें। जरूरत पड़ने पर दूसरे Active Staff को दोबारा Assign करें।</p></div><button class="light" onclick="loadAllTeamAssignments()">↻ सभी काम Refresh</button></div>
+    <div class="table-wrap"><table><thead><tr><th>काम / Request</th><th>ग्राहक</th><th>वर्तमान Staff</th><th>नया Staff चुनें</th><th>स्थिति</th><th>Action</th></tr></thead><tbody id="allTeamAssignmentRows"><tr><td colspan="6">काम लोड हो रहे हैं...</td></tr></tbody></table></div>
   </div>
   <div class="card">
     <div class="sk-manage-head"><div><h3>📋 Team Task History / किसे कौन-सा काम दिया</h3><p class="small">किस सदस्य को कौन-सा आवेदन, कब दिया, कब वापस आया और वर्तमान स्थिति।</p></div><button class="light" onclick="loadAssignmentHistory()">↻ Refresh History</button></div>
@@ -1002,7 +1005,7 @@ function showSection(id, button) {
   if (id === 'dashboard') loadDashboard();
   if (id === 'specialStaff') loadSpecialStaffWorkspace();
   if (id === 'applications') loadApps();
-  if (id === 'assignments') { loadAssignments(); loadAssignmentHistory(); }
+  if (id === 'assignments') { loadAssignments(); loadAssignmentHistory(); loadAllTeamAssignments(); }
   if (id === 'staff') {
     loadStaff();
   }
@@ -1549,6 +1552,56 @@ async function deleteApplication(id) {
 
 
 /* ASSIGNMENTS AND DOCUMENTS */
+
+async function loadAllTeamAssignments(){
+ const host=document.getElementById('allTeamAssignmentRows');if(!host)return;
+ host.innerHTML='<tr><td colspan="6">सभी दिए गए काम लोड हो रहे हैं...</td></tr>';
+ try{
+  const [work,apps,profiles,requests]=await Promise.all([
+   db.from('work_assignments').select('id,application_id,staff_user_id,instructions,deadline,status').order('updated_at',{ascending:false}).limit(1000),
+   db.from('applications').select('id,application_number,applicant_name,mobile,service').limit(1000),
+   db.from('staff_profiles').select('user_id,staff_name,staff_code,active').eq('active',true).order('staff_name').limit(300),
+   db.from('public_service_requests').select('id,request_number,full_name,mobile,service_name,assigned_staff_id,status').not('assigned_staff_id','is',null).order('created_at',{ascending:false}).limit(1000)
+  ]);
+  const err=work.error||apps.error||profiles.error||requests.error;if(err)throw err;
+  const appMap=new Map((apps.data||[]).map(x=>[x.id,x]));
+  const staffMap=new Map((profiles.data||[]).map(x=>[x.user_id,x]));
+  const staffOptions=(selected)=>'<option value="">Staff चुनें</option>'+(profiles.data||[]).map(s=>'<option value="'+safe(s.user_id)+'" '+(s.user_id===selected?'selected':'')+'>'+safe(s.staff_name||'Staff')+' · '+safe(s.staff_code||'')+'</option>').join('');
+  const rows=[];
+  (work.data||[]).forEach(w=>{
+   const a=appMap.get(w.application_id)||{};
+   rows.push({kind:'application',id:w.id,record:w,work:(a.application_number||'Application')+' · '+(a.service||'काम'),customer:(a.applicant_name||'—')+' · '+(a.mobile||'—'),staff:w.staff_user_id,status:w.status||'Assigned'});
+  });
+  (requests.data||[]).forEach(r=>rows.push({kind:'request',id:r.id,record:r,work:(r.request_number||'Guest Request')+' · '+(r.service_name||'काम'),customer:(r.full_name||'—')+' · '+(r.mobile||'—'),staff:r.assigned_staff_id,status:r.status||'New'}));
+  host.replaceChildren();
+  if(!rows.length){host.innerHTML='<tr><td colspan="6">अभी किसी Staff को कोई काम Assign नहीं है।</td></tr>';return}
+  rows.forEach(item=>{
+   const tr=document.createElement('tr');
+   const cell=(v)=>{const td=document.createElement('td');td.textContent=v||'—';tr.append(td);return td};
+   cell(item.work);cell(item.customer);
+   const current=staffMap.get(item.staff);cell(current?(current.staff_name||'Staff')+' · '+(current.staff_code||''):'Staff record उपलब्ध नहीं');
+   const select=document.createElement('select');select.innerHTML=staffOptions(item.staff);const selectCell=document.createElement('td');selectCell.append(select);tr.append(selectCell);
+   cell(item.status);
+   const action=document.createElement('td'),btn=document.createElement('button');btn.className='green';btn.textContent='Staff बदलें';btn.onclick=()=>reassignTeamTask(item,select.value,btn);action.append(btn);tr.append(action);
+   host.append(tr);
+  });
+ }catch(e){host.innerHTML='<tr><td colspan="6">काम लोड नहीं हुए: '+safe(e.message||'त्रुटि')+'</td></tr>'}
+}
+async function reassignTeamTask(item,newStaffId,button){
+ if(!newStaffId){alert('नया Staff चुनें।');return}
+ if(newStaffId===item.staff){alert('यह काम पहले से इसी Staff को दिया गया है।');return}
+ const label=item.kind==='request'?'Guest Request':'Application Task';
+ if(!confirm('क्या '+label+' दूसरे Staff को Assign करना है? पुराने Staff की जगह नया Staff जिम्मेदारी संभालेगा।'))return;
+ button.disabled=true;button.textContent='सेव हो रहा है...';
+ let result;
+ if(item.kind==='request'){
+  result=await db.from('public_service_requests').update({assigned_staff_id:newStaffId,status:'Assigned',updated_at:new Date().toISOString()}).eq('id',item.id);
+ }else{
+  result=await db.rpc('admin_update_work_assignment',{p_assignment_id:item.id,p_application_id:item.record.application_id,p_staff_user_id:newStaffId,p_instructions:item.record.instructions||'',p_deadline:item.record.deadline||null});
+ }
+ if(result.error){alert('Staff नहीं बदला: '+result.error.message);button.disabled=false;button.textContent='Staff बदलें';return}
+ alert('काम नए Staff को Assign हो गया।');await Promise.all([loadAllTeamAssignments(),loadAssignmentHistory(),loadAssignments()]);
+}
 
 async function loadAssignmentHistory(){
  const host=document.getElementById('assignmentHistoryRows');
