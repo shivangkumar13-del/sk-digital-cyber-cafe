@@ -383,6 +383,10 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { SkApi.approveCustomer(s,customerId);sections=SkApi.sections(context,s,tab);message="Customer ID Active कर दी गई।" }catch(e:Exception){message=e.message?:"Approval नहीं हुआ।"}finally{busy=false} }
+            },{applicationId,assignmentId,uri ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { val file=SkApi.uploadStaffFinalDocument(context,s,applicationId,assignmentId,uri);sections=SkApi.sections(context,s,tab);message="Final document जमा हुआ: "+file }catch(e:Exception){message=e.message?:"Final document जमा नहीं हुआ।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -463,12 +467,18 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ","प्रोफाइल")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     var schemeQuery by remember { mutableStateOf("") }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
     val documentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null&&latestApplicationId.isNotBlank())onUploadDocument(latestApplicationId,uri)}
     val cameraPicker=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){bitmap->if(bitmap!=null&&latestApplicationId.isNotBlank())onCameraDocument(latestApplicationId,bitmap)}
+    var selectedStaffApplicationId by remember { mutableStateOf("") }
+    var selectedStaffAssignmentId by remember { mutableStateOf("") }
+    val staffFinalPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+        if(uri!=null&&selectedStaffApplicationId.isNotBlank()&&selectedStaffAssignmentId.isNotBlank())
+            onStaffFinalUpload(selectedStaffApplicationId,selectedStaffAssignmentId,uri)
+    }
     var chatText by remember { mutableStateOf("") }
     var teamRole by remember { mutableStateOf("Staff") }
     var teamName by remember { mutableStateOf("") }
@@ -603,6 +613,14 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                                 if(detail.isNotBlank()){Spacer(Modifier.height(5.dp));Text(detail,color=Color(0xFF60758C),fontSize=11.sp)}
                                 val body=item.optString("body").ifBlank{item.optString("message").ifBlank{item.optString("benefits").ifBlank{item.optString("details").ifBlank{item.optString("staff_note")}}}}
                                 if(body.isNotBlank()){Spacer(Modifier.height(5.dp));Text(body,color=Color(0xFF536A80),fontSize=12.sp,maxLines=3)}
+                                if(s.role=="Staff"&&tab=="मेरे Assignments"&&item.optString("application_id").isNotBlank()&&item.optString("id").isNotBlank()) {
+                                    Spacer(Modifier.height(8.dp))
+                                    OutlinedButton(onClick={
+                                        selectedStaffApplicationId=item.optString("application_id")
+                                        selectedStaffAssignmentId=item.optString("id")
+                                        staffFinalPicker.launch(arrayOf("application/pdf","image/jpeg","image/png"))
+                                    },enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Final Document जमा करें")}
+                                }
                                 if(s.role=="Admin"&&tab=="Customers"&&status=="Pending") {
                                     Spacer(Modifier.height(8.dp))
                                     Button(onClick={onApproveCustomer(item.optString("user_id"))},enabled=!busy&&item.optString("user_id").isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Customer ID Approve करें")}
