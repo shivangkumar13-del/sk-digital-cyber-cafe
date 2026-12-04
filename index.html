@@ -621,11 +621,20 @@ body{background:#f7faff;color:#18345a}
 #skPwaInstall.show{display:block}
 @media(max-width:480px){#skPwaInstall{left:10px;bottom:12px;padding:10px 13px;font-size:12px}}
 </style>
-</head>
+<style id="sk-pwa-header-link-style">
+.sk-pwa-head-link{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;margin:3px 8px;padding:7px 12px;border:1px solid #ffe49a;border-radius:999px;background:linear-gradient(110deg,#1746a2,#087e59,#1746a2);background-size:220% 100%;color:#fff;font-size:11px;font-weight:950;line-height:1.15;box-shadow:0 0 0 2px #fff4,0 3px 0 #0b326c,0 0 16px #20a66a88;cursor:pointer;animation:skPwaHeadPulse 2s ease-in-out infinite}
+.sk-pwa-head-link:before{content:"";position:absolute;inset:-60% -30%;z-index:-1;background:linear-gradient(110deg,transparent 38%,#ffffffb8 50%,transparent 62%);transform:translateX(-85%);animation:skPwaHeadShine 3s ease-in-out infinite}
+.sk-pwa-head-link span{padding:3px 6px;border-radius:20px;background:#fff;color:#1746a2;font-size:9px;letter-spacing:.5px}
+.sk-pwa-head-link:hover,.sk-pwa-head-link:focus-visible{filter:brightness(1.15);outline:2px solid #f5c84c;outline-offset:2px}
+@keyframes skPwaHeadPulse{0%,100%{background-position:0 50%;box-shadow:0 0 0 2px #fff4,0 3px 0 #0b326c,0 0 12px #20a66a66}50%{background-position:100% 50%;box-shadow:0 0 0 4px #20a66a22,0 3px 0 #0b326c,0 0 22px #20a66aaa}}
+@keyframes skPwaHeadShine{0%,35%{transform:translateX(-85%)}75%,100%{transform:translateX(85%)}}
+@media(max-width:700px){.sk-pwa-head-link{order:3;margin:4px auto;padding:6px 10px;font-size:10px}.sk-site-topbar-inner{flex-wrap:wrap;justify-content:center}.sk-pwa-head-link span{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.sk-pwa-head-link,.sk-pwa-head-link:before{animation:none!important}}
+</style></head>
 <body>
 <div class="sk-site-topbar">
   <div class="sk-site-topbar-inner">
-    <div class="sk-clock-line"><span id="skDateHindi">तारीख लोड हो रही है...</span><span class="sk-clock-sep">|</span><span id="skClock">समय लोड हो रहा है...</span></div>
+    <button class="sk-pwa-head-link" type="button" onclick="document.getElementById('skPwaInstall')?.click()" aria-label="SK Digital ऐप इंस्टॉल करें">📲 ऐप इंस्टॉल करें <span>INSTALL</span></button><div class="sk-clock-line"><span id="skDateHindi">तारीख लोड हो रही है...</span><span class="sk-clock-sep">|</span><span id="skClock">समय लोड हो रहा है...</span></div>
     <div class="sk-top-tools">
       <button type="button" class="sk-lang-btn active" data-lang="hi" onclick="setSkLanguage('hi')">हिंदी</button>
       <button type="button" class="sk-lang-btn" data-lang="en" onclick="setSkLanguage('en')">English</button>
