@@ -845,18 +845,19 @@ th {
   </div>
 
 
-  <div class="card" id="teamProfileAdminCard">
-    <h3>👥 Director & Team Profile Manager</h3>
-    <p class="small">Homepage के Director और टीम कार्ड की जानकारी यहाँ से बदलें। हर सदस्य की अलग Profile Page खुलेगी। फोटो के लिए वेबसाइट पर उपलब्ध image path या image URL डालें।</p>
-    <div id="teamProfileAdminFields" class="grid"></div>
-    <button class="green" type="button" onclick="saveTeamProfiles()">💾 Team Profiles Save करें</button>
-    <button class="light" type="button" onclick="loadTeamProfilesAdmin()">↻ Refresh</button>
-    <p id="teamProfileAdminStatus" class="small" aria-live="polite"></p>
-  </div>
-
   <div class="card">
     <h3>Admin Information</h3>
     <p id="adminInfo" class="small">Admin details</p>
+  </div>
+</section>
+
+<section id="teamProfiles" class="section">
+  <div class="sk-page-intro"><div><span class="sk-eyebrow">TEAM DIRECTORY</span><h2>👥 Director & Team Profile Manager</h2><p class="small">Homepage के Director और टीम कार्ड की जानकारी बदलें। हर सदस्य की अलग Profile Page खुलेगी।</p></div><button class="light" type="button" onclick="loadTeamProfilesAdmin()">↻ Refresh</button></div>
+  <div class="card" id="teamProfileAdminCard">
+    <p class="small">नाम, पद, छोटा परिचय, विस्तृत जानकारी, टैग और फोटो URL/Path बदलकर Save करें। फोटो के लिए वेबसाइट का image path या HTTPS image URL दें।</p>
+    <div id="teamProfileAdminFields" class="grid"></div>
+    <button class="green" type="button" onclick="saveTeamProfiles()">💾 Team Profiles Save करें</button>
+    <p id="teamProfileAdminStatus" class="small" aria-live="polite"></p>
   </div>
 </section>
 
@@ -969,6 +970,7 @@ function showSection(id, button) {
   if (id === 'chat') loadCustomerChats();
   if (id === 'staffChat') loadStaffChat();
   if (id === 'settings') loadSettings();
+  if (id === 'teamProfiles') loadTeamProfilesAdmin();
 }
 
 
@@ -2694,16 +2696,16 @@ function teamProfileFieldMarkup(p){
  return '<div class="item" style="min-width:0"><h4>'+esc(p.name)+'</h4>'+
  '<label>नाम</label><input data-team-field="name" data-team-id="'+esc(p.id)+'" value="'+esc(p.name)+'" maxlength="80">'+
  '<label>पद / Designation</label><input data-team-field="role" data-team-id="'+esc(p.id)+'" value="'+esc(p.role)+'" maxlength="100">'+
+ '<label>Profile Tag</label><input data-team-field="tag" data-team-id="'+esc(p.id)+'" value="'+esc(p.tag||'SK DIGITAL TEAM')+'" maxlength="50">'+
  '<label>छोटा परिचय</label><textarea data-team-field="bio" data-team-id="'+esc(p.id)+'" rows="2" maxlength="300">'+esc(p.bio||'')+'</textarea>'+
  '<label>विस्तृत जानकारी</label><textarea data-team-field="details" data-team-id="'+esc(p.id)+'" rows="4" maxlength="2000">'+esc(p.details||'')+'</textarea>'+
  '<label>फोटो URL / Path</label><input data-team-field="photo" data-team-id="'+esc(p.id)+'" value="'+esc(p.photo||'')+'" maxlength="500" placeholder="assets/photo.jpg या https://...">'+
  '</div>';
 }
 function openTeamProfileManager(button){
- showSection('settings',button);
- loadTeamProfilesAdmin();
+ showSection('teamProfiles',button);
  const card=document.getElementById('teamProfileAdminCard');
- window.setTimeout(()=>card?.scrollIntoView({behavior:'smooth',block:'start'}),120);
+ if(card) card.scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function loadTeamProfilesAdmin(){
  const host=document.getElementById('teamProfileAdminFields');if(!host)return;
@@ -2726,7 +2728,7 @@ async function saveTeamProfiles(){
  const status=document.getElementById('teamProfileAdminStatus');
  const profiles=TEAM_PROFILE_DEFAULTS.map(base=>{
   const get=field=>document.querySelector('[data-team-field="'+field+'"][data-team-id="'+base.id+'"]')?.value?.trim()||'';
-  return {...base,name:get('name'),role:get('role'),bio:get('bio'),details:get('details'),photo:get('photo')};
+  return {...base,name:get('name'),role:get('role'),tag:get('tag'),bio:get('bio'),details:get('details'),photo:get('photo')};
  });
  if(profiles.some(p=>!p.name||!p.role)){if(status)status.textContent='हर सदस्य का नाम और पद भरना जरूरी है।';return;}
  const {error}=await db.from('site_settings').upsert({setting_key:'team_profiles',setting_value:{profiles},updated_at:new Date().toISOString()},{onConflict:'setting_key'});
@@ -2742,7 +2744,6 @@ async function loadSettings() {
  const settings=Object.fromEntries((data||[]).map(row=>[row.setting_key,row.setting_value]));
  const settingText=value=>value==null?'':(typeof value==='string'?value:(typeof value==='object'&&value.value!=null?String(value.value):JSON.stringify(value)));
  for(const [id,key] of [['settingShopName','shop_name'],['settingMobile','mobile'],['settingCustomerLoginWhatsApp','customer_login_whatsapp'],['settingContactWhatsApp','contact_whatsapp'],['settingContactCall','contact_call'],['settingAddress','address']]){const node=document.getElementById(id);if(node)node.value=settingText(settings[key]);}
- loadTeamProfilesAdmin();
 }
 
 function normalizeAdminContactNumber(value){
