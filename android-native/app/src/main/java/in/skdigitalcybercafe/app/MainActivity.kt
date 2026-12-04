@@ -409,6 +409,7 @@ private object SkApi {
         val id=s.uid
         val specs:List<Triple<String,String,String>> = when(s.role) {
             "Customer"->when(tab) {
+                "Document Locker"->listOf(Triple("मेरे सुरक्षित दस्तावेज़","customer_document_locker?select=id,file_name,file_path,mime_type,file_size,document_type,created_at&customer_user_id=eq.$id&order=created_at.desc&limit=100","Locker में अभी कोई दस्तावेज़ नहीं है।"))
                 "योजनाएँ"->listOf(Triple("सरकारी योजनाएँ","public_schemes?select=title,category,summary,description,benefits,eligibility,documents,application_steps,official_url&active=eq.true&order=featured.desc,sort_order.asc&limit=100","योजनाएँ अभी उपलब्ध नहीं हैं।"))
                 "सहायता चैट"->listOf(Triple("मेरी Chat Requests","customer_chat_threads?select=id,customer_name,customer_mobile,status,last_message_at,created_at&customer_user_id=eq.$id&order=last_message_at.desc&limit=20","अभी कोई Chat Request नहीं है।"))
                 "सूचनाएँ"->listOf(Triple("मेरी सूचनाएँ","user_notifications?select=title,body,created_at,read_at&recipient_user_id=eq.$id&order=created_at.desc&limit=30","कोई नई सूचना नहीं है।"))
