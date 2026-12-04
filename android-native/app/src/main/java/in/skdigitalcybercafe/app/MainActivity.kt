@@ -171,6 +171,15 @@ private object SkApi {
         val r=raw("/rest/v1/customer_chat_messages","POST",s.access,body)
         if(r.code !in 200..299) throw IOException(err(r.body,"संदेश नहीं भेजा जा सका।"))
     }
+    suspend fun createTeamAccount(s:SkSession,name:String,mobile:String,password:String,special:Boolean):JSONObject=withContext(Dispatchers.IO) {
+        val fn=if(special)"admin-special-staff-accounts" else "admin-staff-accounts"
+        val body=JSONObject().put("action","create").put("full_name",name.trim()).put("mobile",mobile).put("password",password)
+        val r=raw("/functions/v1/$fn","POST",s.access,body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"Team ID नहीं बन पाई।"))
+        val result=JSONObject(r.body)
+        if(!result.optBoolean("success",false)) throw IOException(result.optString("error","Team ID नहीं बन पाई।"))
+        result
+    }
     suspend fun approveCustomer(s:SkSession,customerId:String)=withContext(Dispatchers.IO) {
         val r=raw("/rest/v1/rpc/admin_approve_staff_customer_id","POST",s.access,JSONObject().put("p_customer_user_id",customerId))
         if(r.code !in 200..299) throw IOException(err(r.body,"Customer ID approve नहीं हुई।"))
@@ -238,7 +247,7 @@ private object SkApi {
                 "Guest Requests"->listOf(Triple("Guest / Customer Requests","public_service_requests?select=request_number,full_name,mobile,service_name,status,created_at,customer_verified&order=created_at.desc&limit=60","कोई नया Request नहीं है।"))
                 "Customer Chat"->listOf(Triple("Customer Chat Threads","customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,last_message_at,created_at&order=last_message_at.desc&limit=100","अभी कोई Chat Request नहीं है।"))
                 "Customers"->listOf(Triple("Customer Accounts","customer_profiles?select=user_id,customer_number,full_name,mobile,account_status,created_at&order=created_at.desc&limit=100","Customer सूची खाली है।"))
-                "Staff"->listOf(Triple("Staff Team","staff_profiles?select=staff_name,staff_code,mobile,active&order=created_at.desc&limit=60","Staff सूची खाली है।"),Triple("Special Staff Team","special_staff_profiles?select=full_name,special_staff_code,mobile,active&order=created_at.desc&limit=60","Special Staff सूची खाली है।"))
+                "Staff"->listOf(Triple("Staff Team","staff_profiles?select=user_id,staff_name,staff_code,mobile,active&order=created_at.desc&limit=60","Staff सूची खाली है।"),Triple("Special Staff Team","special_staff_profiles?select=user_id,full_name,special_staff_code,mobile,active&order=created_at.desc&limit=60","Special Staff सूची खाली है।"))
                 "योजनाएँ"->listOf(Triple("योजना सूची","public_schemes?select=title,category,active,featured&order=sort_order.asc&limit=60","योजनाएँ उपलब्ध नहीं हैं।"))
                 else->listOf(Triple("सभी आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=60","अभी कोई आवेदन नहीं है।"),Triple("श्रमिक आवेदन","special_staff_applications?select=applicant_name,applicant_mobile,scheme_name,status,created_at&order=created_at.desc&limit=30","अभी कोई श्रमिक आवेदन नहीं है।"))
             }
@@ -324,6 +333,15 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { val name=SkApi.uploadCameraDocument(s,applicationId,bitmap);message="कैमरा फोटो सुरक्षित अपलोड हुई: $name";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"फोटो अपलोड नहीं हुई।"}finally{busy=false} }
+            },{teamName,teamMobile,teamPassword,special ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try {
+                    val result=SkApi.createTeamAccount(s,teamName,teamMobile,teamPassword,special)
+                    val code=if(special)result.optString("special_staff_code") else result.optString("staff_id")
+                    message=(if(special)"Special Staff ID बनी: " else "Staff ID बनी: ")+code
+                    sections=SkApi.sections(context,s,tab)
+                }catch(e:Exception){message=e.message?:"Team ID नहीं बनी।"}finally{busy=false} }
             },{customerId ->
                 val s=session ?: return@Dashboard
                 busy=true
@@ -384,12 +402,16 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध");else->listOf("Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
     val documentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null&&latestApplicationId.isNotBlank())onUploadDocument(latestApplicationId,uri)}
     val cameraPicker=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){bitmap->if(bitmap!=null&&latestApplicationId.isNotBlank())onCameraDocument(latestApplicationId,bitmap)}
     var chatText by remember { mutableStateOf("") }
+    var teamRole by remember { mutableStateOf("Staff") }
+    var teamName by remember { mutableStateOf("") }
+    var teamMobile by remember { mutableStateOf("") }
+    var teamPassword by remember { mutableStateOf("") }
     var applicant by remember { mutableStateOf(s.name) }
     var applicantMobile by remember { mutableStateOf("") }
     var applicantService by remember { mutableStateOf("") }
@@ -421,6 +443,20 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                 OutlinedTextField(chatText,{chatText=it},modifier=Modifier.fillMaxWidth(),label={Text("अपना संदेश लिखें")},minLines=2)
                 Button(onClick={onSendChat(chatThread?.optString("id").orEmpty(),chatText)},enabled=!busy&&chatThread!=null&&chatText.trim().isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text(if(busy)"भेजा जा रहा है…" else "संदेश भेजें")}
                 Spacer(Modifier.height(12.dp))
+            }
+            if(s.role=="Admin"&&tab=="Staff") Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
+                Column(Modifier.padding(14.dp)){
+                    Text("नई Team ID बनाएँ",fontWeight=FontWeight.Bold,color=Ink,fontSize=17.sp)
+                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        FilterChip(selected=teamRole=="Staff",onClick={teamRole="Staff"},label={Text("Staff")})
+                        FilterChip(selected=teamRole=="Special Staff",onClick={teamRole="Special Staff"},label={Text("Special Staff")})
+                    }
+                    OutlinedTextField(teamName,{teamName=it},modifier=Modifier.fillMaxWidth(),label={Text("पूरा नाम")},singleLine=true)
+                    OutlinedTextField(teamMobile,{teamMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("10 अंकों का मोबाइल")},singleLine=true)
+                    OutlinedTextField(teamPassword,{teamPassword=it},modifier=Modifier.fillMaxWidth(),label={Text("अस्थायी पासवर्ड (कम से कम 8 अक्षर)")},singleLine=true)
+                    Button(onClick={onCreateTeam(teamName,teamMobile,teamPassword,teamRole=="Special Staff")},enabled=!busy&&teamName.trim().length>=2&&teamMobile.length==10&&teamPassword.length>=8,modifier=Modifier.fillMaxWidth()){Text(if(busy)"ID बनाई जा रही है…" else "ID बनाएँ")}
+                    Text("नई ID पर पहली Login में पासवर्ड बदलना आवश्यक होगा।",fontSize=11.sp,color=Color(0xFF60758C))
+                }
             }
             if(s.role=="Customer" && tab=="मेरे आवेदन") {
                 Button(onClick={showApplication=!showApplication},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp)){Text(if(showApplication)"आवेदन फॉर्म बंद करें" else "+ नया आवेदन करें")}
