@@ -1153,12 +1153,20 @@ async function loadAssignedWork(){
   return;
  }
 
- if(!assignments?.length){
+ const {data:guestRequests,error:guestError}=await db.from('public_service_requests')
+  .select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id')
+  .eq('assigned_staff_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
+ if(guestError){
+  host.textContent='Guest Requests लोड नहीं हुए: '+guestError.message;
+  return;
+ }
+ const guestRows=guestRequests||[];
+ if(!assignments?.length && !guestRows.length){
   host.textContent='Admin ने अभी कोई काम Assign नहीं किया है।';
   return;
  }
 
- const ids=assignments.map(x=>x.application_id);
+ const ids=(assignments||[]).map(x=>x.application_id);
 
  const [ar,dr]=await Promise.all([
   db.from('applications').select('*').in('id',ids),
@@ -1175,7 +1183,28 @@ async function loadAssignedWork(){
 
  host.innerHTML='';
 
- assignments.forEach(x=>{
+ // Guest requests are shown in the same Assigned Tasks list as normal applications.
+ guestRows.forEach(r=>{
+  const box=document.createElement('article');box.className='item';
+  const heading=document.createElement('strong');
+  heading.textContent='📝 '+(r.request_number||'Guest Request')+' · '+safe(r.service_name);
+  const info=document.createElement('p');info.textContent='Guest Request · '+safe(r.full_name)+' · मोबाइल: '+safe(r.mobile)+' · स्थिति: '+safe(r.status);
+  const detail=document.createElement('p');detail.textContent=safe(r.details);
+  const date=document.createElement('small');date.textContent=new Date(r.created_at).toLocaleString('hi-IN');
+  const action=document.createElement('button');action.type='button';action.className='green';action.textContent='आवेदन फॉर्म में जानकारी भरें';
+  action.addEventListener('click',()=>{
+   if(el('aName'))el('aName').value=r.full_name||'';
+   if(el('aMobile'))el('aMobile').value=r.mobile||'';
+   if(el('aService'))el('aService').value=r.service_name||'';
+   if(el('aMessage'))el('aMessage').value='Guest Request '+(r.request_number||'')+': '+(r.details||'');
+   const tab=document.querySelector('.sk-app-nav button[onclick*=applications]');
+   if(tab)showTab('applications',tab);
+   window.scrollTo({top:0,behavior:'smooth'});
+  });
+  box.append(heading,info,detail,date,action);host.appendChild(box);
+ });
+
+ (assignments||[]).forEach(x=>{
   const a=apps.find(v=>v.id===x.application_id);
   if(!a)return;
 
