@@ -1285,6 +1285,9 @@ let digitalRegisterCustomers=new Map();
 let digitalRegisterAssignments=new Map();
 let digitalRegisterStaff=new Map();
 let digitalRegisterDocuments=[];
+let digitalRegisterSpecialApplications=[];
+let digitalRegisterSpecialStaff=new Map();
+let digitalRegisterRequests=[];
 
 function registerDate(value){
  if(!value)return '—';
@@ -1296,88 +1299,91 @@ async function loadDigitalRegister(){
  if(!host)return;
  host.innerHTML='<tr><td colspan="9">डिजिटल रजिस्टर लोड हो रहा है...</td></tr>';
  if(!currentAdmin){host.innerHTML='<tr><td colspan="9">पहले Admin Login करें।</td></tr>';return;}
- const results=await Promise.all([
-  db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
-  db.from('customer_profiles').select('user_id,customer_number,full_name,mobile').limit(2000),
-  db.from('work_assignments').select('id,application_id,staff_user_id,status,updated_at,approved_at,created_at').order('updated_at',{ascending:false}).limit(2000),
-  db.from('staff_profiles').select('user_id,staff_name,staff_code').limit(500),
-  db.from('application_documents').select('id,application_id,file_name,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(3000)
- ]);
- const err=results.find(x=>x.error)?.error;
- if(err){host.innerHTML='<tr><td colspan="9">रजिस्टर लोड नहीं हुआ: '+safe(err.message)+'</td></tr>';return;}
- digitalRegisterApplications=results[0].data||[];
- digitalRegisterCustomers=new Map((results[1].data||[]).map(x=>[x.user_id,x]));
- digitalRegisterAssignments=new Map();
- (results[2].data||[]).forEach(x=>{if(!digitalRegisterAssignments.has(x.application_id))digitalRegisterAssignments.set(x.application_id,x)});
- digitalRegisterStaff=new Map((results[3].data||[]).map(x=>[x.user_id,x]));
- digitalRegisterDocuments=results[4].data||[];
- document.getElementById('regTotal').textContent=digitalRegisterApplications.length;
- document.getElementById('regPending').textContent=digitalRegisterApplications.filter(x=>!['Done','Rejected'].includes(x.status)).length;
- document.getElementById('regDone').textContent=digitalRegisterApplications.filter(x=>x.status==='Done').length;
- document.getElementById('regLinked').textContent=digitalRegisterApplications.filter(x=>x.customer_user_id&&digitalRegisterCustomers.has(x.customer_user_id)).length;
- filterDigitalRegister();
+ try{
+  const results=await Promise.all([
+   db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
+   db.from('customer_profiles').select('user_id,customer_number,full_name,mobile').limit(3000),
+   db.from('work_assignments').select('id,application_id,staff_user_id,status,updated_at,approved_at,created_at').order('updated_at',{ascending:false}).limit(3000),
+   db.from('staff_profiles').select('user_id,staff_name,staff_code').limit(1000),
+   db.from('application_documents').select('id,application_id,file_name,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(3000),
+   db.from('special_staff_applications').select('id,special_staff_user_id,applicant_name,applicant_mobile,applicant_address,scheme_name,applicant_details,staff_note,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
+   db.from('special_staff_profiles').select('user_id,full_name,special_staff_code').limit(500),
+   db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000)
+  ]);
+  const err=results.find(x=>x.error)?.error;
+  if(err){host.innerHTML='<tr><td colspan="9">रजिस्टर लोड नहीं हुआ: '+safe(err.message)+'</td></tr>';return;}
+  digitalRegisterApplications=results[0].data||[];
+  digitalRegisterCustomers=new Map((results[1].data||[]).map(x=>[x.user_id,x]));
+  digitalRegisterAssignments=new Map();
+  (results[2].data||[]).forEach(x=>{if(!digitalRegisterAssignments.has(x.application_id))digitalRegisterAssignments.set(x.application_id,x)});
+  digitalRegisterStaff=new Map((results[3].data||[]).map(x=>[x.user_id,x]));
+  digitalRegisterDocuments=results[4].data||[];
+  digitalRegisterSpecialApplications=results[5].data||[];
+  digitalRegisterSpecialStaff=new Map((results[6].data||[]).map(x=>[x.user_id,x]));
+  digitalRegisterRequests=results[7].data||[];
+  const rows=buildDigitalRegisterRows();
+  document.getElementById('regTotal').textContent=rows.length;
+  document.getElementById('regPending').textContent=rows.filter(x=>!['Done','Rejected','Closed','Converted'].includes(x.status)).length;
+  document.getElementById('regDone').textContent=rows.filter(x=>x.status==='Done').length;
+  document.getElementById('regLinked').textContent=rows.filter(x=>x.customer_user_id&&digitalRegisterCustomers.has(x.customer_user_id)).length;
+  const select=document.getElementById('digitalRegisterStatus');
+  if(select){
+   const previous=select.value;
+   const statuses=[...new Set(rows.map(x=>x.status).filter(Boolean))].sort();
+   select.innerHTML='<option value="">सभी स्थिति</option>'+statuses.map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join('');
+   if(statuses.includes(previous))select.value=previous;
+  }
+  filterDigitalRegister();
+ }catch(error){
+  host.innerHTML='<tr><td colspan="9">रजिस्टर लोड नहीं हुआ: '+safe(error?.message||'कृपया Refresh करें।')+'</td></tr>';
+ }
+}
+function buildDigitalRegisterRows(){
+ const rows=[];
+ digitalRegisterApplications.forEach(a=>{
+  const c=digitalRegisterCustomers.get(a.customer_user_id)||{};
+  const w=digitalRegisterAssignments.get(a.id);
+  const st=w?digitalRegisterStaff.get(w.staff_user_id):null;
+  rows.push({kind:'application',id:a.id,date:a.created_at,number:a.application_number||'APP-'+String(a.id).slice(0,8).toUpperCase(),name:a.applicant_name||c.full_name||'—',mobile:a.mobile||c.mobile||'—',customer_user_id:a.customer_user_id,customerId:c.customer_number||'लिंक नहीं',service:a.service||'—',status:a.status||'Pending',team:st?(st.staff_name||st.staff_code||'Team'):'—',details:''});
+ });
+ digitalRegisterSpecialApplications.forEach(a=>{
+  const c=digitalRegisterCustomers.get(a.customer_user_id)||{};
+  const st=digitalRegisterSpecialStaff.get(a.special_staff_user_id);
+  rows.push({kind:'special',id:a.id,date:a.created_at,number:'SHRAM-'+String(a.id).slice(0,8).toUpperCase(),name:a.applicant_name||'—',mobile:a.applicant_mobile||'—',customer_user_id:a.customer_user_id,customerId:c.customer_number||'लिंक नहीं',service:a.scheme_name||'श्रम विभाग सेवा',status:a.status||'Pending',team:st?(st.full_name||st.special_staff_code||'Special Staff'):'—',details:a.staff_note||''});
+ });
+ digitalRegisterRequests.forEach(r=>{
+  const c=digitalRegisterCustomers.get(r.customer_user_id)||{};
+  const st=digitalRegisterStaff.get(r.assigned_staff_id);
+  rows.push({kind:'request',id:r.id,date:r.created_at,number:r.request_number||'REQ-'+String(r.id).slice(0,8).toUpperCase(),name:r.full_name||'—',mobile:r.mobile||'—',customer_user_id:r.customer_user_id,customerId:c.customer_number||'लिंक नहीं',service:r.service_name||(r.request_type==='complaint'?'शिकायत':'काम का अनुरोध'),status:r.status||'New',team:st?(st.staff_name||st.staff_code||'Team'):'—',details:r.details||'',requestType:r.request_type});
+ });
+ return rows.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
 }
 function filterDigitalRegister(){
  const host=document.getElementById('digitalRegisterRows');if(!host)return;
  const term=(document.getElementById('digitalRegisterSearch')?.value||'').trim().toLowerCase();
  const status=document.getElementById('digitalRegisterStatus')?.value||'';
- const rows=digitalRegisterApplications.filter(a=>{
-  const c=digitalRegisterCustomers.get(a.customer_user_id)||{};
-  const hay=[a.applicant_name,a.mobile,a.application_number,a.service,c.customer_number,c.full_name].join(' ').toLowerCase();
-  return (!term||hay.includes(term))&&(!status||a.status===status);
+ const rows=buildDigitalRegisterRows().filter(row=>{
+  const hay=[row.number,row.name,row.mobile,row.customerId,row.service,row.status,row.team,row.details].join(' ').toLowerCase();
+  return (!term||hay.includes(term))&&(!status||row.status===status);
  });
- host.innerHTML=rows.map(a=>{
-  const c=digitalRegisterCustomers.get(a.customer_user_id)||{};
-  const w=digitalRegisterAssignments.get(a.id);
-  const st=w?digitalRegisterStaff.get(w.staff_user_id):null;
-  const team=st?(st.staff_name||st.staff_code||'Team'):'—';
-  const receipt=a.status==='Done'?'<button class="green" data-id="'+safe(a.id)+'" onclick="printDigitalReceipt(this.dataset.id)">🖨️ Final Receipt</button>':'<span class="small">काम पूरा होने पर</span>';
-  return '<tr><td>'+safe(registerDate(a.created_at))+'</td><td>'+safe(a.application_number||'—')+'</td><td>'+safe(a.applicant_name||c.full_name||'—')+'</td><td>'+safe(a.mobile||c.mobile||'—')+'</td><td>'+safe(c.customer_number||'लिंक नहीं')+'</td><td>'+safe(a.service||'—')+'</td><td>'+safe(a.status||'Pending')+'</td><td>'+safe(team)+'</td><td>'+receipt+'</td></tr>';
+ host.innerHTML=rows.map(row=>{
+  const type=row.kind==='special'?'श्रम आवेदन':row.kind==='request'?(row.requestType==='complaint'?'शिकायत':'Guest Request'):'आवेदन';
+  const receipt=row.kind==='application'&&row.status==='Done'?'<button class="green" data-id="'+safe(row.id)+'" onclick="printDigitalReceipt(this.dataset.id)">🖨️ Final Receipt</button>':'<span class="small">'+(row.kind==='request'?'Request Record':'काम पूरा होने पर')+'</span>';
+  return '<tr><td>'+safe(registerDate(row.date))+'</td><td><b>'+safe(row.number)+'</b><br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
  }).join('')||'<tr><td colspan="9">इस खोज में कोई रिकॉर्ड नहीं मिला।</td></tr>';
 }
 function exportDigitalRegister(){
- const term=(document.getElementById('digitalRegisterSearch')?.value||'').trim().toLowerCase();
- const status=document.getElementById('digitalRegisterStatus')?.value||'';
- const rows=digitalRegisterApplications.filter(a=>{
-  const c=digitalRegisterCustomers.get(a.customer_user_id)||{};
-  const hay=[a.applicant_name,a.mobile,a.application_number,a.service,c.customer_number,c.full_name].join(' ').toLowerCase();
-  return (!term||hay.includes(term))&&(!status||a.status===status);
+ const rows=buildDigitalRegisterRows().filter(row=>{
+  const term=(document.getElementById('digitalRegisterSearch')?.value||'').trim().toLowerCase();
+  const status=document.getElementById('digitalRegisterStatus')?.value||'';
+  return (!term||[row.number,row.name,row.mobile,row.customerId,row.service,row.status,row.team,row.details].join(' ').toLowerCase().includes(term))&&(!status||row.status===status);
  });
- const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const data=[['तारीख','आवेदन संख्या','ग्राहक नाम','मोबाइल','Customer ID','सेवा','स्थिति','टीम सदस्य']];
- rows.forEach(a=>{const c=digitalRegisterCustomers.get(a.customer_user_id)||{};const w=digitalRegisterAssignments.get(a.id);const st=w?digitalRegisterStaff.get(w.staff_user_id):null;data.push([registerDate(a.created_at),a.application_number,a.applicant_name||c.full_name,a.mobile||c.mobile,c.customer_number,a.service,a.status,st?.staff_name||st?.staff_code||''])});
- const csv='\uFEFF'+data.map(r=>r.map(quote).join(',')).join('\r\n');
+ const quote=value=>'"'+String(value==null?'':value).replace(/"/g,'""')+'"';
+ const data=[['तारीख','रिकॉर्ड प्रकार','आवेदन / Request संख्या','ग्राहक नाम','मोबाइल','Customer ID','सेवा / काम','स्थिति','टीम सदस्य']];
+ rows.forEach(row=>data.push([registerDate(row.date),row.kind==='special'?'श्रम आवेदन':row.kind==='request'?'Guest Request':'आवेदन',row.number,row.name,row.mobile,row.customerId,row.service,row.status,row.team]));
+ const csv='\uFEFF'+data.map(row=>row.map(quote).join(',')).join('\r\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
  const link=document.createElement('a');link.href=url;link.download='SK-Digital-Customer-Work-Register.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
-}
-function printDigitalReceipt(id){
- const a=digitalRegisterApplications.find(x=>x.id===id);
- if(!a||a.status!=='Done'){alert('Final Receipt केवल काम पूरा (Done) होने के बाद निकलेगी।');return;}
- const c=digitalRegisterCustomers.get(a.customer_user_id)||{};
- const w=digitalRegisterAssignments.get(a.id);
- const st=w?digitalRegisterStaff.get(w.staff_user_id):null;
- const files=digitalRegisterDocuments.filter(d=>d.application_id===a.id);
- const fileHtml=files.length?files.map(d=>'<li>'+safe(d.file_name||d.document_type||'Final Document')+'</li>').join(''):'<li>पोर्टल पर कोई दस्तावेज़ संलग्न नहीं</li>';
- const receiptNo='SKD-RCP-'+String(a.application_number||a.id.slice(0,8)).replace(/[^a-zA-Z0-9-]/g,'');
- const win=window.open('','_blank','width=820,height=900');
- if(!win){alert('रसीद प्रिंट करने के लिए Popup की अनुमति दें।');return;}
- const html=['<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>SK Digital - Final Receipt</title>',
- '<style>*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Devanagari",sans-serif;color:#183654;margin:0;padding:28px;background:#fff}.paper{max-width:760px;margin:auto;border:2px solid #28649b;border-radius:14px;padding:28px}.top{text-align:center;border-bottom:2px solid #d8e8f8;padding-bottom:16px}.top h1{margin:0;color:#174f87;font-size:25px}.top p{margin:6px 0;color:#53718e}.tag{display:inline-block;background:#e8f5ed;color:#17643c;border:1px solid #b9dfc7;border-radius:20px;padding:6px 14px;font-weight:bold;margin-top:8px}.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cell{padding:12px;background:#f6f9fd;border:1px solid #e0eaf4;border-radius:8px}.cell small{display:block;color:#607890;margin-bottom:4px}.cell b{font-size:15px;overflow-wrap:anywhere}.files{margin-top:16px;padding:12px;background:#f8fbff;border:1px solid #e0eaf4;border-radius:8px}.note{margin-top:22px;padding-top:14px;border-top:1px dashed #9fb6ce;font-size:12px;line-height:1.6;color:#50677f}.sign{display:flex;justify-content:space-between;margin-top:35px;font-size:13px}.print{margin:18px auto;display:block;padding:10px 20px;background:#1763a6;color:white;border:0;border-radius:8px;font-weight:bold}@media print{body{padding:0}.paper{border:1px solid #28649b}.print{display:none}}</style><link rel="stylesheet" href="assets/button-3d.css?v=20261204"></head><body>',
- '<main class="paper"><header class="top"><h1>SK DIGITAL CYBER CAFE</h1><p>Customer Service & Application Assistance Center</p><h2>कार्य पूर्णता पावती</h2><span class="tag">काम पूरा · Completed</span></header>',
- '<div class="meta"><b>रसीद संख्या: '+safe(receiptNo)+'</b><b>रसीद दिनांक: '+safe(new Date().toLocaleDateString('hi-IN'))+'</b></div>',
- '<div class="grid"><div class="cell"><small>ग्राहक का नाम</small><b>'+safe(a.applicant_name||c.full_name||'—')+'</b></div>',
- '<div class="cell"><small>मोबाइल नंबर</small><b>'+safe(a.mobile||c.mobile||'—')+'</b></div>',
- '<div class="cell"><small>Customer ID</small><b>'+safe(c.customer_number||'—')+'</b></div>',
- '<div class="cell"><small>आवेदन संख्या</small><b>'+safe(a.application_number||'—')+'</b></div>',
- '<div class="cell"><small>सेवा / कार्य</small><b>'+safe(a.service||'—')+'</b></div>',
- '<div class="cell"><small>आवेदन प्राप्ति दिनांक</small><b>'+safe(registerDate(a.created_at))+'</b></div>',
- '<div class="cell"><small>कार्य की स्थिति</small><b>Completed / Done</b></div>',
- '<div class="cell"><small>कार्य करने वाला टीम सदस्य</small><b>'+safe(st?.staff_name||st?.staff_code||'SK Digital Team')+'</b></div></div>',
- '<section class="files"><b>पोर्टल पर दर्ज दस्तावेज़</b><ul>'+fileHtml+'</ul></section>',
- '<div class="note">यह पावती SK Digital Cyber Cafe द्वारा अपने पोर्टल में दर्ज कार्य पूर्णता का रिकॉर्ड है। यह किसी सरकारी विभाग द्वारा जारी रसीद, प्रमाणपत्र या स्वीकृति नहीं है। सरकारी आवेदन/प्रमाणपत्र की वैधता संबंधित सरकारी विभाग के रिकॉर्ड से ही सुनिश्चित होगी।</div>',
- '<div class="sign"><span>ग्राहक प्रति</span><span>SK Digital Cyber Cafe<br>अधिकृत हस्ताक्षर</span></div></main>',
- '<button class="print" onclick="window.print()">Print / Save PDF</button><script defer src="assets/js/digital-register.js?v=20261204"><\/script></body></html>'].join('');
- win.document.write(html);win.document.close();
 }
 // ===== END DIGITAL REGISTER =====
 
