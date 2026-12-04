@@ -721,6 +721,16 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { SkApi.deleteLockerDocument(s,recordId,path);sections=SkApi.sections(context,s,tab);message="दस्तावेज़ Locker से हटा दिया गया।" }catch(e:Exception){message=e.message?:"दस्तावेज़ नहीं हटाया गया।"}finally{busy=false} }
+            },{applicationId ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try {
+                    val file=SkApi.createApplicationRegisterPdf(context,s,applicationId)
+                    val uri=FileProvider.getUriForFile(context,context.packageName+".fileprovider",file)
+                    val view=Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    context.startActivity(Intent.createChooser(view,"PDF खोलें या Print करें"))
+                    message="आवेदन और उपलब्ध दस्तावेज़ों की PDF तैयार है। PDF Viewer में Print चुनें।"
+                }catch(e:Exception){message=e.message?:"Digital Register PDF नहीं बनी।"}finally{busy=false} }
             },{table,recordId,active ->
                 val s=session ?: return@Dashboard
                 busy=true
