@@ -151,6 +151,10 @@ private object SkApi {
         if(saved.code !in 200..299) throw IOException(err(saved.body,"फोटो अपलोड हुई, लेकिन आवेदन में दर्ज नहीं हो सकी।"))
         fileName
     }
+    suspend fun approveCustomer(s:SkSession,customerId:String)=withContext(Dispatchers.IO) {
+        val r=raw("/rest/v1/rpc/admin_approve_staff_customer_id","POST",s.access,JSONObject().put("p_customer_user_id",customerId))
+        if(r.code !in 200..299) throw IOException(err(r.body,"Customer ID approve नहीं हुई।"))
+    }
     suspend fun sendChat(s:SkSession,customerId:String,customerName:String,customerMobile:String,message:String)=withContext(Dispatchers.IO) {
         val body=JSONObject().put("customer_id",customerId).put("customer_name",customerName).put("customer_mobile",customerMobile)
             .put("sender_role",s.role.lowercase()).put("sender_name",s.name).put("message",message.trim())
@@ -219,6 +223,7 @@ private object SkApi {
             else->when(tab) {
                 "Guest Requests"->listOf(Triple("Guest / Customer Requests","public_service_requests?select=request_number,full_name,mobile,service_name,status,created_at,customer_verified&order=created_at.desc&limit=60","कोई नया Request नहीं है।"))
                 "Customer Chat"->listOf(Triple("Customer Support Chat","chat_messages?select=customer_id,customer_name,customer_mobile,sender_role,sender_name,message,created_at&order=created_at.asc&limit=150","अभी कोई संदेश नहीं है।"))
+                "Customers"->listOf(Triple("Customer Accounts","customer_profiles?select=user_id,customer_number,full_name,mobile,account_status,created_at&order=created_at.desc&limit=100","Customer सूची खाली है।"))
                 "Staff"->listOf(Triple("Staff Team","staff_profiles?select=staff_name,staff_code,mobile,active&order=created_at.desc&limit=60","Staff सूची खाली है।"),Triple("Special Staff Team","special_staff_profiles?select=full_name,special_staff_code,mobile,active&order=created_at.desc&limit=60","Special Staff सूची खाली है।"))
                 "योजनाएँ"->listOf(Triple("योजना सूची","public_schemes?select=title,category,active,featured&order=sort_order.asc&limit=60","योजनाएँ उपलब्ध नहीं हैं।"))
                 else->listOf(Triple("सभी आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=60","अभी कोई आवेदन नहीं है।"),Triple("श्रमिक आवेदन","special_staff_applications?select=applicant_name,applicant_mobile,scheme_name,status,created_at&order=created_at.desc&limit=30","अभी कोई श्रमिक आवेदन नहीं है।"))
@@ -273,6 +278,10 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { val name=SkApi.uploadCameraDocument(s,applicationId,bitmap);message="कैमरा फोटो सुरक्षित अपलोड हुई: $name";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"फोटो अपलोड नहीं हुई।"}finally{busy=false} }
+            },{customerId ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { SkApi.approveCustomer(s,customerId);sections=SkApi.sections(context,s,tab);message="Customer ID Active कर दी गई।" }catch(e:Exception){message=e.message?:"Approval नहीं हुआ।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -326,10 +335,10 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
     }
 }
 
-private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध");else->listOf("Applications","Guest Requests","Customer Chat","Staff","योजनाएँ")}
+private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध");else->listOf("Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String,String,String)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String,String,String)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
     val documentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null&&latestApplicationId.isNotBlank())onUploadDocument(latestApplicationId,uri)}
@@ -406,6 +415,10 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Bool
                                 if(detail.isNotBlank()){Spacer(Modifier.height(5.dp));Text(detail,color=Color(0xFF60758C),fontSize=11.sp)}
                                 val body=item.optString("body").ifBlank{item.optString("message").ifBlank{item.optString("benefits").ifBlank{item.optString("details").ifBlank{item.optString("staff_note")}}}}
                                 if(body.isNotBlank()){Spacer(Modifier.height(5.dp));Text(body,color=Color(0xFF536A80),fontSize=12.sp,maxLines=3)}
+                                if(s.role=="Admin"&&tab=="Customers"&&status=="Pending") {
+                                    Spacer(Modifier.height(8.dp))
+                                    Button(onClick={onApproveCustomer(item.optString("user_id"))},enabled=!busy&&item.optString("user_id").isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Customer ID Approve करें")}
+                                }
                             }
                         }
                     }
