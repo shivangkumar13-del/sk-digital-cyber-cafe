@@ -376,8 +376,7 @@ private fun SKApp(context:Context) {
     LaunchedEffect(Unit) { updateInfo = try { AppUpdater.check(context) } catch (_: Exception) { null } }
     MaterialTheme(colorScheme=lightColorScheme(primary=Blue,secondary=Green,background=Pale)) {
         Surface(Modifier.fillMaxSize(),color=Pale) {
-            if(updateInfo!=null) {
-                val availableUpdate=updateInfo!!
+            updateInfo?.let { availableUpdate ->
                 AlertDialog(
                     onDismissRequest={ if(!updateBusy) updateInfo=null },
                     title={Text("SK Digital का नया अपडेट उपलब्ध है",fontWeight=FontWeight.Bold,color=Ink)},
