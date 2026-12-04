@@ -4,6 +4,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val skSupabaseUrl = providers.environmentVariable("SK_SUPABASE_URL").orElse("https://vbanawzfmubiezizuntg.supabase.co").get()
+val skSupabaseAnonKey = providers.environmentVariable("SK_SUPABASE_ANON_KEY").orElse("").get()
+
 android {
     namespace = "in.skdigitalcybercafe.app"
     compileSdk = 35
@@ -13,10 +16,8 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
-        buildConfigField("String", "SUPABASE_URL", "\"$projectUrl\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$anonKey\"")
-        buildConfigField("String", "SUPABASE_URL", "\"$projectUrl\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$anonKey\"")
+        buildConfigField("String", "SUPABASE_URL", "\"$skSupabaseUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$skSupabaseAnonKey\"")
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
