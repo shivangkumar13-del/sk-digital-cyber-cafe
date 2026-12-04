@@ -398,6 +398,17 @@ th {
 
 <section id="dashboard" class="section active">
   <div class="sk-page-intro"><div><span class="sk-eyebrow">CONTROL CENTER</span><h2>Dashboard Overview</h2><p class="small">आज के आवेदन, काम और केंद्र की गतिविधियों का सार।</p></div><button class="light" onclick="loadDashboard()">↻ Refresh</button></div>
+  <div class="card" style="margin-top:12px;border-left:4px solid #16834b">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <div><b>🟢 Live Monitoring</b><p class="small" style="margin:5px 0">Admin session चालू रहने पर Visitor/Login data हर 20 सेकंड और Website Health हर 2 मिनट में अपने-आप जाँची जाएगी।</p></div>
+    <span id="skLiveMonitorStatus" class="badge">Session की प्रतीक्षा...</span>
+   </div>
+   <div class="grid" style="margin-top:8px">
+    <div><span class="small">अभी Online Visitors</span><strong id="skDashOnlineVisitors">—</strong></div>
+    <div><span class="small">अंतिम Monitor Update</span><strong id="skDashMonitorUpdated" style="font-size:14px">—</strong></div>
+    <div><span class="small">Website Health</span><strong id="skDashHealthStatus" style="font-size:14px">जाँच प्रतीक्षित</strong></div>
+   </div>
+  </div>
 
   <div class="grid">
     <div class="stat">
@@ -3095,14 +3106,29 @@ async function loadSiteVisitors(){
  const now=Date.now(),online=allSiteVisitors.filter(v=>now-new Date(v.last_seen_at).getTime()<=120000);
  const logged=online.filter(v=>!!v.user_id),guests=online.filter(v=>!v.user_id);
  document.getElementById('siteVisitorsOnlineCount').textContent=online.length;
+ const dashOnline=document.getElementById('skDashOnlineVisitors');if(dashOnline)dashOnline.textContent=online.length;
+ const dashUpdated=document.getElementById('skDashMonitorUpdated');if(dashUpdated)dashUpdated.textContent=new Date().toLocaleTimeString('hi-IN');
+ const dashStatus=document.getElementById('skLiveMonitorStatus');if(dashStatus)dashStatus.textContent=currentAdmin?'LIVE · AUTO':'Admin session नहीं';
  document.getElementById('siteVisitorsDayCount').textContent=allSiteVisitors.length;
  document.getElementById('siteVisitorsLoggedInCount').textContent=logged.length;
  document.getElementById('siteVisitorsGuestCount').textContent=guests.length;
  filterSiteVisitors();
 }
 (function(){
- const refresh=()=>{const panel=document.getElementById('siteVisitors');if(panel?.classList.contains('active')&&currentAdmin)loadSiteVisitors()};
+ const refresh=()=>{
+  if(!currentAdmin||window.__skVisitorsRefreshing)return;
+  window.__skVisitorsRefreshing=true;
+  Promise.resolve(loadSiteVisitors()).catch(()=>{}).finally(()=>{window.__skVisitorsRefreshing=false;});
+ };
  if(!window.__skSiteVisitorsPoll){window.__skSiteVisitorsPoll=setInterval(refresh,20000);}
+ if(!window.__skSiteHealthPoll){
+  window.__skSiteHealthPoll=setInterval(()=>{
+   if(currentAdmin&&!window.__skHealthRefreshing){
+    window.__skHealthRefreshing=true;
+    Promise.resolve(runSiteHealthCheck()).catch(()=>{}).finally(()=>{window.__skHealthRefreshing=false;});
+   }
+  },120000);
+ }
 })();</script>
 <script>
 async function runSiteHealthCheck(){
@@ -3126,6 +3152,7 @@ async function runSiteHealthCheck(){
  ]);
  const good=results.filter(x=>x.ok).length;
  summary.textContent=good+'/'+results.length+' checks सफल · '+(good===results.length?'कोई समस्या नहीं मिली।':'कुछ जाँचों में ध्यान देने योग्य समस्या मिली।');
+ const dashHealth=document.getElementById('skDashHealthStatus');if(dashHealth)dashHealth.textContent=good===results.length?'सही · '+good+'/'+results.length:'ध्यान दें · '+good+'/'+results.length;
  results.forEach(r=>{
   const card=document.createElement('div');card.className='card';card.style.borderLeft='4px solid '+(r.ok?'#16834b':'#c43b3b');
   const title=document.createElement('b');title.textContent=(r.ok?'✓ ':'⚠ ')+r.label;
