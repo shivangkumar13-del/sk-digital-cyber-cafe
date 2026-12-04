@@ -134,6 +134,28 @@ private object SkApi {
             result.optString("message").ifBlank{"दस्तावेज़ सफलतापूर्वक जमा हो गया।"}
         }
     }
+    suspend fun uploadStaffFinalDocument(c:Context,s:SkSession,applicationId:String,assignmentId:String,uri:Uri):String=withContext(Dispatchers.IO) {
+        if(s.role!="Staff") throw IOException("यह सुविधा केवल Staff के लिए है।")
+        val mime=c.contentResolver.getType(uri) ?: throw IOException("PDF, JPG या PNG फाइल चुनें।")
+        if(mime !in listOf("application/pdf","image/jpeg","image/png")) throw IOException("केवल PDF, JPG या PNG स्वीकार हैं।")
+        val bytes=c.contentResolver.openInputStream(uri)?.use{it.readBytes()} ?: throw IOException("फाइल पढ़ी नहीं जा सकी।")
+        if(bytes.isEmpty()||bytes.size>5*1024*1024) throw IOException("फाइल खाली है या 5 MB से बड़ी है।")
+        val ext=when(mime){"application/pdf"->"pdf";"image/png"->"png";else->"jpg"}
+        val fileName="staff_final_${System.currentTimeMillis()}.$ext"
+        val path="$applicationId/staff/$assignmentId/$fileName"
+        val upload=Request.Builder().url(BASE.trimEnd('/')+"/storage/v1/object/application-documents/"+path.split("/").joinToString("/") { java.net.URLEncoder.encode(it,"UTF-8") })
+            .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}")
+            .addHeader("Content-Type",mime).addHeader("x-upsert","false")
+            .post(bytes.toRequestBody(mime.toMediaType())).build()
+        client.newCall(upload).execute().use { if(it.code !in 200..299) throw IOException(err(it.body?.string().orEmpty(),"Final document upload नहीं हुआ।")) }
+        val meta=JSONObject().put("application_id",applicationId).put("assignment_id",assignmentId)
+            .put("uploaded_by",s.uid).put("uploader_role","staff").put("file_name",fileName)
+            .put("file_path",path).put("mime_type",mime).put("file_size",bytes.size)
+            .put("document_type","Final Document").put("notes","Staff final file uploaded from Android app")
+        val save=raw("/rest/v1/application_documents","POST",s.access,meta)
+        if(save.code !in 200..299) throw IOException(err(save.body,"फाइल Storage में पहुँची, लेकिन आवेदन में दर्ज नहीं हुई। Admin से संपर्क करें।"))
+        fileName
+    }
     suspend fun uploadCustomerDocument(c:Context,s:SkSession,applicationId:String,uri:Uri):String=withContext(Dispatchers.IO) {
         val mime=c.contentResolver.getType(uri) ?: throw IOException("केवल PDF, JPG या PNG फाइल चुनें।")
         val bytes=c.contentResolver.openInputStream(uri)?.use{it.readBytes()} ?: throw IOException("फाइल पढ़ी नहीं जा सकी।")
