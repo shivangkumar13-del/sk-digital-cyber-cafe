@@ -774,6 +774,13 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
         if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=7.dp),color=Blue)
         if(message.isNotBlank())Text(message,Modifier.padding(14.dp),color=Color(0xFFB3261E),fontSize=12.sp)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(15.dp)){
+            if(s.role=="Customer"&&tab=="Document Locker") Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
+                Column(Modifier.padding(14.dp)){
+                    Text("आपका सुरक्षित Document Locker",fontWeight=FontWeight.Bold,color=Ink,fontSize=17.sp)
+                    Text("अपने जरूरी PDF और फोटो यहाँ रखें। दस्तावेज़ केवल आपके Login और अधिकृत Admin को उपलब्ध होंगे। अधिकतम 5 MB प्रति फाइल।",fontSize=11.sp,color=Color(0xFF60758C))
+                    Button(onClick={lockerPicker.launch(arrayOf("application/pdf","image/jpeg","image/png"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("दस्तावेज़ अपलोड करें")}
+                }
+            }
             if(s.role=="Staff"&&tab=="योजना प्रस्ताव") Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                 Column(Modifier.padding(14.dp)){
                     Text("नई सरकारी योजना का प्रस्ताव",fontWeight=FontWeight.Bold,color=Ink,fontSize=17.sp)
@@ -1019,6 +1026,11 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                                     OutlinedButton(onClick={onAdminToggleActive(if(tab=="Services")"services" else "public_schemes",item.optString("id"),!item.optBoolean("active"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){
                                         Text(if(item.optBoolean("active"))"सेवा / योजना बंद करें" else "सेवा / योजना प्रकाशित करें")
                                     }
+                                }
+                                if(s.role=="Customer"&&tab=="Document Locker"&&item.optString("file_path").isNotBlank()) {
+                                    Spacer(Modifier.height(8.dp))
+                                    OutlinedButton(onClick={onLockerOpen(item.optString("file_path"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("दस्तावेज़ खोलें")}
+                                    OutlinedButton(onClick={onLockerDelete(item.optString("id"),item.optString("file_path"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("दस्तावेज़ हटाएँ",color=Color(0xFFB3261E))}
                                 }
                                 if(s.role=="Admin"&&tab=="Scheme Proposals"&&status=="Pending") {
                                     Spacer(Modifier.height(8.dp))
