@@ -330,7 +330,7 @@ th {
 
 
 
-</head>
+<style id="sk-digital-register-print">@media print{body *{visibility:hidden!important}#digitalRegister,#digitalRegister *{visibility:visible!important}#digitalRegister{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:12px!important}#digitalRegister button,#digitalRegister input,#digitalRegister select{display:none!important}#digitalRegister .table-wrap{overflow:visible!important}#digitalRegister table{width:100%!important;font-size:9pt!important;border-collapse:collapse!important}#digitalRegister th,#digitalRegister td{border:1px solid #777!important;padding:5px!important;color:#000!important}}</style></head>
 
 <body class="sk-admin-page">
 
@@ -1290,7 +1290,8 @@ function printDigitalReceipt(id){
  '<section class="files"><b>पोर्टल पर दर्ज दस्तावेज़</b><ul>'+fileHtml+'</ul></section>',
  '<div class="note">यह पावती SK Digital Cyber Cafe द्वारा अपने पोर्टल में दर्ज कार्य पूर्णता का रिकॉर्ड है। यह किसी सरकारी विभाग द्वारा जारी रसीद, प्रमाणपत्र या स्वीकृति नहीं है। सरकारी आवेदन/प्रमाणपत्र की वैधता संबंधित सरकारी विभाग के रिकॉर्ड से ही सुनिश्चित होगी।</div>',
  '<div class="sign"><span>ग्राहक प्रति</span><span>SK Digital Cyber Cafe<br>अधिकृत हस्ताक्षर</span></div></main>',
- '<button class="print" onclick="window.print()">Print / Save PDF</button></body></html>'].join('');
+ '<button class="print" onclick="window.print()">Print / Save PDF</button><script defer src="assets/js/digital-register.js?v=20261204"></script>
+</body></html>'].join('');
  win.document.write(html);win.document.close();
 }
 // ===== END DIGITAL REGISTER =====
