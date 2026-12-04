@@ -8,10 +8,10 @@ val skSupabaseUrl = providers.environmentVariable("SK_SUPABASE_URL").orElse("htt
 val skSupabaseAnonKey = providers.environmentVariable("SK_SUPABASE_ANON_KEY").orElse("").get()
 
 android {
-    namespace = "in.skdigitalcybercafe.app"
+    namespace = "com.skdigitalcybercafe.app"
     compileSdk = 35
     defaultConfig {
-        applicationId = "in.skdigitalcybercafe.app"
+        applicationId = "com.skdigitalcybercafe.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
