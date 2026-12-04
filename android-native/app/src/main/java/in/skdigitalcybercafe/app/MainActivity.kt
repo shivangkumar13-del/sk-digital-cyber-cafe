@@ -209,6 +209,17 @@ private object SkApi {
         val r=raw("/auth/v1/user","PUT",s.access,body)
         if(r.code !in 200..299) throw IOException(err(r.body,"Password बदल नहीं पाया।"))
     }
+    suspend fun submitSpecialStaffApplication(s:SkSession,name:String,mobile:String,address:String,scheme:String,details:String)=withContext(Dispatchers.IO) {
+        if(s.role!="Special Staff") throw IOException("यह सुविधा केवल Special Staff के लिए है।")
+        val body=JSONObject().put("special_staff_user_id",s.uid).put("source_type","self_application")
+            .put("service_category","shram").put("applicant_name",name.trim()).put("applicant_mobile",mobile.trim())
+            .put("applicant_address",address.trim()).put("scheme_name",scheme.trim())
+            .put("applicant_details",JSONObject().put("details",details.trim()))
+            .put("staff_note","Android app से जमा")
+            .put("status","Pending Documents")
+        val r=raw("/rest/v1/special_staff_applications","POST",s.access,body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"श्रमिक आवेदन जमा नहीं हुआ।"))
+    }
     suspend fun approveCustomer(s:SkSession,customerId:String)=withContext(Dispatchers.IO) {
         val r=raw("/rest/v1/rpc/admin_approve_staff_customer_id","POST",s.access,JSONObject().put("p_customer_user_id",customerId))
         if(r.code !in 200..299) throw IOException(err(r.body,"Customer ID approve नहीं हुई।"))
@@ -387,6 +398,10 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { val file=SkApi.uploadStaffFinalDocument(context,s,applicationId,assignmentId,uri);sections=SkApi.sections(context,s,tab);message="Final document जमा हुआ: "+file }catch(e:Exception){message=e.message?:"Final document जमा नहीं हुआ।"}finally{busy=false} }
+            },{name,mobile,address,scheme,details ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { SkApi.submitSpecialStaffApplication(s,name,mobile,address,scheme,details);sections=SkApi.sections(context,s,tab);showSpecialForm=false;message="श्रमिक आवेदन Admin को भेज दिया गया।" }catch(e:Exception){message=e.message?:"आवेदन जमा नहीं हुआ।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -467,7 +482,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ","प्रोफाइल")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     var schemeQuery by remember { mutableStateOf("") }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
@@ -489,6 +504,12 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     var applicantService by remember { mutableStateOf("") }
     var applicantAddress by remember { mutableStateOf("") }
     var applicantDetails by remember { mutableStateOf("") }
+    var specialApplicant by remember { mutableStateOf("") }
+    var specialMobile by remember { mutableStateOf("") }
+    var specialAddress by remember { mutableStateOf("") }
+    var specialScheme by remember { mutableStateOf("श्रम विभाग आवेदन") }
+    var specialDetails by remember { mutableStateOf("") }
+    var showSpecialForm by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()){
         Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Blue,Color(0xFF2C83EC)))).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
             Column(Modifier.weight(1f)){Text("SK Digital Cyber Cafe",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp);Text(s.role+" • "+s.name,color=Color(0xFFEAF2FF),fontSize=12.sp)}
@@ -500,6 +521,21 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
         if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=7.dp),color=Blue)
         if(message.isNotBlank())Text(message,Modifier.padding(14.dp),color=Color(0xFFB3261E),fontSize=12.sp)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(15.dp)){
+            if(s.role=="Special Staff"&&tab=="मेरे आवेदन") {
+                Button(onClick={showSpecialForm=!showSpecialForm},modifier=Modifier.fillMaxWidth()){Text(if(showSpecialForm)"आवेदन फॉर्म बंद करें" else "+ नया श्रमिक आवेदन")}
+                if(showSpecialForm) Card(Modifier.fillMaxWidth().padding(top=10.dp,bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(16.dp)){
+                    Column(Modifier.padding(14.dp)){
+                        Text("श्रम विभाग आवेदन",fontWeight=FontWeight.Bold,color=Ink,fontSize=17.sp)
+                        OutlinedTextField(specialApplicant,{specialApplicant=it},modifier=Modifier.fillMaxWidth(),label={Text("आवेदक का पूरा नाम")},singleLine=true)
+                        OutlinedTextField(specialMobile,{specialMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("10 अंकों का मोबाइल")},singleLine=true)
+                        OutlinedTextField(specialAddress,{specialAddress=it},modifier=Modifier.fillMaxWidth(),label={Text("पूरा पता")},minLines=2)
+                        OutlinedTextField(specialScheme,{specialScheme=it},modifier=Modifier.fillMaxWidth(),label={Text("योजना / आवेदन का नाम")},singleLine=true)
+                        OutlinedTextField(specialDetails,{specialDetails=it},modifier=Modifier.fillMaxWidth(),label={Text("अतिरिक्त जानकारी")},minLines=2)
+                        Button(onClick={onSubmitSpecialApplication(specialApplicant,specialMobile,specialAddress,specialScheme,specialDetails)},enabled=!busy&&specialApplicant.trim().length>=2&&specialMobile.length==10&&specialScheme.trim().length>=2,modifier=Modifier.fillMaxWidth()){Text(if(busy)"जमा हो रहा है…" else "आवेदन Admin को भेजें")}
+                        Text("आवेदन पहले Pending Documents में रहेगा। दस्तावेज़ जमा करने और Admin की जाँच के बाद आगे बढ़ेगा।",fontSize=11.sp,color=Color(0xFF60758C))
+                    }
+                }
+            }
             if(tab=="प्रोफाइल") Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(20.dp),elevation=CardDefaults.cardElevation(2.dp)){
                 Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
                     Box(Modifier.size(82.dp).background(Brush.linearGradient(listOf(Blue,Color(0xFF62A5F4))),RoundedCornerShape(24.dp)),contentAlignment=Alignment.Center){
