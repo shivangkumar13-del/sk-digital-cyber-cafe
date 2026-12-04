@@ -653,6 +653,14 @@ body{background:#f7faff;color:#18345a}
 <a href="disclaimer.html" style="display:inline-block;margin-top:6px;color:#087e59;font-size:12px;font-weight:800">पूरा डिस्क्लेमर पढ़ें →</a>
 </section>
 
+<section class="sk-wrap sk-online-work-banner" aria-label="ऑनलाइन काम की सुविधा">
+ <a class="sk-online-work-link" href="public-request.html">
+  <span class="sk-online-work-flame" aria-hidden="true">🔥</span>
+  <span class="sk-online-work-copy"><strong>कोई भी ऑनलाइन काम करवाना है?</strong><small>सरकारी फॉर्म • प्रमाण पत्र • ऑनलाइन सेवाएँ — यहाँ अनुरोध भेजें</small></span>
+  <span class="sk-online-work-action">अभी करें <b>›</b></span>
+ </a>
+</section>
+
 <section class="sk-wrap" id="homepageSchemeSearch">
  <div class="sk-scheme-search-card">
   <div class="sk-scheme-search-heading"><span>🔎</span><div><h2>सरकारी योजनाएँ खोजें</h2><p>योजना का नाम, लाभ, पात्रता या कोई शब्द लिखें</p></div></div>
@@ -1323,6 +1331,22 @@ html body .sk-home-slider-section .sk-farmer-pair-heading span{font-size:12px!im
  .sk-home-slider-section{padding:7px 0 4px!important}
  .sk-home-slider-section .sk-scheme-slider .sk-scheme-slide{padding:8px!important}
 }
+
+/* Warm glowing call-to-action above government scheme search */
+.sk-online-work-banner{padding:8px 0 5px!important}
+.sk-online-work-link{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:12px;padding:11px 15px;border:1px solid #f2b45b;border-radius:14px;text-decoration:none!important;color:#65320e!important;background:linear-gradient(105deg,#fff8e9 0%,#fff0d4 48%,#fff9ed 100%);box-shadow:0 4px 15px rgba(224,119,24,.16),inset 0 1px #fff}
+.sk-online-work-link:before{content:"";position:absolute;z-index:-1;inset:-35%;background:linear-gradient(110deg,transparent 35%,rgba(255,177,58,.25) 48%,rgba(255,255,255,.7) 52%,transparent 65%);transform:translateX(-70%) skewX(-15deg);animation:skOnlineWorkShine 3.2s ease-in-out infinite}
+.sk-online-work-flame{font-size:27px;filter:drop-shadow(0 0 5px #ff9c24);animation:skOnlineWorkFlicker 1.15s ease-in-out infinite alternate}
+.sk-online-work-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.sk-online-work-copy strong{font-size:clamp(14px,2vw,18px);font-weight:950;line-height:1.3;color:#873d0c}
+.sk-online-work-copy small{font-size:11px;line-height:1.4;color:#805a35}
+.sk-online-work-action{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;padding:7px 11px;border-radius:9px;background:linear-gradient(120deg,#e88a24,#c95a13);color:#fff;font-size:11px;font-weight:900;box-shadow:0 3px 0 #9f4815}
+.sk-online-work-action b{font-size:17px;line-height:10px}
+@keyframes skOnlineWorkShine{0%,25%{transform:translateX(-75%) skewX(-15deg)}75%,100%{transform:translateX(75%) skewX(-15deg)}}
+@keyframes skOnlineWorkFlicker{0%{transform:scale(.96) rotate(-3deg);filter:drop-shadow(0 0 3px #ff9c24)}100%{transform:scale(1.08) rotate(3deg);filter:drop-shadow(0 0 9px #ff7417)}}
+@media(max-width:650px){.sk-online-work-banner{padding:5px 0 3px!important}.sk-online-work-link{gap:8px;padding:9px 10px;border-radius:11px}.sk-online-work-flame{font-size:22px}.sk-online-work-copy strong{font-size:13px}.sk-online-work-copy small{font-size:9px}.sk-online-work-action{padding:6px 8px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.sk-online-work-link:before,.sk-online-work-flame{animation:none!important}}
+
 </style>
 
 
