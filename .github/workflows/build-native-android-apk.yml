@@ -8,6 +8,10 @@ on:
       - "android-native/**"
       - ".github/workflows/build-native-android-apk.yml"
 
+concurrency:
+  group: sk-digital-native-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
