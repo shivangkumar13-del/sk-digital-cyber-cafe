@@ -721,6 +721,25 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
         if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=7.dp),color=Blue)
         if(message.isNotBlank())Text(message,Modifier.padding(14.dp),color=Color(0xFFB3261E),fontSize=12.sp)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(15.dp)){
+            if(s.role=="Staff"&&tab=="योजना प्रस्ताव") Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
+                Column(Modifier.padding(14.dp)){
+                    Text("नई सरकारी योजना का प्रस्ताव",fontWeight=FontWeight.Bold,color=Ink,fontSize=17.sp)
+                    Text("Staff का प्रस्ताव Admin की मंजूरी के बाद ही Customer को दिखेगा।",fontSize=11.sp,color=Color(0xFF60758C))
+                    OutlinedTextField(proposalTitle,{proposalTitle=it},modifier=Modifier.fillMaxWidth(),label={Text("योजना का नाम")},singleLine=true)
+                    OutlinedTextField(proposalCategory,{proposalCategory=it},modifier=Modifier.fillMaxWidth(),label={Text("श्रेणी")},singleLine=true)
+                    OutlinedTextField(proposalSummary,{proposalSummary=it},modifier=Modifier.fillMaxWidth(),label={Text("संक्षिप्त जानकारी")},minLines=2)
+                    OutlinedTextField(proposalDescription,{proposalDescription=it},modifier=Modifier.fillMaxWidth(),label={Text("पूरी जानकारी")},minLines=2)
+                    OutlinedTextField(proposalBenefits,{proposalBenefits=it},modifier=Modifier.fillMaxWidth(),label={Text("लाभ")},minLines=2)
+                    OutlinedTextField(proposalEligibility,{proposalEligibility=it},modifier=Modifier.fillMaxWidth(),label={Text("पात्रता")},minLines=2)
+                    OutlinedTextField(proposalDocuments,{proposalDocuments=it},modifier=Modifier.fillMaxWidth(),label={Text("जरूरी दस्तावेज़")},minLines=2)
+                    OutlinedTextField(proposalSteps,{proposalSteps=it},modifier=Modifier.fillMaxWidth(),label={Text("आवेदन प्रक्रिया")},minLines=2)
+                    Button(onClick={
+                        val body=JSONObject().put("title",proposalTitle.trim()).put("category",proposalCategory.trim()).put("summary",proposalSummary.trim()).put("description",proposalDescription.trim()).put("benefits",proposalBenefits.trim()).put("eligibility",proposalEligibility.trim()).put("documents",proposalDocuments.trim()).put("application_steps",proposalSteps.trim())
+                        onAdminRecord("staff_scheme_proposals","",body,"create")
+                    },enabled=!busy&&proposalTitle.trim().length>=2&&proposalCategory.trim().length>=2,modifier=Modifier.fillMaxWidth()){Text(if(busy)"जमा हो रहा है…" else "Admin को प्रस्ताव भेजें")}
+                }
+            }
+            if(s.role=="Admin"&&tab=="Scheme Proposals") OutlinedTextField(proposalAdminNote,{proposalAdminNote=it},modifier=Modifier.fillMaxWidth().padding(bottom=10.dp),label={Text("Admin टिप्पणी (वैकल्पिक)")},minLines=2)
             if(s.role=="Special Staff"&&tab=="मेरे आवेदन") {
                 Button(onClick={showSpecialForm=!showSpecialForm},modifier=Modifier.fillMaxWidth()){Text(if(showSpecialForm)"आवेदन फॉर्म बंद करें" else "+ नया श्रमिक आवेदन")}
                 if(showSpecialForm) Card(Modifier.fillMaxWidth().padding(top=10.dp,bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(16.dp)){
