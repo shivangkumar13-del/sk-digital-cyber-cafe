@@ -887,11 +887,22 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
   'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
 
+// Admin के लिए अलग स्थायी Session Storage रखें ताकि Staff/अन्य Portal Login से टकराव न हो।
+const ADMIN_AUTH_STORAGE_KEY = 'sk-digital-admin-auth-v1';
+try {
+  const legacyAdminSession = window.localStorage.getItem('sb-vbanawzfmubiezizuntg-auth-token');
+  if (legacyAdminSession && !window.localStorage.getItem(ADMIN_AUTH_STORAGE_KEY)) {
+    window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, legacyAdminSession);
+  }
+} catch (storageError) {
+  console.warn('Admin session storage migration skipped:', storageError);
+}
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY,
   {
     auth: {
+      storageKey: ADMIN_AUTH_STORAGE_KEY,
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
