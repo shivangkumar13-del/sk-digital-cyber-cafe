@@ -220,7 +220,7 @@ private object SkApi {
         val specs:List<Triple<String,String,String>> = when(s.role) {
             "Customer"->when(tab) {
                 "योजनाएँ"->listOf(Triple("सरकारी योजनाएँ","public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=featured.desc,sort_order.asc&limit=30","योजनाएँ अभी उपलब्ध नहीं हैं।"))
-                "सहायता चैट"->listOf(Triple("Customer Support Chat","chat_messages?select=customer_id,customer_name,customer_mobile,sender_role,sender_name,message,created_at&customer_id=eq.$id&order=created_at.asc&limit=100","अभी कोई संदेश नहीं है।"))
+                "सहायता चैट"->listOf(Triple("मेरी Chat Requests","customer_chat_threads?select=id,customer_name,customer_mobile,status,last_message_at,created_at&customer_user_id=eq.$id&order=last_message_at.desc&limit=20","अभी कोई Chat Request नहीं है।"))
                 "सूचनाएँ"->listOf(Triple("मेरी सूचनाएँ","user_notifications?select=title,body,created_at,read_at&recipient_user_id=eq.$id&order=created_at.desc&limit=30","कोई नई सूचना नहीं है।"))
                 else->listOf(Triple("मेरे आवेदन","applications?select=id,application_number,applicant_name,service,status,created_at,message&customer_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई आवेदन नहीं है।"))
             }
