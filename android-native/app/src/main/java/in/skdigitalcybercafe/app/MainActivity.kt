@@ -338,15 +338,7 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 chatThread=thread
                 busy=true
-                scope.launch { try { chatRows=SkApi.operatorChatMessages(context,thread.optString("id"));message="" }catch(e:Exception){message=e.message?:"Chat लोड नहीं हुई।"}finally{busy=false} }
-            },{applicationId,uri ->
-                val s=session ?: return@Dashboard
-                busy=true
-                scope.launch { try { val name=SkApi.uploadCustomerDocument(context,s,applicationId,uri);message="दस्तावेज़ सुरक्षित अपलोड हुआ: $name";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"दस्तावेज़ अपलोड नहीं हुआ।"}finally{busy=false} }
-            },{applicationId,bitmap ->
-                val s=session ?: return@Dashboard
-                busy=true
-                scope.launch { try { val name=SkApi.uploadCameraDocument(s,applicationId,bitmap);message="कैमरा फोटो सुरक्षित अपलोड हुई: $name";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"फोटो अपलोड नहीं हुई।"}finally{busy=false} }
+                scope.launch { try { chatRows=SkApi.operatorChatMessages(context,s,thread.optString("id"));message="" }catch(e:Exception){message=e.message?:"Chat लोड नहीं हुई।"}finally{busy=false} }
             },{teamName,teamMobile,teamPassword,special ->
                 val s=session ?: return@Dashboard
                 busy=true
@@ -356,6 +348,14 @@ private fun SKApp(context:Context) {
                     message=(if(special)"Special Staff ID बनी: " else "Staff ID बनी: ")+code
                     sections=SkApi.sections(context,s,tab)
                 }catch(e:Exception){message=e.message?:"Team ID नहीं बनी।"}finally{busy=false} }
+            },{applicationId,uri ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { val name=SkApi.uploadCustomerDocument(context,s,applicationId,uri);message="दस्तावेज़ सुरक्षित अपलोड हुआ: $name";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"दस्तावेज़ अपलोड नहीं हुआ।"}finally{busy=false} }
+            },{applicationId,bitmap ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { val name=SkApi.uploadCameraDocument(s,applicationId,bitmap);message="कैमरा फोटो सुरक्षित अपलोड हुई: $name";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"फोटो अपलोड नहीं हुई।"}finally{busy=false} }
             },{customerId ->
                 val s=session ?: return@Dashboard
                 busy=true
