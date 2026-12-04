@@ -1391,34 +1391,34 @@ function exportDigitalRegister(){
 
 async function loadApps() {
   const ids = ['pendingApplicationRows','doneApplicationRows','rejectedApplicationRows'];
-  ids.forEach(id => {
-    const host = document.getElementById(id);
-    if (host) host.innerHTML = '<tr><td colspan="10">Loading...</td></tr>';
-  });
-
-  const [appsResult, docsResult, lockerResult, assignmentsResult, staffResult] = await Promise.all([
-    db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at,customer_user_id').order('created_at', { ascending: false }).limit(500),
-    db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(1000),
-    db.from('customer_document_locker').select('id,customer_user_id,file_name,file_path,mime_type,document_type,source_application_id,created_at').order('created_at',{ascending:false}).limit(1000),
-    db.from('work_assignments').select('id,application_id,staff_user_id,status,created_at,updated_at,admin_notes,staff_notes').order('created_at',{ascending:false}).limit(1000),
-    db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300)
-  ]);
-
-  const error = appsResult.error || docsResult.error || lockerResult.error || assignmentsResult.error || staffResult.error;
-  if (error) {
-    ids.forEach(id => {
-      const host = document.getElementById(id);
-      if (host) host.innerHTML = '<tr><td colspan="10">' + safe(error.message) + '</td></tr>';
-    });
-    return;
+  ids.forEach(id => { const host=document.getElementById(id); if(host)host.innerHTML='<tr><td colspan="9">Loading...</td></tr>'; });
+  try{
+    const [appsResult,requestsResult,docsResult,lockerResult,assignmentsResult,staffResult] = await Promise.all([
+      db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(1000),
+      db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(1000),
+      db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(1000),
+      db.from('customer_document_locker').select('id,customer_user_id,file_name,file_path,mime_type,document_type,source_application_id,created_at').order('created_at',{ascending:false}).limit(1000),
+      db.from('work_assignments').select('id,application_id,staff_user_id,status,created_at,updated_at,admin_notes,staff_notes').order('created_at',{ascending:false}).limit(1000),
+      db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300)
+    ]);
+    const error=appsResult.error||requestsResult.error||docsResult.error||lockerResult.error||assignmentsResult.error||staffResult.error;
+    if(error)throw error;
+    const guestRows=(requestsResult.data||[]).map(x=>({
+      id:x.id,application_number:x.request_number||('GUEST-'+String(x.id).slice(0,8).toUpperCase()),
+      applicant_name:x.full_name,mobile:x.mobile,service:x.service_name||x.request_type||'Guest Request',
+      status:x.status||'New',created_at:x.created_at,customer_user_id:x.customer_user_id,
+      source_kind:'guest_request',guest_details:x.details||'',guest_request_type:x.request_type||'service',
+      guest_assigned_staff_id:x.assigned_staff_id
+    }));
+    allApplications=[...(appsResult.data||[]),...guestRows].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+    applicationDocs=docsResult.data||[];
+    applicationLockerDocs=lockerResult.data||[];
+    applicationAssignments=assignmentsResult.data||[];
+    applicationStaffProfiles=staffResult.data||[];
+    renderApplications(allApplications);
+  }catch(error){
+    ids.forEach(id=>{const host=document.getElementById(id);if(host)host.innerHTML='<tr><td colspan="9">'+safe(error.message||'Applications लोड नहीं हुए')+'</td></tr>';});
   }
-
-  allApplications = appsResult.data || [];
-  applicationDocs = docsResult.data || [];
-  applicationLockerDocs = lockerResult.data || [];
-  applicationAssignments = assignmentsResult.data || [];
-  applicationStaffProfiles = staffResult.data || [];
-  renderApplications(allApplications);
 }
 
 function applicationDocumentLink(doc, locker = false) {
@@ -1442,120 +1442,68 @@ async function openApplicationLockerFile(path) {
 }
 
 function renderApplicationRows(rows, hostId, emptyText) {
-  const host = document.getElementById(hostId);
-  if (!host) return;
-  host.innerHTML = rows.map(a => {
-    const assignment = applicationAssignments.find(x => x.application_id === a.id);
-    const assignedStaff = assignment ? applicationStaffProfiles.find(x => x.user_id === assignment.staff_user_id) : null;
-    const appDocs = applicationDocs.filter(d => d.application_id === a.id);
-    const lockerDocs = applicationLockerDocs.filter(d =>
-      d.source_application_id === a.id || (a.customer_user_id && d.customer_user_id === a.customer_user_id)
-    );
-    const docLinks = [
-      ...appDocs.map(d => applicationDocumentLink(d, false) + ' <small>(' + safe(d.uploader_role || d.document_type || 'Document') + ')</small>'),
-      ...lockerDocs.map(d => applicationDocumentLink(d, true) + ' <small>(Customer)</small>')
-    ];
-    const staffInfo = assignedStaff
-      ? safe(assignedStaff.staff_name || 'Staff') + ' · ' + safe(assignedStaff.staff_code || '-')
-      : (assignment ? 'Staff profile नहीं मिला' : 'अभी Assign नहीं');
-    const assignedAt = assignment?.created_at ? new Date(assignment.created_at).toLocaleString('hi-IN') : '-';
-    const assignmentInfo = assignment
-      ? '<b>' + staffInfo + '</b><br><small>' + safe(assignment.status || 'Assigned') + ' · ' + safe(assignedAt) + '</small>'
-      : '<span class="small">Not Assigned</span>';
-    return `<tr>
-      <td>${safe(a.application_number || '-')}</td>
-      <td>${safe(a.applicant_name || '-')}</td>
-      <td>${safe(a.mobile || '-')}</td>
-      <td>${safe(a.service || '-')}</td>
-      <td>${assignmentInfo}</td>
-      <td>${docLinks.length ? docLinks.join('<br>') : '<span class="small">कोई दस्तावेज़ नहीं</span>'}</td>
-      <td>
-        <select id="app-status-${safe(a.id)}">
-          ${['Pending','Processing','Done','Rejected'].map(status => `<option value="${status}" ${a.status === status ? 'selected' : ''}>${status}</option>`).join('')}
-        </select>
-      </td>
-      <td>${safe(formatDate(a.created_at))}</td>
-      <td><button onclick="updateApplicationStatus('${safe(a.id)}')">Save</button><button class="red" onclick="deleteApplication('${safe(a.id)}')">Delete</button></td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="9">${safe(emptyText)}</td></tr>`;
+  const host=document.getElementById(hostId);if(!host)return;
+  host.innerHTML=rows.map(a=>{
+    const isGuest=a.source_kind==='guest_request';
+    const assignment=isGuest?null:applicationAssignments.find(x=>x.application_id===a.id);
+    const assignedStaff=isGuest
+      ? applicationStaffProfiles.find(x=>x.user_id===a.guest_assigned_staff_id)
+      : (assignment?applicationStaffProfiles.find(x=>x.user_id===assignment.staff_user_id):null);
+    const appDocs=isGuest?[]:applicationDocs.filter(d=>d.application_id===a.id);
+    const lockerDocs=isGuest?[]:applicationLockerDocs.filter(d=>d.source_application_id===a.id||(a.customer_user_id&&d.customer_user_id===a.customer_user_id));
+    const docLinks=[...appDocs.map(d=>applicationDocumentLink(d,false)+' <small>('+safe(d.uploader_role||d.document_type||'Document')+')</small>'),...lockerDocs.map(d=>applicationDocumentLink(d,true)+' <small>(Customer)</small>')];
+    const staffInfo=assignedStaff?safe(assignedStaff.staff_name||'Staff')+' · '+safe(assignedStaff.staff_code||'-'):(isGuest?(a.guest_assigned_staff_id?'Staff profile नहीं मिला':'अभी Assign नहीं'):(assignment?'Staff profile नहीं मिला':'अभी Assign नहीं'));
+    const assignedAt=assignment?.created_at?new Date(assignment.created_at).toLocaleString('hi-IN'):'-';
+    const assignmentInfo=isGuest?'<b>'+staffInfo+'</b><br><small>Guest Request</small>':(assignment?'<b>'+staffInfo+'</b><br><small>'+safe(assignment.status||'Assigned')+' · '+safe(assignedAt)+'</small>':'<span class="small">Not Assigned</span>');
+    const details=isGuest&&a.guest_details?'<br><small>'+safe(a.guest_details)+'</small>':'';
+    const kind=isGuest?'<br><small><b>GUEST REQUEST</b></small>':'';
+    const statusOptions=isGuest?['New','Pending','Assigned','Processing','Done','Rejected','Closed']:['Pending','Processing','Done','Rejected'];
+    return '<tr><td>'+safe(a.application_number||'-')+kind+'</td><td>'+safe(a.applicant_name||'-')+'</td><td>'+safe(a.mobile||'-')+'</td><td>'+safe(a.service||'-')+details+'</td><td>'+assignmentInfo+'</td><td>'+(docLinks.length?docLinks.join('<br>'):'<span class="small">'+(isGuest?'Guest request में अलग दस्तावेज़ संलग्न नहीं':'कोई दस्तावेज़ नहीं')+'</span>')+'</td><td><select id="app-status-'+(isGuest?'guest-':'')+safe(a.id)+'">'+statusOptions.map(status=>'<option value="'+status+'" '+(a.status===status?'selected':'')+'>'+status+'</option>').join('')+'</select></td><td>'+safe(formatDate(a.created_at))+'</td><td><button onclick="updateApplicationStatus(\''+safe(a.id)+'\',\''+(isGuest?'guest':'application')+'\')">Save</button><button class="red" onclick="deleteApplication(\''+safe(a.id)+'\',\''+(isGuest?'guest':'application')+'\')">Delete</button></td></tr>';
+  }).join('')||'<tr><td colspan="9">'+safe(emptyText)+'</td></tr>';
 }
 
 function renderApplications(rows) {
-  const pending = rows.filter(a => !['Done','Rejected'].includes(a.status));
-  const done = rows.filter(a => a.status === 'Done');
-  const rejected = rows.filter(a => a.status === 'Rejected');
-  renderApplicationRows(pending, 'pendingApplicationRows', 'कोई Pending आवेदन नहीं है।');
-  renderApplicationRows(done, 'doneApplicationRows', 'अभी कोई Done आवेदन नहीं है।');
-  renderApplicationRows(rejected, 'rejectedApplicationRows', 'अभी कोई Rejected आवेदन नहीं है।');
+  const pending=rows.filter(a=>!['Done','Rejected','Closed'].includes(a.status));
+  const done=rows.filter(a=>a.status==='Done');
+  const rejected=rows.filter(a=>a.status==='Rejected'||a.status==='Closed');
+  renderApplicationRows(pending,'pendingApplicationRows','कोई Pending आवेदन नहीं है।');
+  renderApplicationRows(done,'doneApplicationRows','अभी कोई Done आवेदन नहीं है।');
+  renderApplicationRows(rejected,'rejectedApplicationRows','अभी कोई Rejected आवेदन नहीं है।');
 }
 
 function filterApplications() {
-  const q = document.getElementById('applicationSearch')
-    .value.toLowerCase();
-
-  const status = document.getElementById('applicationStatusFilter')
-    .value;
-
-  const filtered = allApplications.filter(a => {
-    const match =
-      String(a.applicant_name || '').toLowerCase().includes(q) ||
-      String(a.mobile || '').toLowerCase().includes(q) ||
-      String(a.application_number || '').toLowerCase().includes(q);
-
-    return match && (!status || a.status === status);
+  const q=(document.getElementById('applicationSearch')?.value||'').toLowerCase();
+  const status=document.getElementById('applicationStatusFilter')?.value||'';
+  const filtered=allApplications.filter(a=>{
+    const match=[a.applicant_name,a.mobile,a.application_number,a.service,a.guest_details].some(value=>String(value||'').toLowerCase().includes(q));
+    return match&&(!status||a.status===status);
   });
-
   renderApplications(filtered);
 }
 
-async function updateApplicationStatus(id) {
-  const status =
-    document.getElementById('app-status-' + id).value;
-
-  const { error } = await db.from('applications')
-    .update({ status })
-    .eq('id', id);
-
-  if (error) {
-    msg(error.message);
-    return;
-  }
-
-  msg('Application Status Updated');
+async function updateApplicationStatus(id,kind='application') {
+  const status=document.getElementById('app-status-'+(kind==='guest'?'guest-':'')+id)?.value;
+  if(!status){msg('Status नहीं मिला।');return;}
+  const table=kind==='guest'?'public_service_requests':'applications';
+  const {error}=await db.from(table).update({status,...(kind==='guest'?{updated_at:new Date().toISOString()}:{})}).eq('id',id);
+  if(error){msg(error.message);return;}
+  msg(kind==='guest'?'Guest Request Status Updated':'Application Status Updated');
   await loadApps();
 }
 
-async function deleteApplication(id) {
-  const application = allApplications.find(item => String(item.id) === String(id));
-  if (!application) {
-    msg('Application record नहीं मिला। List refresh करके दोबारा कोशिश करें।');
-    return;
-  }
-
-  const reference = application.application_number || id;
-  const confirmed = window.confirm(
-    'क्या आप आवेदन ' + reference + ' को स्थायी रूप से हटाना चाहते हैं?\n\n' +
-    'इससे इससे जुड़े application documents और staff assignments भी हटेंगे। ' +
-    'Customer Document Locker की फाइलें सुरक्षित रहेंगी। यह कार्रवाई वापस नहीं की जा सकती।'
-  );
-  if (!confirmed) return;
-
-  const { error } = await db.from('applications')
-    .delete()
-    .eq('id', id)
-    .select('id')
-    .maybeSingle();
-
-  if (error) {
-    msg('Application Delete नहीं हुआ: ' + error.message);
-    return;
-  }
-
-  msg('Application ' + reference + ' delete कर दिया गया।');
+async function deleteApplication(id,kind='application') {
+  const application=allApplications.find(item=>String(item.id)===String(id)&&((kind==='guest')===(item.source_kind==='guest_request')));
+  if(!application){msg('Record नहीं मिला। List refresh करके दोबारा कोशिश करें।');return;}
+  const reference=application.application_number||id;
+  const confirmed=window.confirm('क्या आप '+(kind==='guest'?'Guest Request ':'आवेदन ')+reference+' को स्थायी रूप से हटाना चाहते हैं? यह कार्रवाई वापस नहीं की जा सकती।');
+  if(!confirmed)return;
+  const table=kind==='guest'?'public_service_requests':'applications';
+  const {error}=await db.from(table).delete().eq('id',id).select('id').maybeSingle();
+  if(error){msg('Record Delete नहीं हुआ: '+error.message);return;}
+  msg(reference+' delete कर दिया गया।');
   await loadApps();
-  if (typeof loadAssignments === 'function') await loadAssignments();
+  if(typeof loadAssignments==='function')await loadAssignments();
 }
-
 
 /* ASSIGNMENTS AND DOCUMENTS */
 
