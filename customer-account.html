@@ -258,6 +258,20 @@ body{background:#eaf1fb!important;color:#172b4d}
 }
 </style>
 <link rel="stylesheet" href="assets/button-3d.css?v=20261204">
+
+<style id="customer-live-scheme-search">
+#customerQuickApply .customer-scheme-search-wrap{display:flex;align-items:center;gap:8px;margin:12px 0 8px;padding:7px 9px;border:2px solid #b9d2ef;border-radius:14px;background:#fff;box-shadow:0 5px 16px #174b8710}
+#customerQuickApply .customer-scheme-search-wrap>span{font-size:20px}
+#customerQuickApply #customerSchemeSearch{flex:1;min-width:0;border:0!important;outline:none!important;background:transparent!important;padding:10px 5px!important;font:inherit;color:#17345a}
+#customerQuickApply #customerSchemeSearch:focus{outline:none}
+#customerQuickApply #customerSchemeSearchClear{padding:8px 11px;min-width:38px}
+#customerQuickApply #customerSchemeSearchMeta{margin:7px 0 10px}
+#customerQuickApply .customer-scheme-empty{grid-column:1/-1;padding:16px;border:1px dashed #b9cde3;border-radius:13px;background:#f8fbff}
+#customerQuickApply .customer-scheme-empty p{margin:6px 0 0}
+#customerQuickApply .customer-search-result{min-width:0}
+#customerQuickApply .customer-scheme-actions a{white-space:normal;line-height:1.25}
+@media(max-width:600px){#customerQuickApply .customer-scheme-search-wrap{gap:5px;padding:5px 7px}#customerQuickApply #customerSchemeSearch{font-size:13px;padding:9px 3px!important}#customerQuickApply .customer-scheme-search-wrap>span{font-size:17px}}
+</style>
 </head>
 <body><div class="topstripe"></div><div class="wrap">
 <header class="head"><div class="brand">🇮🇳 SK Digital Cyber Cafe <small>CUSTOMER ACCOUNT & SERVICES</small></div><div class="row"><a href="public-request.html">Apply / Track</a><a href="index.html">Home</a></div></header>
@@ -478,45 +492,73 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
  };
  pages.home.classList.add('active');
  const quickApply=document.createElement('section');quickApply.className='card';quickApply.id='customerQuickApply';
- quickApply.innerHTML=`
-  <h2>📝 सरकारी योजनाओं के आवेदन</h2>
-  <p class="note">योजना चुनें। जानकारी व दस्तावेज़ जमा करें। आवेदन जाँच के लिए जाएगा।</p>
+ quickApply.innerHTML=\`
+  <h2>🔎 अपनी योजना खोजें और आवेदन करें</h2>
+  <p class="note">योजना का नाम या कोई भी शब्द लिखें। साइट पर प्रकाशित सभी सक्रिय योजनाएँ खोज में आएँगी।</p>
+  <div class="customer-scheme-search-wrap">
+   <span aria-hidden="true">🔍</span>
+   <input id="customerSchemeSearch" type="search" autocomplete="off" placeholder="जैसे: श्रमिक, शादी, किसान, पेंशन, आवास..." aria-label="योजना का नाम या कीवर्ड खोजें">
+   <button type="button" id="customerSchemeSearchClear" class="secondary" aria-label="खोज साफ करें">✕</button>
+  </div>
+  <p class="note" id="customerSchemeSearchMeta" aria-live="polite">लोकप्रिय योजनाएँ दिखाई जा रही हैं। अधिक योजनाओं के लिए नाम या कीवर्ड लिखें।</p>
   <div class="customer-quick-grid" id="customerDynamicSchemes"><p class="note scheme-loading">सक्रिय योजनाएँ लोड हो रही हैं...</p></div>
-  <a class="customer-all-schemes" href="schemes.html">📚 छात्रवृत्ति सहित सभी योजनाओं की सूची देखें →</a>`;
- // Fast scheme loading: show the last successful list immediately, then refresh from Supabase.
+  <a class="customer-all-schemes" href="schemes.html">📚 सभी योजनाओं की पूरी सूची देखें →</a>\`;
  (()=>{
-  const host=quickApply.querySelector('#customerDynamicSchemes');if(!host)return;
+  const host=quickApply.querySelector('#customerDynamicSchemes');
+  const search=quickApply.querySelector('#customerSchemeSearch');
+  const clear=quickApply.querySelector('#customerSchemeSearchClear');
+  const meta=quickApply.querySelector('#customerSchemeSearchMeta');
+  if(!host||!search||!meta)return;
   const palette=[['#e9f7ef','#16834b'],['#fff0e7','#df8750'],['#eaf2ff','#4d7fca'],['#fff8df','#b28a27'],['#f4edff','#8b65bd'],['#e5f7f7','#299a9a'],['#fff0f4','#c75d83'],['#eef5e8','#6d963c']];
-  const renderSchemes=(rows)=>{
-   if(!Array.isArray(rows)||!rows.length){host.innerHTML='<p class="note">अभी कोई सक्रिय योजना प्रकाशित नहीं है।</p>';return;}
+  let allSchemes=[];
+  const normalize=value=>String(value??'').toLocaleLowerCase('hi-IN').normalize('NFKC').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+  const searchable=scheme=>normalize([scheme.title,scheme.category,scheme.summary,scheme.description,scheme.benefits,scheme.eligibility,scheme.documents,scheme.application_steps].join(' '));
+  const render=()=>{
+   const query=normalize(search.value);
+   const terms=query.split(' ').filter(Boolean);
+   const matches=allSchemes.filter(scheme=>{const text=searchable(scheme);return terms.every(term=>text.includes(term));});
+   const visible=terms.length?matches:matches.slice(0,4);
+   meta.textContent=terms.length
+    ? (matches.length+' योजना मिली'+(matches.length===1?'':'ं')+' — पूरी जानकारी देखने या आवेदन करने के लिए चुनें।')
+    : ('कुल '+allSchemes.length+' सक्रिय योजनाएँ उपलब्ध हैं। लोकप्रिय योजनाएँ दिखाई जा रही हैं; खोजने के लिए नाम या कीवर्ड लिखें।');
+   host.replaceChildren();
+   if(!visible.length){
+    const empty=document.createElement('div');empty.className='customer-scheme-empty';
+    const title=document.createElement('strong');title.textContent='इस शब्द से कोई योजना नहीं मिली।';
+    const hint=document.createElement('p');hint.className='note';hint.textContent='योजना का दूसरा नाम, छोटा कीवर्ड या हिंदी/English शब्द आज़माएँ।';
+    empty.append(title,hint);host.append(empty);return;
+   }
    const frag=document.createDocumentFragment();
-   rows.forEach((scheme,index)=>{
+   visible.forEach((scheme,index)=>{
     const [bg,border]=palette[index%palette.length];
-    const card=document.createElement('article');card.className='customer-quick-option';card.style.background='linear-gradient(135deg,'+bg+',#ffffff)';card.style.borderColor=border+'55';card.style.borderLeft='4px solid '+border;
+    const card=document.createElement('article');card.className='customer-quick-option customer-search-result';card.style.background='linear-gradient(135deg,'+bg+',#ffffff)';card.style.borderColor=border+'55';card.style.borderLeft='4px solid '+border;
     const icon=document.createElement('span');icon.className='quick-icon';icon.textContent='🏛️';icon.style.background=bg;
     const title=document.createElement('strong');title.textContent=scheme.title||'सरकारी योजना';
     const desc=document.createElement('small');desc.textContent=scheme.summary||scheme.category||'योजना की जानकारी और आवेदन';
     const actions=document.createElement('div');actions.className='customer-scheme-actions';
-    const info=document.createElement('a');info.className='scheme-info-action';info.href='scheme-details.html?id='+encodeURIComponent(scheme.id);info.textContent='जानकारी';
+    const info=document.createElement('a');info.className='scheme-info-action';info.href='scheme-details.html?id='+encodeURIComponent(scheme.id);info.textContent='पूरी जानकारी देखें';
     const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='public-request.html?service='+encodeURIComponent(scheme.title||'अन्य सरकारी योजना');apply.textContent='आवेदन करें';
     actions.append(info,apply);card.append(icon,title,desc,actions);frag.append(card);
    });
-   host.replaceChildren(frag);
+   host.append(frag);
   };
-  const cacheKey='sk_customer_active_schemes_v2';
-  try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached&&Array.isArray(cached.rows))renderSchemes(cached.rows);}catch(_){}
+  const cacheKey='sk_customer_active_schemes_v3';
+  try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached&&Array.isArray(cached.rows)){allSchemes=cached.rows;render();}}catch(_){}
   const loadingTimer=setTimeout(()=>{
-   if(host.querySelector('.scheme-loading'))host.innerHTML='<p class="note">योजनाएँ अभी लोड नहीं हो पाईं। इंटरनेट जाँचें या <a href="schemes.html">सभी योजनाएँ देखें</a>।</p>';
-  },2000);
-  db.from('public_schemes').select('id,title,category,summary,featured,sort_order').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).limit(30).then(({data,error})=>{
+   if(!allSchemes.length)host.innerHTML='<p class="note">योजनाएँ लोड होने में समय लग रहा है। कृपया इंटरनेट जाँचें।</p>';
+  },2500);
+  db.from('public_schemes').select('id,title,category,summary,description,benefits,eligibility,documents,application_steps,featured,sort_order,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).then(({data,error})=>{
    clearTimeout(loadingTimer);
    if(error)throw error;
-   const rows=data||[];renderSchemes(rows);
-   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rows}));}catch(_){}
+   allSchemes=data||[];
+   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rows:allSchemes}));}catch(_){}
+   render();
   }).catch(error=>{
    clearTimeout(loadingTimer);console.error('Customer schemes refresh failed:',error);
-   if(host.querySelector('.scheme-loading'))host.innerHTML='<p class="note">योजनाएँ लोड नहीं हो सकीं। <a href="schemes.html">यहाँ से योजनाएँ खोलें</a> या पेज दोबारा खोलें।</p>';
+   if(!allSchemes.length){host.innerHTML='<p class="note">योजनाएँ अभी लोड नहीं हो सकीं। कृपया थोड़ी देर बाद फिर प्रयास करें। <a href="schemes.html">सभी योजनाएँ खोलें</a></p>';meta.textContent='योजना सूची लोड नहीं हुई।';}
   });
+  search.addEventListener('input',render);
+  clear?.addEventListener('click',()=>{search.value='';render();search.focus();});
  })();
  const navButtons={};defs.forEach(([key,label],i)=>{let b=document.createElement('button');b.type='button';b.dataset.customerPage=key;b.onclick=()=>openCustomerPage(key);b.className='customer-nav'+(i===0?' active':'');b.textContent=label;navButtons[key]=b;side.append(b)});
  const cards=[...dash.querySelectorAll(':scope > section.card, :scope > .grid > section.card')];
