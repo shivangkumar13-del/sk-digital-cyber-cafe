@@ -535,7 +535,7 @@ private object SkApi {
                 else->listOf(Triple("मेरे आवेदन","applications?select=id,application_number,applicant_name,service,status,created_at,message&customer_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई आवेदन नहीं है।"))
             }
             "Staff"->when(tab) {
-                "मेरे काम"->listOf(Triple("मेरे बनाए आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&staff_user_id=eq.$id&order=created_at.desc&limit=40","अभी कोई आवेदन नहीं है।"))
+                "मेरे काम"->listOf(Triple("मेरे बनाए आवेदन","applications?select=id,application_number,applicant_name,mobile,service,address,message,status,created_at&staff_user_id=eq.$id&order=created_at.desc&limit=40","अभी कोई आवेदन नहीं है।"))
                 "Customer Chat"->listOf(Triple("Customer Chat Threads","customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,last_message_at,created_at&order=last_message_at.desc&limit=100","अभी कोई Chat Request नहीं है।"))
                 "टीम संदेश"->listOf(Triple("काम के संदेश","work_inbox_items?select=subject,customer_name,customer_mobile,status,details,created_at&recipient_user_id=eq.$id&order=created_at.desc&limit=40","कोई नया संदेश नहीं है।"))
                 "योजना प्रस्ताव"->listOf(Triple("मेरे योजना प्रस्ताव","staff_scheme_proposals?select=id,title,category,summary,status,admin_note,created_at,reviewed_at&staff_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई योजना प्रस्ताव नहीं भेजा गया है।"))
@@ -547,7 +547,7 @@ private object SkApi {
             }
             else->when(tab) {
                 "Control Room"->listOf(
-                    Triple("आवेदन स्थिति","applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=30","अभी कोई आवेदन नहीं है।"),
+                    Triple("आवेदन स्थिति","applications?select=id,application_number,applicant_name,mobile,service,address,message,status,created_at&order=created_at.desc&limit=30","अभी कोई आवेदन नहीं है।"),
                     Triple("Customer Accounts","customer_profiles?select=user_id,customer_number,full_name,mobile,account_status,created_at&order=created_at.desc&limit=30","Customer सूची खाली है।"),
                     Triple("Staff Team","staff_profiles?select=user_id,staff_name,staff_code,mobile,active&order=created_at.desc&limit=30","Staff सूची खाली है।"),
                     Triple("Special Staff Team","special_staff_profiles?select=user_id,full_name,special_staff_code,mobile,active&order=created_at.desc&limit=30","Special Staff सूची खाली है।"),
@@ -562,7 +562,7 @@ private object SkApi {
                 "Staff"->listOf(Triple("Staff Team","staff_profiles?select=user_id,staff_name,staff_code,mobile,active&order=created_at.desc&limit=60","Staff सूची खाली है।"),Triple("Special Staff Team","special_staff_profiles?select=user_id,full_name,special_staff_code,mobile,active&order=created_at.desc&limit=60","Special Staff सूची खाली है।"))
                 "योजनाएँ"->listOf(Triple("योजना सूची","public_schemes?select=id,title,category,summary,description,benefits,eligibility,documents,application_steps,official_url,image_url,active,featured,sort_order&order=sort_order.asc&limit=60","योजनाएँ उपलब्ध नहीं हैं。"))
                 "Shram Applications"->listOf(Triple("Special Staff श्रमिक आवेदन","special_staff_applications?select=id,applicant_name,applicant_mobile,applicant_address,scheme_name,status,created_at,renewal_due_at,staff_note,special_staff_application_documents(id,file_name,file_path,mime_type,document_type,created_at)&order=created_at.desc&limit=100","अभी कोई श्रमिक आवेदन नहीं है।"))
-                else->listOf(Triple("सभी आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=60","अभी कोई आवेदन नहीं है।"),Triple("श्रमिक आवेदन","special_staff_applications?select=applicant_name,applicant_mobile,scheme_name,status,created_at&order=created_at.desc&limit=30","अभी कोई श्रमिक आवेदन नहीं है।"))
+                else->listOf(Triple("सभी आवेदन","applications?select=id,application_number,applicant_name,mobile,service,address,message,status,created_at&order=created_at.desc&limit=60","अभी कोई आवेदन नहीं है।"),Triple("श्रमिक आवेदन","special_staff_applications?select=applicant_name,applicant_mobile,scheme_name,status,created_at&order=created_at.desc&limit=30","अभी कोई श्रमिक आवेदन नहीं है।"))
             }
         }
         return specs.map { (title,path,empty) -> Section(title,try{rows(c,path)}catch(e:Exception){listOf(JSONObject().put("_error",e.message?:"डेटा लोड नहीं हुआ।"))},empty) }
