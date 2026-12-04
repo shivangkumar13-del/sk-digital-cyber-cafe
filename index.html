@@ -1447,12 +1447,31 @@ html body{background:#f5f8fc!important}
 
 <button id="skPwaInstall" type="button" aria-label="Install SK Digital app">📲 ऐप इंस्टॉल करें</button>
 <script id="sk-pwa-register">
-(()=>{let installPrompt=null;const btn=document.getElementById('skPwaInstall');if(!btn)return;
+(()=>{let installPrompt=null;const btn=document.getElementById('skPwaInstall');
 const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-if(isStandalone()){btn.remove();return;}
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;btn.classList.add('show');});
-btn.addEventListener('click',async()=>{if(!installPrompt){alert('Chrome के मेन्यू (⋮) में जाकर “Add to Home screen” या “Install app” चुनें।');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;btn.classList.remove('show');});
-window.addEventListener('appinstalled',()=>{installPrompt=null;btn.remove();});
+async function recordInstall(source){
+ try{
+  const key='sk_pwa_install_id_v1';let installId=localStorage.getItem(key);
+  if(!installId){installId=crypto.randomUUID();localStorage.setItem(key,installId);}
+  const client=window.supabase?.createClient('https://vbanawzfmubiezizuntg.supabase.co','sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9');
+  if(!client)return;
+  const {data:{session}}=await client.auth.getSession();
+  let role=session?.user?'Customer':'Guest';
+  if(session?.user?.id){
+   const uid=session.user.id;
+   for(const [table,label] of [['admin_users','Admin'],['special_staff_profiles','Special Staff'],['staff_profiles','Staff'],['customer_profiles','Customer']]){
+    const {data}=await client.from(table).select('user_id').eq('user_id',uid).limit(1);
+    if(data?.length){role=label;break;}
+   }
+  }
+  const {error}=await client.from('pwa_install_events').insert({install_id:installId,user_id:session?.user?.id||null,visitor_role:role,platform:navigator.userAgentData?.platform||navigator.platform||'Unknown',user_agent:navigator.userAgent,display_mode:'standalone',install_source:source});
+  if(error&&error.code!=='23505')console.warn('PWA install analytics could not be saved',error.message);
+ }catch(e){console.warn('PWA install analytics unavailable',e);}
+}
+if(isStandalone()){if(btn)btn.remove();recordInstall('standalone_launch');}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(btn)btn.classList.add('show');});
+if(btn)btn.addEventListener('click',async()=>{if(!installPrompt){alert('Chrome के मेन्यू (⋮) में जाकर “Add to Home screen” या “Install app” चुनें।');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;btn.classList.remove('show');});
+window.addEventListener('appinstalled',()=>{installPrompt=null;if(btn)btn.remove();recordInstall('appinstalled');});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('PWA service worker registration failed',err)));}
 })();
 </script>
