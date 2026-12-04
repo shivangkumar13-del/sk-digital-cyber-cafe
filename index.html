@@ -307,6 +307,18 @@ html body .sk-home-slider-section .sk-scheme-dots button.active{background:#d98a
 @keyframes skHeaderIdShine{0%,35%{left:-45%}75%,100%{left:125%}}
 @media(max-width:700px){.sk-nav-actions{flex-wrap:wrap}.sk-nav-id-cta{font-size:10px;padding:7px 8px;min-height:32px}}
 @media(prefers-reduced-motion:reduce){.sk-nav-id-cta,.sk-nav-id-cta:after{animation:none}}
+
+/* Welcome-area primary calls to action */
+.sk-welcome-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:9px auto 0;width:100%;max-width:560px}
+.sk-welcome-cta{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:42px;box-sizing:border-box;padding:9px 16px;border:1px solid #ffffffb8;border-radius:12px;color:#fff!important;text-decoration:none!important;font-size:clamp(11px,1.25vw,14px);font-weight:950;line-height:1.2;white-space:nowrap;overflow:hidden;box-shadow:0 4px 0 #0b326c,0 8px 18px #102d6340,inset 0 1px 2px #ffffff90;animation:skWelcomeGlow 2.2s ease-in-out infinite}
+.sk-welcome-cta:before{content:"";position:absolute;inset:-50% -35%;z-index:-1;background:linear-gradient(110deg,transparent 38%,#ffffff88 50%,transparent 62%);transform:translateX(-85%) rotate(10deg);animation:skWelcomeShine 3.3s ease-in-out infinite}
+.sk-welcome-id{background:linear-gradient(120deg,#1746a2,#2877d6,#1746a2)}
+.sk-welcome-community{background:linear-gradient(120deg,#087e43,#16a45b,#087e43)}
+.sk-welcome-cta:hover,.sk-welcome-cta:focus-visible{filter:brightness(1.12);transform:translateY(-2px);outline:2px solid #f5c84b;outline-offset:2px}
+@keyframes skWelcomeGlow{0%,100%{box-shadow:0 4px 0 #0b326c,0 7px 15px #102d6333,inset 0 1px 2px #ffffff90}50%{box-shadow:0 4px 0 #0b326c,0 0 22px #36b8ff99,0 8px 22px #087e5966,inset 0 1px 3px #fff}}
+@keyframes skWelcomeShine{0%,48%{transform:translateX(-85%) rotate(10deg)}78%,100%{transform:translateX(85%) rotate(10deg)}}
+@media(max-width:650px){.sk-welcome-actions{gap:7px;margin-top:7px}.sk-welcome-cta{flex:1 1 100%;min-height:36px;padding:7px 9px;font-size:10px;white-space:normal}}
+@media(prefers-reduced-motion:reduce){.sk-welcome-cta,.sk-welcome-cta:before{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="assets/css/sk-readable-glow.css?v=20261129"><style id="sk-homepage-refresh">
 /* Clean, spacious homepage refresh */
@@ -610,7 +622,7 @@ body{background:#f7faff;color:#18345a}
 </div>
 <section class="sk-brand-header" aria-label="SK Digital Cyber Cafe स्वागत">
   <a class="sk-round-logo" href="index.html" aria-label="SK Digital Cyber Cafe Home"><span>SK</span><small>DIGITAL<br>CYBER CAFE</small></a>
-  <div class="sk-welcome-copy"><strong>WELCOME</strong><span>SK Digital Cyber Cafe में आपका हार्दिक स्वागत है!</span><b>आपकी सुविधा, हमारा सम्मान। आपकी हर सेवा के लिए हम हमेशा आपके साथ हैं।</b></div>
+  <div class="sk-welcome-copy"><strong>WELCOME</strong><span>SK Digital Cyber Cafe में आपका हार्दिक स्वागत है!</span><b>आपकी सुविधा, हमारा सम्मान। आपकी हर सेवा के लिए हम हमेशा आपके साथ हैं।</b><div class="sk-welcome-actions"><a class="sk-welcome-cta sk-welcome-id" href="customer-account.html">✨ अपनी ID बनवाएँ ✨</a><a class="sk-welcome-cta sk-welcome-community" href="https://chat.whatsapp.com/KanklM0njNiHDweNCWlroO" target="_blank" rel="noopener">🟢 WhatsApp Community से जुड़ें</a></div></div>
   <div class="sk-ambedkar-mark"><img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Dr_Ambedkar.jpg" alt="डॉ. भीमराव अंबेडकर" loading="lazy"><span>डॉ. भीमराव अंबेडकर</span></div>
 </section>
 <header class="sk-header" aria-label="मुख्य नेविगेशन">
@@ -626,8 +638,6 @@ body{background:#f7faff;color:#18345a}
       <a href="contact.html">☎️ संपर्क</a>
     </div>
     <div class="sk-nav-actions">
-      <a class="sk-nav-id-cta" href="customer-account.html" aria-label="अपनी Customer ID बनवाएँ">✨ अपनी ID बनवाएँ ✨</a>
-      <a class="sk-nav-community" href="https://chat.whatsapp.com/KanklM0njNiHDweNCWlroO" target="_blank" rel="noopener" aria-label="WhatsApp Community से जुड़ें">🟢 WhatsApp Community</a>
       <a class="sk-nav-login" href="customer-account.html">👤 Customer Login</a>
       <a class="sk-nav-demo" href="demo-dashboard.html">▶ Demo Login</a>
 
