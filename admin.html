@@ -887,15 +887,15 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
   'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
 
-// Admin के लिए अलग स्थायी Session Storage रखें ताकि Staff/अन्य Portal Login से टकराव न हो।
-const ADMIN_AUTH_STORAGE_KEY = 'sk-digital-admin-auth-v1';
+// Supabase के project-default key पर Admin session रखें; Staff Portal की key अलग है।
+const ADMIN_AUTH_STORAGE_KEY = 'sb-vbanawzfmubiezizuntg-auth-token';
 try {
-  const legacyAdminSession = window.localStorage.getItem('sb-vbanawzfmubiezizuntg-auth-token');
-  if (legacyAdminSession && !window.localStorage.getItem(ADMIN_AUTH_STORAGE_KEY)) {
-    window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, legacyAdminSession);
+  const priorAdminSession = window.localStorage.getItem('sk-digital-admin-auth-v1');
+  if (priorAdminSession && !window.localStorage.getItem(ADMIN_AUTH_STORAGE_KEY)) {
+    window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, priorAdminSession);
   }
 } catch (storageError) {
-  console.warn('Admin session storage migration skipped:', storageError);
+  console.warn('Admin session migration skipped:', storageError);
 }
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -1003,7 +1003,7 @@ async function adminLogin() {
   const loginId = document.getElementById('adminMobile').value.trim();
   const email = loginId.includes('@')
     ? loginId.toLowerCase()
-    : loginId.replace(/\\D/g, '') + '@skdigital.test';
+    : loginId.replace(/\D/g, '') + '@skdigital.test';
   const password = document.getElementById('adminPassword').value;
   const output = document.getElementById('loginMessage');
   const button = document.getElementById('adminLoginBtn');
@@ -1012,7 +1012,7 @@ async function adminLogin() {
     output.textContent = 'पुराना Email ID / मोबाइल नंबर और Password भरें।';
     return;
   }
-  if (!loginId.includes('@') && !/^\\d{10}$/.test(loginId.replace(/\\D/g, ''))) {
+  if (!loginId.includes('@') && !/^[0-9]{10}$/.test(loginId.replace(/\D/g, ''))) {
     output.textContent = 'सही Email ID या 10 अंकों का मोबाइल नंबर दर्ज करें।';
     return;
   }
@@ -2149,22 +2149,38 @@ function filterDocuments() {
 
 async function loadStaff() {
   const host = document.getElementById('staffRows');
-  const { data, error } = await db.from('staff_profiles')
-    .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions,photo_path')
-    .order('staff_name');
-  if (error) {
-    host.innerHTML = `<tr><td colspan="6">${safe(error.message)}</td></tr>`;
-    return;
+  if (!host) return;
+  host.innerHTML = '<tr><td colspan="6">Staff सूची लोड हो रही है...</td></tr>';
+  try {
+    const { data, error } = await db.from('staff_profiles')
+      .select('user_id,staff_name,staff_code,login_email,active,mobile,permissions,photo_path')
+      .order('staff_name');
+    if (error) throw error;
+    const staffRows = data || [];
+    let photoUrls = {};
+    if (staffRows.length) {
+      const photoResult = await db.functions.invoke('admin-staff-accounts', {
+        body: { action: 'get_photo_urls', staff_user_ids: staffRows.map(s => s.user_id) }
+      });
+      if (photoResult.error) {
+        console.warn('Staff photo lookup failed:', photoResult.error);
+        msg('Staff सूची खुल गई है, लेकिन कुछ Profile Photos अभी लोड नहीं हुईं।');
+      } else {
+        photoUrls = photoResult.data?.photos || {};
+      }
+    }
+    allStaff = staffRows.map(s => ({
+      ...s,
+      photoUrl: photoUrls[s.user_id] || '',
+      login_email: (s.login_email || '').trim().toLowerCase()
+    }));
+    renderAdminStaff();
+  } catch (error) {
+    allStaff = [];
+    host.innerHTML = `<tr><td colspan="6">Staff सूची लोड नहीं हुई: ${safe(error?.message || 'कनेक्शन जाँचें और Refresh करें।')}</td></tr>`;
+    const count = document.getElementById('staffManagementCount');
+    if (count) count.textContent = 'लोड नहीं हुआ';
   }
-  const photoResult = await db.functions.invoke('admin-staff-accounts', {
-    body: { action: 'get_photo_urls', staff_user_ids: (data || []).map(s => s.user_id) }
-  });
-  const photoUrls = photoResult.data?.photos || {};
-  allStaff = (data || []).map(s => ({
-    ...s, photoUrl: photoUrls[s.user_id] || '',
-    login_email: (s.login_email || '').trim().toLowerCase()
-  }));
-  renderAdminStaff();
 }
 
 function filterAdminStaff(){renderAdminStaff();}
@@ -2265,17 +2281,23 @@ async function sendStaffCredentialsWhatsApp(staffUserId) {
 }
 
 async function toggleStaff(id, active) {
-  const { error } = await db.from('staff_profiles')
-    .update({ active: !active })
-    .eq('user_id', id);
-
-  if (error) {
-    msg(error.message);
-    return;
+  const staff = allStaff.find(item => item.user_id === id);
+  if (!staff) { msg('Staff रिकॉर्ड नहीं मिला। सूची Refresh करें।'); return; }
+  const action = active ? 'Deactivate' : 'Activate';
+  if (!confirm((staff.staff_name || 'इस Staff') + ' को ' + (active ? 'Inactive' : 'Active') + ' करना है?')) return;
+  try {
+    const { data, error } = await db.from('staff_profiles')
+      .update({ active: !active })
+      .eq('user_id', id)
+      .select('user_id,active')
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('रिकॉर्ड अपडेट नहीं हुआ। Admin अनुमति जाँचें।');
+    msg('Staff Status अपडेट हो गया।');
+    await loadStaff();
+  } catch (error) {
+    msg('Staff Status अपडेट नहीं हुआ: ' + (error?.message || 'कृपया दोबारा प्रयास करें।'));
   }
-
-  msg('Staff Status Updated');
-  loadStaff();
 }
 
 /* ADMIN-CREATED STAFF ACCOUNTS */
