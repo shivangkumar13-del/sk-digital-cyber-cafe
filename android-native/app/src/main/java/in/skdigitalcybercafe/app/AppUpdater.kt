@@ -1,4 +1,4 @@
-package in.skdigitalcybercafe.app
+package com.skdigitalcybercafe.app
 
 import android.content.Context
 import android.content.Intent
