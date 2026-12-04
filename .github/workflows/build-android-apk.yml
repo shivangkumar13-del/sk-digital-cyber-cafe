@@ -74,8 +74,8 @@ jobs:
         with:
           tag_name: android-latest
           name: SK Digital Android App
-          prerelease: true
-          make_latest: false
+          prerelease: false
+          make_latest: true
           overwrite_files: true
           files: sk-digital-cyber-cafe.apk
         env:
