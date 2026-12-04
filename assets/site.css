@@ -824,3 +824,83 @@ html body .sk-footer,html body footer#skFooter.sk-footer,body:has(>.sk-topbar) .
 html body .sk-footer :is(h1,h2,h3,h4,h5,h6,strong,b,span,small,p,li,label){color:#18324d!important;text-shadow:none!important}
 html body .sk-footer a{color:#1746a2!important}
 html body .sk-footer .sk-footer-bottom{color:#52677e!important;border-top-color:#d5e1f1!important}
+
+
+/* Admin PC layout correction: prevent sidebar controls and page content from overlapping */
+@media (min-width:851px){
+  .sk-admin-page #adminApp[style*="block"]{
+    display:grid!important;
+    grid-template-columns:clamp(220px,22vw,280px) minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    overflow-x:clip;
+    align-items:stretch!important;
+  }
+  .sk-admin-page #adminApp>.sk-app-header{
+    grid-column:1/-1!important;
+    grid-row:1!important;
+    min-width:0;
+  }
+  .sk-admin-page #adminApp>.sk-app-nav{
+    grid-column:1!important;
+    grid-row:2!important;
+    position:sticky!important;
+    top:78px!important;
+    width:100%;
+    min-width:0;
+    height:calc(100vh - 78px)!important;
+    max-height:calc(100vh - 78px);
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:8px!important;
+    padding:16px 12px!important;
+    scrollbar-gutter:stable;
+  }
+  .sk-admin-page #adminApp>.sk-app-nav button,
+  .sk-admin-page #adminApp>.sk-app-nav a{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere;
+    line-height:1.3!important;
+    text-align:left!important;
+    margin:0!important;
+    padding:11px 13px!important;
+  }
+  .sk-admin-page #adminApp>.container{
+    grid-column:2!important;
+    grid-row:2!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:22px clamp(14px,2vw,30px)!important;
+    overflow-x:hidden;
+  }
+  .sk-admin-page #adminApp .section,
+  .sk-admin-page #adminApp .card,
+  .sk-admin-page #adminApp .grid,
+  .sk-admin-page #adminApp .sk-page-intro{
+    min-width:0;
+    max-width:100%;
+  }
+  .sk-admin-page #adminApp .table-wrap{
+    width:100%;
+    max-width:100%;
+    overflow-x:auto!important;
+    overscroll-behavior-x:contain;
+  }
+  .sk-admin-page #adminApp table{
+    max-width:none;
+  }
+}
