@@ -2730,10 +2730,31 @@ async function saveTeamProfiles(){
   const get=field=>document.querySelector('[data-team-field="'+field+'"][data-team-id="'+base.id+'"]')?.value?.trim()||'';
   return {...base,name:get('name'),role:get('role'),tag:get('tag'),bio:get('bio'),details:get('details'),photo:get('photo')};
  });
- if(profiles.some(p=>!p.name||!p.role)){if(status)status.textContent='हर सदस्य का नाम और पद भरना जरूरी है।';return;}
- const {error}=await db.from('site_settings').upsert({setting_key:'team_profiles',setting_value:{profiles},updated_at:new Date().toISOString()},{onConflict:'setting_key'});
- if(error){if(status)status.textContent='Save नहीं हुआ: '+error.message;return;}
- if(status)status.textContent='सभी Team Profiles सेव हो गईं। Homepage Refresh करके देखें।';
+ if(profiles.some(p=>!p.name||!p.role||!p.tag)){
+  if(status)status.textContent='हर सदस्य का नाम, पद और Profile Tag भरना जरूरी है।';
+  return;
+ }
+ for(const p of profiles){
+  if(p.photo && !(/^(https:\/\/|\/?[a-zA-Z0-9_./-]+$)/i.test(p.photo))){
+   if(status)status.textContent=p.name+' की फोटो के लिए सही HTTPS URL या image path दें।';
+   return;
+  }
+ }
+ const saveButton=document.querySelector('#teamProfileAdminCard button.green');
+ if(saveButton){saveButton.disabled=true;saveButton.textContent='सेव हो रहा है...';}
+ if(status)status.textContent='सभी प्रोफाइल सुरक्षित रूप से सेव की जा रही हैं...';
+ try{
+  const {error}=await db.from('site_settings').upsert(
+   {setting_key:'team_profiles',setting_value:{profiles},updated_at:new Date().toISOString()},
+   {onConflict:'setting_key'}
+  );
+  if(error)throw error;
+  if(status)status.textContent='✓ सभी Team Profiles सेव हो गईं। Homepage और Profile Pages पर बदलाव दिखेंगे।';
+ }catch(error){
+  if(status)status.textContent='Save नहीं हुआ: '+(error?.message||'Database connection error');
+ }finally{
+  if(saveButton){saveButton.disabled=false;saveButton.textContent='💾 Team Profiles Save करें';}
+ }
 }
 
 /* SETTINGS */
