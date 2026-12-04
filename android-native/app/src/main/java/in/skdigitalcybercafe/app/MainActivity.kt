@@ -285,8 +285,9 @@ private fun SKApp(context:Context) {
     MaterialTheme(colorScheme=lightColorScheme(primary=Blue,secondary=Green,background=Pale)) {
         Surface(Modifier.fillMaxSize(),color=Pale) {
             LaunchedEffect(Unit){busy=true;try{session=SkApi.restore(context)}catch(_:Exception){SecureSession.clear(context)};busy=false}
-            LaunchedEffect(session?.uid,tab){
+            LaunchedEffect(session?.uid,session?.mustChangePassword,tab){
                 val s=session?:return@LaunchedEffect
+                if(s.mustChangePassword)return@LaunchedEffect
                 loading=true
                 try {
                     if(s.role=="Customer"&&tab=="सहायता चैट") {
