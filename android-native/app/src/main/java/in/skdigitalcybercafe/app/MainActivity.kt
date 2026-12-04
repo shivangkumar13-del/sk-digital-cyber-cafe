@@ -144,11 +144,36 @@ private object SkApi {
         bitmap.compress(Bitmap.CompressFormat.JPEG,88,out)
         uploadDocumentBytes(s,applicationId,"camera_${System.currentTimeMillis()}.jpg","image/jpeg",out.toByteArray())
     }
-    suspend fun sendChat(s:SkSession,customerId:String,customerName:String,customerMobile:String,message:String)=withContext(Dispatchers.IO) {
-        val body=JSONObject().put("customer_id",customerId).put("customer_name",customerName).put("customer_mobile",customerMobile)
-            .put("sender_role",s.role.lowercase()).put("sender_name",s.name).put("message",message.trim())
-        val r=raw("/rest/v1/chat_messages","POST",s.access,body)
+    private suspend fun customerChatAction(s:SkSession,body:JSONObject):JSONObject=withContext(Dispatchers.IO) {
+        val r=raw("/functions/v1/customer-chat","POST",s.access,body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"Chat सेवा उपलब्ध नहीं है।"))
+        val result=JSONObject(r.body)
+        if(!result.optBoolean("success",false)) throw IOException(result.optString("error","Chat अनुरोध पूरा नहीं हुआ।"))
+        result
+    }
+    suspend fun customerChatStart(s:SkSession):JSONObject {
+        val result=customerChatAction(s,JSONObject().put("action","customer_general_start"))
+        return result.optJSONObject("thread") ?: throw IOException("Chat Thread नहीं मिली।")
+    }
+    suspend fun customerChatRead(s:SkSession,threadId:String):List<JSONObject> {
+        val result=customerChatAction(s,JSONObject().put("action","customer_general_read").put("thread_id",threadId))
+        val a=result.optJSONArray("messages")?:JSONArray()
+        return (0 until a.length()).map{a.getJSONObject(it)}
+    }
+    suspend fun customerChatSend(s:SkSession,threadId:String,message:String) {
+        customerChatAction(s,JSONObject().put("action","customer_general_send").put("thread_id",threadId).put("message",message))
+    }
+    suspend fun operatorChatMessages(c:Context,threadId:String):List<JSONObject> =
+        rows(c,"customer_chat_messages?select=id,thread_id,sender_role,sender_name,message,created_at&thread_id=eq.$threadId&order=created_at.asc&limit=200")
+    suspend fun operatorChatSend(s:SkSession,threadId:String,message:String)=withContext(Dispatchers.IO) {
+        val body=JSONObject().put("thread_id",threadId).put("sender_user_id",s.uid).put("sender_role",s.role.lowercase())
+            .put("sender_name",s.name).put("message",message.trim())
+        val r=raw("/rest/v1/customer_chat_messages","POST",s.access,body)
         if(r.code !in 200..299) throw IOException(err(r.body,"संदेश नहीं भेजा जा सका।"))
+    }
+    suspend fun approveCustomer(s:SkSession,customerId:String)=withContext(Dispatchers.IO) {
+        val r=raw("/rest/v1/rpc/admin_approve_staff_customer_id","POST",s.access,JSONObject().put("p_customer_user_id",customerId))
+        if(r.code !in 200..299) throw IOException(err(r.body,"Customer ID approve नहीं हुई।"))
     }
     suspend fun submitCustomerApplication(s:SkSession,name:String,mobile:String,service:String,address:String,details:String):String=withContext(Dispatchers.IO) {
         val body=JSONObject().put("p_applicant_name",name).put("p_mobile",mobile).put("p_service",service).put("p_address",address).put("p_message",details)
@@ -201,7 +226,7 @@ private object SkApi {
             }
             "Staff"->when(tab) {
                 "मेरे काम"->listOf(Triple("मेरे बनाए आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&staff_user_id=eq.$id&order=created_at.desc&limit=40","अभी कोई आवेदन नहीं है।"))
-                "Customer Chat"->listOf(Triple("Customer Support Chat","chat_messages?select=customer_id,customer_name,customer_mobile,sender_role,sender_name,message,created_at&order=created_at.asc&limit=150","अभी कोई संदेश नहीं है।"))
+                "Customer Chat"->listOf(Triple("Customer Chat Threads","customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,last_message_at,created_at&order=last_message_at.desc&limit=100","अभी कोई Chat Request नहीं है।"))
                 "टीम संदेश"->listOf(Triple("काम के संदेश","work_inbox_items?select=subject,customer_name,customer_mobile,status,details,created_at&recipient_user_id=eq.$id&order=created_at.desc&limit=40","कोई नया संदेश नहीं है।"))
                 else->listOf(Triple("मुझे दिए गए काम","work_assignments?select=id,application_id,scheme_title,status,instructions,deadline,created_at&staff_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई काम Assign नहीं हुआ है।"))
             }
@@ -211,7 +236,7 @@ private object SkApi {
             }
             else->when(tab) {
                 "Guest Requests"->listOf(Triple("Guest / Customer Requests","public_service_requests?select=request_number,full_name,mobile,service_name,status,created_at,customer_verified&order=created_at.desc&limit=60","कोई नया Request नहीं है।"))
-                "Customer Chat"->listOf(Triple("Customer Support Chat","chat_messages?select=customer_id,customer_name,customer_mobile,sender_role,sender_name,message,created_at&order=created_at.asc&limit=150","अभी कोई संदेश नहीं है।"))
+                "Customer Chat"->listOf(Triple("Customer Chat Threads","customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,last_message_at,created_at&order=last_message_at.desc&limit=100","अभी कोई Chat Request नहीं है।"))
                 "Customers"->listOf(Triple("Customer Accounts","customer_profiles?select=user_id,customer_number,full_name,mobile,account_status,created_at&order=created_at.desc&limit=100","Customer सूची खाली है।"))
                 "Staff"->listOf(Triple("Staff Team","staff_profiles?select=staff_name,staff_code,mobile,active&order=created_at.desc&limit=60","Staff सूची खाली है।"),Triple("Special Staff Team","special_staff_profiles?select=full_name,special_staff_code,mobile,active&order=created_at.desc&limit=60","Special Staff सूची खाली है।"))
                 "योजनाएँ"->listOf(Triple("योजना सूची","public_schemes?select=title,category,active,featured&order=sort_order.asc&limit=60","योजनाएँ उपलब्ध नहीं हैं।"))
