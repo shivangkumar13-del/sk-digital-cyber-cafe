@@ -50,6 +50,15 @@ Deno.serve(async (req) => {
     const action = body?.action;
     const password = body?.password;
 
+    if (action === "list") {
+      const { data: staff, error: staffError } = await adminClient.from("staff_profiles")
+        .select("user_id,staff_name,staff_code,login_email,active,mobile,permissions,photo_path,created_at")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (staffError) return reply({ error: "Team Directory लोड नहीं हुई: " + staffError.message }, 500);
+      return reply({ success: true, staff: staff || [] });
+    }
+
     if (action === "get_photo_urls") {
       const ids = Array.isArray(body?.staff_user_ids)
         ? body.staff_user_ids.filter((id: unknown) => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)).slice(0, 200)
