@@ -801,3 +801,26 @@ html body{background:#f4f7fc!important;color:#18243b!important}
 #skChatWidget .sk-chat-action{background:#1746a2!important}
 #skChatWidget .sk-chat-code{border-color:#1746a2!important;background:#edf3ff!important;color:#1746a2!important}
 html body .sk-footer :is(button,.btn){background:#fff!important;color:#1746a2!important;border:1px solid #fff!important}
+
+
+/* Header WhatsApp Community action: keep it beside the ID button */
+.sk-header .sk-nav-community{
+ display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;
+ border:1px solid #9bd9b5;border-radius:11px;background:linear-gradient(120deg,#e9fff1,#d7f5e3);
+ color:#087e4b!important;font-size:12px;font-weight:900;line-height:1.15;text-decoration:none;
+ box-shadow:0 3px 0 #13865322;white-space:nowrap;
+}
+.sk-header .sk-nav-community:hover{background:#c9f1d8;transform:translateY(-1px)}
+@media(max-width:700px){
+ .sk-header .sk-nav-actions{gap:5px!important;flex-wrap:wrap!important}
+ .sk-header .sk-nav-actions>a{flex:1 1 calc(50% - 5px);min-width:0;white-space:normal;text-align:center;padding:7px 5px!important;font-size:10px!important;line-height:1.1}
+}
+/* Footer legal links and description must stay light, readable, and never dark */
+html body .sk-footer,html body footer#skFooter.sk-footer,body:has(>.sk-topbar) .sk-footer{
+ background:linear-gradient(145deg,#ffffff 0%,#f0f7ff 60%,#eefaf3 100%)!important;
+ background-image:linear-gradient(145deg,#ffffff 0%,#f0f7ff 60%,#eefaf3 100%)!important;
+ color:#18324d!important;border-top:1px solid #d5e1f1!important;
+}
+html body .sk-footer :is(h1,h2,h3,h4,h5,h6,strong,b,span,small,p,li,label){color:#18324d!important;text-shadow:none!important}
+html body .sk-footer a{color:#1746a2!important}
+html body .sk-footer .sk-footer-bottom{color:#52677e!important;border-top-color:#d5e1f1!important}
