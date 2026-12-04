@@ -376,6 +376,7 @@ th {
   <button onclick="showSection('activityLog',this);loadAdminActivityLog()">🧾 Admin Activity Log</button>
   <button onclick="showSection('siteHealth',this);runSiteHealthCheck()">🩺 Website Health Monitor</button>
   <button onclick="showSection('siteVisitors',this);loadSiteVisitors()">🌐 Live Visitors & Login Monitor</button>
+<button onclick="showSection('pwaInstalls',this);loadPwaInstalls()">📲 App Installation Details</button>
   <button onclick="showSection('workRequests',this);loadPublicServiceRequests()">📝 काम / शिकायत अनुरोध</button>
   <button onclick="showSection('referrals',this);loadStaffCustomerApprovals()">🛡️ Customer ID Approval</button>
   
@@ -799,6 +800,21 @@ th {
  </div>
 </section>
 
+<section id="pwaInstalls" class="section">
+ <div class="sk-page-intro"><div><span class="sk-eyebrow">APP ANALYTICS</span><h2>📲 App Installation Details</h2><p class="small">इस वेबसाइट को ऐप के रूप में इंस्टॉल करने वाले ब्राउज़र/डिवाइस का रिकॉर्ड। एक ही इंस्टॉलेशन दोबारा गिना नहीं जाएगा, जब तक उसका ब्राउज़र डेटा साफ न हो।</p></div><button class="light" onclick="loadPwaInstalls()">↻ Refresh</button></div>
+ <div class="grid">
+  <div class="card"><span class="small">कुल दर्ज Installations</span><h2 id="pwaInstallTotal">—</h2></div>
+  <div class="card"><span class="small">आज के Installations</span><h2 id="pwaInstallToday">—</h2></div>
+  <div class="card"><span class="small">Customer Installations</span><h2 id="pwaInstallCustomers">—</h2></div>
+  <div class="card"><span class="small">Guest Installations</span><h2 id="pwaInstallGuests">—</h2></div>
+ </div>
+ <div class="card">
+  <div class="sk-manage-head"><h3>इंस्टॉल रिकॉर्ड</h3><span id="pwaInstallCount" class="sk-manage-count">0 रिकॉर्ड</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Install Date / Time</th><th>Role</th><th>Platform</th><th>Browser / Device Details</th><th>Record Source</th></tr></thead><tbody id="pwaInstallRows"><tr><td colspan="5">डेटा लोड हो रहा है...</td></tr></tbody></table></div>
+  <p class="small">यह रिकॉर्ड PWA के सफल install event या पहली standalone app launch पर बनेगा। पुराने installs का इतिहास उपलब्ध नहीं होगा। यह अनुमानित browser installations हैं, सत्यापित अलग-अलग फोन की संख्या नहीं।</p>
+ </div>
+</section>
+
 <!-- PUBLIC WORK REQUESTS -->
 <section id="workRequests" class="section">
  <div class="sk-page-intro"><div><span class="sk-eyebrow">CUSTOMER REQUESTS</span><h2>📝 काम करवाने के अनुरोध और शिकायतें</h2><p class="small">बिना Customer ID के आए काम और शिकायत के अनुरोध यहाँ मिलेंगे। Request Number से रिकॉर्ड पहचानें।</p></div><button class="light" onclick="loadPublicServiceRequests()">↻ Refresh</button></div>
@@ -1016,6 +1032,7 @@ function showSection(id, button) {
   if (id === 'referrals') loadStaffCustomerApprovals();
   if (id === 'workRequests') loadPublicServiceRequests();
   if (id === 'siteVisitors') loadSiteVisitors();
+  if (id === 'pwaInstalls') loadPwaInstalls();
   if (id === 'siteHealth') runSiteHealthCheck();
   if (id === 'activityLog') loadAdminActivityLog();
   if (id === 'documents') loadDocuments();
@@ -3368,6 +3385,27 @@ function filterSiteVisitors(){
   host.append(tr);
  });
 }
+let allPwaInstalls=[];
+async function loadPwaInstalls(){
+ const host=document.getElementById('pwaInstallRows');if(!host)return;
+ host.innerHTML='<tr><td colspan="5">Install records लोड हो रहे हैं...</td></tr>';
+ const {data,error}=await db.from('pwa_install_events').select('install_id,installed_at,last_seen_at,user_id,visitor_role,platform,user_agent,display_mode,install_source').order('installed_at',{ascending:false}).limit(1000);
+ if(error){host.innerHTML='<tr><td colspan="5">Install details नहीं लोड हुए: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return;}
+ allPwaInstalls=data||[];
+ const today=new Date();today.setHours(0,0,0,0);
+ const todayRows=allPwaInstalls.filter(x=>new Date(x.installed_at)>=today);
+ const countRole=r=>allPwaInstalls.filter(x=>x.visitor_role===r).length;
+ document.getElementById('pwaInstallTotal').textContent=allPwaInstalls.length;
+ document.getElementById('pwaInstallToday').textContent=todayRows.length;
+ document.getElementById('pwaInstallCustomers').textContent=countRole('Customer');
+ document.getElementById('pwaInstallGuests').textContent=countRole('Guest');
+ document.getElementById('pwaInstallCount').textContent=allPwaInstalls.length+' रिकॉर्ड';
+ host.replaceChildren();
+ if(!allPwaInstalls.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='अभी कोई installation दर्ज नहीं हुआ।';tr.append(td);host.append(tr);return;}
+ allPwaInstalls.forEach(x=>{const tr=document.createElement('tr');const add=v=>{const td=document.createElement('td');td.textContent=v||'—';tr.append(td);};
+ add(new Date(x.installed_at).toLocaleString('hi-IN'));add(x.visitor_role);add(x.platform);add(x.user_agent);add(x.install_source==='appinstalled'?'Install event':'पहली App launch');host.append(tr);});
+}
+
 async function loadSiteVisitors(){
  const host=document.getElementById('siteVisitorsRows');if(!host)return;
  host.innerHTML='<tr><td colspan="10">Visitor data लोड हो रहा है...</td></tr>';
