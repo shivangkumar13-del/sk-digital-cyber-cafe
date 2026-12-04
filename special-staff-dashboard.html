@@ -47,20 +47,6 @@ $('applicationForm').addEventListener('submit',e=>{e.preventDefault();createAppl
 <script src="assets/back-navigation.js?v=20261201"></script>
 <script src="assets/work-inbox.js?v=20261203" data-role="special_staff"></script>
 
-<script>
-/* Browser Back से dashboard छोड़ते ही session समाप्त करके homepage खोलें. */
-(function(){
- if(window.__skDashboardExitInstalled)return;
- window.__skDashboardExitInstalled=true;
- let leaving=false;
- try{history.pushState({skDashboardExit:true},'',window.location.href)}catch(e){}
- window.addEventListener('popstate',async function(){
-  if(leaving)return;
-  leaving=true;
-  try{await db.auth.signOut()}catch(e){}
-  location.replace('/');
- });
-})();
-</script>
+
 <script defer src="assets/js/visitor-monitor.js?v=20261203"></script>
 </body></html>
