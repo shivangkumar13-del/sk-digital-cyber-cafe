@@ -558,9 +558,17 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try {
-                    SkApi.adminSaveRecord(s,table,recordId,body,action)
+                    if(table=="staff_scheme_proposals"&&action=="create") {
+                        SkApi.submitStaffSchemeProposal(s,body)
+                        message="योजना प्रस्ताव Admin को भेज दिया गया है।"
+                    } else if(table=="staff_scheme_proposals"&&(action=="approve"||action=="reject")) {
+                        SkApi.reviewStaffSchemeProposal(s,recordId,if(action=="approve")"Approved" else "Rejected",body.optString("admin_note"))
+                        message=if(action=="approve")"योजना Approve होकर प्रकाशित हो गई।" else "योजना प्रस्ताव Reject कर दिया गया।"
+                    } else {
+                        SkApi.adminSaveRecord(s,table,recordId,body,action)
+                        message=when(action){"create"->"नया रिकॉर्ड जोड़ दिया गया।";"update"->"रिकॉर्ड अपडेट हो गया।";else->"रिकॉर्ड हटा दिया गया।"}
+                    }
                     sections=SkApi.sections(context,s,tab)
-                    message=when(action){"create"->"नया रिकॉर्ड जोड़ दिया गया।";"update"->"रिकॉर्ड अपडेट हो गया।";else->"रिकॉर्ड हटा दिया गया।"}
                 }catch(e:Exception){message=e.message?:"रिकॉर्ड सेव नहीं हुआ।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
