@@ -677,6 +677,15 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     var specialAddress by remember { mutableStateOf("") }
     var specialScheme by remember { mutableStateOf("श्रम विभाग आवेदन") }
     var specialDetails by remember { mutableStateOf("") }
+    var proposalTitle by remember { mutableStateOf("") }
+    var proposalCategory by remember { mutableStateOf("सरकारी योजना") }
+    var proposalSummary by remember { mutableStateOf("") }
+    var proposalDescription by remember { mutableStateOf("") }
+    var proposalBenefits by remember { mutableStateOf("") }
+    var proposalEligibility by remember { mutableStateOf("") }
+    var proposalDocuments by remember { mutableStateOf("") }
+    var proposalSteps by remember { mutableStateOf("") }
+    var proposalAdminNote by remember { mutableStateOf("") }
     var showSpecialForm by remember { mutableStateOf(false) }
     var adminFeeText by remember { mutableStateOf("50") }
     var adminFeeCurrent by remember { mutableStateOf<Int?>(null) }
