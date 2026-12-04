@@ -1,6 +1,7 @@
 package com.skdigitalcybercafe.app
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.util.Base64
 import android.net.Uri
@@ -235,6 +236,44 @@ private object SkApi {
         val r=raw("/rest/v1/special_staff_applications","POST",s.access,body)
         if(r.code !in 200..299) throw IOException(err(r.body,"श्रमिक आवेदन जमा नहीं हुआ।"))
     }
+    suspend fun uploadSpecialStaffApplicationDocument(c:Context,s:SkSession,applicationId:String,uri:Uri):String=withContext(Dispatchers.IO) {
+        if(s.role!="Special Staff") throw IOException("यह सुविधा केवल Special Staff के लिए है।")
+        val mime=c.contentResolver.getType(uri) ?: throw IOException("PDF, JPG, PNG या WEBP फाइल चुनें।")
+        if(mime !in listOf("application/pdf","image/jpeg","image/png","image/webp")) throw IOException("केवल PDF, JPG, PNG या WEBP फाइल स्वीकार है।")
+        val bytes=c.contentResolver.openInputStream(uri)?.use{it.readBytes()} ?: throw IOException("फाइल पढ़ी नहीं जा सकी।")
+        if(bytes.isEmpty()||bytes.size>15*1024*1024) throw IOException("फाइल खाली है या 15 MB से बड़ी है।")
+        val ext=when(mime){"application/pdf"->"pdf";"image/png"->"png";"image/webp"->"webp";else->"jpg"}
+        val fileName="document_${System.currentTimeMillis()}.$ext"
+        val path="${s.uid}/$applicationId/${java.util.UUID.randomUUID()}-$fileName"
+        val encoded=path.split("/").joinToString("/") { java.net.URLEncoder.encode(it,"UTF-8") }
+        val request=Request.Builder().url(BASE.trimEnd('/')+"/storage/v1/object/special-staff-documents/"+encoded)
+            .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}")
+            .addHeader("Content-Type",mime).addHeader("x-upsert","false")
+            .post(bytes.toRequestBody(mime.toMediaType())).build()
+        client.newCall(request).execute().use { if(it.code !in 200..299) throw IOException(err(it.body?.string().orEmpty(),"दस्तावेज़ अपलोड नहीं हुआ।")) }
+        val meta=JSONObject().put("application_id",applicationId).put("uploaded_by",s.uid)
+            .put("file_name",fileName).put("file_path",path).put("mime_type",mime)
+            .put("file_size",bytes.size).put("document_type","Applicant Document")
+        val save=raw("/rest/v1/special_staff_application_documents","POST",s.access,meta)
+        if(save.code !in 200..299) throw IOException(err(save.body,"फाइल Storage में पहुँची, लेकिन आवेदन में दर्ज नहीं हुई। Admin से संपर्क करें।"))
+        fileName
+    }
+    suspend fun submitSpecialStaffApplicationToAdmin(s:SkSession,applicationId:String)=withContext(Dispatchers.IO) {
+        if(s.role!="Special Staff") throw IOException("यह सुविधा केवल Special Staff के लिए है।")
+        val check=raw("/rest/v1/special_staff_application_documents?select=id&application_id=eq.$applicationId&limit=1","GET",s.access)
+        if(check.code !in 200..299||JSONArray(check.body).length()==0) throw IOException("पहले कम से कम एक दस्तावेज़ अपलोड करें।")
+        val patch=JSONObject().put("status","Submitted to Admin").put("submitted_at",java.time.Instant.now().toString())
+        val r=raw("/rest/v1/special_staff_applications?id=eq.$applicationId","PATCH",s.access,patch)
+        if(r.code !in 200..299) throw IOException(err(r.body,"आवेदन Admin को नहीं भेजा जा सका।"))
+    }
+    suspend fun specialStaffDocumentSignedUrl(s:SkSession,path:String):String=withContext(Dispatchers.IO) {
+        val encoded=path.split("/").joinToString("/") { java.net.URLEncoder.encode(it,"UTF-8") }
+        val r=raw("/storage/v1/object/sign/special-staff-documents/"+encoded,"POST",s.access,JSONObject().put("expiresIn",600))
+        if(r.code !in 200..299) throw IOException(err(r.body,"दस्तावेज़ का लिंक नहीं बन पाया।"))
+        val signed=JSONObject(r.body).optString("signedURL")
+        if(signed.isBlank()) throw IOException("दस्तावेज़ का सुरक्षित लिंक नहीं मिला।")
+        if(signed.startsWith("http")) signed else BASE.trimEnd('/')+if(signed.startsWith("/"))signed else "/$signed"
+    }
     suspend fun approveCustomer(s:SkSession,customerId:String)=withContext(Dispatchers.IO) {
         val r=raw("/rest/v1/rpc/admin_approve_staff_customer_id","POST",s.access,JSONObject().put("p_customer_user_id",customerId))
         if(r.code !in 200..299) throw IOException(err(r.body,"Customer ID approve नहीं हुई।"))
@@ -298,14 +337,15 @@ private object SkApi {
             }
             "Special Staff"->when(tab) {
                 "दस्तावेज़ अनुरोध"->listOf(Triple("दस्तावेज़ अनुरोध","application_document_requests?select=id,requested_document,request_note,status,created_at,special_staff_application_id&requested_by_role=eq.admin&order=created_at.desc&limit=40","कोई दस्तावेज़ अनुरोध नहीं है।"))
-                else->listOf(Triple("मेरे श्रमिक आवेदन","special_staff_applications?select=id,applicant_name,applicant_mobile,scheme_name,status,created_at,renewal_due_at,staff_note&special_staff_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई आवेदन नहीं है।"))
+                else->listOf(Triple("मेरे श्रमिक आवेदन","special_staff_applications?select=id,applicant_name,applicant_mobile,scheme_name,status,created_at,renewal_due_at,staff_note,special_staff_application_documents(id,file_name,file_path,mime_type,document_type,created_at)&special_staff_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई आवेदन नहीं है।"))
             }
             else->when(tab) {
                 "Guest Requests"->listOf(Triple("Guest / Customer Requests","public_service_requests?select=request_number,full_name,mobile,service_name,status,created_at,customer_verified&order=created_at.desc&limit=60","कोई नया Request नहीं है।"))
                 "Customer Chat"->listOf(Triple("Customer Chat Threads","customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,last_message_at,created_at&order=last_message_at.desc&limit=100","अभी कोई Chat Request नहीं है।"))
                 "Customers"->listOf(Triple("Customer Accounts","customer_profiles?select=user_id,customer_number,full_name,mobile,account_status,created_at&order=created_at.desc&limit=100","Customer सूची खाली है।"))
                 "Staff"->listOf(Triple("Staff Team","staff_profiles?select=user_id,staff_name,staff_code,mobile,active&order=created_at.desc&limit=60","Staff सूची खाली है।"),Triple("Special Staff Team","special_staff_profiles?select=user_id,full_name,special_staff_code,mobile,active&order=created_at.desc&limit=60","Special Staff सूची खाली है।"))
-                "योजनाएँ"->listOf(Triple("योजना सूची","public_schemes?select=title,category,active,featured&order=sort_order.asc&limit=60","योजनाएँ उपलब्ध नहीं हैं।"))
+                "योजनाएँ"->listOf(Triple("योजना सूची","public_schemes?select=title,category,active,featured&order=sort_order.asc&limit=60","योजनाएँ उपलब्ध नहीं हैं。"))
+                "Shram Applications"->listOf(Triple("Special Staff श्रमिक आवेदन","special_staff_applications?select=id,applicant_name,applicant_mobile,applicant_address,scheme_name,status,created_at,renewal_due_at,staff_note,special_staff_application_documents(id,file_name,file_path,mime_type,document_type,created_at)&order=created_at.desc&limit=100","अभी कोई श्रमिक आवेदन नहीं है।"))
                 else->listOf(Triple("सभी आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=60","अभी कोई आवेदन नहीं है।"),Triple("श्रमिक आवेदन","special_staff_applications?select=applicant_name,applicant_mobile,scheme_name,status,created_at&order=created_at.desc&limit=30","अभी कोई श्रमिक आवेदन नहीं है।"))
             }
         }
@@ -498,7 +538,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
     }
 }
 
-private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ","प्रोफाइल")}
+private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ","प्रोफाइल")}
 
 @Composable
 private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,busy:Boolean,onLogout:()->Unit) {
