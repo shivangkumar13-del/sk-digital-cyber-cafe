@@ -493,16 +493,17 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
  pages.home.classList.add('active');
  const quickApply=document.createElement('section');quickApply.className='card';quickApply.id='customerQuickApply';
  quickApply.innerHTML=`
-  <h2>🔎 अपनी योजना खोजें और आवेदन करें</h2>
-  <p class="note">योजना का नाम या कोई भी शब्द लिखें। साइट पर प्रकाशित सभी सक्रिय योजनाएँ खोज में आएँगी।</p>
+  <h2>🔎 Search Government Schemes</h2>
+  <p class="note">Search in English by scheme name or keyword. All active schemes published on the website will appear here.</p>
   <div class="customer-scheme-search-wrap">
    <span aria-hidden="true">🔍</span>
-   <input id="customerSchemeSearch" type="search" autocomplete="off" placeholder="जैसे: श्रमिक, शादी, किसान, पेंशन, आवास..." aria-label="योजना का नाम या कीवर्ड खोजें">
-   <button type="button" id="customerSchemeSearchClear" class="secondary" aria-label="खोज साफ करें">✕</button>
+   <input id="customerSchemeSearch" type="search" autocomplete="off" placeholder="Search: Labour Card, Farmer, Pension, Housing, Scholarship..." aria-label="Search schemes in English">
+   <button type="button" id="customerSchemeSearchClear" class="secondary" aria-label="Clear search">✕</button>
   </div>
-  <p class="note" id="customerSchemeSearchMeta" aria-live="polite">लोकप्रिय योजनाएँ दिखाई जा रही हैं। अधिक योजनाओं के लिए नाम या कीवर्ड लिखें।</p>
+  <p class="note" id="customerSchemeSearchMeta" aria-live="polite">Popular schemes are shown first. Type an English scheme name or keyword to search.</p>
   <div class="customer-quick-grid" id="customerDynamicSchemes"><p class="note scheme-loading">सक्रिय योजनाएँ लोड हो रही हैं...</p></div>
-  <a class="customer-all-schemes" href="schemes.html">📚 सभी योजनाओं की पूरी सूची देखें →</a>`;
+  <a class="customer-all-schemes" href="schemes.html">📚 View All Schemes →</a>
+  <a class="customer-all-schemes" style="background:linear-gradient(110deg,#effcf4,#ffffff);border-color:#a8d8bb;color:#176443" href="public-request.html?service=Other%20Scheme%20or%20Service">➕ Can’t find your scheme? Submit a new request →</a>`;
  (()=>{
   const host=quickApply.querySelector('#customerDynamicSchemes');
   const search=quickApply.querySelector('#customerSchemeSearch');
@@ -519,13 +520,13 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
    const matches=allSchemes.filter(scheme=>{const text=searchable(scheme);return terms.every(term=>text.includes(term));});
    const visible=terms.length?matches:matches.slice(0,4);
    meta.textContent=terms.length
-    ? (matches.length+' योजना मिली'+(matches.length===1?'':'ं')+' — पूरी जानकारी देखने या आवेदन करने के लिए चुनें।')
-    : ('कुल '+allSchemes.length+' सक्रिय योजनाएँ उपलब्ध हैं। लोकप्रिय योजनाएँ दिखाई जा रही हैं; खोजने के लिए नाम या कीवर्ड लिखें।');
+    ? (matches.length+' matching scheme(s) found. Select View Details or Apply.')
+    : (allSchemes.length+' active schemes available. Popular schemes are shown first.');
    host.replaceChildren();
    if(!visible.length){
     const empty=document.createElement('div');empty.className='customer-scheme-empty';
-    const title=document.createElement('strong');title.textContent='इस शब्द से कोई योजना नहीं मिली।';
-    const hint=document.createElement('p');hint.className='note';hint.textContent='योजना का दूसरा नाम, छोटा कीवर्ड या हिंदी/English शब्द आज़माएँ।';
+    const title=document.createElement('strong');title.textContent='No matching scheme found.';
+    const hint=document.createElement('p');hint.className='note';hint.textContent='Try another English keyword, or submit a request for a scheme that is not listed.';
     empty.append(title,hint);host.append(empty);return;
    }
    const frag=document.createDocumentFragment();
@@ -536,8 +537,8 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
     const title=document.createElement('strong');title.textContent=scheme.title||'सरकारी योजना';
     const desc=document.createElement('small');desc.textContent=scheme.summary||scheme.category||'योजना की जानकारी और आवेदन';
     const actions=document.createElement('div');actions.className='customer-scheme-actions';
-    const info=document.createElement('a');info.className='scheme-info-action';info.href='scheme-details.html?id='+encodeURIComponent(scheme.id);info.textContent='पूरी जानकारी देखें';
-    const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='customer-account.html?next=apply&service='+encodeURIComponent(scheme.title||'अन्य सरकारी योजना');apply.textContent='आवेदन करें';
+    const info=document.createElement('a');info.className='scheme-info-action';info.href='scheme-details.html?id='+encodeURIComponent(scheme.id);info.textContent='View Details';
+    const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='public-request.html?service='+encodeURIComponent(scheme.title||'Other Scheme / Service');apply.textContent='Apply';
     actions.append(info,apply);card.append(icon,title,desc,actions);frag.append(card);
    });
    host.append(frag);
@@ -587,12 +588,12 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
  });
  homeChatCards.forEach(card=>pages.home.append(card));
   // केवल आवेदन, दस्तावेज़, योजनाएँ और सहायता पेज रखे गए हैं.
-const services=document.createElement('section');services.className='card';services.innerHTML='<h2>🏛️ सरकारी योजनाएँ और सेवाएँ</h2><p class="note">हर सेवा का अलग पेज खोलें। वहाँ उपलब्ध आवेदन, शुल्क और दस्तावेज की जानकारी देखें।</p><div class="list"><a class="item" href="schemes.html">सरकारी योजनाएँ खोलें →</a><a class="item" href="services.html">सभी सेवाएँ खोलें →</a><a class="item" href="public-request.html?service=%E0%A4%85%E0%A4%A8%E0%A5%8D%E0%A4%AF%20%E0%A4%B8%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE">नया आवेदन करें →</a></div>';
+const services=document.createElement('section');services.className='card';services.innerHTML='<h2>🏛️ Schemes and Services</h2><p class="note">Browse schemes, services, or submit a request for any work that is not listed.</p><div class="list"><a class="item" href="schemes.html">Browse all schemes →</a><a class="item" href="services.html">Browse all services →</a><a class="item" href="public-request.html?service=Other%20Scheme%20or%20Service">Submit a new application request →</a></div>';
  pages.services.append(services);
  const workCard=document.createElement('section');workCard.className='card';
- workCard.innerHTML='<h2>➕ ग्राहक के रूप में नया काम दें</h2><p class="note">यहाँ से कोई भी सेवा या योजना चुनें, अपनी जानकारी भरें और जरूरी दस्तावेज अपलोड करके आवेदन जमा करें। Login चालू रहने पर आवेदन अपने Customer Account से जुड़ जाएगा और Admin के Pending Applications में दिखाई देगा।</p><a class="btn" href="public-request.html">अभी नया काम दें / आवेदन करें →</a>';
+ workCard.innerHTML='<h2>➕ Apply for Any Scheme or Service</h2><p class="note">If the scheme or service is not listed, submit its name and details here. Your request will reach the Admin team for review. Admin can add the scheme to the website and process your request.</p><a class="btn" href="public-request.html?service=Other%20Scheme%20or%20Service">Request a New Scheme / Service →</a>';
  pages.services.append(workCard);
- const newWorkNav=document.createElement('button');newWorkNav.type='button';newWorkNav.className='customer-nav';newWorkNav.textContent='➕ नया काम दें';newWorkNav.onclick=()=>{window.location.href='public-request.html?service='+encodeURIComponent('अन्य सरकारी योजना')};side.append(newWorkNav);
+ const newWorkNav=document.createElement('button');newWorkNav.type='button';newWorkNav.className='customer-nav';newWorkNav.textContent='➕ Request Any Scheme / Service';newWorkNav.onclick=()=>{window.location.href='public-request.html?service='+encodeURIComponent('Other Scheme / Service')};side.append(newWorkNav);
 
  const oldGrid=dash.querySelector(':scope > .grid');if(oldGrid&&!oldGrid.children.length)oldGrid.remove();
  const siteHeader=document.querySelector('body > .wrap > .head');if(siteHeader)siteHeader.classList.add('customer-signed-in-hide');
