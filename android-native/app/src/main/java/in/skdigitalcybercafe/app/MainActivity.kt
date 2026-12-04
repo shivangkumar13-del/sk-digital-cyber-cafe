@@ -590,6 +590,18 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { val url=SkApi.specialStaffDocumentSignedUrl(s,path);context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }catch(e:Exception){message=e.message?:"दस्तावेज़ नहीं खुला।"}finally{busy=false} }
+            },{uri ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { message=SkApi.uploadLockerDocument(context,s,uri);sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"Document Locker upload नहीं हुआ।"}finally{busy=false} }
+            },{path ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { val url=SkApi.lockerDocumentSignedUrl(s,path);context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }catch(e:Exception){message=e.message?:"दस्तावेज़ नहीं खुला।"}finally{busy=false} }
+            },{recordId,path ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { SkApi.deleteLockerDocument(s,recordId,path);sections=SkApi.sections(context,s,tab);message="दस्तावेज़ Locker से हटा दिया गया।" }catch(e:Exception){message=e.message?:"दस्तावेज़ नहीं हटाया गया।"}finally{busy=false} }
             },{table,recordId,active ->
                 val s=session ?: return@Dashboard
                 busy=true
