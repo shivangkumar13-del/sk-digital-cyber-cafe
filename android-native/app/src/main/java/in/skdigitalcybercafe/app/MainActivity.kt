@@ -1,4 +1,4 @@
-package in.skdigitalcybercafe.app
+package com.skdigitalcybercafe.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
