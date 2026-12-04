@@ -5,7 +5,7 @@ plugins {
 }
 
 val skSupabaseUrl = providers.environmentVariable("SK_SUPABASE_URL").orElse("https://vbanawzfmubiezizuntg.supabase.co").get()
-val skSupabaseAnonKey = providers.environmentVariable("SK_SUPABASE_ANON_KEY").orElse("").get()
+val skSupabaseAnonKey = providers.environmentVariable("SK_SUPABASE_ANON_KEY").orElse("sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9").get()
 
 android {
     namespace = "com.skdigitalcybercafe.app"
@@ -32,4 +32,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
 }
