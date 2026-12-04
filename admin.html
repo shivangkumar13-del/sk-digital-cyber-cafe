@@ -3317,7 +3317,7 @@ function filterPublicServiceRequests(){
  const rows=allPublicServiceRequests.filter(r=>(!status||r.status===status)&&(!q||[r.request_number,r.full_name,r.mobile,r.service_name,r.details,r.request_type].join(' ').toLowerCase().includes(q)));
  const count=document.getElementById('publicRequestCount');if(count)count.textContent=rows.length+' / '+allPublicServiceRequests.length+' अनुरोध';
  const host=document.getElementById('publicServiceRequestRows');if(!host)return;host.replaceChildren();
- if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=9;td.textContent='कोई अनुरोध नहीं मिला।';tr.append(td);host.append(tr);return;}
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=10;td.textContent='कोई अनुरोध नहीं मिला।';tr.append(td);host.append(tr);return;}
  rows.forEach(r=>{
   const tr=document.createElement('tr');
   const add=(value)=>{const td=document.createElement('td');td.textContent=value||'—';tr.append(td);return td};
@@ -3345,12 +3345,12 @@ function filterPublicServiceRequests(){
 }
 async function loadPublicServiceRequests(){
  const host=document.getElementById('publicServiceRequestRows');if(!host)return;
- host.innerHTML='<tr><td colspan="9">अनुरोध लोड हो रहे हैं...</td></tr>';
+ host.innerHTML='<tr><td colspan="10">अनुरोध लोड हो रहे हैं...</td></tr>';
  const [requests,staff]=await Promise.all([
   db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,admin_note,customer_user_id,customer_verified,assigned_staff_id,created_at').order('created_at',{ascending:false}).limit(500),
   db.from('staff_profiles').select('user_id,staff_name,staff_code').eq('active',true).order('staff_name')
  ]);
- if(requests.error||staff.error){host.innerHTML='<tr><td colspan="9">लोड नहीं हुआ: '+String((requests.error||staff.error).message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
+ if(requests.error||staff.error){host.innerHTML='<tr><td colspan="10">लोड नहीं हुआ: '+String((requests.error||staff.error).message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
  allPublicServiceRequests=requests.data||[];allRequestStaff=staff.data||[];filterPublicServiceRequests();
 }
 async function deletePublicServiceRequest(id,requestNumber){
