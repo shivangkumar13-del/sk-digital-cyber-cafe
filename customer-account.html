@@ -537,7 +537,7 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
     const desc=document.createElement('small');desc.textContent=scheme.summary||scheme.category||'योजना की जानकारी और आवेदन';
     const actions=document.createElement('div');actions.className='customer-scheme-actions';
     const info=document.createElement('a');info.className='scheme-info-action';info.href='scheme-details.html?id='+encodeURIComponent(scheme.id);info.textContent='पूरी जानकारी देखें';
-    const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='public-request.html?service='+encodeURIComponent(scheme.title||'अन्य सरकारी योजना');apply.textContent='आवेदन करें';
+    const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='customer-account.html?next=apply&service='+encodeURIComponent(scheme.title||'अन्य सरकारी योजना');apply.textContent='आवेदन करें';
     actions.append(info,apply);card.append(icon,title,desc,actions);frag.append(card);
    });
    host.append(frag);
