@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -106,6 +107,12 @@ private object SkApi {
         if(r.code !in 200..299) throw IOException(err(r.body,"अनुरोध जमा नहीं हुआ।"))
         JSONObject(r.body)
     }
+    suspend fun sendChat(s:SkSession,customerId:String,customerName:String,customerMobile:String,message:String)=withContext(Dispatchers.IO) {
+        val body=JSONObject().put("customer_id",customerId).put("customer_name",customerName).put("customer_mobile",customerMobile)
+            .put("sender_role",s.role.lowercase()).put("sender_name",s.name).put("message",message.trim())
+        val r=raw("/rest/v1/chat_messages","POST",s.access,body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"संदेश नहीं भेजा जा सका।"))
+    }
     suspend fun submitCustomerApplication(s:SkSession,name:String,mobile:String,service:String,address:String,details:String):String=withContext(Dispatchers.IO) {
         val body=JSONObject().put("p_applicant_name",name).put("p_mobile",mobile).put("p_service",service).put("p_address",address).put("p_message",details)
         val r=raw("/rest/v1/rpc/submit_application","POST",s.access,body)
@@ -151,11 +158,13 @@ private object SkApi {
         val specs:List<Triple<String,String,String>> = when(s.role) {
             "Customer"->when(tab) {
                 "योजनाएँ"->listOf(Triple("सरकारी योजनाएँ","public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=featured.desc,sort_order.asc&limit=30","योजनाएँ अभी उपलब्ध नहीं हैं।"))
+                "सहायता चैट"->listOf(Triple("Customer Support Chat","chat_messages?select=customer_id,customer_name,customer_mobile,sender_role,sender_name,message,created_at&customer_id=eq.$id&order=created_at.asc&limit=100","अभी कोई संदेश नहीं है।"))
                 "सूचनाएँ"->listOf(Triple("मेरी सूचनाएँ","user_notifications?select=title,body,created_at,read_at&recipient_user_id=eq.$id&order=created_at.desc&limit=30","कोई नई सूचना नहीं है।"))
                 else->listOf(Triple("मेरे आवेदन","applications?select=application_number,applicant_name,service,status,created_at,message&customer_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई आवेदन नहीं है।"))
             }
             "Staff"->when(tab) {
                 "मेरे काम"->listOf(Triple("मेरे बनाए आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&staff_user_id=eq.$id&order=created_at.desc&limit=40","अभी कोई आवेदन नहीं है।"))
+                "Customer Chat"->listOf(Triple("Customer Support Chat","chat_messages?select=customer_id,customer_name,customer_mobile,sender_role,sender_name,message,created_at&order=created_at.asc&limit=150","अभी कोई संदेश नहीं है।"))
                 "टीम संदेश"->listOf(Triple("काम के संदेश","work_inbox_items?select=subject,customer_name,customer_mobile,status,details,created_at&recipient_user_id=eq.$id&order=created_at.desc&limit=40","कोई नया संदेश नहीं है।"))
                 else->listOf(Triple("मुझे दिए गए काम","work_assignments?select=id,application_id,scheme_title,status,instructions,deadline,created_at&staff_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई काम Assign नहीं हुआ है।"))
             }
@@ -165,6 +174,7 @@ private object SkApi {
             }
             else->when(tab) {
                 "Guest Requests"->listOf(Triple("Guest / Customer Requests","public_service_requests?select=request_number,full_name,mobile,service_name,status,created_at,customer_verified&order=created_at.desc&limit=60","कोई नया Request नहीं है।"))
+                "Customer Chat"->listOf(Triple("Customer Support Chat","chat_messages?select=customer_id,customer_name,customer_mobile,sender_role,sender_name,message,created_at&order=created_at.asc&limit=150","अभी कोई संदेश नहीं है।"))
                 "Staff"->listOf(Triple("Staff Team","staff_profiles?select=staff_name,staff_code,mobile,active&order=created_at.desc&limit=60","Staff सूची खाली है।"),Triple("Special Staff Team","special_staff_profiles?select=full_name,special_staff_code,mobile,active&order=created_at.desc&limit=60","Special Staff सूची खाली है।"))
                 "योजनाएँ"->listOf(Triple("योजना सूची","public_schemes?select=title,category,active,featured&order=sort_order.asc&limit=60","योजनाएँ उपलब्ध नहीं हैं।"))
                 else->listOf(Triple("सभी आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=60","अभी कोई आवेदन नहीं है।"),Triple("श्रमिक आवेदन","special_staff_applications?select=applicant_name,applicant_mobile,scheme_name,status,created_at&order=created_at.desc&limit=30","अभी कोई श्रमिक आवेदन नहीं है।"))
@@ -207,6 +217,10 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true;message=""
                 scope.launch { try { val number=SkApi.submitCustomerApplication(s,name,mobile,service,address,details);message="आवेदन जमा हो गया। आवेदन संख्या: $number";tab="मेरे आवेदन";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"आवेदन जमा नहीं हुआ।"}finally{busy=false} }
+            },{customerId,customerName,customerMobile,chatText ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { SkApi.sendChat(s,customerId,customerName,customerMobile,chatText);sections=SkApi.sections(context,s,tab);message="संदेश भेज दिया गया।" }catch(e:Exception){message=e.message?:"संदेश नहीं भेजा गया।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -260,11 +274,16 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
     }
 }
 
-private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ");"Staff"->listOf("मेरे Assignments","मेरे काम","टीम संदेश");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध");else->listOf("Applications","Guest Requests","Staff","योजनाएँ")}
+private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध");else->listOf("Applications","Guest Requests","Customer Chat","Staff","योजनाएँ")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
+    var chatText by remember { mutableStateOf("") }
+    var chatMobile by remember { mutableStateOf("") }
+    var targetCustomerId by remember { mutableStateOf(if(s.role=="Customer") s.uid else "") }
+    var targetCustomerName by remember { mutableStateOf(if(s.role=="Customer") s.name else "") }
+    var targetCustomerMobile by remember { mutableStateOf("") }
     var applicant by remember { mutableStateOf(s.name) }
     var applicantMobile by remember { mutableStateOf("") }
     var applicantService by remember { mutableStateOf("") }
@@ -281,6 +300,14 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Bool
         if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=7.dp),color=Blue)
         if(message.isNotBlank())Text(message,Modifier.padding(14.dp),color=Color(0xFFB3261E),fontSize=12.sp)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(15.dp)){
+            if(tab=="सहायता चैट"||tab=="Customer Chat") {
+                Text("Customer और टीम के बीच संदेश",color=Ink,fontWeight=FontWeight.Bold,fontSize=16.sp)
+                if(s.role!="Customer") Text(if(targetCustomerId.isBlank())"किसी ग्राहक के संदेश पर टैप करके बातचीत चुनें।" else "चुनी गई बातचीत: $targetCustomerName • $targetCustomerMobile",color=Blue,fontSize=12.sp)
+                else OutlinedTextField(chatMobile,{chatMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("आपका मोबाइल नंबर")},singleLine=true)
+                OutlinedTextField(chatText,{chatText=it},modifier=Modifier.fillMaxWidth(),label={Text("अपना संदेश लिखें")},minLines=2)
+                Button(onClick={onSendChat(targetCustomerId.ifBlank{s.uid},targetCustomerName.ifBlank{s.name},if(s.role=="Customer")chatMobile else targetCustomerMobile,chatText)},enabled=!busy&&chatText.trim().isNotEmpty()&&(s.role=="Customer"&&chatMobile.length==10||s.role!="Customer"&&targetCustomerId.isNotBlank()),modifier=Modifier.fillMaxWidth()){Text(if(busy)"भेजा जा रहा है…" else "संदेश भेजें")}
+                Spacer(Modifier.height(12.dp))
+            }
             if(s.role=="Customer" && tab=="मेरे आवेदन") {
                 Button(onClick={showApplication=!showApplication},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp)){Text(if(showApplication)"आवेदन फॉर्म बंद करें" else "+ नया आवेदन करें")}
                 if(showApplication) Card(Modifier.fillMaxWidth().padding(top=10.dp,bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
@@ -304,11 +331,15 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Bool
                         val heading=listOf("title","scheme_title","applicant_name","full_name","subject","service","service_name","request_number","staff_name","customer_name","scheme_name").firstNotNullOfOrNull{key->item.optString(key).takeIf{it.isNotBlank()}}?:"रिकॉर्ड"
                         val detail=listOf("application_number","mobile","applicant_mobile","category","instructions","summary","customer_mobile","special_staff_code","staff_code").mapNotNull{key->item.optString(key).takeIf{it.isNotBlank()}}.joinToString(" • ")
                         val status=item.optString("status").ifBlank{item.optString("account_status").ifBlank{if(item.has("active"))if(item.optBoolean("active"))"Active" else "Inactive" else ""}}
-                        Card(Modifier.fillMaxWidth().padding(bottom=8.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(15.dp),elevation=CardDefaults.cardElevation(1.dp)){
+                        Card(Modifier.fillMaxWidth().padding(bottom=8.dp).then(if((tab=="Customer Chat"||tab=="सहायता चैट")&&s.role!="Customer") Modifier.clickable {
+                            targetCustomerId=item.optString("customer_id")
+                            targetCustomerName=item.optString("customer_name")
+                            targetCustomerMobile=item.optString("customer_mobile")
+                        } else Modifier),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(15.dp),elevation=CardDefaults.cardElevation(1.dp)){
                             Column(Modifier.padding(13.dp)){
                                 Row(verticalAlignment=Alignment.CenterVertically){Text(heading,Modifier.weight(1f),color=Ink,fontWeight=FontWeight.Bold,fontSize=13.sp);if(status.isNotBlank())Surface(color=if(status.contains("complete",true)||status=="Active")Color(0xFFE3F5E9) else Color(0xFFFFF3DB),shape=RoundedCornerShape(30.dp)){Text(status,Modifier.padding(horizontal=8.dp,vertical=4.dp),fontSize=10.sp,color=if(status=="Active"||status.contains("complete",true))Green else Color(0xFF8A5A00))}}
                                 if(detail.isNotBlank()){Spacer(Modifier.height(5.dp));Text(detail,color=Color(0xFF60758C),fontSize=11.sp)}
-                                val body=item.optString("body").ifBlank{item.optString("benefits").ifBlank{item.optString("details").ifBlank{item.optString("staff_note")}}}
+                                val body=item.optString("body").ifBlank{item.optString("message").ifBlank{item.optString("benefits").ifBlank{item.optString("details").ifBlank{item.optString("staff_note")}}}}
                                 if(body.isNotBlank()){Spacer(Modifier.height(5.dp));Text(body,color=Color(0xFF536A80),fontSize=12.sp,maxLines=3)}
                             }
                         }
