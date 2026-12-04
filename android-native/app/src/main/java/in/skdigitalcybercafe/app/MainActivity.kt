@@ -181,7 +181,7 @@ private object SkApi {
             .addHeader("Content-Type",mime).addHeader("x-upsert","false")
             .post(bytes.toRequestBody(mime.toMediaType())).build()
         client.newCall(upload).execute().use { if(it.code !in 200..299) throw IOException(err(it.body?.string().orEmpty(),"Document Locker में अपलोड नहीं हुआ।")) }
-        val meta=JSONObject().put("customer_user_id",s.uid).put("file_name",uri.lastPathSegment?.substringAfterLast('/')?.take(120)?.ifBlank{fileName}?:fileName)
+        val meta=JSONObject().put("customer_user_id",s.uid).put("file_name",fileName)
             .put("file_path",path).put("mime_type",mime).put("file_size",bytes.size).put("document_type","Customer Document")
         val save=raw("/rest/v1/customer_document_locker","POST",s.access,meta)
         if(save.code !in 200..299) {
