@@ -1,9 +1,13 @@
 package com.skdigitalcybercafe.app
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -37,6 +41,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -107,6 +112,45 @@ private object SkApi {
         if(r.code !in 200..299) throw IOException(err(r.body,"अनुरोध जमा नहीं हुआ।"))
         JSONObject(r.body)
     }
+    suspend fun uploadCustomerDocument(c:Context,s:SkSession,applicationId:String,uri:Uri):String=withContext(Dispatchers.IO) {
+        val mime=c.contentResolver.getType(uri) ?: throw IOException("केवल PDF, JPG या PNG फाइल चुनें।")
+        if(mime !in listOf("application/pdf","image/jpeg","image/png")) throw IOException("केवल PDF, JPG या PNG फाइल स्वीकार है।")
+        val bytes=c.contentResolver.openInputStream(uri)?.use{it.readBytes()} ?: throw IOException("फाइल पढ़ी नहीं जा सकी।")
+        if(bytes.isEmpty()||bytes.size>5*1024*1024) throw IOException("फाइल खाली है या 5 MB से बड़ी है।")
+        val ext=when(mime){"application/pdf"->"pdf";"image/png"->"png";else->"jpg"}
+        val fileName="customer_${System.currentTimeMillis()}.$ext"
+        val path="$applicationId/$fileName"
+        val upload=Request.Builder().url(BASE.trimEnd('/')+"/storage/v1/object/application-documents/$path")
+            .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}")
+            .addHeader("Content-Type",mime).addHeader("x-upsert","false")
+            .post(bytes.toRequestBody(mime.toMediaType())).build()
+        client.newCall(upload).execute().use { if(it.code !in 200..299) throw IOException(err(it.body?.string().orEmpty(),"दस्तावेज़ अपलोड नहीं हुआ।")) }
+        val metadata=JSONObject().put("application_id",applicationId).put("uploaded_by",s.uid).put("uploader_role","customer")
+            .put("file_name",fileName).put("file_path",path).put("mime_type",mime).put("file_size",bytes.size)
+            .put("document_type","Other").put("status","Submitted").put("visible_to_customer",false)
+        val saved=raw("/rest/v1/application_documents","POST",s.access,metadata)
+        if(saved.code !in 200..299) throw IOException(err(saved.body,"फाइल अपलोड हुई, लेकिन आवेदन में दर्ज नहीं हो सकी।"))
+        fileName
+    }
+    suspend fun uploadCameraDocument(s:SkSession,applicationId:String,bitmap:Bitmap):String=withContext(Dispatchers.IO) {
+        val out=ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG,88,out)
+        val bytes=out.toByteArray()
+        if(bytes.isEmpty()||bytes.size>5*1024*1024) throw IOException("कैमरा फोटो 5 MB से बड़ी है।")
+        val fileName="camera_${System.currentTimeMillis()}.jpg"
+        val path="$applicationId/$fileName"
+        val upload=Request.Builder().url(BASE.trimEnd('/')+"/storage/v1/object/application-documents/$path")
+            .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}")
+            .addHeader("Content-Type","image/jpeg").addHeader("x-upsert","false")
+            .post(bytes.toRequestBody("image/jpeg".toMediaType())).build()
+        client.newCall(upload).execute().use { if(it.code !in 200..299) throw IOException(err(it.body?.string().orEmpty(),"कैमरा फोटो अपलोड नहीं हुई।")) }
+        val metadata=JSONObject().put("application_id",applicationId).put("uploaded_by",s.uid).put("uploader_role","customer")
+            .put("file_name",fileName).put("file_path",path).put("mime_type","image/jpeg").put("file_size",bytes.size)
+            .put("document_type","Other").put("status","Submitted").put("visible_to_customer",false)
+        val saved=raw("/rest/v1/application_documents","POST",s.access,metadata)
+        if(saved.code !in 200..299) throw IOException(err(saved.body,"फोटो अपलोड हुई, लेकिन आवेदन में दर्ज नहीं हो सकी।"))
+        fileName
+    }
     suspend fun sendChat(s:SkSession,customerId:String,customerName:String,customerMobile:String,message:String)=withContext(Dispatchers.IO) {
         val body=JSONObject().put("customer_id",customerId).put("customer_name",customerName).put("customer_mobile",customerMobile)
             .put("sender_role",s.role.lowercase()).put("sender_name",s.name).put("message",message.trim())
@@ -160,7 +204,7 @@ private object SkApi {
                 "योजनाएँ"->listOf(Triple("सरकारी योजनाएँ","public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=featured.desc,sort_order.asc&limit=30","योजनाएँ अभी उपलब्ध नहीं हैं।"))
                 "सहायता चैट"->listOf(Triple("Customer Support Chat","chat_messages?select=customer_id,customer_name,customer_mobile,sender_role,sender_name,message,created_at&customer_id=eq.$id&order=created_at.asc&limit=100","अभी कोई संदेश नहीं है।"))
                 "सूचनाएँ"->listOf(Triple("मेरी सूचनाएँ","user_notifications?select=title,body,created_at,read_at&recipient_user_id=eq.$id&order=created_at.desc&limit=30","कोई नई सूचना नहीं है।"))
-                else->listOf(Triple("मेरे आवेदन","applications?select=application_number,applicant_name,service,status,created_at,message&customer_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई आवेदन नहीं है।"))
+                else->listOf(Triple("मेरे आवेदन","applications?select=id,application_number,applicant_name,service,status,created_at,message&customer_user_id=eq.$id&order=created_at.desc&limit=50","अभी कोई आवेदन नहीं है।"))
             }
             "Staff"->when(tab) {
                 "मेरे काम"->listOf(Triple("मेरे बनाए आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&staff_user_id=eq.$id&order=created_at.desc&limit=40","अभी कोई आवेदन नहीं है।"))
@@ -221,6 +265,14 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { SkApi.sendChat(s,customerId,customerName,customerMobile,chatText);sections=SkApi.sections(context,s,tab);message="संदेश भेज दिया गया।" }catch(e:Exception){message=e.message?:"संदेश नहीं भेजा गया।"}finally{busy=false} }
+            },{applicationId,uri ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { val name=SkApi.uploadCustomerDocument(context,s,applicationId,uri);message="दस्तावेज़ सुरक्षित अपलोड हुआ: $name";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"दस्तावेज़ अपलोड नहीं हुआ।"}finally{busy=false} }
+            },{applicationId,bitmap ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { val name=SkApi.uploadCameraDocument(s,applicationId,bitmap);message="कैमरा फोटो सुरक्षित अपलोड हुई: $name";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"फोटो अपलोड नहीं हुई।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -277,8 +329,11 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध");else->listOf("Applications","Guest Requests","Customer Chat","Staff","योजनाएँ")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String,String,String)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
+    val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
+    val documentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null&&latestApplicationId.isNotBlank())onUploadDocument(latestApplicationId,uri)}
+    val cameraPicker=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){bitmap->if(bitmap!=null&&latestApplicationId.isNotBlank())onCameraDocument(latestApplicationId,bitmap)}
     var chatText by remember { mutableStateOf("") }
     var chatMobile by remember { mutableStateOf("") }
     var targetCustomerId by remember { mutableStateOf(if(s.role=="Customer") s.uid else "") }
@@ -319,6 +374,16 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,loading:Bool
                         OutlinedTextField(applicantAddress,{applicantAddress=it},modifier=Modifier.fillMaxWidth(),label={Text("पता (वैकल्पिक)")},singleLine=true)
                         OutlinedTextField(applicantDetails,{applicantDetails=it},modifier=Modifier.fillMaxWidth(),label={Text("अतिरिक्त जानकारी (वैकल्पिक)")},minLines=2)
                         Button(onClick={onSubmitApplication(applicant,applicantMobile,applicantService,applicantAddress,applicantDetails)},enabled=!busy&&applicant.trim().isNotEmpty()&&applicantMobile.length==10&&applicantService.trim().isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text(if(busy)"जमा हो रहा है…" else "आवेदन जमा करें")}
+                    }
+                }
+                if(latestApplicationId.isNotBlank()) Card(Modifier.fillMaxWidth().padding(top=10.dp,bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(16.dp)){
+                    Column(Modifier.padding(14.dp)){
+                        Text("दस्तावेज़ अपलोड",fontWeight=FontWeight.Bold,color=Ink,fontSize=17.sp)
+                        Text("नवीनतम आवेदन में PDF / JPG / PNG (अधिकतम 5 MB) जोड़ें। फाइल निजी रहेगी।",color=Color(0xFF60758C),fontSize=12.sp)
+                        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                            OutlinedButton(onClick={documentPicker.launch(arrayOf("application/pdf","image/jpeg","image/png"))},enabled=!busy,modifier=Modifier.weight(1f)){Text("फाइल चुनें")}
+                            OutlinedButton(onClick={cameraPicker::launch,enabled=!busy,modifier=Modifier.weight(1f)){Text("कैमरा फोटो")}
+                        }
                     }
                 }
             }
