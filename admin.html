@@ -463,8 +463,8 @@ th {
   <div class="stat"><span>काम पूरा</span><strong id="regDone">0</strong></div>
   <div class="stat"><span>Customer ID से जुड़े</span><strong id="regLinked">0</strong></div>
  </div>
- <div class="card"><h3>ग्राहक और आवेदन रजिस्टर</h3><p class="small">ग्राहक का नाम, मोबाइल, Customer ID, आवेदन संख्या, सेवा, स्थिति और टीम रिकॉर्ड एक जगह देखें।</p>
- <div class="form-grid"><label>खोजें<input id="digitalRegisterSearch" type="search" placeholder="नाम, मोबाइल, Customer ID या आवेदन संख्या" oninput="filterDigitalRegister()"></label><label>स्थिति<select id="digitalRegisterStatus" onchange="filterDigitalRegister()"><option value="">सभी स्थिति</option><option value="Pending">Pending</option><option value="Processing">Processing</option><option value="Done">Done</option><option value="Rejected">Rejected</option></select></label></div>
+ <div class="card"><h3>ग्राहक, आवेदन और अनुरोध रजिस्टर</h3><p class="small">ग्राहक का नाम, मोबाइल, Customer ID, आवेदन या Request Number, शिकायत, सेवा, स्थिति और टीम रिकॉर्ड एक जगह देखें।</p>
+ <div class="form-grid"><label>खोजें<input id="digitalRegisterSearch" type="search" placeholder="नाम, मोबाइल, Customer ID, आवेदन या Request Number" oninput="filterDigitalRegister()"></label><label>स्थिति<select id="digitalRegisterStatus" onchange="filterDigitalRegister()"><option value="">सभी स्थिति</option><option value="Pending">Pending</option><option value="Processing">Processing</option><option value="Done">Done</option><option value="Rejected">Rejected</option></select></label></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button onclick="exportDigitalRegister()">⬇ Excel / CSV Register</button><button class="light" onclick="window.print()">🖨️ Register Print</button></div>
  <div class="table-wrap"><table><thead><tr><th>तारीख</th><th>आवेदन नं.</th><th>ग्राहक</th><th>मोबाइल</th><th>Customer ID</th><th>काम</th><th>स्थिति</th><th>टीम</th><th>रसीद</th></tr></thead><tbody id="digitalRegisterRows"><tr><td colspan="9">रजिस्टर लोड करें...</td></tr></tbody></table></div></div>
  <p class="small">यह आपके सेंटर का आंतरिक डिजिटल रिकॉर्ड है, सरकारी रसीद नहीं।</p>
