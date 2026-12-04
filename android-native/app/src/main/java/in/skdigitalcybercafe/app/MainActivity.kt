@@ -158,6 +158,49 @@ private object SkApi {
         if(save.code !in 200..299) throw IOException(err(save.body,"फाइल Storage में पहुँची, लेकिन आवेदन में दर्ज नहीं हुई। Admin से संपर्क करें।"))
         fileName
     }
+    suspend fun uploadLockerDocument(c:Context,s:SkSession,uri:Uri):String=withContext(Dispatchers.IO) {
+        if(s.role!="Customer") throw IOException("Document Locker केवल Customer के लिए है।")
+        val mime=c.contentResolver.getType(uri) ?: throw IOException("PDF, JPG या PNG फाइल चुनें।")
+        if(mime !in listOf("application/pdf","image/jpeg","image/png")) throw IOException("केवल PDF, JPG और PNG स्वीकार हैं।")
+        val bytes=c.contentResolver.openInputStream(uri)?.use{it.readBytes()} ?: throw IOException("फाइल पढ़ी नहीं जा सकी।")
+        if(bytes.isEmpty()||bytes.size>5*1024*1024) throw IOException("फाइल खाली है या 5 MB से बड़ी है।")
+        val ext=when(mime){"application/pdf"->"pdf";"image/png"->"png";else->"jpg"}
+        val fileName="document_${System.currentTimeMillis()}.$ext"
+        val path="${s.uid}/$fileName"
+        val encoded=path.split("/").joinToString("/") { java.net.URLEncoder.encode(it,"UTF-8") }
+        val upload=Request.Builder().url(BASE.trimEnd('/')+"/storage/v1/object/customer-document-locker/"+encoded)
+            .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}")
+            .addHeader("Content-Type",mime).addHeader("x-upsert","false")
+            .post(bytes.toRequestBody(mime.toMediaType())).build()
+        client.newCall(upload).execute().use { if(it.code !in 200..299) throw IOException(err(it.body?.string().orEmpty(),"Document Locker में अपलोड नहीं हुआ।")) }
+        val meta=JSONObject().put("customer_user_id",s.uid).put("file_name",uri.lastPathSegment?.substringAfterLast('/')?.take(120)?.ifBlank{fileName}?:fileName)
+            .put("file_path",path).put("mime_type",mime).put("file_size",bytes.size).put("document_type","Customer Document")
+        val save=raw("/rest/v1/customer_document_locker","POST",s.access,meta)
+        if(save.code !in 200..299) {
+            val del=Request.Builder().url(BASE.trimEnd('/')+"/storage/v1/object/customer-document-locker/"+encoded)
+                .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}").delete().build()
+            client.newCall(del).execute().close()
+            throw IOException(err(save.body,"फाइल अपलोड हुई, लेकिन Locker में रिकॉर्ड सेव नहीं हुआ।"))
+        }
+        "दस्तावेज़ Locker में सुरक्षित हो गया।"
+    }
+    suspend fun lockerDocumentSignedUrl(s:SkSession,path:String):String=withContext(Dispatchers.IO) {
+        val encoded=path.split("/").joinToString("/") { java.net.URLEncoder.encode(it,"UTF-8") }
+        val r=raw("/storage/v1/object/sign/customer-document-locker/"+encoded,"POST",s.access,JSONObject().put("expiresIn",600))
+        if(r.code !in 200..299) throw IOException(err(r.body,"दस्तावेज़ का सुरक्षित लिंक नहीं बन पाया।"))
+        val signed=JSONObject(r.body).optString("signedURL")
+        if(signed.isBlank()) throw IOException("दस्तावेज़ का सुरक्षित लिंक नहीं मिला।")
+        if(signed.startsWith("http")) signed else BASE.trimEnd('/')+"/storage/v1"+(if(signed.startsWith("/"))signed else "/$signed")
+    }
+    suspend fun deleteLockerDocument(s:SkSession,id:String,path:String)=withContext(Dispatchers.IO) {
+        if(s.role!="Customer") throw IOException("केवल Customer अपना दस्तावेज़ हटा सकता है।")
+        val encoded=path.split("/").joinToString("/") { java.net.URLEncoder.encode(it,"UTF-8") }
+        val del=Request.Builder().url(BASE.trimEnd('/')+"/storage/v1/object/customer-document-locker/"+encoded)
+            .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}").delete().build()
+        client.newCall(del).execute().use { if(it.code !in 200..299) throw IOException(err(it.body?.string().orEmpty(),"फाइल हटाई नहीं जा सकी।")) }
+        val r=raw("/rest/v1/customer_document_locker?id=eq.$id","DELETE",s.access)
+        if(r.code !in 200..299) throw IOException(err(r.body,"फाइल हट गई, लेकिन रिकॉर्ड हटाने में समस्या आई।"))
+    }
     suspend fun uploadCustomerDocument(c:Context,s:SkSession,applicationId:String,uri:Uri):String=withContext(Dispatchers.IO) {
         val mime=c.contentResolver.getType(uri) ?: throw IOException("केवल PDF, JPG या PNG फाइल चुनें।")
         val bytes=c.contentResolver.openInputStream(uri)?.use{it.readBytes()} ?: throw IOException("फाइल पढ़ी नहीं जा सकी।")
