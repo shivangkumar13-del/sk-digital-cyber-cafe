@@ -320,6 +320,22 @@ private object SkApi {
         return n.copy(uid=u.optString("id"),name=name,mustChangePassword=mustChange).also{SecureSession.save(c,it)}
     }
     private suspend fun rows(c:Context,path:String):List<JSONObject> { val a=JSONArray(authorized(c,"/rest/v1/$path")); return (0 until a.length()).map{a.getJSONObject(it)} }
+    suspend fun adminSetActive(s:SkSession,table:String,id:String,active:Boolean)=withContext(Dispatchers.IO) {
+        if(s.role!="Admin") throw IOException("केवल Admin यह बदलाव कर सकता है।")
+        if(table !in listOf("services","public_schemes") || id.isBlank()) throw IOException("रिकॉर्ड की जानकारी सही नहीं है।")
+        val r=raw("/rest/v1/$table?id=eq.$id","PATCH",s.access,JSONObject().put("active",active))
+        if(r.code !in 200..299) throw IOException(err(r.body,"स्थिति अपडेट नहीं हुई।"))
+    }
+    suspend fun adminSetApplicationFee(s:SkSession,amount:Int)=withContext(Dispatchers.IO) {
+        if(s.role!="Admin") throw IOException("केवल Admin शुल्क बदल सकता है।")
+        if(amount !in 0..100000) throw IOException("शुल्क 0 से 100000 रुपये के बीच रखें।")
+        val value=JSONObject().put("amount",amount).put("currency","INR").put("enabled",true)
+            .put("government_fees_separate",true)
+            .put("note","SK Digital service fee per customer application; government charges excluded")
+        val r=raw("/rest/v1/site_settings?setting_key=eq.application_service_fee","PATCH",s.access,
+            JSONObject().put("setting_value",value).put("updated_at",java.time.Instant.now().toString()))
+        if(r.code !in 200..299) throw IOException(err(r.body,"आवेदन सेवा शुल्क सेव नहीं हुआ।"))
+    }
     suspend fun sections(c:Context,s:SkSession,tab:String):List<Section> {
         val id=s.uid
         val specs:List<Triple<String,String,String>> = when(s.role) {
@@ -353,7 +369,7 @@ private object SkApi {
                 "Customer Chat"->listOf(Triple("Customer Chat Threads","customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,last_message_at,created_at&order=last_message_at.desc&limit=100","अभी कोई Chat Request नहीं है।"))
                 "Customers"->listOf(Triple("Customer Accounts","customer_profiles?select=user_id,customer_number,full_name,mobile,account_status,created_at&order=created_at.desc&limit=100","Customer सूची खाली है।"))
                 "Staff"->listOf(Triple("Staff Team","staff_profiles?select=user_id,staff_name,staff_code,mobile,active&order=created_at.desc&limit=60","Staff सूची खाली है।"),Triple("Special Staff Team","special_staff_profiles?select=user_id,full_name,special_staff_code,mobile,active&order=created_at.desc&limit=60","Special Staff सूची खाली है।"))
-                "योजनाएँ"->listOf(Triple("योजना सूची","public_schemes?select=title,category,active,featured&order=sort_order.asc&limit=60","योजनाएँ उपलब्ध नहीं हैं。"))
+                "योजनाएँ"->listOf(Triple("योजना सूची","public_schemes?select=id,title,category,active,featured&order=sort_order.asc&limit=60","योजनाएँ उपलब्ध नहीं हैं。"))
                 "Shram Applications"->listOf(Triple("Special Staff श्रमिक आवेदन","special_staff_applications?select=id,applicant_name,applicant_mobile,applicant_address,scheme_name,status,created_at,renewal_due_at,staff_note,special_staff_application_documents(id,file_name,file_path,mime_type,document_type,created_at)&order=created_at.desc&limit=100","अभी कोई श्रमिक आवेदन नहीं है।"))
                 else->listOf(Triple("सभी आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=60","अभी कोई आवेदन नहीं है।"),Triple("श्रमिक आवेदन","special_staff_applications?select=applicant_name,applicant_mobile,scheme_name,status,created_at&order=created_at.desc&limit=30","अभी कोई श्रमिक आवेदन नहीं है।"))
             }
@@ -502,6 +518,14 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { val url=SkApi.specialStaffDocumentSignedUrl(s,path);context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }catch(e:Exception){message=e.message?:"दस्तावेज़ नहीं खुला।"}finally{busy=false} }
+            },{table,recordId,active ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { SkApi.adminSetActive(s,table,recordId,active);sections=SkApi.sections(context,s,tab);message="रिकॉर्ड की स्थिति अपडेट हो गई।" }catch(e:Exception){message=e.message?:"स्थिति अपडेट नहीं हुई।"}finally{busy=false} }
+            },{amount ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { SkApi.adminSetApplicationFee(s,amount);sections=SkApi.sections(context,s,tab);message="₹$amount सेवा शुल्क सेव हो गया। सरकारी शुल्क अलग रहेगा।" }catch(e:Exception){message=e.message?:"शुल्क सेव नहीं हुआ।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -582,7 +606,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Control Room","Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","Services","योजनाएँ","Settings","प्रोफाइल")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onAdminToggleActive:(String,String,Boolean)->Unit,onAdminSaveFee:(Int)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     var schemeQuery by remember { mutableStateOf("") }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
@@ -618,6 +642,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     var specialScheme by remember { mutableStateOf("श्रम विभाग आवेदन") }
     var specialDetails by remember { mutableStateOf("") }
     var showSpecialForm by remember { mutableStateOf(false) }
+    var adminFeeText by remember { mutableStateOf("50") }
     Column(Modifier.fillMaxSize()){
         Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Blue,Color(0xFF2C83EC)))).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
             Column(Modifier.weight(1f)){Text("SK Digital Cyber Cafe",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp);Text(s.role+" • "+s.name+"  |  Digital Seva",color=Color(0xFFEAF2FF),fontSize=12.sp)}
@@ -735,6 +760,14 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                     leadingIcon={Icon(Icons.Default.Search,null)}
                 )
             }
+            if(s.role=="Admin"&&tab=="Settings") Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
+                Column(Modifier.padding(14.dp)){
+                    Text("Customer आवेदन सेवा शुल्क",fontWeight=FontWeight.Bold,color=Ink,fontSize=16.sp)
+                    Text("वर्तमान निर्धारित शुल्क ₹50 प्रति आवेदन है। सरकारी विभाग का शुल्क अलग रहेगा।",color=Color(0xFF60758C),fontSize=12.sp)
+                    OutlinedTextField(value=adminFeeText,onValueChange={adminFeeText=it.filter(Char::isDigit).take(6)},modifier=Modifier.fillMaxWidth(),label={Text("सेवा शुल्क (₹)")},singleLine=true)
+                    Button(onClick={adminFeeText.toIntOrNull()?.let(onAdminSaveFee) },enabled=!busy&&adminFeeText.toIntOrNull()!=null,modifier=Modifier.fillMaxWidth()){Text(if(busy)"सेव हो रहा है…" else "शुल्क सेव करें")}
+                }
+            }
             if(tab!="प्रोफाइल") sections.forEach{section->
                 val visibleRows = if(s.role=="Customer"&&tab=="योजनाएँ"&&schemeQuery.isNotBlank()) {
                     section.rows.filter { item ->
@@ -788,6 +821,12 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                                         staffFinalPicker.launch(arrayOf("application/pdf","image/jpeg","image/png"))
                                     },enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Final Document जमा करें")}
                                 }
+                                if(s.role=="Admin"&&(tab=="Services"||tab=="योजनाएँ")&&item.optString("id").isNotBlank()) {
+                                    Spacer(Modifier.height(8.dp))
+                                    OutlinedButton(onClick={onAdminToggleActive(if(tab=="Services")"services" else "public_schemes",item.optString("id"),!item.optBoolean("active"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                                        Text(if(item.optBoolean("active"))"सेवा / योजना बंद करें" else "सेवा / योजना प्रकाशित करें")
+                                    }
+                                }
                                 if(s.role=="Admin"&&tab=="Customers"&&status=="Pending") {
                                     Spacer(Modifier.height(8.dp))
                                     Button(onClick={onApproveCustomer(item.optString("user_id"))},enabled=!busy&&item.optString("user_id").isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Customer ID Approve करें")}
@@ -799,7 +838,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                 Spacer(Modifier.height(15.dp))
             }
             if(sections.isEmpty()&&!loading&&tab!="सहायता चैट")Text("Refresh दबाकर डेटा दोबारा लोड करें।",color=Color(0xFF71849A))
-            Text("सभी सेवाएँ हमेशा मुफ्त • SK Digital Cyber Cafe",Modifier.fillMaxWidth().padding(vertical=15.dp),color=Green,fontSize=12.sp)
+            Text("पारदर्शी सेवा शुल्क • सरकारी शुल्क अलग • SK Digital Cyber Cafe",Modifier.fillMaxWidth().padding(vertical=15.dp),color=Green,fontSize=12.sp)
         }
     }
 }
