@@ -887,12 +887,14 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
   'sb_publishable_MB4tOykr7to-2joVAgiiEg_WhZjI0B9';
 
-// Supabase के project-default key पर Admin session रखें; Staff Portal की key अलग है।
-const ADMIN_AUTH_STORAGE_KEY = 'sb-vbanawzfmubiezizuntg-auth-token';
+// Admin का Session अलग रखें ताकि Customer/Staff Portal उसी browser में इसे overwrite न करें।
+const ADMIN_AUTH_STORAGE_KEY = 'sk-digital-admin-auth-v2';
 try {
-  const priorAdminSession = window.localStorage.getItem('sk-digital-admin-auth-v1');
-  if (priorAdminSession && !window.localStorage.getItem(ADMIN_AUTH_STORAGE_KEY)) {
-    window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, priorAdminSession);
+  const adminSessionV1 = window.localStorage.getItem('sk-digital-admin-auth-v1');
+  const previousDefaultSession = window.localStorage.getItem('sb-vbanawzfmubiezizuntg-auth-token');
+  if (!window.localStorage.getItem(ADMIN_AUTH_STORAGE_KEY)) {
+    const sessionToMigrate = adminSessionV1 || previousDefaultSession;
+    if (sessionToMigrate) window.localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, sessionToMigrate);
   }
 } catch (storageError) {
   console.warn('Admin session migration skipped:', storageError);
