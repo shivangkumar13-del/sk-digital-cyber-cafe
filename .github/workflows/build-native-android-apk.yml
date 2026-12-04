@@ -60,6 +60,8 @@ jobs:
             android-native/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Prepare public update asset
+        run: cp android-native/app/build/outputs/apk/release/app-release.apk sk-digital-native-release.apk
       - name: Publish signed APK for in-app auto update
         uses: softprops/action-gh-release@v2
         with:
@@ -71,7 +73,7 @@ jobs:
 
             SK Digital Cyber Cafe Android app release.
             In-app updater checks this public release and verifies package identity and version before opening Android's installer.
-          files: android-native/app/build/outputs/apk/release/app-release.apk
+          files: sk-digital-native-release.apk
           make_latest: true
           fail_on_unmatched_files: true
       - name: Remove temporary signing key
