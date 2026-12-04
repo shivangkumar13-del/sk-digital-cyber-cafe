@@ -881,21 +881,7 @@ async function signOut(){await db.auth.signOut();currentUser=null;profile=null;l
 <script src="assets/back-navigation.js?v=20261201"></script>
 <script defer src="assets/mobile-navigation.js?v=20261203"></script>
 
-<script>
-/* Browser Back से dashboard छोड़ते ही session समाप्त करके homepage खोलें. */
-(function(){
- if(window.__skDashboardExitInstalled)return;
- window.__skDashboardExitInstalled=true;
- let leaving=false;
- try{history.pushState({skDashboardExit:true},'',window.location.href)}catch(e){}
- window.addEventListener('popstate',async function(){
-  if(leaving)return;
-  leaving=true;
-  try{await db.auth.signOut()}catch(e){}
-  location.replace('/');
- });
-})();
-</script>
+
 <script defer src="assets/js/speech-reader.js?v=20261203"></script>
 <script defer src="assets/js/visitor-monitor.js?v=20261203"></script>
 </body></html>
