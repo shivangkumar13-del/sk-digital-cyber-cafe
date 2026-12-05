@@ -856,9 +856,13 @@ function renderApplications(){
   }else{
    const p=document.createElement('p');p.className='small';p.textContent='सरकारी पोर्टल लिंक Admin द्वारा जोड़ा जाना बाकी है। Admin से इस सेवा का आधिकारिक पोर्टल लिंक जोड़ने को कहें।';box.appendChild(p);
   }
-  if(assignment){
-   const work=document.createElement('button');work.type='button';work.textContent='काम खोलें · Final Slip / Admin को जमा करें';
+  if(assignment && ['Assigned','Correction'].includes(assignment.status)){
+   const work=document.createElement('button');work.type='button';work.textContent='काम खोलें · सरकारी आवेदन / Final Slip जमा करें';
    work.onclick=()=>openCreatedApplicationWork(assignment.id);box.appendChild(work);
+  }else if(assignment){
+   const p=document.createElement('p');p.className='small';
+   p.textContent=assignment.status==='Submitted'||assignment.status==='Submitted for Review'?'✓ Final File Admin की समीक्षा में है।': 'काम की वर्तमान स्थिति: '+assignment.status;
+   box.appendChild(p);
   }else{
    const p=document.createElement('p');p.className='small';p.textContent='इस आवेदन के लिए Staff कार्य असाइनमेंट नहीं मिला। Control Center से जाँच कराएँ।';box.appendChild(p);
   }
