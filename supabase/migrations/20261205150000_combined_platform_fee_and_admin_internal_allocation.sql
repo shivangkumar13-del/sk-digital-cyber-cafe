@@ -220,7 +220,7 @@ create or replace function public.admin_save_service_fee_setting(
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_now timestamptz := now();
   v_id uuid;
@@ -254,7 +254,7 @@ begin
 
   return v_id;
 end;
-$;
+$$;
 
 revoke all on function public.admin_save_service_fee_setting(text,numeric,numeric,numeric,numeric,numeric) from public, anon;
 grant execute on function public.admin_save_service_fee_setting(text,numeric,numeric,numeric,numeric,numeric) to authenticated;
