@@ -1648,7 +1648,7 @@ async function sendFinalReceiptWhatsApp(documentId){
   const blob=await composeFinalPrintWithAd(signed.signedUrl,doc.file_name,receipt);
   receipt.remove();receipt=null;
   const pdf=new File([blob],'SK-Digital-Final-Receipt.pdf',{type:'application/pdf'});
-  const message='नमस्ते '+(app.applicant_name||'जी')+'। आपका '+(app.service||'आवेदन')+' पूरा हो गया है। SK Digital Cyber Cafe की ब्रांडेड Final Receipt PDF साथ में है। आपकी मूल Final File यहाँ से डाउनलोड करें (लिंक 7 दिन तक मान्य): '+signed.signedUrl+'\n\nSK Digital Cyber Cafe | WhatsApp: 9305907819';
+  const message='नमस्ते '+(app.applicant_name||'जी')+'। आपका '+(app.service||'आवेदन')+' पूरा हो गया है। आपकी Final Receipt PDF इस संदेश के साथ भेजी जा रही है।\n\nSK DIGITAL CYBER CAFE\nसरकारी ऑनलाइन आवेदन एवं प्रमाण पत्र सेवाएँ\nWhatsApp: 9305907819\nआपका काम, हमारी जिम्मेदारी!';
   const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=pdf.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
   const waUrl='https://wa.me/91'+mobile+'?text='+encodeURIComponent(message+'\nPDF डाउनलोड हो गई है। कृपया इसी चैट में PDF Attach करके भेजें।');
   window.location.href=waUrl;
