@@ -5,6 +5,7 @@ const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const admin = createClient(URL, SERVICE);
 const BUCKET = "application-documents";
+const PUBLIC_SITE = "https://sk-digital-cyber-cafe.shivangkumar13.workers.dev";
 const MAX = 5 * 1024 * 1024;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -92,7 +93,7 @@ async function createIntake(req: Request, body: any) {
   const note = String(body.note || "").trim();
   if (name.length < 2 || name.length > 100 || !/^[6-9][0-9]{9}$/.test(mobile) || service.length < 2 || service.length > 120 || address.length > 500 || note.length > 1000)
     return reply({ error: "ग्राहक का नाम, सही 10 अंकों का मोबाइल और आवेदन का नाम भरें।" }, 400);
-  if (role !== "staff" && role !== "admin") return reply({ error: "केवल Staff/Admin यह लिंक बना सकते हैं।" }, 403);
+  if (role !== "staff") return reply({ error: "केवल Active Staff यह लिंक बना सकते हैं।" }, 403);
 
   const { data: serviceRow } = await admin.from("services").select("name").eq("active", true).ilike("name", service).maybeSingle();
   if (!serviceRow) return reply({ error: "यह सेवा Active सूची में नहीं मिली। सही सेवा चुनें।" }, 400);
