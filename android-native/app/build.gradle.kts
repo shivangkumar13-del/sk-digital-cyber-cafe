@@ -14,8 +14,8 @@ android {
         applicationId = "com.skdigitalcybercafe.nativeapp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "2.3.1"
+        versionCode = 8
+        versionName = "2.3.2"
         buildConfigField("String", "SUPABASE_URL", "\"$skSupabaseUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$skSupabaseAnonKey\"")
     }
