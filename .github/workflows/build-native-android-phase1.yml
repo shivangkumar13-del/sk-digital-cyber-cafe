@@ -74,10 +74,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v3.0.0-beta.8
-          name: SK Digital Android v3.0.0 Beta 7
+          name: SK Digital Android v3.0.0 Beta 8
           prerelease: true
           body: |
-            SK_VERSION_CODE=12
+            SK_VERSION_CODE=13
             SK_VERSION_NAME=3.0.0-beta.8
 
             SK Digital 3.0 Phase 1 signed beta for controlled testing. Not the stable production release.
