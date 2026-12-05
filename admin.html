@@ -1456,7 +1456,7 @@ function filterDigitalRegister(){
   return '<tr><td>'+safe(registerDate(row.date))+'</td><td>'+numberCell+'<br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
  }).join('')||'<tr><td colspan="9">इस खोज में कोई रिकॉर्ड नहीं मिला।</td></tr>';
 }
-async function printDigitalApplicationRecord(applicationId){
+async async function printDigitalApplicationRecord(applicationId){
  const popup=window.open('about:blank','_blank');
  if(!popup){alert('Print window खोलने की अनुमति दें।');return;}
  const app=digitalRegisterApplications.find(x=>x.id===applicationId);
@@ -3636,7 +3636,7 @@ function updateFeePreview(){
   if(allocated>platform+0.0001){status.textContent='त्रुटि: Staff + Admin + Retained allocation, संयुक्त Platform Fee से अधिक है।';status.style.color='#b91c1c';}
   else {status.textContent='आंतरिक Allocation: '+feeMoney(allocated)+' / '+feeMoney(platform)+' Platform Fee';status.style.color='#166534';}
 }
-async function loadFeeManager(){
+async async function loadFeeManager(){
   const status=document.getElementById('feeManagerStatus');
   const rows=document.getElementById('feeSettingRows');
   try{
