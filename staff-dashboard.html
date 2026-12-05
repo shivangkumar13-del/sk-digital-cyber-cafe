@@ -759,7 +759,7 @@ async function addApplication(){
  if(button)button.disabled=true;
  try{
   const {data,error}=await db.functions.invoke('staff-document-intake',{body:{
-   action:'create',name,mobile,service,address:val('aAddress'),note:val('aMessage')
+   action:'create',name,mobile,service,address:val('aAddress'),note:val('aMessage'),documents:val('aDocuments').split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean)
   }});
   if(error)throw error;
   if(!data||!data.success)throw new Error(data?.error||'दस्तावेज़ लिंक नहीं बना।');
@@ -771,7 +771,7 @@ async function addApplication(){
   const copy=document.createElement('button');copy.type='button';copy.textContent='लिंक Copy करें';copy.onclick=async()=>{try{await navigator.clipboard.writeText(link);copy.textContent='कॉपी हो गया ✓';}catch(_){prompt('ग्राहक का सुरक्षित लिंक कॉपी करें:',link);}};
   row.append(send,copy);
   host.append(document.createElement('br'),row);
-  ['aName','aMobile','aService','aAddress','aMessage'].forEach(id=>el(id).value='');
+  ['aName','aMobile','aService','aAddress','aMessage','aDocuments'].forEach(id=>el(id).value='');
   if(el('aCustomerId'))el('aCustomerId').value='';
   await loadApplications();
  }catch(e){message('aMsg','लिंक नहीं बना: '+(e.message||'कृपया दोबारा प्रयास करें।'));}
@@ -1321,6 +1321,25 @@ async function loadAssignedWork(){
    intakeNote.className='small';
    intakeNote.textContent=missingTypes.length?'ग्राहक से अभी बाकी: '+missingTypes.join(', '):'✓ ग्राहक के सभी माँगे गए दस्तावेज़ प्राप्त हो गए हैं।';
    box.appendChild(intakeNote);
+   const requestMore=document.createElement('button');
+   requestMore.type='button';
+   requestMore.textContent='＋ और दस्तावेज़ माँगें';
+   requestMore.onclick=async()=>{
+    const raw=prompt('ग्राहक से और कौन-कौन से दस्तावेज़ चाहिए? हर नाम नई लाइन या कॉमा से अलग लिखें:');
+    if(raw===null||!raw.trim())return;
+    const names=raw.split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean);
+    if(!names.length)return;
+    requestMore.disabled=true;
+    try{
+     const {data,error}=await db.functions.invoke('staff-document-intake',{body:{action:'add_documents',link_id:intake.id,documents:names}});
+     if(error)throw error;
+     if(!data?.success)throw new Error(data?.error||'नया अनुरोध नहीं जुड़ा।');
+     alert('नए दस्तावेज़ ग्राहक के उसी लिंक पर जोड़ दिए गए हैं।');
+     await loadAssignedWork();
+    }catch(e){alert(e.message||'नया अनुरोध सेव नहीं हुआ।');}
+    finally{requestMore.disabled=false;}
+   };
+   box.appendChild(requestMore);
   }
 
   const feeSummary=document.createElement('div');
