@@ -1359,6 +1359,7 @@ let digitalRegisterCustomers=new Map();
 let digitalRegisterAssignments=new Map();
 let digitalRegisterStaff=new Map();
 let digitalRegisterDocuments=[];
+let digitalRegisterStages=[];
 let digitalRegisterSpecialApplications=[];
 let digitalRegisterSpecialStaff=new Map();
 let digitalRegisterRequests=[];
@@ -1382,7 +1383,8 @@ async function loadDigitalRegister(){
    db.from('application_documents').select('id,application_id,stage_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,notes,created_at').order('created_at',{ascending:false}).limit(3000),
    db.from('special_staff_applications').select('id,special_staff_user_id,applicant_name,applicant_mobile,applicant_address,scheme_name,applicant_details,staff_note,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
    db.from('special_staff_profiles').select('user_id,full_name,special_staff_code').limit(500),
-   db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000)
+   db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000),
+   db.from('application_stages').select('id,application_id,stage_number,stage_type,title,status,notes,created_at,visible_to_customer').order('stage_number',{ascending:true}).limit(5000)
   ]);
   const err=results.find(x=>x.error)?.error;
   if(err){host.innerHTML='<tr><td colspan="9">रजिस्टर लोड नहीं हुआ: '+safe(err.message)+'</td></tr>';return;}
@@ -1393,6 +1395,7 @@ async function loadDigitalRegister(){
   digitalRegisterStaff=new Map((results[3].data||[]).map(x=>[x.user_id,x]));
   digitalRegisterDocuments=results[4].data||[];
   digitalRegisterSpecialApplications=results[5].data||[];
+  digitalRegisterStages=results[8].data||[];
   digitalRegisterSpecialStaff=new Map((results[6].data||[]).map(x=>[x.user_id,x]));
   digitalRegisterRequests=results[7].data||[];
   const rows=buildDigitalRegisterRows();
@@ -1456,7 +1459,7 @@ async function printDigitalApplicationRecord(applicationId){
  const assignment=digitalRegisterAssignments.get(app.id);
  const staff=assignment?digitalRegisterStaff.get(assignment.staff_user_id):null;
  const docs=digitalRegisterDocuments.filter(x=>x.application_id===app.id).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
- const stages=(applicationStages||[]).filter(x=>x.application_id===app.id).sort((a,b)=>a.stage_number-b.stage_number);
+ const stages=(digitalRegisterStages||[]).filter(x=>x.application_id===app.id).sort((a,b)=>a.stage_number-b.stage_number);
  const sections=[];
  for(const doc of docs){
   let url='';
