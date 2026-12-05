@@ -72,7 +72,7 @@ jobs:
           tag_name: v2.3.0
           name: SK Digital Android v2.3.0
           body: |
-            SK_VERSION_CODE=5
+            SK_VERSION_CODE=6
             SK_VERSION_NAME=2.3.0
 
             SK Digital Cyber Cafe Android app release.
