@@ -134,7 +134,7 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("टीम", "staff_profiles?select=staff_name,staff_code,mobile,active,created_at&order=created_at.desc&limit=100", "staff_name", "staff_code"),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
         NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
-        NativeTab("नया आवेदन", "", "", "")
+        NativeTab("ग्राहक ID बनाएँ", "", "", "")
     )
     "staff" -> listOf(
         NativeTab("मेरे कार्य", "work_assignments?select=id,status,instructions,created_at,applications(application_number,applicant_name,service,status)&staff_user_id=eq.", "status", "instructions"),
@@ -152,7 +152,7 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,documents,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
         NativeTab("मेरे आवेदन", "applications?select=application_number,service,status,created_at&customer_user_id=eq.", "service", "status"),
         NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
-        NativeTab("ग्राहक ID बनाएँ", "", "", "")
+        NativeTab("नया आवेदन", "", "", "")
     )
 }
 
