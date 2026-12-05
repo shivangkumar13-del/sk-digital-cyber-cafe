@@ -1640,7 +1640,7 @@ async function composeFinalPrintAndBranding(sourceUrl,sourceName,adElement){
 }
 
 async function sendFinalReceiptWhatsApp(documentId){
- let receipt;
+ let receipt; const waWindow=window.open('about:blank','_blank');
  try{
   const {data:doc,error:de}=await db.from('application_documents').select('id,application_id,file_name,file_path,document_type,status').eq('id',documentId).single();if(de)throw de;
   if(String(doc.document_type||'').toLowerCase()!=='final file'||String(doc.status||'').toLowerCase()!=='approved')throw new Error('केवल Approved Final File भेजी जा सकती है।');
@@ -1661,8 +1661,8 @@ async function sendFinalReceiptWhatsApp(documentId){
   const customerMobile=String(app.mobile||'').replace(/\\D/g,'');
   if(!/^[6-9]\\d{9}$/.test(customerMobile))throw new Error('ग्राहक का सही मोबाइल नंबर उपलब्ध नहीं है।');
   const waUrl='https://wa.me/91'+customerMobile+'?text='+encodeURIComponent(message);
-  window.open(waUrl,'_blank','noopener');
- }catch(e){if(e?.name!=='AbortError')alert('WhatsApp संदेश तैयार नहीं हुआ: '+(e?.message||'दोबारा प्रयास करें।'));}
+  if(waWindow)waWindow.location.href=waUrl;else window.location.href=waUrl;
+ }catch(e){if(waWindow)waWindow.close();if(e?.name!=='AbortError')alert('WhatsApp संदेश तैयार नहीं हुआ: '+(e?.message||'दोबारा प्रयास करें।'));}
  finally{receipt?.remove();}
 }
 
