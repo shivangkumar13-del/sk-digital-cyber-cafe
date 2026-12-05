@@ -91,6 +91,14 @@ private object SkApi {
         client.newCall(b.build()).execute().use { return Result(it.code,it.body?.string().orEmpty()) }
     }
     private fun err(body:String, fallback:String):String = try { val j=JSONObject(body); j.optString("message").ifBlank { j.optString("msg").ifBlank { j.optString("error_description").ifBlank { j.optString("error").ifBlank { fallback } } } } } catch(_:Exception){fallback}
+    suspend fun adminStorageRequest(s:SkSession,body:JSONObject):JSONObject=withContext(Dispatchers.IO) {
+        if(s.role!="Admin") throw IOException("केवल Admin Storage प्रबंधित कर सकता है।")
+        val r=raw("/functions/v1/admin-storage-manager","POST",s.access,body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"Storage अनुरोध पूरा नहीं हुआ।"))
+        val result=JSONObject(r.body)
+        if(!result.optBoolean("success",false)) throw IOException(result.optString("error","Storage अनुरोध पूरा नहीं हुआ।"))
+        result
+    }
     suspend fun signIn(email:String,password:String):JSONObject=withContext(Dispatchers.IO) {
         val r=raw("/auth/v1/token?grant_type=password","POST",body=JSONObject().put("email",email).put("password",password))
         if(r.code !in 200..299) throw IOException(err(r.body,"Login ID या Password सही नहीं है।")); JSONObject(r.body)
@@ -906,20 +914,6 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
             }
         }
         Spacer(Modifier.height(18.dp));Row(verticalAlignment=Alignment.CenterVertically){Icon(Icons.Default.VerifiedUser,null,tint=Green,modifier=Modifier.size(17.dp));Spacer(Modifier.width(6.dp));Text("सुरक्षित • सरल • पारदर्शी सेवा",color=Green,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
-    }
-}
-
-private suspend fun adminStorageRequest(s:SkSession,body:JSONObject):JSONObject=withContext(Dispatchers.IO) {
-    if(s.role!="Admin") throw IOException("केवल Admin Storage प्रबंधित कर सकता है।")
-    val request=Request.Builder().url(BASE.trimEnd('/')+"/functions/v1/admin-storage-manager")
-        .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}")
-        .post(body.toString().toRequestBody("application/json".toMediaType())).build()
-    client.newCall(request).execute().use { response ->
-        val text=response.body?.string().orEmpty()
-        if(response.code !in 200..299) throw IOException(err(text,"Storage अनुरोध पूरा नहीं हुआ।"))
-        val result=JSONObject(text)
-        if(!result.optBoolean("success",false)) throw IOException(result.optString("error","Storage अनुरोध पूरा नहीं हुआ۔"))
-        result
     }
 }
 
