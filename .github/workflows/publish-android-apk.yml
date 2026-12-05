@@ -1,12 +1,6 @@
 name: Publish SK Digital Native Android App
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'app-download.html'
-      - 'sw.js'
-      - '.github/workflows/publish-android-apk.yml'
   workflow_dispatch:
 
 permissions:
@@ -41,13 +35,13 @@ jobs:
       - name: Publish permanent APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-latest
-          name: SK Digital Android App
+          tag_name: native-debug-preview
+          name: SK Digital Native Debug Preview
           body: |
-            SK Digital Cyber Cafe native Android application.
-            Install the APK on an Android phone after downloading.
-          prerelease: false
-          make_latest: true
+            Debug preview build only. Do not use this as the production update APK.
+            Production signed release is published from the native-android-final branch.
+          prerelease: true
+          make_latest: false
           overwrite_files: true
           files: sk-digital-cyber-cafe.apk
         env:
