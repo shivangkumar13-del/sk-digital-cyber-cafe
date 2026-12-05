@@ -1159,18 +1159,21 @@ async function loadAssignedWork(){
 
  const ids=(assignments||[]).map(x=>x.application_id);
 
- const [ar,dr]=await Promise.all([
+ const assignmentIds=(assignments||[]).map(x=>x.id);
+ const [ar,dr,ir]=await Promise.all([
   db.from('applications').select('*').in('id',ids),
   // Staff document access is scoped to the assigned work item.
-  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('application_id',ids).order('created_at',{ascending:false})
+  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('application_id',ids).order('created_at',{ascending:false}),
+  db.from('staff_document_intake_links').select('id,application_id,assignment_id,status,requested_documents,expires_at').in('assignment_id',assignmentIds)
  ]);
 
- if(ar.error||dr.error){
-  host.textContent='Error: '+(ar.error||dr.error).message;
+ if(ar.error||dr.error||ir.error){
+  host.textContent='Error: '+(ar.error||dr.error||ir.error).message;
   return;
  }
  const apps=ar.data||[];
  const docs=dr.data||[];
+ const intakeLinks=ir.data||[];
 
  host.innerHTML='';
 
@@ -1242,6 +1245,13 @@ async function loadAssignedWork(){
   dh.textContent='ग्राहक के मूल दस्तावेज़ + Control Center से मिले दस्तावेज़';
   box.appendChild(dh);
 
+  const intake=intakeLinks.find(v=>v.assignment_id===x.id);
+  if(intake){
+   const intakeStatus=document.createElement('p');
+   intakeStatus.className='small';
+   intakeStatus.textContent='ग्राहक दस्तावेज़ लिंक: '+intake.status+' · समय सीमा: '+new Date(intake.expires_at).toLocaleString('hi-IN');
+   box.appendChild(intakeStatus);
+  }
   const docsHere=docs.filter(d=>d.assignment_id===x.id || d.application_id===a.id);
 
   if(!docsHere.length){
@@ -1273,6 +1283,17 @@ async function loadAssignedWork(){
    row.append(title,actions);
    box.appendChild(row);
   });
+
+  if(intake){
+   const customerDocs=docsHere.filter(d=>d.uploader_role==='guest');
+   const receivedTypes=new Set(customerDocs.map(d=>d.document_type));
+   const requiredTypes=Array.isArray(intake.requested_documents)?intake.requested_documents:[];
+   const missingTypes=requiredTypes.filter(t=>!receivedTypes.has(t));
+   const intakeNote=document.createElement('p');
+   intakeNote.className='small';
+   intakeNote.textContent=missingTypes.length?'ग्राहक से अभी बाकी: '+missingTypes.join(', '):'✓ ग्राहक के सभी माँगे गए दस्तावेज़ प्राप्त हो गए हैं।';
+   box.appendChild(intakeNote);
+  }
 
   const feeSummary=document.createElement('div');
   feeSummary.className='item';
