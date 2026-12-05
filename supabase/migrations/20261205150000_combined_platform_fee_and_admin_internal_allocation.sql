@@ -26,6 +26,10 @@ create table if not exists public.service_fee_settings (
 create index if not exists service_fee_settings_service_effective_idx
   on public.service_fee_settings(service_name, effective_from desc);
 
+create unique index if not exists service_fee_settings_one_active_per_service_idx
+  on public.service_fee_settings(lower(service_name))
+  where effective_to is null;
+
 create table if not exists public.application_fee_snapshots (
   id uuid primary key default gen_random_uuid(),
   application_id uuid not null references public.applications(id) on delete restrict,
