@@ -1,6 +1,9 @@
 name: Daily Website Code Backup
 
 on:
+  push:
+    paths:
+      - ".github/workflows/daily-code-backup.yml"
   schedule:
     - cron: "30 20 * * *"
   workflow_dispatch:
@@ -15,6 +18,7 @@ concurrency:
 jobs:
   backup:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout complete repository history
         uses: actions/checkout@v4
