@@ -102,7 +102,7 @@ jobs:
           if "signingConfig signingConfigs.release" not in s:
               if "        release {" not in s:
                   raise SystemExit("Could not locate Android release build type")
-              s = s.replace("        release {", "        release {\\n            signingConfig signingConfigs.release", 1)
+              s = s.replace("        release {", "        release {\n            signingConfig signingConfigs.release", 1)
           p.write_text(s)
           PY
 
