@@ -11,6 +11,10 @@ android {
   create("admin") { dimension="role"; applicationId="in.skdigitalcybercafe.admin"; resValue("string","app_name","SK Digital Admin"); buildConfigField("String","APP_ROLE","\"admin\"") }
  }
  buildFeatures { compose=true; buildConfig=true }
+ defaultConfig {
+  buildConfigField("String", "SUPABASE_URL", "\"https://vbanawzfmubiezizuntg.supabase.co\"")
+  buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_MB4tOykr7to-2joVgiiEg_WhZjI0B9\"")
+ }
  compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
  kotlinOptions { jvmTarget="17" }
 }
