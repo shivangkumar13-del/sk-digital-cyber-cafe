@@ -14,14 +14,18 @@ android {
         applicationId = "com.skdigitalcybercafe.nativeapp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "2.3.0"
+        versionCode = 7
+        versionName = "2.3.1"
         buildConfigField("String", "SUPABASE_URL", "\"$skSupabaseUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$skSupabaseAnonKey\"")
     }
     signingConfigs {
         create("release") {
             storeFile = file("sk-release.jks")
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+            enableV4Signing = false
             storePassword = System.getenv("KEYSTORE_PASSWORD")
             keyAlias = System.getenv("KEY_ALIAS")
             keyPassword = System.getenv("KEY_PASSWORD")
