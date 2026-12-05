@@ -131,7 +131,7 @@ begin
   if auth.uid() is null then
     raise exception 'Authentication required';
   end if;
-  if p_stage_type not in ('receiving','final','correction','rejection') then
+  if p_stage_type is null or p_stage_type not in ('receiving','final','correction','rejection') then
     raise exception 'Invalid application stage type';
   end if;
   if p_stage_type <> 'receiving' and not public.is_active_admin() then
