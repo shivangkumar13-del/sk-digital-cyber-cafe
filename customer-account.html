@@ -626,9 +626,10 @@ async function afterLogin(){
  if(error)throw new Error('Customer Profile की जाँच नहीं हो सकी: '+error.message);
  if(!data){await db.auth.signOut();currentUser=null;throw new Error('यह Login Customer Account से जुड़ा नहीं है। कृपया Staff से सही Customer ID और Password लें।');}
  profile=data;
- if(profile.account_status!=='Active'){
+ const accountStatus=String(profile.account_status||'').trim().toLowerCase();
+ if(accountStatus!=='active'){
   await db.auth.signOut();currentUser=null;
-  throw new Error(profile.account_status==='Blocked'?'आपकी Customer ID बंद है। Admin से संपर्क करें।':'आपकी Customer ID Admin Approval के इंतज़ार में है। मंजूरी मिलने के बाद Login करें।');
+  throw new Error(accountStatus==='blocked'?'आपकी Customer ID बंद है। Admin से संपर्क करें।':'आपकी Customer ID Admin Approval के इंतज़ार में है। मंजूरी मिलने के बाद Login करें।');
  }
  const {error:firstLoginError}=await db.rpc('complete_customer_first_login');
  if(firstLoginError)throw new Error('पहली Login की सुरक्षा जाँच पूरी नहीं हुई: '+firstLoginError.message);
@@ -639,12 +640,17 @@ async function afterLogin(){
  if(profileNameNode)profileNameNode.textContent='नाम: '+(profile.full_name||'—');
  if(profileMobileNode)profileMobileNode.textContent='मोबाइल: '+(profile.mobile||'—');
  if(profileAddressNode)profileAddressNode.textContent=profile.address?'पता: '+profile.address:'';
- await Promise.all([loadApplications(),loadFamily(),loadCustomerReferralChat(),loadCustomerGeneralChat(),loadLockerDocuments(),loadPreviousDocuments()]);
- if(window.SKDocumentRequests)await window.SKDocumentRequests.mount({db,hostId:'customerDocumentRequests',role:'customer',userId:currentUser.id});
+ // Optional panels must never turn a valid customer login into an apparent login failure.
+ const dashboardResults=await Promise.allSettled([loadApplications(),loadFamily(),loadCustomerReferralChat(),loadCustomerGeneralChat(),loadLockerDocuments(),loadPreviousDocuments()]);
+ const failedPanels=dashboardResults.filter(result=>result.status==='rejected');
+ let notice=el('customerDashboardLoadNotice');
+ if(!notice){notice=document.createElement('p');notice.id='customerDashboardLoadNotice';notice.className='note';notice.setAttribute('role','status');el('dashboard').prepend(notice);}
+ if(failedPanels.length){notice.textContent='आपका Login सफल है। कुछ जानकारी अभी लोड नहीं हुई; कृपया थोड़ी देर बाद Refresh करें।';notice.classList.remove('hidden');}
+ else{notice.textContent='';notice.classList.add('hidden');}
+ if(window.SKDocumentRequests){try{await window.SKDocumentRequests.mount({db,hostId:'customerDocumentRequests',role:'customer',userId:currentUser.id})}catch(requestError){console.error('Customer document requests panel:',requestError);}}
  const applyParams=new URLSearchParams(window.location.search);if(applyParams.get('next')==='apply'){const service=applyParams.get('service')||'श्रमिक कार्ड';history.replaceState(history.state,'',window.location.pathname);location.assign('public-request.html?service='+encodeURIComponent(service));return;}
  customerGeneralChatTimer=setInterval(()=>{if(document.visibilityState==='visible'&&currentUser)loadCustomerGeneralChat()},10000);
 }
-
 async function linkOldApplication(){
  const token=el('linkTrackingToken').value.trim();
  if(!/^[a-fA-F0-9]{64}$/.test(token)){message('linkApplicationMessage','पूरा 64 अक्षरों वाला Secure Tracking Token भरें।','error');return}
