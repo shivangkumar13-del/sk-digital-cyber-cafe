@@ -3589,19 +3589,12 @@ async function saveFeeSetting(){
   if(staff+admin+retained>platform+0.0001){status.textContent='Staff + Admin + Retained का जोड़ Platform Fee से अधिक नहीं हो सकता।';return;}
   status.textContent='Fee Setting save हो रही है...';
   try{
-    const {data:existing,error:readError}=await db.from('service_fee_settings').select('id').eq('service_name',service).is('effective_to',null).maybeSingle();
-    if(readError) throw readError;
-    const now=new Date().toISOString();
-    if(existing?.id){
-      const {error:closeError}=await db.from('service_fee_settings').update({effective_to:now,updated_by:currentAdmin?.id||null,updated_at:now}).eq('id',existing.id);
-      if(closeError) throw closeError;
-    }
-    const {error:insertError}=await db.from('service_fee_settings').insert({
-      service_name:service,government_fee:government,platform_fee:platform,
-      staff_compensation:staff,admin_work_income:admin,platform_retained:retained,
-      effective_from:now,created_by:currentAdmin?.id||null,updated_by:currentAdmin?.id||null
+    const {data:settingId,error:saveError}=await db.rpc('admin_save_service_fee_setting',{
+      p_service_name:service,p_government_fee:government,p_platform_fee:platform,
+      p_staff_compensation:staff,p_admin_work_income:admin,p_platform_retained:retained
     });
-    if(insertError) throw insertError;
+    if(saveError) throw saveError;
+    if(!settingId) throw new Error('Fee Setting ID नहीं मिला।');
     status.textContent='नई Fee Setting सुरक्षित हो गई। पुराने आवेदन/receipt की fee नहीं बदलेगी।';
     await loadFeeManager();
   }catch(e){status.textContent='Save नहीं हुआ: '+(e.message||e);}
