@@ -772,6 +772,15 @@ async function loadApplications(){
   actions.append(toggle,copy,repeat);d.append(b,document.createElement('br'),s,actions,detail,uploadBox);box.append(d);
  })
 }
+async function recordDocumentConsent(purpose,documentName){
+ const notice='मैं पुष्टि करता/करती हूँ कि यह दस्तावेज़ मेरे या उस व्यक्ति का है जिसकी ओर से मुझे इसे साझा करने की अनुमति है। SK Digital Cyber Cafe इसे चुनी गई सेवा/Locker के उद्देश्य से सुरक्षित रखने और आवेदन सहायता में उपयोग करने के लिए अधिकृत है। मैं समझता/समझती हूँ कि OTP, PIN, पासवर्ड या बैंकिंग गोपनीय जानकारी अपलोड नहीं करनी है।';
+ if(!window.confirm(notice+'\n\nदस्तावेज़: '+documentName+'\n\nक्या आप सहमति देते हैं?'))return false;
+ const {error}=await db.from('customer_document_consents').insert({
+  customer_user_id:currentUser.id,purpose,document_name:String(documentName).slice(0,180),notice_version:'2026-12-05-v1'
+ });
+ if(error)throw new Error('सहमति रिकॉर्ड सुरक्षित नहीं हुआ, इसलिए दस्तावेज़ अपलोड नहीं किया गया: '+error.message);
+ return true;
+}
 async function uploadExtraApplicationDocument(applicationId,typeInput,fileInput,button,statusNode){
  const file=fileInput.files?.[0];
  const documentType=typeInput.value.trim();
@@ -781,6 +790,7 @@ async function uploadExtraApplicationDocument(applicationId,typeInput,fileInput,
  if(file.size<=0||file.size>5*1024*1024){statusNode.textContent='फाइल 5 MB से छोटी होनी चाहिए।';return}
  button.disabled=true;button.textContent='अपलोड हो रहा है...';statusNode.textContent='कृपया पेज बंद न करें।';
  try{
+  const consented=await recordDocumentConsent('application_upload',file.name);if(!consented)return;
   const {data:sessionData,error:sessionError}=await db.auth.getSession();
   const accessToken=sessionData?.session?.access_token;
   if(sessionError||!accessToken)throw new Error('Login session समाप्त है। दोबारा Login करें।');
@@ -899,6 +909,7 @@ async function uploadLockerDocument(){
  const path=makeFilePath(file),type=el('lockerType').value;
  el('lockerUploadBtn').disabled=true;
  try{
+  const consented=await recordDocumentConsent('document_locker_upload',file.name);if(!consented)return;
   const uploaded=await db.storage.from(LOCKER_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
   if(uploaded.error)throw uploaded.error;
   const saved=await db.from('customer_document_locker').insert({customer_user_id:currentUser.id,file_name:file.name,file_path:path,mime_type:file.type,file_size:file.size,document_type:type});
@@ -972,6 +983,7 @@ async function downloadPreviousDocument(path,fileName){
 }
 async function copyPreviousDocument(doc){
  try{
+  const consented=await recordDocumentConsent('copy_to_document_locker',doc.file_name||'पुराना दस्तावेज़');if(!consented)return;
   const {data,error}=await db.storage.from('application-documents').download(doc.file_path);
   if(error)throw error;
   const mime=doc.mime_type||data.type;
