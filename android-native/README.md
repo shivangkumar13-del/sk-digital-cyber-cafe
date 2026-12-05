@@ -1,37 +1,41 @@
-# SK Digital Native Android
+# SK Digital Native Android — 3.0 Phase 1
 
-यह Kotlin + Jetpack Compose में बना अलग Native Android app है; वेबसाइट का WebView wrapper नहीं है। यह `native-android` branch में रहता है। Live website और उसकी `main` branch इससे अलग हैं।
+यह Kotlin + Jetpack Compose का Native Android ऐप है; WebView wrapper नहीं। यह `sk-digital-3.0-phase1` branch पर isolated beta है। Production website और stable APK अलग रहेंगे।
 
-## Build
-- JDK 17, Android SDK Platform 35 और Gradle 8.9
-- `android-native` directory से `gradle assembleDebug`
-- APK: `app/build/outputs/apk/debug/app-debug.apk`
-- GitHub Actions workflow: `.github/workflows/build-native-android-apk.yml`
+## Build और release
+- JDK 17, Android SDK Platform 35, Gradle 8.9
+- Application ID: `com.skdigitalcybercafe.nativeapp`
+- Current beta: 3.0.0-beta.7 (versionCode 12)
+- Beta release signed APK है; stable production release नहीं।
+- GitHub Actions: `.github/workflows/build-native-android-phase1.yml`
+- Stable production APK: v2.3.2; beta को install करने से पहले production APK का backup रखें।
 
-## Backend और सुरक्षा
-- मौजूदा Supabase project का URL और केवल public anon/publishable key उपयोग होती है।
-- Build environment में `SK_SUPABASE_URL` और `SK_SUPABASE_ANON_KEY` सेट किए जा सकते हैं।
-- Service-role/secret key Android app में कभी न डालें।
-- Login के बाद चुनी हुई भूमिका का active profile server-side RLS/API permissions के साथ जाँचा जाता है।
-- Session encrypted Android preferences में रखी जाती है।
-- Customer Login ID फिलहाल वही 10 अंकों का मोबाइल नंबर है जो Customer account बनाते समय दिया गया था।
+## सुरक्षा
+- केवल Supabase public anon key; service-role/secret key APK में नहीं।
+- Login के बाद role-specific active profile check।
+- Session encrypted Android preferences में।
+- Customer documents private buckets और signed access से।
+- Admin-only mutations में Admin role check; ₹50 service fee setting Admin-only है और सरकारी शुल्क अलग हैं।
 
-## अभी मौजूद Native सुविधाएँ
-- Customer, Staff, Special Staff और Admin के अलग role login
-- Guest work request / complaint submission
-- Customer application submission, scheme listing, notifications listing और सहायता chat
-- Staff assignments, work list, customer chat और team inbox
-- Special Staff के श्रमिक आवेदन और document requests
-- Admin application/guest request views, customer approvals और Staff/Special Staff account creation
-- Customer document upload: PDF/JPG/PNG, अधिकतम 5 MB; camera capture
-- पहली login पर temporary password बदलना
-- Royal Blue + White + Green light UI और Android launcher icon
+## Phase 1 में मौजूद
+- Customer, Staff, Special Staff और Admin role login
+- Customer schemes search, applications, document locker, family profiles, chat और notifications list
+- Staff assignments, work list, customer chat, team inbox, scheme proposal
+- Special Staff Shram applications, document requests और uploaded files
+- Admin Control Room, applications, digital register, team tasks, documents, customer/staff controls
+- Services और schemes CRUD, publish/unpublish, staff scheme proposal approval
+- Admin settings और configurable application service fee (default ₹50)
+- Customer document upload और camera capture; Staff final document upload
+- PDF/print export for application records
+- Light Royal Blue + White + Green theme and Android launcher icon
+- Beta updater checks signed GitHub releases and validates package/version before Android installer
 
-## अभी बाकी / परीक्षण आवश्यक
-- वास्तविक accounts से प्रत्येक role का end-to-end login और permission testing
-- सभी dashboard tabs की live-data/RLS जाँच और error handling
-- Staff profile/photo management के पूर्ण Native controls
-- Push notifications (अभी केवल ऐप में notifications list)
-- Release signing, Play Store / direct-install release APK और व्यापक device testing
+## Production से पहले बाकी सत्यापन
+- प्रत्येक role के वास्तविक खाते से login और RLS/end-to-end tests
+- सभी dashboard actions का live data, empty/error/loading और refresh tests
+- Admin profile/photo, payment capture/QR verification, receipts और full digital register parity
+- Push notifications; अभी केवल in-app notifications list
+- अलग-अलग Android फोन पर install/update/device testing
+- Supabase backup/restore rehearsal और security warnings का अंतिम review
 
-Debug APK सफलतापूर्वक बनना केवल compile/build की पुष्टि है; इसे production-ready घोषित करने से पहले ऊपर के परीक्षण पूरे करने होंगे।
+Beta build सफल होना compile/signature की पुष्टि है; इसे stable production घोषित करने से पहले बाकी tests पूरे करने होंगे।
