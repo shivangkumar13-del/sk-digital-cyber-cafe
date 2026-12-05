@@ -1403,7 +1403,7 @@ function filterDigitalRegister(){
  });
  host.innerHTML=rows.map(row=>{
   const type=row.kind==='special'?'श्रम आवेदन':row.kind==='request'?(row.requestType==='complaint'?'शिकायत':'Guest Request'):'आवेदन';
-  const receipt=row.kind==='application'&&row.status==='Done'?'<button class="green" data-id="'+safe(row.id)+'" onclick="printDigitalReceipt(this.dataset.id)">🖨️ Final Receipt</button>':'<span class="small">'+(row.kind==='request'?'Request Record':'काम पूरा होने पर')+'</span>';
+  const receipt=row.kind==='application'&&row.status==='Done'?'<button class="green" data-id="'+safe(row.id)+'" onclick="printDigitalApplicationRecord(this.dataset.id)">🖨️ Final Receipt + Documents</button>':'<span class="small">'+(row.kind==='request'?'Request Record':'काम पूरा होने पर')+'</span>';
   const numberCell=row.kind==='application'?'<button type="button" class="light" onclick="printDigitalApplicationRecord(\''+safe(row.id)+'\')" title="पूरा आवेदन और सभी दस्तावेज़ एक PDF में खोलें">'+safe(row.number)+'</button>':'<b>'+safe(row.number)+'</b>';
   return '<tr><td>'+safe(registerDate(row.date))+'</td><td>'+numberCell+'<br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
  }).join('')||'<tr><td colspan="9">इस खोज में कोई रिकॉर्ड नहीं मिला।</td></tr>';
