@@ -2,6 +2,11 @@ name: SK Digital 3.0 Phase 1 Signed Beta
 
 on:
   workflow_dispatch:
+  push:
+    branches: [sk-digital-3.0-phase1]
+    paths:
+      - "android-native/**"
+      - ".github/workflows/build-native-android-phase1.yml"
 
 concurrency:
   group: sk-digital-3-beta-${{ github.ref }}
