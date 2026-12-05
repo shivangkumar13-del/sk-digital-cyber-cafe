@@ -10,7 +10,7 @@ object NativeData {
     private val apiKey get() = BuildConfig.SUPABASE_PUBLISHABLE_KEY
 
     fun post(session: AuthSession, path: String, payload: org.json.JSONObject): String {
-        val connection = (URL("$baseUrl$path").openConnection() as HttpURLConnection).apply {
+        val connection = (URL("$baseUrl/${path.trimStart('/')}").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             connectTimeout = 15000
             readTimeout = 25000
