@@ -80,23 +80,31 @@ for select to authenticated using (
 );
 
 
--- Customers may read metadata for documents explicitly attached to a
--- customer-visible stage of their own application. This does not expose
--- another customer's documents or make private uploads visible.
-drop policy if exists "Customers read visible stage documents" on public.application_documents;
-create policy "Customers read visible stage documents"
+-- Tighten the existing customer document policy rather than adding a
+-- second permissive SELECT policy. RLS policies are OR-combined, so merely
+-- adding a stage-aware policy would not constrain the older customer policy.
+-- Legacy documents without a stage remain readable by their own customer;
+-- stage-linked documents additionally require that stage to be customer-visible.
+drop policy if exists "sk_customer_documents_select" on public.application_documents;
+create policy "sk_customer_documents_select"
   on public.application_documents for select to authenticated
   using (
     visible_to_customer = true
-    and stage_id is not null
     and exists (
       select 1
-      from public.application_stages st
-      join public.applications a on a.id = st.application_id
-      where st.id = application_documents.stage_id
-        and st.application_id = application_documents.application_id
-        and st.visible_to_customer = true
+      from public.applications a
+      where a.id = application_documents.application_id
         and a.customer_user_id = (select auth.uid())
+    )
+    and (
+      stage_id is null
+      or exists (
+        select 1
+        from public.application_stages st
+        where st.id = application_documents.stage_id
+          and st.application_id = application_documents.application_id
+          and st.visible_to_customer = true
+      )
     )
   );
 
