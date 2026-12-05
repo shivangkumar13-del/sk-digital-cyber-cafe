@@ -158,7 +158,12 @@ object SkAuth {
         val saved = SessionVault.load(context) ?: return null
         if (saved.expiresAt > System.currentTimeMillis() / 1000 + 60) {
             val valid = runCatching { requestObject("/auth/v1/user", token = saved.accessToken); true }.getOrDefault(false)
-            if (valid) return runCatching { verifyRole(saved, role); saved }.getOrNull()
+            if (valid) {
+                val authorized = runCatching { verifyRole(saved, role); true }.getOrDefault(false)
+                if (authorized) return saved
+                SessionVault.clear(context)
+                return null
+            }
         }
         return runCatching {
             val data = requestObject("/auth/v1/token?grant_type=refresh_token", "POST",
