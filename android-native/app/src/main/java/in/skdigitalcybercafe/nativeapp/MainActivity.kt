@@ -109,7 +109,7 @@ private fun LoginScreen(role: AppRole, onLogin: (String, String, (String?) -> Un
                     Box(contentAlignment = Alignment.Center) { Text("SK", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp) }
                 }
                 Text("SK DIGITAL CYBER CAFE", color = Blue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Text("\${role.label} Login", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+                Text("${role.label} Login", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
                 Text("अपने अधिकृत Login ID और Password से प्रवेश करें।", color = Color(0xFF65758B), fontSize = 13.sp)
                 OutlinedTextField(value = identifier, onValueChange = { identifier = it.trimStart(); message = "" },
                     modifier = Modifier.fillMaxWidth(), label = { Text(hint) }, singleLine = true,
