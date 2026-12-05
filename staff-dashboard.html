@@ -1140,8 +1140,16 @@ async function loadPdfLibForReceipt(){
  if(window.PDFLib)return;
  await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('PDF merge सुविधा लोड नहीं हुई।'));document.head.appendChild(s);});
 }
+async function ensureReceiptHtml2Pdf(){
+ if(window.html2pdf)return true;
+ const existing=document.querySelector('script[data-sk-html2pdf]');
+ if(existing){await new Promise((resolve,reject)=>{if(window.html2pdf)return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(new Error('PDF सुविधा लोड नहीं हुई।')), {once:true});});}
+ else await new Promise((resolve,reject)=>{const s=document.createElement('script');s.dataset.skHtml2pdf='1';s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('PDF सुविधा लोड नहीं हुई। इंटरनेट जाँचें।'));document.head.appendChild(s);});
+ if(typeof window.html2pdf!=='function')throw new Error('PDF सुविधा उपलब्ध नहीं हुई। पेज रिफ्रेश करके दोबारा प्रयास करें।');
+ return true;
+}
 async function composeFinalPrintAndBranding(sourceUrl,sourceName,adElement){
- await window.loadHtml2PdfLibrary();
+ await ensureReceiptHtml2Pdf();
  await loadPdfLibForReceipt();
  const response=await fetch(sourceUrl);if(!response.ok)throw new Error('Original Final Print डाउनलोड नहीं हो सकी।');
  const sourceBlob=await response.blob();
