@@ -1337,7 +1337,7 @@ async function loadDigitalRegister(){
    db.from('customer_profiles').select('user_id,customer_number,full_name,mobile').limit(3000),
    db.from('work_assignments').select('id,application_id,staff_user_id,status,updated_at,approved_at,created_at').order('updated_at',{ascending:false}).limit(3000),
    db.from('staff_profiles').select('user_id,staff_name,staff_code').limit(1000),
-   db.from('application_documents').select('id,application_id,file_name,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(3000),
+   db.from('application_documents').select('id,application_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(3000),
    db.from('special_staff_applications').select('id,special_staff_user_id,applicant_name,applicant_mobile,applicant_address,scheme_name,applicant_details,staff_note,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
    db.from('special_staff_profiles').select('user_id,full_name,special_staff_code').limit(500),
    db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000)
@@ -1401,7 +1401,8 @@ function filterDigitalRegister(){
  host.innerHTML=rows.map(row=>{
   const type=row.kind==='special'?'श्रम आवेदन':row.kind==='request'?(row.requestType==='complaint'?'शिकायत':'Guest Request'):'आवेदन';
   const receipt=row.kind==='application'&&row.status==='Done'?'<button class="green" data-id="'+safe(row.id)+'" onclick="printDigitalReceipt(this.dataset.id)">🖨️ Final Receipt</button>':'<span class="small">'+(row.kind==='request'?'Request Record':'काम पूरा होने पर')+'</span>';
-  return '<tr><td>'+safe(registerDate(row.date))+'</td><td><b>'+safe(row.number)+'</b><br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
+  const numberCell=row.kind==='application'?'<button type="button" class="light" onclick="printDigitalApplicationRecord(\''+safe(row.id)+'\')" title="पूरा आवेदन और सभी दस्तावेज़ एक PDF में खोलें">'+safe(row.number)+'</button>':'<b>'+safe(row.number)+'</b>';
+  return '<tr><td>'+safe(registerDate(row.date))+'</td><td>'+numberCell+'<br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
  }).join('')||'<tr><td colspan="9">इस खोज में कोई रिकॉर्ड नहीं मिला।</td></tr>';
 }
 function exportDigitalRegister(){
@@ -1416,6 +1417,70 @@ function exportDigitalRegister(){
  const csv='\uFEFF'+data.map(row=>row.map(quote).join(',')).join('\r\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
  const link=document.createElement('a');link.href=url;link.download='SK-Digital-Customer-Work-Register.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+}
+
+async function printDigitalApplicationRecord(applicationId){
+ const app=digitalRegisterApplications.find(x=>String(x.id)===String(applicationId));
+ if(!app){alert('आवेदन का रिकॉर्ड नहीं मिला। पहले Digital Register Refresh करें।');return;}
+ const popup=window.open('about:blank','_blank');
+ try{
+  const docs=digitalRegisterDocuments.filter(x=>String(x.application_id)===String(app.id)).map(x=>({...x,bucket:'application-documents',source:'Application'}));
+  const lockerDocs=(digitalRegisterLockerDocs||[]).filter(x=>String(x.source_application_id||'')===String(app.id)).map(x=>({...x,bucket:'customer-document-locker',source:'Customer Locker'}));
+  const allDocs=[...docs,...lockerDocs];
+  const isFinal=d=>String(d.document_type||'').toLowerCase().includes('final');
+  allDocs.sort((a,b)=>Number(isFinal(a))-Number(isFinal(b))||new Date(a.created_at||0)-new Date(b.created_at||0));
+  await loadPdfLibForReceipt();
+  await ensureReceiptHtml2Pdf();
+  const {PDFDocument}=window.PDFLib;
+  const output=await PDFDocument.create();
+  const cover=document.createElement('div');
+  cover.style.cssText='position:fixed;left:0;top:0;z-index:-1;width:780px;padding:30px;background:#fff;color:#17345a;font-family:Arial,sans-serif;line-height:1.55';
+  const rows=allDocs.map((d,i)=>'<tr><td style="padding:8px;border:1px solid #cbd8e8">'+(i+1)+'</td><td style="padding:8px;border:1px solid #cbd8e8">'+safe(d.file_name||'Document')+'</td><td style="padding:8px;border:1px solid #cbd8e8">'+safe(d.document_type||d.source)+'</td><td style="padding:8px;border:1px solid #cbd8e8">'+safe(d.uploader_role||d.source)+'</td><td style="padding:8px;border:1px solid #cbd8e8">'+safe(d.status||'—')+'</td></tr>').join('');
+  cover.innerHTML='<div style="border:3px solid #1746a2;border-radius:16px;padding:24px"><div style="text-align:center;border-bottom:3px solid #16834b;padding-bottom:12px"><h1 style="margin:0;color:#1746a2;font-size:27px">SK DIGITAL CYBER CAFE</h1><b style="color:#16834b">आपका काम, हमारी जिम्मेदारी!</b><div>Sahson, Near Jio Office, Phulpur Road, Prayagraj · WhatsApp 9305907819</div></div><h2 style="color:#1746a2;text-align:center;margin:20px 0 8px">आवेदन एवं दस्तावेज़ रिकॉर्ड</h2><table style="width:100%;border-collapse:collapse"><tr><td style="padding:8px;border:1px solid #cbd8e8"><b>आवेदन संख्या</b></td><td style="padding:8px;border:1px solid #cbd8e8">'+safe(app.application_number||app.id)+'</td></tr><tr><td style="padding:8px;border:1px solid #cbd8e8"><b>ग्राहक का नाम</b></td><td style="padding:8px;border:1px solid #cbd8e8">'+safe(app.applicant_name||'—')+'</td></tr><tr><td style="padding:8px;border:1px solid #cbd8e8"><b>मोबाइल</b></td><td style="padding:8px;border:1px solid #cbd8e8">'+safe(app.mobile||'—')+'</td></tr><tr><td style="padding:8px;border:1px solid #cbd8e8"><b>सेवा / योजना</b></td><td style="padding:8px;border:1px solid #cbd8e8">'+safe(app.service||'—')+'</td></tr><tr><td style="padding:8px;border:1px solid #cbd8e8"><b>स्थिति</b></td><td style="padding:8px;border:1px solid #cbd8e8">'+safe(app.status||'—')+'</td></tr><tr><td style="padding:8px;border:1px solid #cbd8e8"><b>जमा तारीख</b></td><td style="padding:8px;border:1px solid #cbd8e8">'+safe(registerDate(app.created_at))+'</td></tr></table><h3 style="color:#1746a2;margin:20px 0 8px">दिए गए दस्तावेज़ एवं Final File ('+allDocs.length+')</h3><table style="width:100%;border-collapse:collapse"><thead><tr><th style="padding:8px;border:1px solid #cbd8e8">क्रम</th><th style="padding:8px;border:1px solid #cbd8e8">फाइल का नाम</th><th style="padding:8px;border:1px solid #cbd8e8">प्रकार</th><th style="padding:8px;border:1px solid #cbd8e8">किसने दिया</th><th style="padding:8px;border:1px solid #cbd8e8">स्थिति</th></tr></thead><tbody>'+ (rows||'<tr><td colspan="5" style="padding:10px;border:1px solid #cbd8e8">इस आवेदन के साथ कोई दस्तावेज़ दर्ज नहीं है।</td></tr>')+'</tbody></table><p style="margin-top:22px;color:#64748b;font-size:12px">यह SK Digital Cyber Cafe का आंतरिक रिकॉर्ड है, सरकारी रसीद नहीं।</p></div>';
+  document.body.appendChild(cover);
+  try{
+   const coverBytes=await window.html2pdf().set({margin:7,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(cover).outputPdf('arraybuffer');
+   const coverPdf=await PDFDocument.load(coverBytes);
+   const coverPages=await output.copyPages(coverPdf,coverPdf.getPageIndices());
+   coverPages.forEach(p=>output.addPage(p));
+  }finally{cover.remove();}
+  for(let i=0;i<allDocs.length;i++){
+   const d=allDocs[i];
+   if(!d.file_path)throw new Error('फाइल पथ उपलब्ध नहीं: '+(d.file_name||'दस्तावेज़'));
+   const {data:signed,error}=await db.storage.from(d.bucket).createSignedUrl(d.file_path,300);
+   if(error||!signed?.signedUrl)throw new Error('Signed URL नहीं बनी: '+(d.file_name||'दस्तावेज़')+' — '+(error?.message||''));
+   const response=await fetch(signed.signedUrl);
+   if(!response.ok)throw new Error('दस्तावेज़ डाउनलोड नहीं हुआ: '+(d.file_name||'दस्तावेज़'));
+   const bytes=await response.arrayBuffer();
+   const mime=String(d.mime_type||response.headers.get('content-type')||'').toLowerCase();
+   const filename=String(d.file_name||'').toLowerCase();
+   if(mime.includes('pdf')||filename.endsWith('.pdf')){
+    const source=await PDFDocument.load(bytes);
+    const pages=await output.copyPages(source,source.getPageIndices());
+    pages.forEach(p=>output.addPage(p));
+   }else{
+    let image;
+    if(mime.includes('png')||filename.endsWith('.png'))image=await output.embedPng(bytes);
+    else if(mime.includes('jpeg')||mime.includes('jpg')||/\.jpe?g$/.test(filename))image=await output.embedJpg(bytes);
+    else{
+     const blob=new Blob([bytes],{type:mime||'image/*'});const url=URL.createObjectURL(blob);
+     try{const img=new Image();img.src=url;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image canvas उपलब्ध नहीं');ctx.drawImage(img,0,0);const jpg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));if(!jpg)throw new Error('Image convert नहीं हुई');image=await output.embedJpg(await jpg.arrayBuffer());}
+     finally{URL.revokeObjectURL(url);}
+    }
+    const page=output.addPage([595.28,841.89]);const scale=Math.min(555/image.width,801/image.height);const w=image.width*scale,h=image.height*scale;
+    page.drawImage(image,{x:(595.28-w)/2,y:(841.89-h)/2,width:w,height:h});
+   }
+  }
+  const pdfBytes=await output.save();
+  const blob=new Blob([pdfBytes],{type:'application/pdf'});
+  const url=URL.createObjectURL(blob);
+  if(popup&&!popup.closed)popup.location.href=url;
+  else{const link=document.createElement('a');link.href=url;link.download='SK-Digital-Application-'+String(app.application_number||app.id).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf';document.body.appendChild(link);link.click();link.remove();}
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(error){
+  if(popup&&!popup.closed)popup.close();
+  alert('पूरा आवेदन PDF नहीं बन सका: '+(error?.message||'कृपया दोबारा प्रयास करें।'));
+ }
 }
 // ===== END DIGITAL REGISTER =====
 
