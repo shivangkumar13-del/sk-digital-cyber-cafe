@@ -2,5 +2,9 @@
   "appId": "in.skdigitalcybercafe.app",
   "appName": "SK Digital Cyber Cafe",
   "webDir": "web",
-  "bundledWebRuntime": false
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://skdigi.pages.dev",
+    "cleartext": false
+  }
 }
