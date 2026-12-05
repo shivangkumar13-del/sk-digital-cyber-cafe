@@ -1140,34 +1140,34 @@ async function loadPdfLibForReceipt(){
  if(window.PDFLib)return;
  await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('PDF merge सुविधा लोड नहीं हुई।'));document.head.appendChild(s);});
 }
-async function composeFinalPrintWithAd(sourceUrl,sourceName,adElement){
- await loadStaffReceiptPdf();
+async function composeFinalPrintAndBranding(sourceUrl,sourceName,adElement){
+ await window.loadHtml2PdfLibrary();
  await loadPdfLibForReceipt();
  const response=await fetch(sourceUrl);if(!response.ok)throw new Error('Original Final Print डाउनलोड नहीं हो सकी।');
- let sourceBlob=await response.blob();
+ const sourceBlob=await response.blob();
  const {PDFDocument}=window.PDFLib;
- const merged=await PDFDocument.create();
  const lower=String(sourceName||'').toLowerCase();
  const type=String(sourceBlob.type||'').toLowerCase();
+ let finalBlob;
  if(type.includes('pdf')||lower.endsWith('.pdf')){
   const original=await PDFDocument.load(await sourceBlob.arrayBuffer());
-  const pages=await merged.copyPages(original,original.getPageIndices());pages.forEach(p=>merged.addPage(p));
+  finalBlob=new Blob([await original.save()],{type:'application/pdf'});
  }else{
-  let bytes=await sourceBlob.arrayBuffer(),image;
-  if(type.includes('png')||lower.endsWith('.png'))image=await merged.embedPng(bytes);
-  else if(type.includes('jpeg')||type.includes('jpg')||/\.(jpe?g)$/.test(lower))image=await merged.embedJpg(bytes);
+  const pdf=await PDFDocument.create();let image;
+  const bytes=await sourceBlob.arrayBuffer();
+  if(type.includes('png')||lower.endsWith('.png'))image=await pdf.embedPng(bytes);
+  else if(type.includes('jpeg')||type.includes('jpg')||/\\.(jpe?g)$/.test(lower))image=await pdf.embedJpg(bytes);
   else{
    const imageUrl=URL.createObjectURL(sourceBlob);
-   try{const img=new Image();img.src=imageUrl;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext('2d').drawImage(img,0,0);const converted=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));if(!converted)throw new Error('Image को PDF में बदलना संभव नहीं हुआ।');image=await merged.embedJpg(await converted.arrayBuffer());}
+   try{const img=new Image();img.src=imageUrl;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext('2d').drawImage(img,0,0);const converted=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));if(!converted)throw new Error('Image को PDF में बदलना संभव नहीं हुआ।');image=await pdf.embedJpg(await converted.arrayBuffer());}
    finally{URL.revokeObjectURL(imageUrl);}
   }
-  const page=merged.addPage([595.28,841.89]);const scale=Math.min(555/image.width,801/image.height);const w=image.width*scale,h=image.height*scale;
+  const page=pdf.addPage([595.28,841.89]);const scale=Math.min(555/image.width,801/image.height);const w=image.width*scale,h=image.height*scale;
   page.drawImage(image,{x:(595.28-w)/2,y:(841.89-h)/2,width:w,height:h});
+  finalBlob=new Blob([await pdf.save()],{type:'application/pdf'});
  }
- const adBlob=await window.html2pdf().set({margin:7,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(adElement).outputPdf('blob');
- const adPdf=await PDFDocument.load(await adBlob.arrayBuffer());
- const adPages=await merged.copyPages(adPdf,adPdf.getPageIndices());adPages.forEach(p=>merged.addPage(p));
- return new Blob([await merged.save()],{type:'application/pdf'});
+ const brandingBlob=await window.html2pdf().set({margin:7,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(adElement).outputPdf('blob');
+ return {finalBlob,brandingBlob};
 }
 
 async function sendStaffFinalReceiptWhatsApp(documentId){
