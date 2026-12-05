@@ -78,21 +78,21 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p web
-          rsync -a ./ web/ \\
-            --exclude='.git/' \\
-            --exclude='.github/' \\
-            --exclude='node_modules/' \\
-            --exclude='android/' \\
-            --exclude='web/' \\
-            --exclude='supabase/' \\
-            --exclude='docs/' \\
-            --exclude='package.json' \\
-            --exclude='package-lock.json' \\
-            --exclude='capacitor.config.json' \\
-            --exclude='wrangler.toml' \\
-            --exclude='worker.js' \\
+          rsync -a ./ web/ \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='node_modules/' \
+            --exclude='android/' \
+            --exclude='web/' \
+            --exclude='supabase/' \
+            --exclude='docs/' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='capacitor.config.json' \
+            --exclude='wrangler.toml' \
+            --exclude='worker.js' \
             --exclude='worker-redirect.js'
-          node -e 'const fs=require("fs");fs.writeFileSync("capacitor.config.json",JSON.stringify({appId:process.env.CAP_APP_ID,appName:process.env.CAP_APP_NAME,webDir:"web",bundledWebRuntime:false,server:{url:process.env.CAP_START_URL,cleartext:false}},null,2)+"\\n")'
+          node -e 'const fs=require("fs");fs.writeFileSync("capacitor.config.json",JSON.stringify({appId:process.env.CAP_APP_ID,appName:process.env.CAP_APP_NAME,webDir:"web",bundledWebRuntime:false,server:{url:process.env.CAP_START_URL,cleartext:false}},null,2)+"\n")'
 
       - name: Create Android project
         run: npx cap add android
@@ -140,7 +140,7 @@ jobs:
           if "signingConfig signingConfigs.release" not in s:
               if "        release {" not in s:
                   raise SystemExit("Could not locate Android release build type")
-              s = s.replace("        release {", "        release {\\n            signingConfig signingConfigs.release", 1)
+              s = s.replace("        release {", "        release {\n            signingConfig signingConfigs.release", 1)
           p.write_text(s)
           PY
 
