@@ -304,7 +304,7 @@ create or replace function public.admin_record_application_fee_payment(
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_fee public.application_fee_snapshots%rowtype;
   v_paid numeric(12,2);
@@ -357,7 +357,7 @@ begin
     'balance_due',greatest(v_fee.total_fee-v_paid-p_amount_received,0)
   );
 end;
-$;
+$$;
 
 revoke all on function public.admin_record_application_fee_payment(uuid,numeric,text,text) from public, anon;
 grant execute on function public.admin_record_application_fee_payment(uuid,numeric,text,text) to authenticated;
