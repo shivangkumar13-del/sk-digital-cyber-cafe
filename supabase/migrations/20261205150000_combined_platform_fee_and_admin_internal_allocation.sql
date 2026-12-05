@@ -235,7 +235,8 @@ begin
   if nullif(btrim(p_service_name), '') is null then
     raise exception 'Service name is required';
   end if;
-  if least(p_government_fee,p_platform_fee,p_staff_compensation,p_admin_work_income,p_platform_retained) < 0 then
+  if p_government_fee is null or p_platform_fee is null or p_staff_compensation is null or p_admin_work_income is null or p_platform_retained is null
+     or least(p_government_fee,p_platform_fee,p_staff_compensation,p_admin_work_income,p_platform_retained) < 0 then
     raise exception 'Fee values cannot be negative';
   end if;
   if p_staff_compensation + p_admin_work_income + p_platform_retained > p_platform_fee then
