@@ -1375,11 +1375,11 @@ async function loadDigitalRegister(){
  if(!currentAdmin){host.innerHTML='<tr><td colspan="9">पहले Admin Login करें।</td></tr>';return;}
  try{
   const results=await Promise.all([
-   db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
+   db.from('applications').select('id,application_number,applicant_name,mobile,address,message,service,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
    db.from('customer_profiles').select('user_id,customer_number,full_name,mobile').limit(3000),
    db.from('work_assignments').select('id,application_id,staff_user_id,status,updated_at,approved_at,created_at').order('updated_at',{ascending:false}).limit(3000),
    db.from('staff_profiles').select('user_id,staff_name,staff_code').limit(1000),
-   db.from('application_documents').select('id,application_id,file_name,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(3000),
+   db.from('application_documents').select('id,application_id,stage_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,notes,created_at').order('created_at',{ascending:false}).limit(3000),
    db.from('special_staff_applications').select('id,special_staff_user_id,applicant_name,applicant_mobile,applicant_address,scheme_name,applicant_details,staff_note,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
    db.from('special_staff_profiles').select('user_id,full_name,special_staff_code').limit(500),
    db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000)
@@ -1443,8 +1443,40 @@ function filterDigitalRegister(){
  host.innerHTML=rows.map(row=>{
   const type=row.kind==='special'?'श्रम आवेदन':row.kind==='request'?(row.requestType==='complaint'?'शिकायत':'Guest Request'):'आवेदन';
   const receipt=row.kind==='application'&&row.status==='Done'?'<button class="green" data-id="'+safe(row.id)+'" onclick="printDigitalReceipt(this.dataset.id)">🖨️ Final Receipt</button>':'<span class="small">'+(row.kind==='request'?'Request Record':'काम पूरा होने पर')+'</span>';
-  return '<tr><td>'+safe(registerDate(row.date))+'</td><td><b>'+safe(row.number)+'</b><br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
+  const numberCell=row.kind==='application'?'<button type="button" class="light" onclick="printDigitalApplicationRecord(\''+safe(row.id)+'\')">'+safe(row.number)+'</button>':'<b>'+safe(row.number)+'</b>';\n  return '<tr><td>'+safe(registerDate(row.date))+'</td><td>'+numberCell+'<br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
  }).join('')||'<tr><td colspan="9">इस खोज में कोई रिकॉर्ड नहीं मिला।</td></tr>';
+}
+async function printDigitalApplicationRecord(applicationId){
+ const popup=window.open('about:blank','_blank');
+ if(!popup){alert('Print window खोलने की अनुमति दें।');return;}
+ const app=digitalRegisterApplications.find(x=>x.id===applicationId);
+ if(!app){popup.close();alert('आवेदन रिकॉर्ड नहीं मिला।');return;}
+ const customer=digitalRegisterCustomers.get(app.customer_user_id)||{};
+ const assignment=digitalRegisterAssignments.get(app.id);
+ const staff=assignment?digitalRegisterStaff.get(assignment.staff_user_id):null;
+ const docs=digitalRegisterDocuments.filter(x=>x.application_id===app.id).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+ const stages=(applicationStages||[]).filter(x=>x.application_id===app.id).sort((a,b)=>a.stage_number-b.stage_number);
+ const sections=[];
+ for(const doc of docs){
+  let url='';
+  if(doc.file_path){
+   const {data,error}=await db.storage.from(DOC_BUCKET).createSignedUrl(doc.file_path,300);
+   if(!error&&data?.signedUrl)url=data.signedUrl;
+  }
+  const title=safe(doc.document_type||doc.file_name||'दस्तावेज़');
+  const meta='<p><b>'+title+'</b> · '+safe(doc.file_name||'')+' · '+safe(doc.uploader_role||'')+' · '+safe(new Date(doc.created_at).toLocaleString('hi-IN'))+'</p>';
+  if(!url){sections.push('<section class="doc"><h3>'+title+'</h3>'+meta+'<p>सुरक्षित फाइल लिंक नहीं बन पाया।</p></section>');continue;}
+  if((doc.mime_type||'').startsWith('image/')){
+   sections.push('<section class="doc">'+meta+'<img src="'+safe(url)+'" alt="'+title+'"></section>');
+  }else if(doc.mime_type==='application/pdf'){
+   sections.push('<section class="doc">'+meta+'<iframe title="'+title+'" src="'+safe(url)+'"></iframe><p><a href="'+safe(url)+'" target="_blank" rel="noopener">PDF अलग से खोलें</a></p></section>');
+  }else{
+   sections.push('<section class="doc">'+meta+'<p><a href="'+safe(url)+'" target="_blank" rel="noopener">दस्तावेज़ खोलें</a></p></section>');
+  }
+ }
+ const stageHtml=stages.map(st=>'<li><b>#'+safe(st.stage_number)+' '+safe(st.title)+'</b> · '+safe(st.status)+' · '+safe(new Date(st.created_at).toLocaleString('hi-IN'))+'</li>').join('');
+ const html='<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Application '+safe(app.application_number)+'</title><style>body{font-family:Arial,"Noto Sans Devanagari",sans-serif;color:#172033;margin:24px;line-height:1.5}h1{color:#1746a2}table{border-collapse:collapse;width:100%;margin:12px 0}td{border:1px solid #ccd6e3;padding:8px} .doc{page-break-after:always;break-after:page;border-top:2px solid #1746a2;padding-top:12px;margin-top:18px}img{display:block;max-width:100%;max-height:950px;object-fit:contain;margin:10px auto}iframe{width:100%;height:950px;border:1px solid #aaa}.toolbar{margin-bottom:16px}@media print{.toolbar{display:none}body{margin:10mm}.doc{break-after:page}}</style></head><body><div class="toolbar"><button onclick="window.print()">Print / PDF Save</button></div><h1>SK Digital Cyber Cafe — Application Record</h1><p>यह केंद्र का आंतरिक रिकॉर्ड है; सरकारी रसीद नहीं।</p><table><tr><td>Application Number</td><td>'+safe(app.application_number)+'</td></tr><tr><td>Applicant</td><td>'+safe(app.applicant_name||customer.full_name||'—')+'</td></tr><tr><td>Mobile</td><td>'+safe(app.mobile||customer.mobile||'—')+'</td></tr><tr><td>Address</td><td>'+safe(app.address||'—')+'</td></tr><tr><td>Service</td><td>'+safe(app.service||'—')+'</td></tr><tr><td>Status</td><td>'+safe(app.status||'—')+'</td></tr><tr><td>Created</td><td>'+safe(new Date(app.created_at).toLocaleString('hi-IN'))+'</td></tr><tr><td>Assigned Staff</td><td>'+safe(staff?.staff_name||'—')+'</td></tr><tr><td>Notes</td><td>'+safe(app.message||'—')+'</td></tr></table><h2>Receiving / Final History</h2><ol>'+stageHtml+'</ol><h2>Application Documents ('+docs.length+')</h2>'+sections.join('')+'</body></html>';
+ popup.document.open();popup.document.write(html);popup.document.close();
 }
 function exportDigitalRegister(){
  const rows=buildDigitalRegisterRows().filter(row=>{
