@@ -65,7 +65,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools
+          packages: platform-tools, build-tools;35.0.0
 
       - name: Install Capacitor
         run: npm install --no-audit --no-fund
@@ -159,7 +159,9 @@ jobs:
           APK_NAME: ${{ matrix.apk }}
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk "$APK_NAME"
-          apksigner verify --verbose "$APK_NAME"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK_NAME"
 
       - name: Publish app-specific APK
         uses: softprops/action-gh-release@v2
