@@ -5,6 +5,7 @@ on:
     paths:
       - "android-native/**"
       - ".github/workflows/validate-sk-digital-3.yml"
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
