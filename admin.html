@@ -1577,6 +1577,35 @@ async function reassignTeamTask(item,newStaffId,button){
  alert('काम नए Staff को Assign हो गया।');await Promise.all([loadAllTeamAssignments(),loadAssignmentHistory(),loadAssignments()]);
 }
 
+
+async function loadHtml2PdfLibrary(){
+ if(window.html2pdf)return;
+ await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('PDF सुविधा लोड नहीं हुई।'));document.head.appendChild(s);});
+}
+async function sendFinalReceiptWhatsApp(documentId){
+ let receipt;
+ try{
+  const {data:doc,error:de}=await db.from('application_documents').select('id,application_id,file_name,file_path,document_type,status').eq('id',documentId).single();if(de)throw de;
+  if(String(doc.document_type||'').toLowerCase()!=='final file'||String(doc.status||'').toLowerCase()!=='approved')throw new Error('केवल Approved Final File भेजी जा सकती है।');
+  const {data:app,error:ae}=await db.from('applications').select('id,application_number,applicant_name,mobile,service,customer_user_id').eq('id',doc.application_id).single();if(ae)throw ae;
+  let mobile=String(app.mobile||'').replace(/\D/g,'');
+  if(!/^[6-9]\d{9}$/.test(mobile)&&app.customer_user_id){const {data:cp}=await db.from('customer_profiles').select('mobile').eq('user_id',app.customer_user_id).maybeSingle();mobile=String(cp?.mobile||'').replace(/\D/g,'');}
+  if(!/^[6-9]\d{9}$/.test(mobile))throw new Error('ग्राहक का सही मोबाइल नंबर उपलब्ध नहीं है।');
+  const {data:signed,error:se}=await db.storage.from('application-documents').createSignedUrl(doc.file_path,604800);if(se)throw se;
+  await loadHtml2PdfLibrary();
+  receipt=document.createElement('div');receipt.style.cssText='width:780px;padding:38px;background:#fff;color:#17345a;font-family:Arial,sans-serif;line-height:1.55';
+  receipt.innerHTML='<div style="border:4px solid #1746a2;border-radius:20px;padding:26px;background:#f7fbff"><div style="text-align:center;border-bottom:3px solid #168b55;padding-bottom:16px"><div style="display:inline-grid;place-items:center;width:68px;height:68px;border-radius:50%;background:#f3ce63;border:3px solid #1746a2;color:#1746a2;font-size:25px;font-weight:900">SK</div><h1 style="margin:8px 0 0;color:#1746a2;font-size:29px">SK DIGITAL CYBER CAFE</h1><b style="color:#16834b">आपका काम, हमारी जिम्मेदारी!</b><div>Sahson, Near Jio Office, Phulpur Road, Prayagraj</div><b>WhatsApp: 9305907819</b></div><h2 style="text-align:center;color:#1746a2;margin:20px 0 4px">Final File एवं सेवा पूर्णता सूचना</h2><p style="text-align:center;color:#16834b;font-weight:bold">आपकी Final File Admin द्वारा Approved कर दी गई है।</p><table style="width:100%;border-collapse:collapse;margin-top:15px"><tr><td style="padding:10px;border:1px solid #cbd8e8">ग्राहक का नाम</td><td style="padding:10px;border:1px solid #cbd8e8">'+safe(app.applicant_name||'ग्राहक')+'</td></tr><tr><td style="padding:10px;border:1px solid #cbd8e8">आवेदन संख्या</td><td style="padding:10px;border:1px solid #cbd8e8">'+safe(app.application_number||'—')+'</td></tr><tr><td style="padding:10px;border:1px solid #cbd8e8">सेवा</td><td style="padding:10px;border:1px solid #cbd8e8">'+safe(app.service||'—')+'</td></tr><tr><td style="padding:10px;border:1px solid #cbd8e8">Final File</td><td style="padding:10px;border:1px solid #cbd8e8">'+safe(doc.file_name||'Final File')+'</td></tr><tr><td style="padding:10px;border:1px solid #cbd8e8">स्थिति</td><td style="padding:10px;border:1px solid #cbd8e8;color:#16834b"><b>Approved / काम पूर्ण</b></td></tr><tr><td style="padding:10px;border:1px solid #cbd8e8">तिथि</td><td style="padding:10px;border:1px solid #cbd8e8">'+new Date().toLocaleDateString('hi-IN')+'</td></tr></table><div style="margin-top:18px;padding:16px;border-radius:13px;background:#eaf5ff;border:1px solid #b9d3f1"><h3 style="margin:0 0 8px;color:#1746a2">SK Digital Cyber Cafe की सेवाएँ</h3><div>आय, जाति, निवास प्रमाण पत्र • सरकारी योजनाओं के आवेदन • श्रमिक कार्ड • किसान सेवाएँ • ऑनलाइन फॉर्म एवं अन्य डिजिटल सेवाएँ</div><p style="font-weight:bold;color:#16834b">अपने परिवार और परिचितों को भी हमारी सेवा के बारे में बताएँ।</p><b>WhatsApp: 9305907819</b><br>पता: Sahson, Near Jio Office, Phulpur Road, Prayagraj</div><p style="font-size:11px;color:#64748b;text-align:center;margin-top:18px">यह SK Digital Cyber Cafe की सूचना-पत्र रसीद है। मूल Final File अलग सुरक्षित लिंक से उपलब्ध है।</p></div>';
+  document.body.appendChild(receipt);await document.fonts?.ready;
+  const blob=await window.html2pdf().set({margin:7,filename:'SK-Digital-Final-Receipt.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(receipt).outputPdf('blob');
+  receipt.remove();receipt=null;
+  const pdf=new File([blob],'SK-Digital-Final-Receipt.pdf',{type:'application/pdf'});
+  const message='नमस्ते '+(app.applicant_name||'जी')+'। आपका '+(app.service||'आवेदन')+' पूरा हो गया है। SK Digital Cyber Cafe की ब्रांडेड Final Receipt PDF साथ में है। आपकी मूल Final File यहाँ से डाउनलोड करें (लिंक 7 दिन तक मान्य): '+signed.signedUrl+'\n\nSK Digital Cyber Cafe | WhatsApp: 9305907819';
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[pdf]})){await navigator.share({files:[pdf],title:'SK Digital Final Receipt',text:message});}
+  else{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=pdf.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);window.open('https://wa.me/91'+mobile+'?text='+encodeURIComponent(message+'\nPDF डाउनलोड हो गई है, कृपया Attach करके भेजें।'),'_blank','noopener');alert('PDF डाउनलोड हो गई है। WhatsApp चैट में इसे Attach करके भेजें।');}
+ }catch(e){if(e?.name!=='AbortError')alert('PDF / WhatsApp शेयर तैयार नहीं हुआ: '+(e?.message||'दोबारा प्रयास करें।'));}
+ finally{receipt?.remove();}
+}
+
 async function loadAssignmentHistory(){
  const host=document.getElementById('assignmentHistoryRows');
  if(!host)return;
@@ -1587,7 +1616,7 @@ async function loadAssignmentHistory(){
    db.from('applications').select('id,application_number,applicant_name,mobile,service,customer_user_id').limit(500),
    db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300),
    db.from('customer_profiles').select('user_id,full_name,mobile,customer_number').limit(500),
-   db.from('application_documents').select('id,application_id,file_name,file_path,document_type,uploader_role,created_at').order('created_at',{ascending:false}).limit(1000)
+   db.from('application_documents').select('id,application_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,visible_to_customer,created_at').order('created_at',{ascending:false}).limit(1000)
   ]);
   const error=wr.error||ar.error||sr.error||cr.error||dr.error;
   if(error)throw error;
@@ -1603,7 +1632,7 @@ async function loadAssignmentHistory(){
    const customerName=app?.applicant_name||customer?.full_name||'ग्राहक नाम उपलब्ध नहीं';
    const official=w.official_url?'<a href="'+safe(w.official_url)+'" target="_blank" rel="noopener">Official Link</a>':safe(w.scheme_title||app?.service||'-');
     const appDocs=documents.filter(d=>d.application_id===w.application_id);
-    const docsHtml=appDocs.length?appDocs.map(d=>'<div style="margin:3px 0"><button type="button" class="light" onclick="openPrivateDocument(decodeURIComponent(\''+encodeURIComponent(d.file_path||'')+'\'),decodeURIComponent(\''+encodeURIComponent(d.file_name||'Document')+'\'))">📎 '+safe(d.document_type||d.file_name||'दस्तावेज़')+'</button><br><small>'+safe(d.uploader_role==='admin'?'Admin द्वारा भेजा':d.uploader_role==='customer'?'Customer द्वारा भेजा':d.uploader_role||'Team')+' · '+safe(d.file_name||'')+'</small></div>').join(''):'<small>अभी दस्तावेज़ नहीं</small>';
+    const docsHtml=appDocs.length?appDocs.map(d=>'<div style="margin:3px 0"><button type="button" class="light" onclick="openPrivateDocument(decodeURIComponent(\''+encodeURIComponent(d.file_path||'')+'\'),decodeURIComponent(\''+encodeURIComponent(d.file_name||'Document')+'\'))">📎 '+safe(d.document_type||d.file_name||'दस्तावेज़')+'</button><br><small>'+safe(d.uploader_role==='admin'?'Admin द्वारा भेजा':d.uploader_role==='customer'?'Customer द्वारा भेजा':d.uploader_role||'Team')+' · '+safe(d.file_name||'')+'</small>'+(String(d.status||'').toLowerCase()==='approved'&&String(d.document_type||'').toLowerCase()==='final file'?'<br><button type="button" class="green" onclick="sendFinalReceiptWhatsApp(\\''+d.id+'\\')">📲 Branded PDF ग्राहक को WhatsApp करें</button>':'')+'</div>').join(''):'<small>अभी दस्तावेज़ नहीं</small>';
    const notes=[w.staff_notes,w.admin_notes].filter(Boolean).join(' | ');
    return '<tr><td><b>'+safe(title)+'</b> — '+safe(customerName)+'<br><small>'+safe(app?.mobile||customer?.mobile||'-')+'</small><div style="margin-top:7px;padding:7px;background:#eef5ff;border-radius:8px"><b>📎 दस्तावेज़ ('+appDocs.length+')</b><br>'+docsHtml+'</div></td><td>'+safe(person?.staff_name||'Staff')+' ('+safe(person?.staff_code||'-')+')</td><td>'+safe(w.created_at?new Date(w.created_at).toLocaleString('hi-IN'):'-')+'</td><td>'+safe(w.updated_at?new Date(w.updated_at).toLocaleString('hi-IN'):'-')+'</td><td><b>'+safe(label)+'</b><br><small>काम की स्थिति और टीम नोट्स</small>'+(w.approved_at?'<br><small>Approved: '+safe(new Date(w.approved_at).toLocaleString('hi-IN'))+'</small>':'')+(notes?'<br><small>'+safe(notes)+'</small>':'')+'</td><td>'+official+'</td><td>'+docsHtml+'</td></tr>';
   }).join('')||'<tr><td colspan="7">अभी कोई Team Task History उपलब्ध नहीं है।</td></tr>';
