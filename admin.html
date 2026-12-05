@@ -3703,7 +3703,7 @@ async function loadApplicationFeeOverride(){
  try{
   const {data:app,error:appError}=await db.from('applications').select('id').eq('application_number',number).maybeSingle();
   if(appError)throw appError;if(!app)throw new Error('Application Number नहीं मिला।');
-  const {data:fee,error}=await db.from('application_fee_snapshots').select('government_fee,platform_fee,staff_compensation,admin_work_income,platform_retained').eq('application_id',app.id).maybeSingle();
+  const {data:fee,error}=await db.rpc('admin_get_application_fee_snapshot',{p_application_id:app.id});
   if(error)throw error;if(!fee)throw new Error('इस आवेदन का Fee Snapshot नहीं मिला।');
   document.getElementById('feeOverrideGovernment').value=Number(fee.government_fee||0);
   document.getElementById('feeOverridePlatform').value=Number(fee.platform_fee||0);
