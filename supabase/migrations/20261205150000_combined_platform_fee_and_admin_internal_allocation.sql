@@ -259,6 +259,105 @@ $$;
 revoke all on function public.admin_save_service_fee_setting(text,numeric,numeric,numeric,numeric,numeric) from public, anon;
 grant execute on function public.admin_save_service_fee_setting(text,numeric,numeric,numeric,numeric,numeric) to authenticated;
 
+
+create table if not exists public.application_fee_payments (
+  id uuid primary key default gen_random_uuid(),
+  application_id uuid not null references public.applications(id) on delete restrict,
+  receipt_number text not null unique,
+  amount_received numeric(12,2) not null check (amount_received > 0),
+  payment_method text not null check (payment_method in ('cash','upi','bank_transfer','card','other')),
+  transaction_reference text,
+  received_by uuid not null references auth.users(id),
+  received_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists application_fee_payments_application_idx
+  on public.application_fee_payments(application_id, received_at);
+
+alter table public.application_fee_payments enable row level security;
+drop policy if exists "Customers and admins read fee payments" on public.application_fee_payments;
+create policy "Customers and admins read fee payments"
+  on public.application_fee_payments for select to authenticated
+  using (
+    public.is_active_admin()
+    or exists (
+      select 1 from public.applications a
+      where a.id = application_fee_payments.application_id
+        and a.customer_user_id = (select auth.uid())
+    )
+  );
+
+revoke all on public.application_fee_payments from anon, authenticated;
+grant select on public.application_fee_payments to authenticated;
+
+create or replace function public.admin_record_application_fee_payment(
+  p_application_id uuid,
+  p_amount_received numeric,
+  p_payment_method text,
+  p_transaction_reference text default null
+) returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_fee public.application_fee_snapshots%rowtype;
+  v_paid numeric(12,2);
+  v_balance numeric(12,2);
+  v_receipt text;
+  v_payment_id uuid;
+begin
+  if not public.is_active_admin() then
+    raise exception 'Only active Admin can record customer fee payments';
+  end if;
+  if p_amount_received is null or p_amount_received <= 0 then
+    raise exception 'Payment amount must be greater than zero';
+  end if;
+  if p_payment_method not in ('cash','upi','bank_transfer','card','other') then
+    raise exception 'Unsupported payment method';
+  end if;
+
+  select * into v_fee
+  from public.application_fee_snapshots
+  where application_id = p_application_id
+  for update;
+  if not found then
+    raise exception 'Application fee snapshot not found';
+  end if;
+
+  select coalesce(sum(amount_received),0) into v_paid
+  from public.application_fee_payments
+  where application_id = p_application_id;
+  v_balance := greatest(v_fee.total_fee - v_paid,0);
+  if p_amount_received > v_balance then
+    raise exception 'Payment exceeds remaining application fee balance';
+  end if;
+
+  v_receipt := 'SKR-' || to_char(now(),'YYYYMMDD') || '-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,8));
+  insert into public.application_fee_payments(
+    application_id, receipt_number, amount_received, payment_method,
+    transaction_reference, received_by
+  ) values (
+    p_application_id, v_receipt, p_amount_received, p_payment_method,
+    nullif(btrim(coalesce(p_transaction_reference,'')),''), auth.uid()
+  ) returning id into v_payment_id;
+
+  return jsonb_build_object(
+    'success',true,
+    'payment_id',v_payment_id,
+    'receipt_number',v_receipt,
+    'amount_received',p_amount_received,
+    'total_fee',v_fee.total_fee,
+    'paid_total',v_paid+p_amount_received,
+    'balance_due',greatest(v_fee.total_fee-v_paid-p_amount_received,0)
+  );
+end;
+$;
+
+revoke all on function public.admin_record_application_fee_payment(uuid,numeric,text,text) from public, anon;
+grant execute on function public.admin_record_application_fee_payment(uuid,numeric,text,text) to authenticated;
+
 -- Trigger functions are not directly callable through PostgREST.
 revoke all on function public.audit_service_fee_setting_change() from public, anon, authenticated;
 revoke all on function public.capture_application_fee_snapshot() from public, anon, authenticated;
