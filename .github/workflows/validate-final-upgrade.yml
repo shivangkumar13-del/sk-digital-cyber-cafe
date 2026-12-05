@@ -17,7 +17,7 @@ on:
       - "supabase/migrations/**"
       - "android-native/**"
   pull_request:
-    branches: [main]
+    branches: [sk-digital-3.0-phase1]
     paths:
       - "admin.html"
       - "staff-dashboard.html"
