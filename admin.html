@@ -997,6 +997,7 @@ const db = window.supabase.createClient(
 let currentAdmin = null;
 let allApplications = [];
 let applicationDocs = [];
+let applicationStages = [];
 let applicationLockerDocs = [];
 let applicationAssignments = [];
 let applicationStaffProfiles = [];
@@ -1449,15 +1450,16 @@ async function loadApps() {
   const ids = ['pendingApplicationRows','doneApplicationRows','rejectedApplicationRows'];
   ids.forEach(id => { const host=document.getElementById(id); if(host)host.innerHTML='<tr><td colspan="9">Loading...</td></tr>'; });
   try{
-    const [appsResult,requestsResult,docsResult,lockerResult,assignmentsResult,staffResult] = await Promise.all([
+    const [appsResult,requestsResult,docsResult,lockerResult,assignmentsResult,staffResult,stagesResult] = await Promise.all([
       db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(1000),
       db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(1000),
-      db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(1000),
+      db.from('application_documents').select('id,application_id,assignment_id,stage_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(1000),
       db.from('customer_document_locker').select('id,customer_user_id,file_name,file_path,mime_type,document_type,source_application_id,created_at').order('created_at',{ascending:false}).limit(1000),
       db.from('work_assignments').select('id,application_id,staff_user_id,status,created_at,updated_at,admin_notes,staff_notes').order('created_at',{ascending:false}).limit(1000),
-      db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300)
+      db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300),
+      db.from('application_stages').select('id,application_id,stage_number,stage_type,title,status,created_at,visible_to_customer').order('stage_number',{ascending:true}).limit(3000)
     ]);
-    const error=appsResult.error||requestsResult.error||docsResult.error||lockerResult.error||assignmentsResult.error||staffResult.error;
+    const error=appsResult.error||requestsResult.error||docsResult.error||lockerResult.error||assignmentsResult.error||staffResult.error||stagesResult.error;
     if(error)throw error;
     const guestRows=(requestsResult.data||[]).map(x=>({
       id:x.id,application_number:x.request_number||('GUEST-'+String(x.id).slice(0,8).toUpperCase()),
@@ -1468,6 +1470,7 @@ async function loadApps() {
     }));
     allApplications=[...(appsResult.data||[]),...guestRows].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
     applicationDocs=docsResult.data||[];
+    applicationStages=stagesResult.data||[];
     applicationLockerDocs=lockerResult.data||[];
     applicationAssignments=assignmentsResult.data||[];
     applicationStaffProfiles=staffResult.data||[];
@@ -1507,7 +1510,13 @@ function renderApplicationRows(rows, hostId, emptyText) {
       : (assignment?applicationStaffProfiles.find(x=>x.user_id===assignment.staff_user_id):null);
     const appDocs=isGuest?[]:applicationDocs.filter(d=>d.application_id===a.id);
     const lockerDocs=isGuest?[]:applicationLockerDocs.filter(d=>d.source_application_id===a.id||(a.customer_user_id&&d.customer_user_id===a.customer_user_id));
-    const docLinks=[...appDocs.map(d=>applicationDocumentLink(d,false)+' <small>('+safe(d.uploader_role||d.document_type||'Document')+')</small>'),...lockerDocs.map(d=>applicationDocumentLink(d,true)+' <small>(Customer)</small>')];
+    const appStages=isGuest?[]:applicationStages.filter(st=>st.application_id===a.id);
+    const stageLinks=appStages.map(st=>{
+      const stageDocs=appDocs.filter(d=>d.stage_id===st.id);
+      const stageDocNames=stageDocs.map(d=>safe(d.document_type||d.file_name)).join(', ');
+      return '<div class="item" style="margin:5px 0;padding:7px;background:#f6faff"><b>#'+safe(st.stage_number)+' '+safe(st.title)+'</b><br><small>'+safe(st.status)+' · '+safe(new Date(st.created_at).toLocaleString('hi-IN'))+'</small>'+(stageDocNames?'<br><small>Files: '+stageDocNames+'</small>':'')+'</div>';
+    });
+    const docLinks=[...stageLinks,...appDocs.map(d=>applicationDocumentLink(d,false)+' <small>('+safe(d.uploader_role||d.document_type||'Document')+')</small>'),...lockerDocs.map(d=>applicationDocumentLink(d,true)+' <small>(Customer)</small>')];
     const staffInfo=assignedStaff?safe(assignedStaff.staff_name||'Staff')+' · '+safe(assignedStaff.staff_code||'-'):(isGuest?(a.guest_assigned_staff_id?'Staff profile नहीं मिला':'अभी Assign नहीं'):(assignment?'Staff profile नहीं मिला':'अभी Assign नहीं'));
     const assignedAt=assignment?.created_at?new Date(assignment.created_at).toLocaleString('hi-IN'):'-';
     const assignmentInfo=isGuest?'<b>'+staffInfo+'</b><br><small>Guest Request</small>':(assignment?'<b>'+staffInfo+'</b><br><small>'+safe(assignment.status||'Assigned')+' · '+safe(assignedAt)+'</small>':'<span class="small">Not Assigned</span>');
