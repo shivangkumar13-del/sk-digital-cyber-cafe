@@ -51,10 +51,13 @@ set search_path = ''
 as $$
 begin
   if public.is_active_admin() then
-    if new.source_type = 'admin_assigned'
-       and coalesce(new.service_category, '') not in (
-         'shram_card','shram_renewal','shram_scheme','shram_correction'
-       ) then
+    if new.source_type = 'pending_documents'
+       and new.status = 'Pending Documents' then
+      return new;
+    end if;
+    if coalesce(new.service_category, '') not in (
+      'shram_card','shram_renewal','shram_scheme','shram_correction'
+    ) then
       raise exception 'Special Staff assignments must be Shram Vibhag work.';
     end if;
     return new;
