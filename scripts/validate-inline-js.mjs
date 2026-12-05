@@ -34,6 +34,7 @@ for (const file of files) {
 }
 
 const customerAccount = fs.readFileSync("customer-account.html", "utf8");
+const staffHtml = fs.readFileSync("staff-dashboard.html", "utf8");
 const adminHtml = fs.readFileSync("admin.html", "utf8");
 const feeSecurityMigration = fs.readFileSync(
   "supabase/migrations/20261205175500_protect_internal_fee_allocations.sql",
@@ -43,6 +44,14 @@ const feeSecurityMigration = fs.readFileSync(
 if (/from\(['"]application_fee_snapshots['"]\)\.select\([^)]*(staff_compensation|admin_work_income|platform_retained)/s.test(customerAccount)) {
   failures++;
   console.error("Customer account must not select internal fee allocation columns.");
+}
+if (/from\(['"]application_fee_snapshots['"]\)\.select\([^)]*(staff_compensation|admin_work_income|platform_retained)/s.test(staffHtml)) {
+  failures++;
+  console.error("Staff dashboard must not select internal fee allocation columns.");
+}
+if (!staffHtml.includes(".eq('staff_user_id',currentUser.id)")) {
+  failures++;
+  console.error("Staff fee query must be scoped to the signed-in staff user.");
 }
 if (!adminHtml.includes("admin_get_application_fee_snapshot")) {
   failures++;
