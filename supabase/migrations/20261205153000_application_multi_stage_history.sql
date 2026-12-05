@@ -180,4 +180,31 @@ create trigger trg_create_initial_application_stage
 after insert on public.applications
 for each row execute function public.create_initial_application_stage();
 
+
+-- Preserve a visible initial submission stage for applications created before
+-- this migration. Existing records keep their original application timestamp.
+insert into public.application_stages(
+  application_id, stage_number, stage_type, title, status, created_by, created_at
+)
+select a.id, 1, 'submission', 'आवेदन प्राप्त', 'received',
+       a.customer_user_id, a.created_at
+from public.applications a
+where not exists (
+  select 1 from public.application_stages st
+  where st.application_id = a.id and st.stage_number = 1
+)
+on conflict (application_id, stage_number) do nothing;
+
+insert into public.application_stage_events(
+  stage_id, event_type, new_status, actor_user_id, created_at
+)
+select st.id, 'created', st.status, st.created_by, st.created_at
+from public.application_stages st
+where st.stage_number = 1
+  and st.stage_type = 'submission'
+  and not exists (
+    select 1 from public.application_stage_events ev
+    where ev.stage_id = st.id and ev.event_type = 'created'
+  );
+
 commit;
