@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -261,9 +263,9 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
             if (refreshedAt.isNotBlank()) Text("अंतिम अपडेट: $refreshedAt", color = Color(0xFF718096), fontSize = 10.sp)
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Blue)
             if (tabs[selected].resource.isBlank()) {
-                NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session)
+                Box(Modifier.weight(1f)) { NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session) }
             } else if (tabs[selected].resource == "@chat") {
-                NativeChatPanel(session = session)
+                Box(Modifier.weight(1f)) { NativeChatPanel(session = session) }
             } else if (error.isNotBlank()) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F0)), modifier = Modifier.fillMaxWidth()) {
                     Text(error, Modifier.padding(14.dp), color = Color(0xFFB42318), fontSize = 13.sp)
@@ -334,7 +336,7 @@ private fun NativeActionPanel(role: String, actionMode: String, session: AuthSes
         createSpecialStaff -> "नया Special Staff Account बनाएँ"
         else -> "नया Customer Login बनाएँ"
     }
-    Column(Modifier.fillMaxWidth().weight(1f).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize().padding(top = 12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 19.sp)
         Text(
             when {
@@ -484,7 +486,7 @@ private fun NativeChatPanel(session: AuthSession) {
         }.start()
     }
 
-    Column(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("SK Digital सहायता चैट", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
