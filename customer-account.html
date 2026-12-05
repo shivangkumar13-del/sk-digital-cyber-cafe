@@ -408,7 +408,7 @@ async function submitAuth(){
     :(/^SKC[A-Z2-9]{8}$/.test(loginId)?loginId.toLowerCase()+'@skdigital.test':null);
   if(!email) throw new Error('सही Customer ID या 10 अंकों का मोबाइल नंबर डालें।');
   const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error)throw new Error('Login ID या Password सही नहीं है।');
+  if(error){console.error('SK Customer Login auth error:',error);throw error;}
   currentUser=data.user;
   await afterLogin();
  }catch(error){message('authMessage',error.message||'Login नहीं हुआ।','error');}
