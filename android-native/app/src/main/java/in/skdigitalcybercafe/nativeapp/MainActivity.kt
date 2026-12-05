@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -21,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.json.JSONArray
+import org.json.JSONObject
 
 private val Blue = Color(0xFF2457C5)
 private val Green = Color(0xFF159447)
@@ -36,17 +40,10 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun SKTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = Blue,
-            secondary = Green,
-            background = Color(0xFFF7F9FE),
-            surface = Color.White,
-            onSurface = Ink
-        ),
+        colorScheme = lightColorScheme(primary = Blue, secondary = Green, background = Color(0xFFF7F9FE), surface = Color.White, onSurface = Ink),
         content = content
     )
 }
-
 
 @Composable
 private fun AppRoot() {
@@ -62,10 +59,7 @@ private fun AppRoot() {
     LaunchedEffect(Unit) {
         Thread {
             val restored = SkAuth.restore(context, role)
-            (context as? android.app.Activity)?.runOnUiThread {
-                session = restored
-                checking = false
-            }
+            (context as? android.app.Activity)?.runOnUiThread { session = restored; checking = false }
         }.start()
     }
     if (checking) {
@@ -82,7 +76,7 @@ private fun AppRoot() {
             }.start()
         })
     } else {
-        NativeHome(onLogout = {
+        NativeHome(session = session!!, onLogout = {
             val old = session
             session = null
             Thread { SkAuth.signOut(context, old) }.start()
@@ -97,10 +91,10 @@ private fun LoginScreen(role: AppRole, onLogin: (String, String, (String?) -> Un
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     val hint = when (role) {
-        AppRole.MEMBER -> "Member ID या Registered मोबाइल नंबर"
+        AppRole.MEMBER -> "Customer ID या Registered मोबाइल नंबर"
         AppRole.STAFF -> "Staff ID या Registered मोबाइल नंबर"
         AppRole.SPECIAL_STAFF -> "Special Staff ID (SKSP...)"
-        AppRole.ADMIN -> "Admin Email या Registered मोबाइल नंबर"
+        AppRole.ADMIN -> "Admin Email"
     }
     Box(Modifier.fillMaxSize().background(Color(0xFFF3F7FE)).padding(22.dp), contentAlignment = Alignment.Center) {
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
@@ -125,126 +119,175 @@ private fun LoginScreen(role: AppRole, onLogin: (String, String, (String?) -> Un
                     if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
                     else Text("सुरक्षित Login करें", fontWeight = FontWeight.Bold)
                 }
-                Text("SK Digital • Secure Member & Team Access", color = Green, fontSize = 11.sp)
+                Text("SK Digital • Secure Access", color = Green, fontSize = 11.sp)
+            }
+        }
+    }
+}
+
+private data class NativeTab(val label: String, val resource: String, val titleKey: String, val subtitleKey: String)
+
+private fun tabsFor(role: String): List<NativeTab> = when (role) {
+    "admin" -> listOf(
+        NativeTab("आवेदन", "applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=100", "applicant_name", "service"),
+        NativeTab("ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&order=created_at.desc&limit=100", "full_name", "mobile"),
+        NativeTab("टीम", "staff_profiles?select=staff_name,staff_code,mobile,active,created_at&order=created_at.desc&limit=100", "staff_name", "staff_code"),
+        NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
+        NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description")
+    )
+    "staff" -> listOf(
+        NativeTab("मेरे कार्य", "work_assignments?select=id,status,instructions,created_at,applications(application_number,applicant_name,service,status)&staff_user_id=eq.", "status", "instructions"),
+        NativeTab("मेरे ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&created_by_staff_id=eq.", "full_name", "mobile"),
+        NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
+        NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description")
+    )
+    "special_staff" -> listOf(
+        NativeTab("श्रम आवेदन", "special_staff_applications?select=applicant_name,applicant_mobile,scheme_name,status,staff_note,created_at,renewal_due_at&special_staff_user_id=eq.", "applicant_name", "scheme_name"),
+        NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category")
+    )
+    else -> listOf(
+        NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,documents,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
+        NativeTab("मेरे आवेदन", "applications?select=application_number,service,status,created_at&customer_user_id=eq.", "service", "status"),
+        NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description")
+    )
+}
+
+@Composable
+private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
+    val role = BuildConfig.APP_ROLE
+    val tabs = remember(role) { tabsFor(role) }
+    var selected by remember { mutableIntStateOf(0) }
+    var search by remember { mutableStateOf("") }
+    var rows by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
+    var refreshedAt by remember { mutableStateOf("") }
+
+    fun load() {
+        loading = true
+        error = ""
+        val tab = tabs[selected]
+        val resource = when {
+            tab.resource.endsWith("eq.") -> tab.resource + session.userId
+            else -> tab.resource
+        }
+        Thread {
+            try {
+                val data = NativeData.rows(session, resource)
+                val parsed = (0 until data.length()).mapNotNull { data.optJSONObject(it) }
+                (android.os.Looper.getMainLooper()).let { looper ->
+                    android.os.Handler(looper).post {
+                        rows = parsed
+                        loading = false
+                        refreshedAt = java.text.SimpleDateFormat("dd-MM-yyyy HH:mm", java.util.Locale("en", "IN")).format(java.util.Date())
+                    }
+                }
+            } catch (e: Exception) {
+                android.os.Handler(android.os.Looper.getMainLooper()).post { error = e.message ?: "डेटा लोड नहीं हुआ"; loading = false }
+            }
+        }.start()
+    }
+
+    LaunchedEffect(selected, session.userId) { load() }
+
+    val filtered = rows.filter { row ->
+        search.isBlank() || row.toString().contains(search.trim(), ignoreCase = true)
+    }
+    val title = when (role) {
+        "admin" -> "Owner Command Center"
+        "staff" -> "Staff Dashboard"
+        "special_staff" -> "Shram Work Center"
+        else -> "Member Dashboard"
+    }
+    Scaffold(
+        containerColor = Color(0xFFF7F9FE),
+        bottomBar = {
+            NavigationBar(containerColor = Color.White) {
+                tabs.forEachIndexed { index, tab ->
+                    val icon = when (tab.label) {
+                        "आवेदन", "मेरे आवेदन", "मेरे कार्य", "श्रम आवेदन" -> Icons.Default.Assignment
+                        "ग्राहक", "मेरे ग्राहक" -> Icons.Default.People
+                        "टीम" -> Icons.Default.Groups
+                        "योजनाएँ" -> Icons.Default.Search
+                        else -> Icons.Default.Apps
+                    }
+                    NavigationBarItem(selected = selected == index, onClick = { selected = index; search = "" },
+                        icon = { Icon(icon, contentDescription = tab.label) }, label = { Text(tab.label, fontSize = 10.sp) })
+                }
+            }
+        }
+    ) { innerPadding ->
+        Column(Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Surface(shape = RoundedCornerShape(14.dp), color = Blue, modifier = Modifier.size(44.dp)) {
+                    Box(contentAlignment = Alignment.Center) { Text("SK", color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp) }
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("SK DIGITAL CYBER CAFE", color = Blue, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                }
+                IconButton(onClick = onLogout) { Icon(Icons.Default.Logout, contentDescription = "Logout", tint = Blue) }
+            }
+            Spacer(Modifier.height(12.dp))
+            Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.background(Brush.linearGradient(listOf(Blue, Color(0xFF477DE0), Green))).padding(16.dp)) {
+                    Text("नमस्ते 👋", color = Color.White.copy(alpha = .9f))
+                    Text(tabs[selected].label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                    Text("लाइव Supabase डेटा • सुरक्षित भूमिका-आधारित पहुँच", color = Color.White.copy(alpha = .9f), fontSize = 12.sp)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.weight(1f),
+                    singleLine = true, label = { Text("खोजें") }, leadingIcon = { Icon(Icons.Default.Search, null) })
+                IconButton(onClick = { load() }, enabled = !loading) { Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Blue) }
+            }
+            if (refreshedAt.isNotBlank()) Text("अंतिम अपडेट: $refreshedAt", color = Color(0xFF718096), fontSize = 10.sp)
+            if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Blue)
+            if (error.isNotBlank()) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F0)), modifier = Modifier.fillMaxWidth()) {
+                    Text(error, Modifier.padding(14.dp), color = Color(0xFFB42318), fontSize = 13.sp)
+                }
+            }
+            if (!loading && error.isBlank() && filtered.isEmpty()) {
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Text(if (rows.isEmpty()) "अभी कोई रिकॉर्ड उपलब्ध नहीं है।" else "कोई मिलती-जुलती जानकारी नहीं मिली।", color = Color(0xFF718096))
+                }
+            } else {
+                LazyColumn(contentPadding = PaddingValues(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+                    items(filtered) { row -> RecordCard(row = row, tab = tabs[selected]) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun NativeHome(onLogout: () -> Unit) {
-    val role = BuildConfig.APP_ROLE
-    val (title, subtitle, tabs) = when (role) {
-        "staff" -> Triple("Staff Dashboard", "आपके काम और ग्राहक सहायता", listOf("Home", "Tasks", "Chat", "Profile"))
-        "special_staff" -> Triple("Special Staff", "श्रम विभाग कार्य केंद्र", listOf("Home", "Shram", "Queue", "Profile"))
-        "admin" -> Triple("Owner Command Center", "सभी ऐप का केंद्रीय नियंत्रण", listOf("Home", "Work", "Finance", "Security", "Profile"))
-        else -> Triple("SK Digital", "सरकारी सेवाएँ • आवेदन • सहायता", listOf("Home", "योजनाएँ", "आवेदन", "Wallet", "Chat", "Profile"))
+private fun RecordCard(row: JSONObject, tab: NativeTab) {
+    val heading = row.optString(tab.titleKey).ifBlank {
+        val app = row.optJSONObject("applications")
+        app?.optString("applicant_name").orEmpty().ifBlank { "SK Digital रिकॉर्ड" }
     }
-    var selected by remember { mutableIntStateOf(0) }
-
-    Scaffold(
-        containerColor = Color(0xFFF7F9FE),
-        bottomBar = {
-            NavigationBar(containerColor = Color.White) {
-                tabs.forEachIndexed { index, tab ->
-                    val icon = when (tab) {
-                        "Home" -> Icons.Default.Home
-                        "Tasks", "Work", "आवेदन" -> Icons.Default.Assignment
-                        "Chat" -> Icons.Default.Chat
-                        "Wallet", "Finance" -> Icons.Default.AccountBalanceWallet
-                        "Shram", "Queue" -> Icons.Default.Folder
-                        "Security" -> Icons.Default.Security
-                        else -> Icons.Default.Person
-                    }
-                    NavigationBarItem(
-                        selected = selected == index,
-                        onClick = { selected = index },
-                        icon = { Icon(icon, contentDescription = tab) },
-                        label = { Text(tab, fontSize = 10.sp) }
-                    )
+    val sub = row.optString(tab.subtitleKey).ifBlank {
+        val app = row.optJSONObject("applications")
+        app?.optString("service").orEmpty()
+    }
+    val status = row.optString("status").ifBlank { row.optString("account_status") }
+    val number = row.optString("application_number")
+    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(if (number.isNotBlank()) "आवेदन संख्या: $number" else heading, color = Blue, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            if (number.isNotBlank()) Text(heading, color = Ink, fontWeight = FontWeight.SemiBold)
+            if (sub.isNotBlank()) Text(sub, color = Color(0xFF5F6F86), fontSize = 13.sp)
+            val details = listOf("mobile", "customer_login_id", "staff_code", "summary", "benefits", "eligibility", "documents", "instructions", "staff_note", "description")
+                .map { key -> row.optString(key).takeIf { it.isNotBlank() && it != "null" } }
+                .filterNotNull().take(3)
+            details.forEach { Text(it, color = Color(0xFF65758B), fontSize = 12.sp) }
+            if (status.isNotBlank()) {
+                Surface(color = Color(0xFFEAF1FF), shape = RoundedCornerShape(50)) {
+                    Text(status, Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = Blue, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
-            }
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = RoundedCornerShape(16.dp), color = Blue, modifier = Modifier.size(48.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text("SK", color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("SK DIGITAL CYBER CAFE", color = Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text(title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                }
-                IconButton(onClick = onLogout) { Icon(Icons.Default.Logout, contentDescription = "Logout", tint = Blue) }
-            }
-
-            Card(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    Modifier.background(Brush.linearGradient(listOf(Blue, Color(0xFF477DE0), Green)))
-                        .padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("नमस्ते 👋", color = Color.White.copy(alpha = 0.9f))
-                    Text(subtitle, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    Text("आपका काम, हमारी जिम्मेदारी!", color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
-                }
-            }
-
-            Text(
-                when (role) {
-                    "admin" -> "Command Center"
-                    "staff" -> "आज का कार्य"
-                    "special_staff" -> "श्रम विभाग कार्य"
-                    else -> "आपकी सेवाएँ"
-                },
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = Ink
-            )
-
-            val cards = when (role) {
-                "admin" -> listOf("कुल ग्राहक" to Icons.Default.People, "लंबित आवेदन" to Icons.Default.PendingActions, "भुगतान जाँच" to Icons.Default.Payments, "सुरक्षा ऑडिट" to Icons.Default.Security)
-                "staff" -> listOf("मेरे कार्य" to Icons.Default.Assignment, "ग्राहक" to Icons.Default.People, "चैट" to Icons.Default.Chat, "उपस्थिति" to Icons.Default.AccessTime)
-                "special_staff" -> listOf("श्रम आवेदन" to Icons.Default.Work, "नई Queue" to Icons.Default.Inbox, "Renewal" to Icons.Default.Event, "ग्राहक" to Icons.Default.People)
-                else -> listOf("योजना खोजें" to Icons.Default.Search, "नया आवेदन" to Icons.Default.Description, "मेरा Wallet" to Icons.Default.AccountBalanceWallet, "सहायता चैट" to Icons.Default.Chat)
-            }
-
-            cards.chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    pair.forEach { (label, icon) ->
-                        Card(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White)
-                        ) {
-                            Column(
-                                Modifier.fillMaxWidth().padding(15.dp),
-                                verticalArrangement = Arrangement.spacedBy(9.dp)
-                            ) {
-                                Icon(icon, contentDescription = null, tint = Blue, modifier = Modifier.size(27.dp))
-                                Text(label, color = Ink, fontWeight = FontWeight.SemiBold)
-                                Text("जल्द उपलब्ध", color = Green, fontSize = 11.sp)
-                            }
-                        }
-                    }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
-
-            Surface(color = Color(0xFFEAF1FF), shape = RoundedCornerShape(14.dp)) {
-                Text(
-                    "Native app foundation • " + role.uppercase(),
-                    Modifier.padding(13.dp),
-                    color = Blue,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
             }
         }
     }
