@@ -32,5 +32,31 @@ for (const file of files) {
     }
   }
 }
+
+const customerAccount = fs.readFileSync("customer-account.html", "utf8");
+const adminHtml = fs.readFileSync("admin.html", "utf8");
+const feeSecurityMigration = fs.readFileSync(
+  "supabase/migrations/20261205175500_protect_internal_fee_allocations.sql",
+  "utf8"
+);
+
+if (/from\(['"]application_fee_snapshots['"]\)\.select\([^)]*(staff_compensation|admin_work_income|platform_retained)/s.test(customerAccount)) {
+  failures++;
+  console.error("Customer account must not select internal fee allocation columns.");
+}
+if (!adminHtml.includes("admin_get_application_fee_snapshot")) {
+  failures++;
+  console.error("Admin fee editor must load internal allocations through the Admin-only RPC.");
+}
+if (
+  !feeSecurityMigration.includes("revoke all on public.application_fee_snapshots from anon, authenticated") ||
+  !feeSecurityMigration.includes("grant select (") ||
+  !feeSecurityMigration.includes("if not public.is_active_admin()") ||
+  !feeSecurityMigration.includes("admin_get_application_fee_snapshot")
+) {
+  failures++;
+  console.error("Fee allocation privacy migration is missing a required access-control guard.");
+}
+
 console.log("Checked " + checked + " inline JavaScript blocks.");
 if (failures) process.exit(1);
