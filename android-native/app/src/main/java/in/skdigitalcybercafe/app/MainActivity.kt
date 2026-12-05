@@ -917,6 +917,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
     var schemeQuery by remember { mutableStateOf("") }
     var selectedDocumentType by remember { mutableStateOf("") }
     var selectedDocumentUris by remember { mutableStateOf<Map<String,Uri>>(emptyMap()) }
+    var linkedMobileValues by remember { mutableStateOf<Map<String,String>>(emptyMap()) }
     val requiredDocumentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         if(uri!=null&&selectedDocumentType.isNotBlank()) selectedDocumentUris=selectedDocumentUris+(selectedDocumentType to uri)
     }
@@ -954,6 +955,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
     var applicantDetails by remember { mutableStateOf("") }
     LaunchedEffect(applicantService) {
         selectedDocumentUris=emptyMap()
+        linkedMobileValues=emptyMap()
         if(s.role=="Customer"&&applicantService.isNotBlank()) onLoadRequiredDocs(applicantService.trim())
     }
     var specialApplicant by remember { mutableStateOf("") }
@@ -1155,17 +1157,33 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
                                     Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
                                         Column(Modifier.weight(1f)) {
                                             Text(docName+(if(isRequired)" *" else " (वैकल्पिक)"),fontWeight=FontWeight.SemiBold,color=Ink,fontSize=13.sp)
-                                            Text(selectedDocumentUris[docName]?.lastPathSegment?.substringAfterLast('/') ?: "PDF / JPG / PNG • अधिकतम 5 MB",color=Color(0xFF60758C),fontSize=11.sp)
+                                            val linkedMobileDoc=(docName.contains("आधार")||docName.contains("aadhaar",true)||docName.contains("aadhar",true))&&(docName.contains("मोबाइल")||docName.contains("mobile",true))
+                                            if(linkedMobileDoc) {
+                                                OutlinedTextField(value=linkedMobileValues[docName].orEmpty(),onValueChange={v->linkedMobileValues=linkedMobileValues+(docName to v.filter(Char::isDigit).take(10))},modifier=Modifier.fillMaxWidth(),label={Text("आधार से जुड़ा मोबाइल नंबर")},singleLine=true)
+                                            } else {
+                                                Text(selectedDocumentUris[docName]?.lastPathSegment?.substringAfterLast('/') ?: "PDF / JPG / PNG • अधिकतम 5 MB",color=Color(0xFF60758C),fontSize=11.sp)
+                                            }
                                         }
-                                        OutlinedButton(onClick={selectedDocumentType=docName;requiredDocumentPicker.launch(arrayOf("application/pdf","image/jpeg","image/png"))},enabled=!busy) { Text(if(selectedDocumentUris.containsKey(docName))"बदलें" else "फाइल चुनें") }
+                                        val linkedMobileDoc=(docName.contains("आधार")||docName.contains("aadhaar",true)||docName.contains("aadhar",true))&&(docName.contains("मोबाइल")||docName.contains("mobile",true))
+                                        if(!linkedMobileDoc) OutlinedButton(onClick={selectedDocumentType=docName;requiredDocumentPicker.launch(arrayOf("application/pdf","image/jpeg","image/png"))},enabled=!busy) { Text(if(selectedDocumentUris.containsKey(docName))"बदलें" else "फाइल चुनें") }
                                     }
                                 }
                             }
                         }
                         Button(onClick={
-                            val missing=requiredDocs.filter{it.optBoolean("is_required",false)&&!selectedDocumentUris.containsKey(it.optString("document_name"))}
-                            if(missing.isNotEmpty()) message="कृपया जरूरी दस्तावेज़ चुनें: "+missing.joinToString(", "){it.optString("document_name")}
-                            else onSubmitApplication(applicant,applicantMobile,applicantService,applicantAddress,applicantDetails,selectedDocumentUris)
+                            val missing=requiredDocs.filter{doc->
+                                if(!doc.optBoolean("is_required",false)) false else {
+                                    val name=doc.optString("document_name")
+                                    val linked=(name.contains("आधार")||name.contains("aadhaar",true)||name.contains("aadhar",true))&&(name.contains("मोबाइल")||name.contains("mobile",true))
+                                    if(linked) !linkedMobileValues[name].orEmpty().matches(Regex("[6-9][0-9]{9}")) else !selectedDocumentUris.containsKey(name)
+                                }
+                            }
+                            if(missing.isNotEmpty()) message="कृपया जरूरी दस्तावेज़ / जानकारी भरें: "+missing.joinToString(", "){it.optString("document_name")}
+                            else {
+                                val mobileNotes=linkedMobileValues.filterValues{it.isNotBlank()}.map{it.key+": "+it.value}
+                                val allDetails=(listOf(applicantDetails.trim())+mobileNotes).filter{it.isNotBlank()}.joinToString("\n")
+                                onSubmitApplication(applicant,applicantMobile,applicantService,applicantAddress,allDetails,selectedDocumentUris)
+                            }
                         },enabled=!busy&&applicant.trim().isNotEmpty()&&applicantMobile.length==10&&applicantService.trim().isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text(if(busy)"जमा हो रहा है…" else "आवेदन जमा करें")}
                     }
                 }
