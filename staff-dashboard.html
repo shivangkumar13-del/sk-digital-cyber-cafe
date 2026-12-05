@@ -380,6 +380,8 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <input id="aService" type="text" maxlength="120" required placeholder="योजना / सेवा का नाम लिखें">
   <textarea id="aAddress" placeholder="पूरा पता"></textarea>
   <textarea id="aMessage" placeholder="अन्य जानकारी"></textarea>
+  <label for="aDocuments">शुरुआत में माँगे जाने वाले दस्तावेज़ (हर नाम नई लाइन में लिखें; खाली छोड़ सकते हैं)</label>
+  <textarea id="aDocuments" placeholder="जैसे: आधार कार्ड&#10;बैंक पासबुक&#10;फोटो"></textarea>
   <button onclick="addApplication()">🔗 दस्तावेज़ लिंक बनाएँ और WhatsApp भेजें</button>
   <p id="aMsg" class="msg"></p>
  </div>
@@ -759,7 +761,7 @@ async function addApplication(){
  if(button)button.disabled=true;
  try{
   const {data,error}=await db.functions.invoke('staff-document-intake',{body:{
-   action:'create',name,mobile,service,address:val('aAddress'),note:val('aMessage'),documents:val('aDocuments').split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean)
+   action:'create',name,mobile,service,address:val('aAddress'),note:val('aMessage'),documents:val('aDocuments').split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean)
   }});
   if(error)throw error;
   if(!data||!data.success)throw new Error(data?.error||'दस्तावेज़ लिंक नहीं बना।');
@@ -1327,7 +1329,7 @@ async function loadAssignedWork(){
    requestMore.onclick=async()=>{
     const raw=prompt('ग्राहक से और कौन-कौन से दस्तावेज़ चाहिए? हर नाम नई लाइन या कॉमा से अलग लिखें:');
     if(raw===null||!raw.trim())return;
-    const names=raw.split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean);
+    const names=raw.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
     if(!names.length)return;
     requestMore.disabled=true;
     try{
