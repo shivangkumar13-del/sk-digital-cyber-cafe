@@ -58,7 +58,7 @@ jobs:
       - name: Upload signed beta APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sk-digital-3.0.0-beta.3-signed
+          name: sk-digital-3.0.0-beta.4-signed
           path: |
             android-native/app/build/outputs/apk/debug/app-debug.apk
             android-native/app/build/outputs/apk/release/app-release.apk
@@ -69,12 +69,12 @@ jobs:
       - name: Publish signed beta as prerelease (not auto-update latest)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.0-beta.3
-          name: SK Digital Android v3.0.0 Beta 3
+          tag_name: v3.0.0-beta.4
+          name: SK Digital Android v3.0.0 Beta 4
           prerelease: true
           body: |
-            SK_VERSION_CODE=8
-            SK_VERSION_NAME=3.0.0-beta.3
+            SK_VERSION_CODE=9
+            SK_VERSION_NAME=3.0.0-beta.4
 
             SK Digital 3.0 Phase 1 signed beta for controlled testing.
             This is a prerelease and is available to the in-app updater for beta testing.
