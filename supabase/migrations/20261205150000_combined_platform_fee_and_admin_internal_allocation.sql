@@ -209,6 +209,55 @@ create trigger trg_capture_staff_fee_payable
   after insert on public.work_assignments
   for each row execute function public.capture_staff_fee_payable();
 
+create or replace function public.admin_save_service_fee_setting(
+  p_service_name text,
+  p_government_fee numeric,
+  p_platform_fee numeric,
+  p_staff_compensation numeric,
+  p_admin_work_income numeric,
+  p_platform_retained numeric
+) returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_now timestamptz := now();
+  v_id uuid;
+begin
+  if not public.is_active_admin() then
+    raise exception 'Only active Admin can change service fees';
+  end if;
+  if nullif(btrim(p_service_name), '') is null then
+    raise exception 'Service name is required';
+  end if;
+  if least(p_government_fee,p_platform_fee,p_staff_compensation,p_admin_work_income,p_platform_retained) < 0 then
+    raise exception 'Fee values cannot be negative';
+  end if;
+  if p_staff_compensation + p_admin_work_income + p_platform_retained > p_platform_fee then
+    raise exception 'Internal allocations cannot exceed the combined Platform Fee';
+  end if;
+
+  update public.service_fee_settings
+    set effective_to = v_now, updated_by = auth.uid(), updated_at = v_now
+    where lower(service_name) = lower(btrim(p_service_name))
+      and effective_to is null;
+
+  insert into public.service_fee_settings(
+    service_name, government_fee, platform_fee, staff_compensation,
+    admin_work_income, platform_retained, effective_from, created_by, updated_by
+  ) values (
+    btrim(p_service_name), p_government_fee, p_platform_fee,
+    p_staff_compensation, p_admin_work_income, p_platform_retained,
+    v_now, auth.uid(), auth.uid()
+  ) returning id into v_id;
+
+  return v_id;
+end;
+$;
+
+grant execute on function public.admin_save_service_fee_setting(text,numeric,numeric,numeric,numeric,numeric) to authenticated;
+
 -- Trigger functions are not directly callable through PostgREST.
 revoke all on function public.audit_service_fee_setting_change() from public, anon, authenticated;
 revoke all on function public.capture_application_fee_snapshot() from public, anon, authenticated;
