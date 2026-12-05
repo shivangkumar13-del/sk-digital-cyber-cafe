@@ -122,7 +122,7 @@ async function createIntake(req: Request, body: any) {
   const { data: assignment, error: assignmentError } = await admin.from("work_assignments").insert({
     application_id: app.id, staff_user_id: user.id, assigned_by: user.id,
     instructions: "ग्राहक से दस्तावेज़ प्राप्त करें, जाँचें और Admin को अंतिम समीक्षा के लिए भेजें।",
-    status: "Assigned", scheme_title: serviceRow.name,
+    status: "Assigned", scheme_title: service,
   }).select("id").single();
   if (assignmentError || !assignment) {
     await admin.from("applications").delete().eq("id", app.id);
