@@ -134,6 +134,9 @@ begin
   if p_stage_type not in ('receiving','final','correction','rejection') then
     raise exception 'Invalid application stage type';
   end if;
+  if p_stage_type <> 'receiving' and not public.is_active_admin() then
+    raise exception 'Only Admin can add final, correction or rejection stages';
+  end if;
   if nullif(btrim(coalesce(p_title,'')),'') is null or char_length(btrim(p_title)) > 180 then
     raise exception 'Stage title is required (maximum 180 characters)';
   end if;
