@@ -256,7 +256,7 @@ begin
 end;
 $;
 
-grant execute on function public.admin_save_service_fee_setting(text,numeric,numeric,numeric,numeric,numeric) to authenticated;
+revoke all on function public.admin_save_service_fee_setting(text,numeric,numeric,numeric,numeric,numeric) from public, anon;\ngrant execute on function public.admin_save_service_fee_setting(text,numeric,numeric,numeric,numeric,numeric) to authenticated;
 
 -- Trigger functions are not directly callable through PostgREST.
 revoke all on function public.audit_service_fee_setting_change() from public, anon, authenticated;
