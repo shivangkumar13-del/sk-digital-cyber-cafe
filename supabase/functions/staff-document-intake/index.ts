@@ -63,6 +63,7 @@ async function uploadedTypes(applicationId: string) {
     .select("document_type,created_at")
     .eq("application_id", applicationId)
     .in("uploader_role", ["customer", "guest"])
+    .in("status", ["Submitted", "Approved"])
     .order("created_at", { ascending: false });
   if (error) throw error;
   return new Set((data || []).map((d: any) => String(d.document_type)));
