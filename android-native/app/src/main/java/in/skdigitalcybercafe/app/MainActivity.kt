@@ -624,6 +624,7 @@ private fun SKApp(context:Context) {
     var message by remember{mutableStateOf("")}
     var tab by remember{mutableStateOf("मेरे आवेदन")}
     var sections by remember{mutableStateOf<List<Section>>(emptyList())}
+    var requiredDocs by remember{mutableStateOf<List<JSONObject>>(emptyList())}
     var chatThread by remember{mutableStateOf<JSONObject?>(null)}
     var chatRows by remember{mutableStateOf<List<JSONObject>>(emptyList())}
     var loading by remember{mutableStateOf(false)}
@@ -919,10 +920,6 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
     val requiredDocumentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         if(uri!=null&&selectedDocumentType.isNotBlank()) selectedDocumentUris=selectedDocumentUris+(selectedDocumentType to uri)
     }
-    LaunchedEffect(applicantService) {
-        selectedDocumentUris=emptyMap()
-        if(s.role=="Customer"&&applicantService.isNotBlank()) onLoadRequiredDocs(applicantService.trim())
-    }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
     val documentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null&&latestApplicationId.isNotBlank())onUploadDocument(latestApplicationId,uri)}
     val cameraPicker=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){bitmap->if(bitmap!=null&&latestApplicationId.isNotBlank())onCameraDocument(latestApplicationId,bitmap)}
@@ -955,6 +952,10 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
     var applicantService by remember { mutableStateOf("") }
     var applicantAddress by remember { mutableStateOf("") }
     var applicantDetails by remember { mutableStateOf("") }
+    LaunchedEffect(applicantService) {
+        selectedDocumentUris=emptyMap()
+        if(s.role=="Customer"&&applicantService.isNotBlank()) onLoadRequiredDocs(applicantService.trim())
+    }
     var specialApplicant by remember { mutableStateOf("") }
     var specialMobile by remember { mutableStateOf("") }
     var specialAddress by remember { mutableStateOf("") }
