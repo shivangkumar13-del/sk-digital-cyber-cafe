@@ -1,5 +1,6 @@
 name: Validate SK Digital Web and Native Sources
 on:
+  workflow_dispatch:
   push:
     branches: [sk-digital-final-upgrade]
     paths:
