@@ -1,0 +1,48 @@
+name: Validate Staff Document Intake UI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "staff-dashboard.html"
+      - "admin.html"
+      - "customer-document-upload.html"
+      - ".github/workflows/validate-staff-intake.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inline-javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Parse inline JavaScript in affected pages
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const cp = require('node:child_process');
+          const files = ['staff-dashboard.html', 'admin.html', 'customer-document-upload.html'];
+          let checked = 0;
+          for (const file of files) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+            for (let i = 0; i < scripts.length; i++) {
+              const code = scripts[i][1].trim();
+              if (!code) continue;
+              const tmp = `/tmp/sk-staff-intake-${pathSafe(file)}-${i}.js`;
+              fs.writeFileSync(tmp, code);
+              const result = cp.spawnSync('node', ['--check', tmp], { encoding: 'utf8' });
+              if (result.status !== 0) {
+                process.stderr.write(`Syntax error in ${file}, script ${i + 1}\\n${result.stderr}`);
+                process.exit(1);
+              }
+              checked++;
+            }
+          }
+          function pathSafe(s) { return s.replace(/[^a-z0-9]/gi, '_'); }
+          console.log(`JavaScript syntax passed: ${checked} inline scripts.`);
+          NODE
