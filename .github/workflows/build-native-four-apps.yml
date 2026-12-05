@@ -8,6 +8,9 @@ on:
       - '.github/workflows/build-native-four-apps.yml'
 permissions:
   contents: read
+concurrency:
+  group: native-four-apps-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
