@@ -514,18 +514,18 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
   let allSchemes=[];
   const normalize=value=>String(value??'').toLocaleLowerCase('hi-IN').normalize('NFKC').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
   const searchable=scheme=>normalize([scheme.title,scheme.name,scheme.category,scheme.summary,scheme.description,scheme.benefits,scheme.eligibility,scheme.documents,scheme.application_steps].join(' '));
-  const expandTerms=terms=>terms.flatMap(term=>{
-   if(/^(sch|schol|scholar|scholarship)$/.test(term))return [term,'scholarship','छात्रवृत्ति'];
-   if(/^(pension|pens|oldage)$/.test(term))return [term,'pension','पेंशन','वृद्धा','विधवा','दिव्यांग'];
+  const aliasesForTerm=term=>{
+   if(/^(sch|scho|schol|scholar|scholarship)$/.test(term))return [term,'scholarship','छात्रवृत्ति'];
+   if(/^(pens|pension|oldage)$/.test(term))return [term,'pension','पेंशन','वृद्धा','विधवा','दिव्यांग'];
    if(/^(shram|labour|labor|worker)$/.test(term))return [term,'shram','श्रमिक','मजदूर','labour'];
    if(/^(kisan|farmer|agri)$/.test(term))return [term,'किसान','कृषि','pm kisan'];
    if(/^(awas|housing|house)$/.test(term))return [term,'आवास','housing','प्रधानमंत्री आवास'];
    return [term];
-  });
+  };
   const render=()=>{
    const query=normalize(search.value);
-   const terms=expandTerms(query.split(' ').filter(Boolean));
-   const matches=allSchemes.filter(scheme=>{const text=searchable(scheme);return terms.every(term=>text.includes(term));});
+   const termGroups=query.split(' ').filter(Boolean).map(aliasesForTerm);
+   const matches=allSchemes.filter(scheme=>{const text=searchable(scheme);return termGroups.every(group=>group.some(term=>text.includes(term)));});
    const visible=terms.length?matches:matches.slice(0,4);
    meta.textContent=terms.length
     ? (matches.length+' matching scheme(s) found. Select View Details or Apply.')
