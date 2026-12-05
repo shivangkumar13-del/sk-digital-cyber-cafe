@@ -1,14 +1,9 @@
 import fs from "node:fs";
 import vm from "node:vm";
 
-const files = [
-  "admin.html",
-  "staff-dashboard.html",
-  "special-staff-dashboard.html",
-  "customer.html",
-  "customer-account.html",
-  "index.html"
-];
+const files = fs.readdirSync(".")
+  .filter((file) => file.toLowerCase().endsWith(".html"))
+  .sort();
 
 let checked = 0;
 let failures = 0;
