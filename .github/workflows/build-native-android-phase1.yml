@@ -39,8 +39,8 @@ jobs:
           test -s android-native/app/sk-release.jks
       - name: Validate 3.0 beta version
         run: |
-          grep -Eq 'versionCode = 12' android-native/app/build.gradle.kts
-          grep -Eq 'versionName = "3.0.0-beta.7"' android-native/app/build.gradle.kts
+          grep -Eq 'versionCode = 13' android-native/app/build.gradle.kts
+          grep -Eq 'versionName = "3.0.0-beta.8"' android-native/app/build.gradle.kts
       - name: Build debug and signed release APKs
         working-directory: android-native
         env:
@@ -62,7 +62,7 @@ jobs:
       - name: Upload signed beta APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sk-digital-3.0.0-beta.7-signed
+          name: sk-digital-3.0.0-beta.8-signed
           path: |
             android-native/app/build/outputs/apk/debug/app-debug.apk
             android-native/app/build/outputs/apk/release/app-release.apk
@@ -73,12 +73,12 @@ jobs:
       - name: Publish signed beta as prerelease (not stable)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.0-beta.7
+          tag_name: v3.0.0-beta.8
           name: SK Digital Android v3.0.0 Beta 7
           prerelease: true
           body: |
             SK_VERSION_CODE=12
-            SK_VERSION_NAME=3.0.0-beta.7
+            SK_VERSION_NAME=3.0.0-beta.8
 
             SK Digital 3.0 Phase 1 signed beta for controlled testing. Not the stable production release.
           files: sk-digital-native-release.apk
