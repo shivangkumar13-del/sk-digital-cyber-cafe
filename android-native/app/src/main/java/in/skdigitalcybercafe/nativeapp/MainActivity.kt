@@ -9,6 +9,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,7 +29,7 @@ private val Ink = Color(0xFF172B4D)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { SKTheme { NativeHome() } }
+        setContent { SKTheme { AppRoot() } }
     }
 }
 
@@ -43,8 +47,92 @@ private fun SKTheme(content: @Composable () -> Unit) {
     )
 }
 
+
 @Composable
-private fun NativeHome() {
+private fun AppRoot() {
+    val context = LocalContext.current
+    val role = when (BuildConfig.APP_ROLE) {
+        "staff" -> AppRole.STAFF
+        "special_staff" -> AppRole.SPECIAL_STAFF
+        "admin" -> AppRole.ADMIN
+        else -> AppRole.MEMBER
+    }
+    var session by remember { mutableStateOf<AuthSession?>(null) }
+    var checking by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        Thread {
+            val restored = SkAuth.restore(context)
+            (context as? android.app.Activity)?.runOnUiThread {
+                session = restored
+                checking = false
+            }
+        }.start()
+    }
+    if (checking) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Blue) }
+    } else if (session == null) {
+        LoginScreen(role = role, onLogin = { identifier, password, onResult ->
+            Thread {
+                try {
+                    val loggedIn = SkAuth.signIn(context, role, identifier, password)
+                    (context as? android.app.Activity)?.runOnUiThread { session = loggedIn; onResult(null) }
+                } catch (error: Exception) {
+                    (context as? android.app.Activity)?.runOnUiThread { onResult(error.message ?: "Login नहीं हो सका।") }
+                }
+            }.start()
+        })
+    } else {
+        NativeHome(onLogout = {
+            val old = session
+            session = null
+            Thread { SkAuth.signOut(context, old) }.start()
+        })
+    }
+}
+
+@Composable
+private fun LoginScreen(role: AppRole, onLogin: (String, String, (String?) -> Unit) -> Unit) {
+    var identifier by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("") }
+    val hint = when (role) {
+        AppRole.MEMBER -> "Member ID या Registered मोबाइल नंबर"
+        AppRole.STAFF -> "Staff ID या Registered मोबाइल नंबर"
+        AppRole.SPECIAL_STAFF -> "Special Staff ID (SKSP...)"
+        AppRole.ADMIN -> "Admin Email या Registered मोबाइल नंबर"
+    }
+    Box(Modifier.fillMaxSize().background(Color(0xFFF3F7FE)).padding(22.dp), contentAlignment = Alignment.Center) {
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Surface(shape = RoundedCornerShape(16.dp), color = Blue, modifier = Modifier.size(54.dp)) {
+                    Box(contentAlignment = Alignment.Center) { Text("SK", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp) }
+                }
+                Text("SK DIGITAL CYBER CAFE", color = Blue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("\${role.label} Login", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+                Text("अपने अधिकृत Login ID और Password से प्रवेश करें।", color = Color(0xFF65758B), fontSize = 13.sp)
+                OutlinedTextField(value = identifier, onValueChange = { identifier = it.trimStart(); message = "" },
+                    modifier = Modifier.fillMaxWidth(), label = { Text(hint) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = if (role == AppRole.ADMIN) KeyboardType.Email else KeyboardType.Text))
+                OutlinedTextField(value = password, onValueChange = { password = it; message = "" },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Password") }, singleLine = true,
+                    visualTransformation = PasswordVisualTransformation())
+                if (message.isNotBlank()) Text(message, color = Color(0xFFB42318), fontSize = 12.sp)
+                Button(onClick = {
+                    if (!busy) { busy = true; onLogin(identifier.trim(), password) { error -> busy = false; message = error.orEmpty() } }
+                }, modifier = Modifier.fillMaxWidth(), enabled = !busy && identifier.isNotBlank() && password.isNotBlank(),
+                    shape = RoundedCornerShape(13.dp)) {
+                    if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+                    else Text("सुरक्षित Login करें", fontWeight = FontWeight.Bold)
+                }
+                Text("SK Digital • Secure Member & Team Access", color = Green, fontSize = 11.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NativeHome(onLogout: () -> Unit) {
     val role = BuildConfig.APP_ROLE
     val (title, subtitle, tabs) = when (role) {
         "staff" -> Triple("Staff Dashboard", "आपके काम और ग्राहक सहायता", listOf("Home", "Tasks", "Chat", "Profile"))
@@ -93,7 +181,7 @@ private fun NativeHome() {
                     Text("SK DIGITAL CYBER CAFE", color = Blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Text(title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                 }
-                Icon(Icons.Default.NotificationsNone, contentDescription = "Notifications", tint = Blue)
+                IconButton(onClick = onLogout) { Icon(Icons.Default.Logout, contentDescription = "Logout", tint = Blue) }
             }
 
             Card(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
