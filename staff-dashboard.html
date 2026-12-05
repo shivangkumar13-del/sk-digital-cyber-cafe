@@ -371,8 +371,8 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 
 <section id="applications" class="section active">
  <div class="card">
-  <h3>नया ग्राहक आवेदन</h3>
-  <label for="aCustomerId">Customer ID से जोड़ें (यदि ID बनाई है)</label>
+  <h3>नया ग्राहक — दस्तावेज़ लिंक बनाएँ</h3>
+  <label for="aCustomerId">Customer ID (इस लिंक के लिए जरूरी नहीं; ग्राहक बिना Login दस्तावेज़ भेज सकता है)</label>
   <select id="aCustomerId" onchange="fillApplicationCustomerDetails()"><option value="">बिना Customer ID / नया ग्राहक</option></select>
   <button type="button" class="light" onclick="loadStaffApplicationCustomerOptions()">↻ Customer ID सूची Refresh</button>
   <input id="aName" placeholder="ग्राहक का नाम">
@@ -380,7 +380,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <select id="aService" required><option value="">योजना / सेवा चुनें</option></select>
   <textarea id="aAddress" placeholder="पूरा पता"></textarea>
   <textarea id="aMessage" placeholder="अन्य जानकारी"></textarea>
-  <button onclick="addApplication()">आवेदन जमा करें</button>
+  <button onclick="addApplication()">🔗 दस्तावेज़ लिंक बनाएँ और WhatsApp भेजें</button>
   <p id="aMsg" class="msg"></p>
  </div>
  <div class="card">
