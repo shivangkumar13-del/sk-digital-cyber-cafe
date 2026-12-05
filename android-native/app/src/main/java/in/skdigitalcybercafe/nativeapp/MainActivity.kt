@@ -154,7 +154,8 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,documents,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
         NativeTab("मेरे आवेदन", "applications?select=application_number,service,status,created_at&customer_user_id=eq.", "service", "status"),
         NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
-        NativeTab("नया आवेदन", "", "", "")
+        NativeTab("नया आवेदन", "", "", ""),
+        NativeTab("सहायता चैट", "@chat", "", "")
     )
 }
 
@@ -173,7 +174,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
         loading = true
         error = ""
         val tab = tabs[selected]
-        if (tab.resource.isBlank()) {
+        if (tab.resource.isBlank() || tab.resource == "@chat") {
             rows = emptyList()
             loading = false
             return
@@ -261,16 +262,18 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Blue)
             if (tabs[selected].resource.isBlank()) {
                 NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session)
+            } else if (tabs[selected].resource == "@chat") {
+                NativeChatPanel(session = session)
             } else if (error.isNotBlank()) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F0)), modifier = Modifier.fillMaxWidth()) {
                     Text(error, Modifier.padding(14.dp), color = Color(0xFFB42318), fontSize = 13.sp)
                 }
             }
-            if (tabs[selected].resource.isNotBlank() && !loading && error.isBlank() && filtered.isEmpty()) {
+            if (tabs[selected].resource.isNotBlank() && tabs[selected].resource != "@chat" && !loading && error.isBlank() && filtered.isEmpty()) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     Text(if (rows.isEmpty()) "अभी कोई रिकॉर्ड उपलब्ध नहीं है।" else "कोई मिलती-जुलती जानकारी नहीं मिली।", color = Color(0xFF718096))
                 }
-            } else if (tabs[selected].resource.isNotBlank()) {
+            } else if (tabs[selected].resource.isNotBlank() && tabs[selected].resource != "@chat") {
                 LazyColumn(contentPadding = PaddingValues(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
                     items(filtered) { row -> RecordCard(row = row, tab = tabs[selected]) }
                 }
@@ -431,6 +434,107 @@ private fun NativeActionPanel(role: String, actionMode: String, session: AuthSes
         ) {
             if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
             else Text(when { member -> "आवेदन जमा करें"; shramApplication -> "श्रम आवेदन भेजें"; createStaff -> "Staff ID बनाएँ"; createSpecialStaff -> "Special Staff ID बनाएँ"; else -> "Customer ID बनाएँ" })
+        }
+    }
+}
+
+
+@Composable
+private fun NativeChatPanel(session: AuthSession) {
+    var threadId by remember { mutableStateOf("") }
+    var messages by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var draft by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
+
+    fun readMessages(id: String) {
+        if (id.isBlank()) return
+        loading = true
+        Thread {
+            try {
+                val response = JSONObject(NativeData.post(session, "functions/v1/customer-chat",
+                    JSONObject().put("action", "customer_general_read").put("thread_id", id)))
+                val array = response.optJSONArray("messages") ?: JSONArray()
+                val list = (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+                android.os.Handler(android.os.Looper.getMainLooper()).post { messages = list; loading = false; error = "" }
+            } catch (e: Exception) {
+                android.os.Handler(android.os.Looper.getMainLooper()).post { error = e.message ?: "Chat लोड नहीं हुई"; loading = false }
+            }
+        }.start()
+    }
+
+    LaunchedEffect(session.userId) {
+        loading = true
+        Thread {
+            try {
+                val response = JSONObject(NativeData.post(session, "functions/v1/customer-chat",
+                    JSONObject().put("action", "customer_general_start")))
+                val id = response.optJSONObject("thread")?.optString("id").orEmpty()
+                if (id.isBlank()) throw IllegalStateException(response.optString("error").ifBlank { "Chat शुरू नहीं हो सकी।" })
+                android.os.Handler(android.os.Looper.getMainLooper()).post { threadId = id; loading = false }
+                val read = JSONObject(NativeData.post(session, "functions/v1/customer-chat",
+                    JSONObject().put("action", "customer_general_read").put("thread_id", id)))
+                val array = read.optJSONArray("messages") ?: JSONArray()
+                val list = (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+                android.os.Handler(android.os.Looper.getMainLooper()).post { messages = list; error = "" }
+            } catch (e: Exception) {
+                android.os.Handler(android.os.Looper.getMainLooper()).post { error = e.message ?: "Chat शुरू नहीं हो सकी"; loading = false }
+            }
+        }.start()
+    }
+
+    Column(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("SK Digital सहायता चैट", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text("आपका संदेश Admin / Staff सहायता टीम तक जाएगा।", color = Color(0xFF65758B), fontSize = 11.sp)
+            }
+            IconButton(onClick = { readMessages(threadId) }, enabled = threadId.isNotBlank() && !loading) {
+                Icon(Icons.Default.Refresh, contentDescription = "Refresh chat", tint = Blue)
+            }
+        }
+        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Blue)
+        if (error.isNotBlank()) Text(error, color = Color(0xFFB42318), fontSize = 12.sp)
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(messages) { message ->
+                val mine = message.optString("sender_role") == "customer"
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = if (mine) Color(0xFFEAF1FF) else Color.White),
+                        modifier = Modifier.widthIn(max = 300.dp)
+                    ) {
+                        Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(message.optString("sender_name").ifBlank { if (mine) "आप" else "SK Digital Team" }, color = Blue, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                            Text(message.optString("message"), color = Ink, fontSize = 13.sp)
+                            Text(message.optString("created_at").take(16).replace("T", " "), color = Color(0xFF7B8798), fontSize = 9.sp)
+                        }
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(value = draft, onValueChange = { draft = it.take(4000) }, modifier = Modifier.weight(1f),
+                label = { Text("अपना संदेश लिखें") }, maxLines = 3)
+            IconButton(
+                onClick = {
+                    val message = draft.trim()
+                    if (message.isNotBlank() && threadId.isNotBlank() && !sending) {
+                        sending = true
+                        Thread {
+                            try {
+                                NativeData.post(session, "functions/v1/customer-chat",
+                                    JSONObject().put("action", "customer_general_send").put("thread_id", threadId).put("message", message))
+                                android.os.Handler(android.os.Looper.getMainLooper()).post { draft = ""; sending = false; readMessages(threadId) }
+                            } catch (e: Exception) {
+                                android.os.Handler(android.os.Looper.getMainLooper()).post { error = e.message ?: "संदेश नहीं भेजा गया"; sending = false }
+                            }
+                        }.start()
+                    }
+                },
+                enabled = draft.isNotBlank() && threadId.isNotBlank() && !sending
+            ) { Icon(Icons.Default.Send, contentDescription = "Send", tint = Blue) }
         }
     }
 }
