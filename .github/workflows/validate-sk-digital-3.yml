@@ -1,10 +1,12 @@
 name: Validate SK Digital 3.0 Android
+# Rebuild against the current final-upgrade branch after the latest web and security changes.
 on:
   push:
-    branches: [sk-digital-3.0-phase1]
+    branches: [sk-digital-3.0-phase1, sk-digital-final-upgrade]
     paths:
       - "android-native/**"
       - ".github/workflows/validate-sk-digital-3.yml"
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -22,3 +24,10 @@ jobs:
       - name: Compile Android debug APK
         working-directory: android-native
         run: gradle --no-daemon --stacktrace assembleDebug
+      - name: Upload installable debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sk-digital-android-debug-apk
+          path: android-native/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

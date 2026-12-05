@@ -513,13 +513,21 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
   const palette=[['#e9f7ef','#16834b'],['#fff0e7','#df8750'],['#eaf2ff','#4d7fca'],['#fff8df','#b28a27'],['#f4edff','#8b65bd'],['#e5f7f7','#299a9a'],['#fff0f4','#c75d83'],['#eef5e8','#6d963c']];
   let allSchemes=[];
   const normalize=value=>String(value??'').toLocaleLowerCase('hi-IN').normalize('NFKC').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
-  const searchable=scheme=>normalize([scheme.title,scheme.category,scheme.summary,scheme.description,scheme.benefits,scheme.eligibility,scheme.documents,scheme.application_steps].join(' '));
+  const searchable=scheme=>normalize([scheme.title,scheme.name,scheme.category,scheme.summary,scheme.description,scheme.benefits,scheme.eligibility,scheme.documents,scheme.application_steps].join(' '));
+  const aliasesForTerm=term=>{
+   if(/^(sch|scho|schol|scholar|scholarship)$/.test(term))return [term,'scholarship','छात्रवृत्ति'];
+   if(/^(pens|pension|oldage)$/.test(term))return [term,'pension','पेंशन','वृद्धा','विधवा','दिव्यांग'];
+   if(/^(shram|labour|labor|worker)$/.test(term))return [term,'shram','श्रमिक','मजदूर','labour'];
+   if(/^(kisan|farmer|agri)$/.test(term))return [term,'किसान','कृषि','pm kisan'];
+   if(/^(awas|housing|house)$/.test(term))return [term,'आवास','housing','प्रधानमंत्री आवास'];
+   return [term];
+  };
   const render=()=>{
    const query=normalize(search.value);
-   const terms=query.split(' ').filter(Boolean);
-   const matches=allSchemes.filter(scheme=>{const text=searchable(scheme);return terms.every(term=>text.includes(term));});
-   const visible=terms.length?matches:matches.slice(0,4);
-   meta.textContent=terms.length
+   const termGroups=query.split(' ').filter(Boolean).map(aliasesForTerm);
+   const matches=allSchemes.filter(scheme=>{const text=searchable(scheme);return termGroups.every(group=>group.some(term=>text.includes(term)));});
+   const visible=query.length?matches:matches.slice(0,4);
+   meta.textContent=query.length
     ? (matches.length+' matching scheme(s) found. Select View Details or Apply.')
     : (allSchemes.length+' active schemes available. Popular schemes are shown first.');
    host.replaceChildren();
@@ -534,29 +542,36 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
     const [bg,border]=palette[index%palette.length];
     const card=document.createElement('article');card.className='customer-quick-option customer-search-result';card.style.background='linear-gradient(135deg,'+bg+',#ffffff)';card.style.borderColor=border+'55';card.style.borderLeft='4px solid '+border;
     const icon=document.createElement('span');icon.className='quick-icon';icon.textContent='🏛️';icon.style.background=bg;
-    const title=document.createElement('strong');title.textContent=scheme.title||'सरकारी योजना';
-    const desc=document.createElement('small');desc.textContent=scheme.summary||scheme.category||'योजना की जानकारी और आवेदन';
+    const title=document.createElement('strong');title.textContent=scheme.title||scheme.name||'सरकारी योजना / सेवा';
+    const desc=document.createElement('small');desc.textContent=scheme.summary||scheme.description||scheme.category||'योजना की जानकारी और आवेदन';
     const actions=document.createElement('div');actions.className='customer-scheme-actions';
-    const info=document.createElement('a');info.className='scheme-info-action';info.href='scheme-details.html?id='+encodeURIComponent(scheme.id);info.textContent='View Details';
-    const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='public-request.html?service='+encodeURIComponent(scheme.title||'Other Scheme / Service');apply.textContent='Apply';
-    actions.append(info,apply);card.append(icon,title,desc,actions);frag.append(card);
+    if(scheme.kind!=='service'){const info=document.createElement('a');info.className='scheme-info-action';info.href='scheme-details.html?id='+encodeURIComponent(scheme.id);info.textContent='View Details';actions.append(info);}
+    const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='public-request.html?service='+encodeURIComponent(scheme.title||scheme.name||'Other Scheme / Service');apply.textContent='Apply / आवेदन करें';
+    actions.append(apply);card.append(icon,title,desc,actions);frag.append(card);
    });
    host.append(frag);
   };
-  const cacheKey='sk_customer_active_schemes_v3';
+  const cacheKey='sk_customer_active_catalog_v4';
   try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached&&Array.isArray(cached.rows)){allSchemes=cached.rows;render();}}catch(_){}
   const loadingTimer=setTimeout(()=>{
    if(!allSchemes.length)host.innerHTML='<p class="note">योजनाएँ लोड होने में समय लग रहा है। कृपया इंटरनेट जाँचें।</p>';
   },2500);
-  db.from('public_schemes').select('id,title,category,summary,description,benefits,eligibility,documents,application_steps,featured,sort_order,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).then(({data,error})=>{
+  Promise.all([
+   db.from('public_schemes').select('id,title,category,summary,description,benefits,eligibility,documents,application_steps,featured,sort_order,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false}),
+   db.from('services').select('id,name,description,sort_order,created_at').eq('active',true).order('sort_order',{ascending:true})
+  ]).then(([schemeResult,serviceResult])=>{
    clearTimeout(loadingTimer);
-   if(error)throw error;
-   allSchemes=data||[];
+   if(schemeResult.error)throw schemeResult.error;
+   if(serviceResult.error)throw serviceResult.error;
+   allSchemes=[
+    ...(schemeResult.data||[]).map(x=>({...x,kind:'scheme'})),
+    ...(serviceResult.data||[]).map(x=>({...x,kind:'service',category:'सेवा'}))
+   ];
    try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rows:allSchemes}));}catch(_){}
    render();
   }).catch(error=>{
-   clearTimeout(loadingTimer);console.error('Customer schemes refresh failed:',error);
-   if(!allSchemes.length){host.innerHTML='<p class="note">योजनाएँ अभी लोड नहीं हो सकीं। कृपया थोड़ी देर बाद फिर प्रयास करें। <a href="schemes.html">सभी योजनाएँ खोलें</a></p>';meta.textContent='योजना सूची लोड नहीं हुई।';}
+   clearTimeout(loadingTimer);console.error('Customer catalogue refresh failed:',error);
+   if(!allSchemes.length){host.innerHTML='<p class="note">योजनाएँ / सेवाएँ अभी लोड नहीं हो सकीं। कृपया थोड़ी देर बाद फिर प्रयास करें। <a href="schemes.html">सभी योजनाएँ खोलें</a></p>';meta.textContent='सूची लोड नहीं हुई।';}
   });
   search.addEventListener('input',render);
   clear?.addEventListener('click',()=>{search.value='';render();search.focus();});
@@ -672,8 +687,43 @@ function printApplicationCopy(app){
  w.document.close();
 }
 
+function printFeeReceipt(app,snapshot,payments){
+ const w=window.open('','_blank','width=760,height=850');
+ if(!w){alert('Receipt खोलने के लिए browser में Pop-ups allow करें।');return}
+ const paid=(payments||[]).reduce((sum,p)=>sum+Number(p.amount_received||0),0);
+ const total=Number(snapshot.total_fee||0);
+ const balance=Math.max(total-paid,0);
+ const rows=(payments||[]).map((p,index)=>'<tr><td>'+safeText(p.receipt_number)+'</td><td>'+safeText(p.payment_method)+'</td><td>'+safeText(new Date(p.received_at).toLocaleString('hi-IN'))+'</td><td>'+safeText('₹'+Number(p.amount_received||0).toFixed(2))+'</td></tr>').join('');
+ const html='<!doctype html><html lang="hi"><meta charset="utf-8"><title>SK Digital Fee Receipt</title><style>body{font-family:Arial,sans-serif;padding:26px;color:#17345a}.head{text-align:center;border-bottom:3px solid #16834b;padding-bottom:14px}.flag{height:7px;background:linear-gradient(90deg,#f28c28 0 33%,#fff 33% 66%,#16834b 66%)}h1{margin:12px 0 4px;font-size:23px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #ccd7e4;padding:10px;text-align:left}th{background:#f4f8fc}.total{font-weight:bold;background:#f0f7ff}.note{font-size:11px;color:#64748b;margin-top:20px}@media print{button{display:none}}</style><div class="flag"></div><div class="head"><h1>SK Digital Cyber Cafe</h1><b>Fee Receipt / फीस रसीद</b></div><p><b>आवेदन संख्या:</b> '+safeText(app.application_number)+'<br><b>ग्राहक:</b> '+safeText(app.applicant_name)+'<br><b>मोबाइल:</b> '+safeText(app.mobile)+'<br><b>सेवा:</b> '+safeText(app.service)+'</p><table><tr><th>विवरण</th><th>रकम</th></tr><tr><td>Government Fee</td><td>₹'+Number(snapshot.government_fee||0).toFixed(2)+'</td></tr><tr><td>Platform Fee (SK Digital के सभी charges सहित)</td><td>₹'+Number(snapshot.platform_fee||0).toFixed(2)+'</td></tr><tr class="total"><td>Total Fee</td><td>₹'+total.toFixed(2)+'</td></tr><tr><td>कुल प्राप्त भुगतान</td><td>₹'+paid.toFixed(2)+'</td></tr><tr><td>बाकी राशि</td><td>₹'+balance.toFixed(2)+'</td></tr></table><h3>Payment History</h3><table><tr><th>Receipt No.</th><th>Method</th><th>Date / Time</th><th>Received</th></tr>'+rows+'</table><p class="note">इस रसीद में केवल Government Fee और संयुक्त Platform Fee दिखाई जाती है। Staff/Admin का आंतरिक बँटवारा निजी रहता है। यह SK Digital की सेवा फीस रसीद है, सरकारी विभाग की रसीद नहीं।</p><button onclick="window.print()">Print / Save as PDF</button></html>';
+ w.document.write(html);w.document.close();
+}
+
 async function loadApplications(){
  const {data,error}=await db.from('applications').select('id,application_number,applicant_name,mobile,address,service,status,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+ let feeSnapshots=[],feePayments=[],applicationStages=[],stageDocuments=[];
+ if(data?.length){
+  const ids=data.map(a=>a.id);
+  const [feeResult,paymentResult]=await Promise.all([
+   db.from('application_fee_snapshots').select('application_id,government_fee,platform_fee,total_fee,captured_at').in('application_id',ids),
+   db.from('application_fee_payments').select('id,application_id,receipt_number,amount_received,payment_method,transaction_reference,received_at').in('application_id',ids).order('received_at',{ascending:true})
+  ]);
+  if(!feeResult.error)feeSnapshots=feeResult.data||[];
+  if(!paymentResult.error)feePayments=paymentResult.data||[];
+  const stageResult=await db.from('application_stages').select('id,application_id,stage_number,stage_type,title,status,notes,created_at').in('application_id',ids).eq('visible_to_customer',true).order('stage_number',{ascending:true});
+  if(!stageResult.error)applicationStages=stageResult.data||[];
+  const stageIds=applicationStages.map(x=>x.id);
+  if(stageIds.length){
+   const docResult=await db.from('application_documents').select('id,stage_id,file_name,document_type,status,created_at').in('stage_id',stageIds).eq('visible_to_customer',true).order('created_at',{ascending:true});
+   if(!docResult.error)stageDocuments=docResult.data||[];
+  }
+ }
+ const stagesByApp=new Map();
+ applicationStages.forEach(st=>{if(!stagesByApp.has(st.application_id))stagesByApp.set(st.application_id,[]);stagesByApp.get(st.application_id).push(st);});
+ const docsByStage=new Map();
+ stageDocuments.forEach(doc=>{if(!docsByStage.has(doc.stage_id))docsByStage.set(doc.stage_id,[]);docsByStage.get(doc.stage_id).push(doc);});
+ const feeByApp=new Map(feeSnapshots.map(x=>[x.application_id,x]));
+ const paymentsByApp=new Map();
+ feePayments.forEach(p=>{if(!paymentsByApp.has(p.application_id))paymentsByApp.set(p.application_id,[]);paymentsByApp.get(p.application_id).push(p);});
  const box=el('applicationList');if(error){box.textContent='आवेदन लोड नहीं हो सके।';return}
  el('appCount').textContent=(data||[]).length;
  box.innerHTML='';
@@ -685,9 +735,29 @@ async function loadApplications(){
   const detail=document.createElement('div');detail.className='old-application-details';detail.hidden=true;
   const fields=[['आवेदक का नाम',a.applicant_name],['मोबाइल नंबर',a.mobile],['पता',a.address],['योजना / सेवा',a.service],['वर्तमान स्थिति',a.status],['आवेदन की तारीख',a.created_at?new Date(a.created_at).toLocaleString('hi-IN'):'—'],['आवेदन संख्या',a.application_number]];
   fields.forEach(([label,value])=>{if(value){const line=document.createElement('p');line.className='note';const strong=document.createElement('b');strong.textContent=label+': ';line.append(strong,document.createTextNode(String(value)));detail.append(line)}});
+  const timeline=document.createElement('div');timeline.className='old-application-details';timeline.style.marginTop='10px';
+  const timelineTitle=document.createElement('b');timelineTitle.textContent='📚 आवेदन की Receiving / Final Certificate History';timeline.append(timelineTitle);
+  const stages=stagesByApp.get(a.id)||[];
+  if(stages.length){
+   stages.forEach(stage=>{
+    const stageCard=document.createElement('div');stageCard.style.cssText='margin-top:8px;padding:10px;border:1px solid #dbe5f2;border-radius:10px;background:#f8fbff';
+    const stageHead=document.createElement('b');stageHead.textContent='#'+stage.stage_number+' • '+stage.title+' • '+(stage.status||'received');stageCard.append(stageHead);
+    const stageDate=document.createElement('p');stageDate.className='note';stageDate.textContent=new Date(stage.created_at).toLocaleString('hi-IN');stageCard.append(stageDate);
+    if(stage.notes){const note=document.createElement('p');note.className='note';note.textContent=stage.notes;stageCard.append(note);}
+    const docs=docsByStage.get(stage.id)||[];
+    docs.forEach(doc=>{const line=document.createElement('p');line.className='note';line.textContent='📎 '+(doc.document_type||'दस्तावेज़')+' — '+doc.file_name+' ('+(doc.status||'जमा')+')';stageCard.append(line);});
+    timeline.append(stageCard);
+   });
+  }else{const p=document.createElement('p');p.className='note';p.textContent='इस आवेदन की पुरानी receiving history अभी उपलब्ध नहीं है। आगे की नई stages यहाँ दिखाई देंगी।';timeline.append(p);}
+  detail.append(timeline);
   const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';
   const toggle=document.createElement('button');toggle.className='secondary';toggle.textContent='पूरी Details देखें';toggle.setAttribute('aria-expanded','false');toggle.onclick=()=>{detail.hidden=!detail.hidden;toggle.textContent=detail.hidden?'पूरी Details देखें':'Details बंद करें';toggle.setAttribute('aria-expanded',String(!detail.hidden))};
   const copy=document.createElement('button');copy.className='secondary';copy.textContent='Application Copy';copy.onclick=()=>printApplicationCopy(a);
+  const feeSnapshot=feeByApp.get(a.id);
+  const feeHistory=paymentsByApp.get(a.id)||[];
+  if(feeSnapshot&&feeHistory.length){
+   const feeReceipt=document.createElement('button');feeReceipt.className='secondary';feeReceipt.textContent='🧾 Fee Receipt ('+feeHistory.length+')';feeReceipt.onclick=()=>printFeeReceipt(a,feeSnapshot,feeHistory);actions.append(feeReceipt);
+  }
   const repeat=document.createElement('button');repeat.textContent='फिर से Apply करें';repeat.onclick=()=>{window.location.href='public-request.html?service='+encodeURIComponent(a.service||'')};
   const uploadBox=document.createElement('div');uploadBox.className='old-application-details';uploadBox.style.marginTop='10px';
   const uploadTitle=document.createElement('b');uploadTitle.textContent='📎 इसी आवेदन में छूटे हुए दस्तावेज़ जोड़ें';
@@ -702,6 +772,15 @@ async function loadApplications(){
   actions.append(toggle,copy,repeat);d.append(b,document.createElement('br'),s,actions,detail,uploadBox);box.append(d);
  })
 }
+async function recordDocumentConsent(purpose,documentName){
+ const notice='मैं पुष्टि करता/करती हूँ कि यह दस्तावेज़ मेरे या उस व्यक्ति का है जिसकी ओर से मुझे इसे साझा करने की अनुमति है। SK Digital Cyber Cafe इसे चुनी गई सेवा/Locker के उद्देश्य से सुरक्षित रखने और आवेदन सहायता में उपयोग करने के लिए अधिकृत है। मैं समझता/समझती हूँ कि OTP, PIN, पासवर्ड या बैंकिंग गोपनीय जानकारी अपलोड नहीं करनी है।';
+ if(!window.confirm(notice+'\n\nदस्तावेज़: '+documentName+'\n\nक्या आप सहमति देते हैं?'))return false;
+ const {error}=await db.from('customer_document_consents').insert({
+  customer_user_id:currentUser.id,purpose,document_name:String(documentName).slice(0,180),notice_version:'2026-12-05-v1'
+ });
+ if(error)throw new Error('सहमति रिकॉर्ड सुरक्षित नहीं हुआ, इसलिए दस्तावेज़ अपलोड नहीं किया गया: '+error.message);
+ return true;
+}
 async function uploadExtraApplicationDocument(applicationId,typeInput,fileInput,button,statusNode){
  const file=fileInput.files?.[0];
  const documentType=typeInput.value.trim();
@@ -711,6 +790,7 @@ async function uploadExtraApplicationDocument(applicationId,typeInput,fileInput,
  if(file.size<=0||file.size>5*1024*1024){statusNode.textContent='फाइल 5 MB से छोटी होनी चाहिए।';return}
  button.disabled=true;button.textContent='अपलोड हो रहा है...';statusNode.textContent='कृपया पेज बंद न करें।';
  try{
+  const consented=await recordDocumentConsent('application_upload',file.name);if(!consented)return;
   const {data:sessionData,error:sessionError}=await db.auth.getSession();
   const accessToken=sessionData?.session?.access_token;
   if(sessionError||!accessToken)throw new Error('Login session समाप्त है। दोबारा Login करें।');
@@ -829,6 +909,7 @@ async function uploadLockerDocument(){
  const path=makeFilePath(file),type=el('lockerType').value;
  el('lockerUploadBtn').disabled=true;
  try{
+  const consented=await recordDocumentConsent('document_locker_upload',file.name);if(!consented)return;
   const uploaded=await db.storage.from(LOCKER_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
   if(uploaded.error)throw uploaded.error;
   const saved=await db.from('customer_document_locker').insert({customer_user_id:currentUser.id,file_name:file.name,file_path:path,mime_type:file.type,file_size:file.size,document_type:type});
@@ -902,6 +983,7 @@ async function downloadPreviousDocument(path,fileName){
 }
 async function copyPreviousDocument(doc){
  try{
+  const consented=await recordDocumentConsent('copy_to_document_locker',doc.file_name||'पुराना दस्तावेज़');if(!consented)return;
   const {data,error}=await db.storage.from('application-documents').download(doc.file_path);
   if(error)throw error;
   const mime=doc.mime_type||data.type;

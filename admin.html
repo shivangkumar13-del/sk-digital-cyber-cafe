@@ -383,6 +383,7 @@ th {
   
   <button onclick="showSection('documents',this)">Documents</button>
   <button onclick="showSection('services',this)">Services</button>
+  <button onclick="showSection('feeManager',this)">💰 Fee & Revenue Manager</button>
   <button onclick="showSection('siteNotice',this)">🔔 Homepage Notice</button>
   
   
@@ -732,6 +733,63 @@ th {
   </div>
 </section>
 
+<section id="feeManager" class="section">
+  <div class="sk-page-intro"><div><span class="sk-eyebrow">FINANCE CONTROL</span><h2>💰 Fee & Revenue Manager</h2><p class="small">Customer receipt पर केवल Government Fee + एक संयुक्त Platform Fee दिखेगी। Staff/Admin का आंतरिक बँटवारा केवल Admin को दिखेगा।</p></div><button class="light" onclick="loadFeeManager()">↻ Refresh</button></div>
+  <div class="card">
+    <h3>नई Fee Setting</h3>
+    <div class="grid">
+      <div><label>Service / योजना</label><select id="feeServiceName"><option value="">सेवा चुनें</option></select></div>
+      <div><label>सरकारी फीस (₹)</label><input id="feeGovernment" type="number" min="0" step="0.01" value="0"></div>
+      <div><label>ग्राहक से संयुक्त Platform Fee (₹)</label><input id="feePlatform" type="number" min="0" step="0.01" value="0"></div>
+      <div><label>Staff का आंतरिक हिस्सा (₹)</label><input id="feeStaffShare" type="number" min="0" step="0.01" value="0"></div>
+      <div><label>Admin के अपने काम की कमाई (₹)</label><input id="feeAdminWork" type="number" min="0" step="0.01" value="0"></div>
+      <div><label>SK Digital के पास बची Platform Revenue (₹)</label><input id="feePlatformRetained" type="number" min="0" step="0.01" value="0"></div>
+    </div>
+    <div class="item"><b>Customer Receipt Preview</b><div style="display:flex;justify-content:space-between;gap:12px;margin-top:9px"><span>Government Fee</span><b id="feePreviewGovernment">₹0.00</b></div><div style="display:flex;justify-content:space-between;gap:12px;margin-top:6px"><span>Platform Fee (सभी SK Digital charges सहित)</span><b id="feePreviewPlatform">₹0.00</b></div><div style="display:flex;justify-content:space-between;gap:12px;margin-top:8px;border-top:1px solid #dbe5f2;padding-top:8px"><span><b>Total</b></span><b id="feePreviewTotal">₹0.00</b></div><p class="small">Staff/Admin allocation customer receipt में नहीं दिखेगा। आंतरिक बँटवारा संयुक्त Platform Fee से अधिक नहीं हो सकता।</p></div>
+    <p id="feeManagerStatus" class="small" role="status" aria-live="polite"></p>
+    <button class="green" onclick="saveFeeSetting()">💾 Save Fee Setting</button>
+  </div>
+  <div class="card">
+    <h3>✍️ इस आवेदन की फीस तय / बदलें (रसीद से पहले)</h3>
+    <p class="small">हर आवेदन के लिए मेहनत और दस्तावेज़ों के हिसाब से Government Fee तथा संयुक्त Platform Fee तय करें। यह बदलाव केवल तब होगा जब उस आवेदन पर कोई भुगतान/रसीद दर्ज न हुई हो। बदलाव का Admin audit record बनेगा।</p>
+    <div class="grid">
+      <div><label>Application Number</label><input id="feeOverrideApplicationNumber" type="number" min="1" placeholder="आवेदन संख्या"></div>
+      <div style="display:flex;align-items:end"><button type="button" class="light" onclick="loadApplicationFeeOverride()">वर्तमान फीस लोड करें</button></div>
+      <div><label>Government Fee (₹)</label><input id="feeOverrideGovernment" type="number" min="0" step="0.01" value="0"></div>
+      <div><label>संयुक्त Platform Fee (₹)</label><input id="feeOverridePlatform" type="number" min="0" step="0.01" value="0"></div>
+      <div><label>Staff का आंतरिक हिस्सा (₹)</label><input id="feeOverrideStaff" type="number" min="0" step="0.01" value="0"></div>
+      <div><label>Admin के अपने काम की कमाई (₹)</label><input id="feeOverrideAdmin" type="number" min="0" step="0.01" value="0"></div>
+      <div><label>SK Digital Retained (₹)</label><input id="feeOverrideRetained" type="number" min="0" step="0.01" value="0"></div>
+      <div><label>बदलाव का कारण</label><input id="feeOverrideReason" maxlength="500" placeholder="जैसे अतिरिक्त दस्तावेज़ और अधिक मेहनत"></div>
+    </div>
+    <p class="small">Customer Receipt पर केवल Government Fee + संयुक्त Platform Fee + Total दिखेगा। Internal allocation केवल Admin को दिखेगा।</p>
+    <p id="feeOverrideStatus" class="small" role="status" aria-live="polite"></p>
+    <button type="button" class="green" onclick="saveApplicationFeeOverride()">इस आवेदन की फीस सुरक्षित करें</button>
+  </div>
+  <div class="card">
+    <h3>🧾 Customer Fee Payment / Receipt</h3>
+    <p class="small">ग्राहक से प्राप्त रकम दर्ज करें। सिस्टम उसी आवेदन की तय Government Fee + संयुक्त Platform Fee से balance जाँचेगा और receipt number बनाएगा।</p>
+    <div class="grid">
+      <div><label>Application Number</label><input id="feePaymentApplicationNumber" type="number" min="1" placeholder="आवेदन संख्या"></div>
+      <div><label>प्राप्त रकम (₹)</label><input id="feePaymentAmount" type="number" min="0.01" step="0.01" placeholder="प्राप्त भुगतान"></div>
+      <div><label>Payment Method</label><select id="feePaymentMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank Transfer</option><option value="card">Card</option><option value="other">Other</option></select></div>
+      <div><label>Transaction Reference (यदि हो)</label><input id="feePaymentReference" maxlength="120" placeholder="UPI UTR / Reference"></div>
+    </div>
+    <p id="feePaymentStatus" class="small" role="status" aria-live="polite"></p>
+    <button class="green" onclick="adminRecordFeePayment()">💾 Payment दर्ज करें और Receipt बनाएँ</button>
+  </div>
+  <div class="card">
+    <h3>👨‍💼 Staff Fee Approval & Payment</h3>
+    <p class="small">Staff का हिस्सा तभी Approve होगा जब Admin उस आवेदन का काम Completed करे। Approve के बाद वास्तविक भुगतान दर्ज करके Paid करें। हर बदलाव का Audit Record बनेगा।</p>
+    <button type="button" class="light" onclick="loadStaffFeePayablesAdmin()">↻ Staff Fee सूची Refresh करें</button>
+    <div id="staffFeePayablesAdminRows" class="list"><p class="small">Staff Fee सूची लोड हो रही है...</p></div>
+  </div>
+  <div class="card">
+    <h3>सभी सेवाओं की वर्तमान Fee</h3>
+    <div class="table-wrap"><table><thead><tr><th>Service</th><th>Government Fee</th><th>Customer Platform Fee</th><th>Customer Total</th><th>Staff Share (Admin Only)</th><th>Admin Work (Admin Only)</th><th>Retained (Admin Only)</th><th>Effective From</th></tr></thead><tbody id="feeSettingRows"><tr><td colspan="8">Fee list लोड हो रही है...</td></tr></tbody></table></div>
+  </div>
+</section>
+
 
 <section id="publicSchemesAdmin" class="section">
 <h2>📢 Homepage Slider Manager</h2><p class="small">यहाँ से योजनाओं की जानकारी, पात्रता, दस्तावेज़ और आधिकारिक लिंक Manage करें।</p>
@@ -770,7 +828,7 @@ th {
 <section id="specialStaff" class="section">
 <div class="sk-page-intro"><div><span class="sk-eyebrow">SPECIAL STAFF WORKSPACE</span><h2>⭐ Service Desk Management</h2><p class="small">Service Desk Login यहीं बनाएँ। आवेदन, श्रम कार्ड और Renewal Due यहाँ Manage करें।</p></div></div>
 <div class="card"><h3>➕ नया Service Desk Login बनाएँ</h3><div class="form-grid"><label>पूरा नाम<input id="newSpecialName" maxlength="100"></label><label>मोबाइल नंबर<input id="newSpecialMobile" inputmode="numeric" maxlength="10"></label><label>शुरुआती Password<input id="newSpecialPassword" type="password" minlength="8" maxlength="72"></label></div><button class="green" id="createSpecialBtn" onclick="createSpecialStaff()">Create Service Desk Login</button> <button class="light" id="sendCreatedSpecialWhatsAppBtn" onclick="sendCreatedSpecialStaffWhatsApp()" hidden>📲 Send Login on WhatsApp</button><p id="specialCreateMessage" class="small" aria-live="polite"></p></div>
-<div class="card"><h3>📌 Service Desk को काम दें</h3><div class="form-grid"><label>Service Desk चुनें<select id="assignSpecialTarget"><option value="">Service Desk चुनें</option></select></label><label>ग्राहक का नाम<input id="assignSpecialName" maxlength="120"></label><label>ग्राहक मोबाइल<input id="assignSpecialMobile" maxlength="20"></label><label>योजना / सेवा<select id="assignSpecialScheme" required><option value="">योजना / सेवा चुनें</option></select></label><label>काम का प्रकार<select id="assignSpecialCategory"><option value="general">सामान्य काम</option><option value="shram_card">श्रम कार्ड / श्रम विभाग</option></select></label></div><label>निर्देश<textarea id="assignSpecialNote" rows="2" maxlength="1000"></textarea></label><button class="green" onclick="assignSpecialStaffWork()">Assign Work</button><p id="assignSpecialMessage" class="small"></p></div><div class="card"><div class="sk-manage-head"><h3>Special Team Directory</h3><button class="light" onclick="loadSpecialStaffAdmin()">↻ Refresh</button></div><div class="sk-manage-tools"><input id="specialStaffManagementSearch" type="search" placeholder="नाम, ID या मोबाइल खोजें..." oninput="filterSpecialStaffAdmin()"><select id="specialStaffManagementStatus" onchange="filterSpecialStaffAdmin()"><option value="">सभी Service Desk सदस्य</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="specialStaffManagementCount" class="sk-manage-count">0 Special Staff</span></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Mobile</th><th>Status</th><th>Controls</th></tr></thead><tbody id="specialStaffRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div></div>
+<div class="card"><h3>📌 Service Desk को काम दें</h3><div class="form-grid"><label>Service Desk चुनें<select id="assignSpecialTarget"><option value="">Service Desk चुनें</option></select></label><label>ग्राहक का नाम<input id="assignSpecialName" maxlength="120"></label><label>ग्राहक मोबाइल<input id="assignSpecialMobile" maxlength="20"></label><label>योजना / सेवा<select id="assignSpecialScheme" required><option value="">योजना / सेवा चुनें</option></select></label><label>काम का प्रकार<select id="assignSpecialCategory"><option value="shram_card">श्रम कार्ड / श्रम विभाग</option></select></label></div><label>निर्देश<textarea id="assignSpecialNote" rows="2" maxlength="1000"></textarea></label><button class="green" onclick="assignSpecialStaffWork()">Assign Work</button><p id="assignSpecialMessage" class="small"></p></div><div class="card"><div class="sk-manage-head"><h3>Special Team Directory</h3><button class="light" onclick="loadSpecialStaffAdmin()">↻ Refresh</button></div><div class="sk-manage-tools"><input id="specialStaffManagementSearch" type="search" placeholder="नाम, ID या मोबाइल खोजें..." oninput="filterSpecialStaffAdmin()"><select id="specialStaffManagementStatus" onchange="filterSpecialStaffAdmin()"><option value="">सभी Service Desk सदस्य</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="specialStaffManagementCount" class="sk-manage-count">0 Special Staff</span></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Mobile</th><th>Status</th><th>Controls</th></tr></thead><tbody id="specialStaffRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div></div>
 <div class="card"><h3>📥 Service Desk से आए आवेदन</h3><p class="small">ये आवेदन योजना के नाम के अनुसार अलग-अलग समूहों में दिखेंगे।</p><button class="light" onclick="loadSpecialAppsAdmin()">↻ Refresh Applications</button><div id="specialAppsIncomingRows">आवेदन लोड हो रहे हैं...</div></div><div class="card"><h3>📌 Admin द्वारा Special Staff को Assign किए गए काम</h3><p class="small">ये काम, Service Desk द्वारा Admin को भेजे गए आवेदनों से अलग रहेंगे।</p><div id="specialAppsAssignedRows">काम लोड हो रहे हैं...</div></div><div class="card"><h3>🗂️ Special Staff के अपने आवेदन</h3><div id="specialAppsOwnRows">आवेदन लोड हो रहे हैं...</div></div>
 </section>
 <section id="activityLog" class="section">
@@ -962,6 +1020,7 @@ const db = window.supabase.createClient(
 let currentAdmin = null;
 let allApplications = [];
 let applicationDocs = [];
+let applicationStages = [];
 let applicationLockerDocs = [];
 let applicationAssignments = [];
 let applicationStaffProfiles = [];
@@ -1037,6 +1096,7 @@ function showSection(id, button) {
   if (id === 'activityLog') loadAdminActivityLog();
   if (id === 'documents') loadDocuments();
   if (id === 'services') loadServices();
+  if (id === 'feeManager') loadFeeManager();
   if (id === 'publicSchemesAdmin') { loadPublicSchemesAdmin(); loadApplicationRequirements(); loadHomepageCtaSlider(); }
   if (id === 'siteNotice') loadHomepageNotice();
   if (id === 'chat') loadCustomerChats();
@@ -1305,6 +1365,7 @@ let digitalRegisterCustomers=new Map();
 let digitalRegisterAssignments=new Map();
 let digitalRegisterStaff=new Map();
 let digitalRegisterDocuments=[];
+let digitalRegisterStages=[];
 let digitalRegisterSpecialApplications=[];
 let digitalRegisterSpecialStaff=new Map();
 let digitalRegisterRequests=[];
@@ -1321,14 +1382,15 @@ async function loadDigitalRegister(){
  if(!currentAdmin){host.innerHTML='<tr><td colspan="9">पहले Admin Login करें।</td></tr>';return;}
  try{
   const results=await Promise.all([
-   db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
+   db.from('applications').select('id,application_number,applicant_name,mobile,address,message,service,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
    db.from('customer_profiles').select('user_id,customer_number,full_name,mobile').limit(3000),
    db.from('work_assignments').select('id,application_id,staff_user_id,status,updated_at,approved_at,created_at').order('updated_at',{ascending:false}).limit(3000),
    db.from('staff_profiles').select('user_id,staff_name,staff_code').limit(1000),
-   db.from('application_documents').select('id,application_id,file_name,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(3000),
+   db.from('application_documents').select('id,application_id,stage_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,notes,created_at').order('created_at',{ascending:false}).limit(3000),
    db.from('special_staff_applications').select('id,special_staff_user_id,applicant_name,applicant_mobile,applicant_address,scheme_name,applicant_details,staff_note,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
    db.from('special_staff_profiles').select('user_id,full_name,special_staff_code').limit(500),
-   db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000)
+   db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000),
+   db.from('application_stages').select('id,application_id,stage_number,stage_type,title,status,notes,created_at,visible_to_customer').order('stage_number',{ascending:true}).limit(5000)
   ]);
   const err=results.find(x=>x.error)?.error;
   if(err){host.innerHTML='<tr><td colspan="9">रजिस्टर लोड नहीं हुआ: '+safe(err.message)+'</td></tr>';return;}
@@ -1339,6 +1401,7 @@ async function loadDigitalRegister(){
   digitalRegisterStaff=new Map((results[3].data||[]).map(x=>[x.user_id,x]));
   digitalRegisterDocuments=results[4].data||[];
   digitalRegisterSpecialApplications=results[5].data||[];
+  digitalRegisterStages=results[8].data||[];
   digitalRegisterSpecialStaff=new Map((results[6].data||[]).map(x=>[x.user_id,x]));
   digitalRegisterRequests=results[7].data||[];
   const rows=buildDigitalRegisterRows();
@@ -1389,8 +1452,41 @@ function filterDigitalRegister(){
  host.innerHTML=rows.map(row=>{
   const type=row.kind==='special'?'श्रम आवेदन':row.kind==='request'?(row.requestType==='complaint'?'शिकायत':'Guest Request'):'आवेदन';
   const receipt=row.kind==='application'&&row.status==='Done'?'<button class="green" data-id="'+safe(row.id)+'" onclick="printDigitalReceipt(this.dataset.id)">🖨️ Final Receipt</button>':'<span class="small">'+(row.kind==='request'?'Request Record':'काम पूरा होने पर')+'</span>';
-  return '<tr><td>'+safe(registerDate(row.date))+'</td><td><b>'+safe(row.number)+'</b><br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
+  const numberCell=row.kind==='application'?'<button type="button" class="light" onclick="printDigitalApplicationRecord(\''+safe(row.id)+'\')">'+safe(row.number)+'</button>':'<b>'+safe(row.number)+'</b>';
+  return '<tr><td>'+safe(registerDate(row.date))+'</td><td>'+numberCell+'<br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
  }).join('')||'<tr><td colspan="9">इस खोज में कोई रिकॉर्ड नहीं मिला।</td></tr>';
+}
+async function printDigitalApplicationRecord(applicationId){
+ const popup=window.open('about:blank','_blank');
+ if(!popup){alert('Print window खोलने की अनुमति दें।');return;}
+ const app=digitalRegisterApplications.find(x=>x.id===applicationId);
+ if(!app){popup.close();alert('आवेदन रिकॉर्ड नहीं मिला।');return;}
+ const customer=digitalRegisterCustomers.get(app.customer_user_id)||{};
+ const assignment=digitalRegisterAssignments.get(app.id);
+ const staff=assignment?digitalRegisterStaff.get(assignment.staff_user_id):null;
+ const docs=digitalRegisterDocuments.filter(x=>x.application_id===app.id).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+ const stages=(digitalRegisterStages||[]).filter(x=>x.application_id===app.id).sort((a,b)=>a.stage_number-b.stage_number);
+ const sections=[];
+ for(const doc of docs){
+  let url='';
+  if(doc.file_path){
+   const {data,error}=await db.storage.from(DOC_BUCKET).createSignedUrl(doc.file_path,300);
+   if(!error&&data?.signedUrl)url=data.signedUrl;
+  }
+  const title=safe(doc.document_type||doc.file_name||'दस्तावेज़');
+  const meta='<p><b>'+title+'</b> · '+safe(doc.file_name||'')+' · '+safe(doc.uploader_role||'')+' · '+safe(new Date(doc.created_at).toLocaleString('hi-IN'))+'</p>';
+  if(!url){sections.push('<section class="doc"><h3>'+title+'</h3>'+meta+'<p>सुरक्षित फाइल लिंक नहीं बन पाया।</p></section>');continue;}
+  if((doc.mime_type||'').startsWith('image/')){
+   sections.push('<section class="doc">'+meta+'<img src="'+safe(url)+'" alt="'+title+'"></section>');
+  }else if(doc.mime_type==='application/pdf'){
+   sections.push('<section class="doc">'+meta+'<iframe title="'+title+'" src="'+safe(url)+'"></iframe><p><a href="'+safe(url)+'" target="_blank" rel="noopener">PDF अलग से खोलें</a></p></section>');
+  }else{
+   sections.push('<section class="doc">'+meta+'<p><a href="'+safe(url)+'" target="_blank" rel="noopener">दस्तावेज़ खोलें</a></p></section>');
+  }
+ }
+ const stageHtml=stages.map(st=>'<li><b>#'+safe(st.stage_number)+' '+safe(st.title)+'</b> · '+safe(st.status)+' · '+safe(new Date(st.created_at).toLocaleString('hi-IN'))+'</li>').join('');
+ const html='<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Application '+safe(app.application_number)+'</title><style>body{font-family:Arial,"Noto Sans Devanagari",sans-serif;color:#172033;margin:24px;line-height:1.5}h1{color:#1746a2}table{border-collapse:collapse;width:100%;margin:12px 0}td{border:1px solid #ccd6e3;padding:8px} .doc{page-break-after:always;break-after:page;border-top:2px solid #1746a2;padding-top:12px;margin-top:18px}img{display:block;max-width:100%;max-height:950px;object-fit:contain;margin:10px auto}iframe{width:100%;height:950px;border:1px solid #aaa}.toolbar{margin-bottom:16px}@media print{.toolbar{display:none}body{margin:10mm}.doc{break-after:page}}</style></head><body><div class="toolbar"><button onclick="window.print()">Print / PDF Save</button></div><h1>SK Digital Cyber Cafe — Application Record</h1><p>यह केंद्र का आंतरिक रिकॉर्ड है; सरकारी रसीद नहीं।</p><table><tr><td>Application Number</td><td>'+safe(app.application_number)+'</td></tr><tr><td>Applicant</td><td>'+safe(app.applicant_name||customer.full_name||'—')+'</td></tr><tr><td>Mobile</td><td>'+safe(app.mobile||customer.mobile||'—')+'</td></tr><tr><td>Address</td><td>'+safe(app.address||'—')+'</td></tr><tr><td>Service</td><td>'+safe(app.service||'—')+'</td></tr><tr><td>Status</td><td>'+safe(app.status||'—')+'</td></tr><tr><td>Created</td><td>'+safe(new Date(app.created_at).toLocaleString('hi-IN'))+'</td></tr><tr><td>Assigned Staff</td><td>'+safe(staff?.staff_name||'—')+'</td></tr><tr><td>Notes</td><td>'+safe(app.message||'—')+'</td></tr></table><h2>Receiving / Final History</h2><ol>'+stageHtml+'</ol><h2>Application Documents ('+docs.length+')</h2>'+sections.join('')+'</body></html>';
+ popup.document.open();popup.document.write(html);popup.document.close();
 }
 function exportDigitalRegister(){
  const rows=buildDigitalRegisterRows().filter(row=>{
@@ -1413,15 +1509,16 @@ async function loadApps() {
   const ids = ['pendingApplicationRows','doneApplicationRows','rejectedApplicationRows'];
   ids.forEach(id => { const host=document.getElementById(id); if(host)host.innerHTML='<tr><td colspan="9">Loading...</td></tr>'; });
   try{
-    const [appsResult,requestsResult,docsResult,lockerResult,assignmentsResult,staffResult] = await Promise.all([
+    const [appsResult,requestsResult,docsResult,lockerResult,assignmentsResult,staffResult,stagesResult] = await Promise.all([
       db.from('applications').select('id,application_number,applicant_name,mobile,service,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(1000),
       db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(1000),
-      db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(1000),
+      db.from('application_documents').select('id,application_id,assignment_id,stage_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(1000),
       db.from('customer_document_locker').select('id,customer_user_id,file_name,file_path,mime_type,document_type,source_application_id,created_at').order('created_at',{ascending:false}).limit(1000),
       db.from('work_assignments').select('id,application_id,staff_user_id,status,created_at,updated_at,admin_notes,staff_notes').order('created_at',{ascending:false}).limit(1000),
-      db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300)
+      db.from('staff_profiles').select('user_id,staff_name,staff_code,mobile').limit(300),
+      db.from('application_stages').select('id,application_id,stage_number,stage_type,title,status,created_at,visible_to_customer').order('stage_number',{ascending:true}).limit(3000)
     ]);
-    const error=appsResult.error||requestsResult.error||docsResult.error||lockerResult.error||assignmentsResult.error||staffResult.error;
+    const error=appsResult.error||requestsResult.error||docsResult.error||lockerResult.error||assignmentsResult.error||staffResult.error||stagesResult.error;
     if(error)throw error;
     const guestRows=(requestsResult.data||[]).map(x=>({
       id:x.id,application_number:x.request_number||('GUEST-'+String(x.id).slice(0,8).toUpperCase()),
@@ -1432,6 +1529,7 @@ async function loadApps() {
     }));
     allApplications=[...(appsResult.data||[]),...guestRows].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
     applicationDocs=docsResult.data||[];
+    applicationStages=stagesResult.data||[];
     applicationLockerDocs=lockerResult.data||[];
     applicationAssignments=assignmentsResult.data||[];
     applicationStaffProfiles=staffResult.data||[];
@@ -1471,7 +1569,13 @@ function renderApplicationRows(rows, hostId, emptyText) {
       : (assignment?applicationStaffProfiles.find(x=>x.user_id===assignment.staff_user_id):null);
     const appDocs=isGuest?[]:applicationDocs.filter(d=>d.application_id===a.id);
     const lockerDocs=isGuest?[]:applicationLockerDocs.filter(d=>d.source_application_id===a.id||(a.customer_user_id&&d.customer_user_id===a.customer_user_id));
-    const docLinks=[...appDocs.map(d=>applicationDocumentLink(d,false)+' <small>('+safe(d.uploader_role||d.document_type||'Document')+')</small>'),...lockerDocs.map(d=>applicationDocumentLink(d,true)+' <small>(Customer)</small>')];
+    const appStages=isGuest?[]:applicationStages.filter(st=>st.application_id===a.id);
+    const stageLinks=appStages.map(st=>{
+      const stageDocs=appDocs.filter(d=>d.stage_id===st.id);
+      const stageDocNames=stageDocs.map(d=>safe(d.document_type||d.file_name)).join(', ');
+      return '<div class="item" style="margin:5px 0;padding:7px;background:#f6faff"><b>#'+safe(st.stage_number)+' '+safe(st.title)+'</b><br><small>'+safe(st.status)+' · '+safe(new Date(st.created_at).toLocaleString('hi-IN'))+'</small>'+(stageDocNames?'<br><small>Files: '+stageDocNames+'</small>':'')+'</div>';
+    });
+    const docLinks=[...stageLinks,...appDocs.map(d=>applicationDocumentLink(d,false)+' <small>('+safe(d.uploader_role||d.document_type||'Document')+')</small>'),...lockerDocs.map(d=>applicationDocumentLink(d,true)+' <small>(Customer)</small>')];
     const staffInfo=assignedStaff?safe(assignedStaff.staff_name||'Staff')+' · '+safe(assignedStaff.staff_code||'-'):(isGuest?(a.guest_assigned_staff_id?'Staff profile नहीं मिला':'अभी Assign नहीं'):(assignment?'Staff profile नहीं मिला':'अभी Assign नहीं'));
     const assignedAt=assignment?.created_at?new Date(assignment.created_at).toLocaleString('hi-IN'):'-';
     const assignmentInfo=isGuest?'<b>'+staffInfo+'</b><br><small>Guest Request</small>':(assignment?'<b>'+staffInfo+'</b><br><small>'+safe(assignment.status||'Assigned')+' · '+safe(assignedAt)+'</small>':'<span class="small">Not Assigned</span>');
@@ -3257,7 +3361,7 @@ async function saveSpecialStaffUpdate(id){
 }
 
 
-async function loadAdminAssignmentServices(){const sel=document.getElementById('assignSpecialScheme');if(!sel)return;sel.innerHTML='<option value="">योजना / सेवा चुनें</option>';const {data,error}=await db.from('services').select('name,sort_order').eq('active',true).order('sort_order',{ascending:true}).order('name',{ascending:true}).limit(300);if(error){sel.innerHTML='<option value="">योजना सूची लोड नहीं हुई</option>';msg('योजना सूची लोड नहीं हुई: '+error.message);return}const names=[...new Set((data||[]).map(x=>String(x.name||'').trim()).filter(Boolean))];sel.innerHTML='<option value="">योजना / सेवा चुनें</option>'+names.map(n=>'<option value="'+safe(n)+'">'+safe(n)+'</option>').join('');if(!names.length)sel.innerHTML='<option value="">कोई Active Service उपलब्ध नहीं</option>'}
+async function loadAdminAssignmentServices(){const sel=document.getElementById('assignSpecialScheme');if(!sel)return;sel.innerHTML='<option value="">योजना / सेवा चुनें</option>';const {data,error}=await db.from('services').select('name,sort_order').eq('active',true).order('sort_order',{ascending:true}).order('name',{ascending:true}).limit(300);if(error){sel.innerHTML='<option value="">योजना सूची लोड नहीं हुई</option>';msg('योजना सूची लोड नहीं हुई: '+error.message);return}const names=[...new Set((data||[]).map(x=>String(x.name||'').trim()).filter(n=>n&&/(श्रम|shram|labou?r|upbocw)/i.test(n)))];sel.innerHTML='<option value="">श्रम विभाग की योजना / सेवा चुनें</option>'+names.map(n=>'<option value="'+safe(n)+'">'+safe(n)+'</option>').join('');if(!names.length)sel.innerHTML='<option value="">कोई Active Shram Service उपलब्ध नहीं</option>'}
 
 async function assignSpecialStaffWork(){const target=document.getElementById('assignSpecialTarget').value,name=document.getElementById('assignSpecialName').value.trim(),mobile=document.getElementById('assignSpecialMobile').value.trim(),scheme=document.getElementById('assignSpecialScheme').value.trim(),category=document.getElementById('assignSpecialCategory').value,note=document.getElementById('assignSpecialNote').value.trim(),host=document.getElementById('assignSpecialMessage');if(!target||name.length<2||mobile.replace(/\D/g,'').length<7||scheme.length<2){host.textContent='Special Staff, ग्राहक का नाम, मोबाइल और काम का नाम भरें।';return}const {error}=await db.from('special_staff_applications').insert({special_staff_user_id:target,source_type:'admin_assigned',service_category:category,applicant_name:name,applicant_mobile:mobile,applicant_address:'',scheme_name:scheme,applicant_details:{documents:[]},staff_note:note,status:'Assigned',assigned_by:currentAdmin.id,submitted_at:new Date().toISOString()});if(error){host.textContent='काम Assign नहीं हुआ: '+error.message;return}host.textContent='काम Special Staff को Assign हो गया।';document.getElementById('assignSpecialName').value='';document.getElementById('assignSpecialMobile').value='';document.getElementById('assignSpecialScheme').value='';document.getElementById('assignSpecialNote').value='';}
 async function loadSpecialStaffOptions(){const sel=document.getElementById('assignSpecialTarget');if(!sel)return;try{const d=await specialAdminAction({action:'list'});sel.innerHTML='<option value="">Service Desk चुनें</option>'+(d.staff||[]).filter(x=>x.active).map(x=>'<option value="'+specialEsc(x.user_id)+'">'+specialEsc(x.full_name)+' — '+specialEsc(x.special_staff_code)+'</option>').join('')}catch(e){sel.innerHTML='<option value="">List लोड नहीं हुई</option>'}}
@@ -3515,6 +3619,194 @@ async function loadAdminActivityLog(){
  if(error){host.innerHTML='<tr><td colspan="6">Audit Log लोड नहीं हुआ: '+String(error.message||'त्रुटि').replace(/[&<>"]/g,'')+'</td></tr>';return}
  allAdminActivityLogs=data||[];filterAdminActivityLog();
 }
+
+/* ADMIN-ONLY COMBINED PLATFORM FEE MANAGER */
+function feeMoney(value){return '₹'+Number(value||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function updateFeePreview(){
+  const govt=Number(document.getElementById('feeGovernment')?.value||0);
+  const platform=Number(document.getElementById('feePlatform')?.value||0);
+  const staff=Number(document.getElementById('feeStaffShare')?.value||0);
+  const admin=Number(document.getElementById('feeAdminWork')?.value||0);
+  const retained=Number(document.getElementById('feePlatformRetained')?.value||0);
+  document.getElementById('feePreviewGovernment').textContent=feeMoney(govt);
+  document.getElementById('feePreviewPlatform').textContent=feeMoney(platform);
+  document.getElementById('feePreviewTotal').textContent=feeMoney(govt+platform);
+  const status=document.getElementById('feeManagerStatus');
+  const allocated=staff+admin+retained;
+  if(allocated>platform+0.0001){status.textContent='त्रुटि: Staff + Admin + Retained allocation, संयुक्त Platform Fee से अधिक है।';status.style.color='#b91c1c';}
+  else {status.textContent='आंतरिक Allocation: '+feeMoney(allocated)+' / '+feeMoney(platform)+' Platform Fee';status.style.color='#166534';}
+}
+async function loadFeeManager(){
+  const status=document.getElementById('feeManagerStatus');
+  const rows=document.getElementById('feeSettingRows');
+  try{
+    const {data:services,error:serviceError}=await db.from('services').select('name').eq('active',true).order('name');
+    if(serviceError) throw serviceError;
+    const {data:schemes,error:schemeError}=await db.from('public_schemes').select('title').eq('active',true).order('title');
+    if(schemeError) throw schemeError;
+    const names=[...new Set([...(services||[]).map(x=>x.name),...(schemes||[]).map(x=>x.title)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'hi'));
+    const select=document.getElementById('feeServiceName');
+    const selected=select.value;
+    select.innerHTML='<option value="">सेवा चुनें</option>'+names.map(n=>'<option value="'+safe(n)+'">'+safe(n)+'</option>').join('');
+    if(names.includes(selected)) select.value=selected;
+    const {data:fees,error:feeError}=await db.from('service_fee_settings').select('*').is('effective_to',null).order('service_name');
+    if(feeError) throw feeError;
+    rows.innerHTML=(fees||[]).map(f=>'<tr><td>'+safe(f.service_name)+'</td><td>'+feeMoney(f.government_fee)+'</td><td>'+feeMoney(f.platform_fee)+'</td><td><b>'+feeMoney(Number(f.government_fee)+Number(f.platform_fee))+'</b></td><td>'+feeMoney(f.staff_compensation)+'</td><td>'+feeMoney(f.admin_work_income)+'</td><td>'+feeMoney(f.platform_retained)+'</td><td>'+formatDate(f.effective_from)+'</td></tr>').join('')||'<tr><td colspan="8">अभी कोई Fee Setting नहीं है।</td></tr>';
+    status.textContent='Fee rules लोड हो गए। पुराने applications की fee snapshot नहीं बदलेगी।';
+  }catch(e){status.textContent='Fee Manager लोड नहीं हुआ: '+(e.message||e);rows.innerHTML='<tr><td colspan="8">Fee tables उपलब्ध नहीं हैं। Upgrade migration लागू होने के बाद यह हिस्सा चालू होगा।</td></tr>'; }
+  updateFeePreview();
+  await loadStaffFeePayablesAdmin();
+}
+async function loadStaffFeePayablesAdmin(){
+ const host=document.getElementById('staffFeePayablesAdminRows');if(!host)return;
+ host.textContent='Staff Fee सूची लोड हो रही है...';
+ try{
+  const [pr,ar,sr,wr]=await Promise.all([
+   db.from('staff_fee_payables').select('id,application_id,assignment_id,staff_user_id,amount,status,approved_at,paid_at,created_at').order('created_at',{ascending:false}).limit(500),
+   db.from('applications').select('id,application_number,applicant_name,service').limit(2000),
+   db.from('staff_profiles').select('user_id,staff_name,staff_code').limit(1000),
+   db.from('work_assignments').select('id,application_id,status').limit(2000)
+  ]);
+  const error=pr.error||ar.error||sr.error||wr.error;if(error)throw error;
+  const appMap=new Map((ar.data||[]).map(x=>[x.id,x]));
+  const staffMap=new Map((sr.data||[]).map(x=>[x.user_id,x]));
+  const assignmentMap=new Map((wr.data||[]).map(x=>[x.id,x]));
+  const rows=pr.data||[];
+  if(!rows.length){host.innerHTML='<p class="small">अभी कोई Staff Fee Payable दर्ज नहीं है।</p>';return}
+  host.innerHTML=rows.map(p=>{
+   const app=appMap.get(p.application_id)||{},staff=staffMap.get(p.staff_user_id)||{},assignment=assignmentMap.get(p.assignment_id)||{};
+   const completed=['Completed','Done','Closed'].includes(assignment.status);
+   let action='';
+   if(p.status==='pending'&&completed&&Number(p.amount)>0)action='<button type="button" class="green" onclick="reviewStaffFeePayable(\''+safe(p.id)+'\',\'approve\')">Approve Staff Fee</button>';
+   else if(p.status==='pending')action='<span class="small">काम Admin द्वारा Completed होने के बाद Approve करें।</span>';
+   else if(p.status==='approved')action='<button type="button" class="green" onclick="reviewStaffFeePayable(\''+safe(p.id)+'\',\'pay\')">भुगतान दर्ज करें · Mark Paid</button>';
+   else action='<span class="small">Paid: '+(p.paid_at?formatDate(p.paid_at):'—')+'</span>';
+   return '<article class="item"><b>आवेदन #'+safe(app.application_number||String(p.application_id).slice(0,8))+' · '+safe(app.applicant_name||'ग्राहक')+'</b><p class="small">सेवा: '+safe(app.service||'—')+'<br>Staff: '+safe(staff.staff_name||'—')+' ('+safe(staff.staff_code||'')+')<br>Staff हिस्सा: <b>'+feeMoney(p.amount)+'</b><br>काम की स्थिति: '+safe(assignment.status||'—')+' · Fee स्थिति: <b>'+safe(p.status)+'</b></p>'+action+'</article>';
+  }).join('');
+ }catch(e){host.textContent='Staff Fee सूची उपलब्ध नहीं: '+(e.message||e)+' (पहले Staff Fee migration लागू होनी चाहिए।)'}
+}
+async function reviewStaffFeePayable(id,action){
+ const label=action==='approve'?'इस Staff Fee को Approve':'इस Staff Fee का भुगतान दर्ज';
+ if(!confirm(label+' करना चाहते हैं?'))return;
+ const host=document.getElementById('staffFeePayablesAdminRows');if(host)host.textContent='Admin approval/payment सुरक्षित हो रहा है...';
+ const {data,error}=await db.rpc('admin_review_staff_fee_payable',{p_payable_id:id,p_action:action});
+ if(error){if(host)host.textContent='बदलाव सेव नहीं हुआ: '+error.message;return}
+ if(host)host.textContent=data?.status==='paid'?'Staff Fee भुगतान Paid दर्ज हुआ।':'Staff Fee Admin द्वारा Approve हुई।';
+ await loadStaffFeePayablesAdmin();
+}
+
+async function loadApplicationFeeOverride(){
+ const status=document.getElementById('feeOverrideStatus');
+ const number=Number(document.getElementById('feeOverrideApplicationNumber').value||0);
+ if(!Number.isSafeInteger(number)||number<=0){status.textContent='सही Application Number दर्ज करें।';return;}
+ status.textContent='वर्तमान फीस लोड हो रही है...';
+ try{
+  const {data:app,error:appError}=await db.from('applications').select('id').eq('application_number',number).maybeSingle();
+  if(appError)throw appError;if(!app)throw new Error('Application Number नहीं मिला।');
+  const {data:fee,error}=await db.rpc('admin_get_application_fee_snapshot',{p_application_id:app.id});
+  if(error)throw error;if(!fee)throw new Error('इस आवेदन का Fee Snapshot नहीं मिला।');
+  document.getElementById('feeOverrideGovernment').value=Number(fee.government_fee||0);
+  document.getElementById('feeOverridePlatform').value=Number(fee.platform_fee||0);
+  document.getElementById('feeOverrideStaff').value=Number(fee.staff_compensation||0);
+  document.getElementById('feeOverrideAdmin').value=Number(fee.admin_work_income||0);
+  document.getElementById('feeOverrideRetained').value=Number(fee.platform_retained||0);
+  status.textContent='मौजूदा फीस लोड हो गई। Payment/receipt होने पर यह लॉक रहेगी।';
+ }catch(e){status.textContent='फीस लोड नहीं हुई: '+(e.message||e);}
+}
+async function saveApplicationFeeOverride(){
+ const status=document.getElementById('feeOverrideStatus');
+ const number=Number(document.getElementById('feeOverrideApplicationNumber').value||0);
+ const values=['Government','Platform','Staff','Admin','Retained'].map(k=>Number(document.getElementById('feeOverride'+k).value||0));
+ const reason=document.getElementById('feeOverrideReason').value.trim();
+ if(!Number.isSafeInteger(number)||number<=0){status.textContent='सही Application Number दर्ज करें।';return;}
+ if(values.some(v=>!Number.isFinite(v)||v<0)){status.textContent='सभी फीस शून्य या उससे अधिक रखें।';return;}
+ const [government,platform,staff,admin,retained]=values;
+ if(staff+admin+retained>platform+0.0001){status.textContent='Internal allocation, Platform Fee से अधिक नहीं हो सकता।';return;}
+ if(reason.length<3){status.textContent='फीस बदलने का कारण लिखें।';return;}
+ status.textContent='इस आवेदन की फीस सुरक्षित हो रही है...';
+ try{
+  const {data:app,error:appError}=await db.from('applications').select('id').eq('application_number',number).maybeSingle();
+  if(appError)throw appError;if(!app)throw new Error('Application Number नहीं मिला।');
+  const {data,error}=await db.rpc('admin_set_application_fee_override',{
+   p_application_id:app.id,p_government_fee:government,p_platform_fee:platform,
+   p_staff_compensation:staff,p_admin_work_income:admin,p_platform_retained:retained,p_reason:reason
+  });
+  if(error)throw error;
+  status.textContent='✓ इस आवेदन की फीस सुरक्षित हो गई। Customer Total: '+feeMoney(data.total_fee)+'. अब payment/receipt दर्ज की जा सकती है।';
+ }catch(e){status.textContent='फीस सेव नहीं हुई: '+(e.message||e);}
+}
+async function adminRecordFeePayment(){
+  const status=document.getElementById('feePaymentStatus');
+  const appNumber=Number(document.getElementById('feePaymentApplicationNumber').value||0);
+  const amount=Number(document.getElementById('feePaymentAmount').value||0);
+  const method=document.getElementById('feePaymentMethod').value;
+  const reference=document.getElementById('feePaymentReference').value.trim();
+  if(!Number.isSafeInteger(appNumber)||appNumber<=0){status.textContent='सही Application Number दर्ज करें।';return;}
+  if(!Number.isFinite(amount)||amount<=0){status.textContent='प्राप्त रकम शून्य से अधिक होनी चाहिए।';return;}
+  // Open synchronously from the button click so mobile browsers do not block the receipt window.
+  const receiptWindow=window.open('about:blank','_blank');
+  status.textContent='Application और बाकी फीस जाँची जा रही है...';
+  try{
+    const {data:app,error:appError}=await db.from('applications').select('id,application_number,applicant_name,mobile,service').eq('application_number',appNumber).maybeSingle();
+    if(appError)throw appError;
+    if(!app)throw new Error('यह Application Number नहीं मिला।');
+    const {data:result,error}=await db.rpc('admin_record_application_fee_payment',{
+      p_application_id:app.id,p_amount_received:amount,p_payment_method:method,p_transaction_reference:reference||null
+    });
+    if(error)throw error;
+    document.getElementById('feePaymentAmount').value='';
+    document.getElementById('feePaymentReference').value='';
+    status.textContent='Receipt बन गई: '+result.receipt_number+' | '+app.applicant_name+' | प्राप्त ₹'+Number(result.amount_received).toFixed(2)+' | बाकी ₹'+Number(result.balance_due).toFixed(2);
+    if(!receiptWindow){status.textContent+=' · Print के लिए browser में Pop-ups allow करें और Customer Account से Receipt खोलें।';return;}
+    try{
+      const [feeResult,paymentResult]=await Promise.all([
+        db.from('application_fee_snapshots').select('government_fee,platform_fee,total_fee').eq('application_id',app.id).single(),
+        db.from('application_fee_payments').select('receipt_number,amount_received,payment_method,transaction_reference,received_at').eq('application_id',app.id).order('received_at',{ascending:true})
+      ]);
+      if(feeResult.error)throw feeResult.error;
+      if(paymentResult.error)throw paymentResult.error;
+      const snapshot=feeResult.data,payments=paymentResult.data||[];
+      const paid=payments.reduce((sum,p)=>sum+Number(p.amount_received||0),0);
+      const total=Number(snapshot.total_fee||0),balance=Math.max(total-paid,0);
+      const paymentRows=payments.map(p=>'<tr><td>'+safe(p.receipt_number)+'</td><td>'+safe(p.payment_method)+'</td><td>'+safe(new Date(p.received_at).toLocaleString('hi-IN'))+'</td><td>'+feeMoney(p.amount_received)+'</td></tr>').join('');
+      const html='<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SK Digital Fee Receipt</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#172033;line-height:1.5}.head{text-align:center;border-bottom:3px solid #16834b;padding-bottom:12px}.flag{height:7px;background:linear-gradient(90deg,#f28c28 0 33%,#fff 33% 66%,#16834b 66%)}h1{color:#1746a2;margin:12px 0 4px;font-size:23px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #ccd7e4;padding:9px;text-align:left}th{background:#f4f8fc}.total{font-weight:bold;background:#eef5ff}.note{font-size:11px;color:#64748b;margin-top:18px}@media print{button{display:none}body{padding:8mm}}</style><div class="flag"></div><div class="head"><h1>SK Digital Cyber Cafe</h1><b>सेवा फीस रसीद / Service Fee Receipt</b></div><p><b>Receipt No.:</b> '+safe(result.receipt_number)+'<br><b>आवेदन संख्या:</b> '+safe(app.application_number)+'<br><b>ग्राहक:</b> '+safe(app.applicant_name||'—')+'<br><b>मोबाइल:</b> '+safe(app.mobile||'—')+'<br><b>सेवा:</b> '+safe(app.service||'—')+'</p><table><tr><th>फीस का विवरण</th><th>रकम</th></tr><tr><td>Government Fee</td><td>'+feeMoney(snapshot.government_fee)+'</td></tr><tr><td>Platform Fee (सभी SK Digital charges सहित)</td><td>'+feeMoney(snapshot.platform_fee)+'</td></tr><tr class="total"><td>Total Fee</td><td>'+feeMoney(total)+'</td></tr><tr><td>कुल प्राप्त</td><td>'+feeMoney(paid)+'</td></tr><tr><td>बाकी राशि</td><td>'+feeMoney(balance)+'</td></tr></table><h3>Payment History</h3><table><tr><th>Receipt No.</th><th>Method</th><th>Date / Time</th><th>Received</th></tr>'+paymentRows+'</table><p class="note">यह SK Digital Cyber Cafe की सेवा फीस रसीद है, सरकारी विभाग की रसीद नहीं। ग्राहक को केवल Government Fee और संयुक्त Platform Fee दिखाई जाती है। Staff/Admin का आंतरिक बँटवारा इसमें शामिल नहीं है।</p><button onclick="window.print()">Print / Save as PDF</button></html>';
+      receiptWindow.document.open();receiptWindow.document.write(html);receiptWindow.document.close();
+    }catch(printError){
+      receiptWindow.document.open();receiptWindow.document.write('<p>Payment सफलतापूर्वक दर्ज हुई, लेकिन Receipt print तैयार नहीं हुई: '+safe(printError.message||printError)+'</p>');receiptWindow.document.close();
+      status.textContent+=' · Payment सेव है; Receipt preview तैयार नहीं हो सकी।';
+    }
+  }catch(e){
+    if(receiptWindow)receiptWindow.close();
+    status.textContent='Payment दर्ज नहीं हुआ: '+(e.message||e);
+  }
+}
+async function saveFeeSetting(){
+  const status=document.getElementById('feeManagerStatus');
+  const service=document.getElementById('feeServiceName').value.trim();
+  const government=Number(document.getElementById('feeGovernment').value||0);
+  const platform=Number(document.getElementById('feePlatform').value||0);
+  const staff=Number(document.getElementById('feeStaffShare').value||0);
+  const admin=Number(document.getElementById('feeAdminWork').value||0);
+  const retained=Number(document.getElementById('feePlatformRetained').value||0);
+  if(!service){status.textContent='पहले Service चुनें।';return;}
+  if([government,platform,staff,admin,retained].some(n=>!Number.isFinite(n)||n<0)){status.textContent='सभी रकम शून्य या उससे अधिक रखें।';return;}
+  if(staff+admin+retained>platform+0.0001){status.textContent='Staff + Admin + Retained का जोड़ Platform Fee से अधिक नहीं हो सकता।';return;}
+  status.textContent='Fee Setting save हो रही है...';
+  try{
+    const {data:settingId,error:saveError}=await db.rpc('admin_save_service_fee_setting',{
+      p_service_name:service,p_government_fee:government,p_platform_fee:platform,
+      p_staff_compensation:staff,p_admin_work_income:admin,p_platform_retained:retained
+    });
+    if(saveError) throw saveError;
+    if(!settingId) throw new Error('Fee Setting ID नहीं मिला।');
+    status.textContent='नई Fee Setting सुरक्षित हो गई। पुराने आवेदन/receipt की fee नहीं बदलेगी।';
+    await loadFeeManager();
+  }catch(e){status.textContent='Save नहीं हुआ: '+(e.message||e);}
+}
+['feeGovernment','feePlatform','feeStaffShare','feeAdminWork','feePlatformRetained'].forEach(id=>{
+  document.addEventListener('input',event=>{if(event.target?.id===id) updateFeePreview();});
+});
+
 </script>
 
 </body>

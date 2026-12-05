@@ -353,6 +353,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <button onclick="showTab('assigned',this)">📁 Assigned Tasks</button>
   <button onclick="showTab('closedWorks',this)">✅ पूरे हुए काम</button>
   <button onclick="showTab('reports',this)">📊 रिपोर्ट</button>
+  <button onclick="showTab('staffFees',this)">💵 मेरी स्वीकृत फीस</button>
  </div>
  <div class="nav-group"><span class="nav-group-title">ग्राहक सेवा</span>
   <button onclick="showTab('customers',this)">👤 Customer ID</button>
@@ -483,6 +484,16 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  </div>
 </section>
 
+<section id="staffFees" class="section">
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+   <div><h3>💵 मेरी Staff Fee / Payables</h3><p class="small">यहाँ केवल आपके नाम का Admin द्वारा तय किया गया Staff हिस्सा दिखेगा। Platform Fee का पूरा हिसाब और SK Digital की कमाई दिखाई नहीं जाएगी। भुगतान Admin approval के बाद होगा।</p></div>
+   <button class="light" onclick="loadStaffFeePayables()">↻ Refresh</button>
+  </div>
+  <div id="staffFeePayablesList">Fee जानकारी लोड हो रही है...</div>
+ </div>
+</section>
+
 <section id="staffChat" class="section">
  <div class="card">
   <h3>💬 Admin से सीधी बातचीत</h3>
@@ -552,11 +563,32 @@ function showTab(id,button){
  if(id==='staffChat')loadStaffChat();
  if(id==='customerSupportChat')loadStaffCustomerChats();
  if(id==='guestRequests')loadAssignedGuestRequests();
+ if(id==='staffFees')loadStaffFeePayables();
  if(id==='customers'){loadCustomerIdRequests();loadCustomers();}
 }
 
 
 let assignedGuestRequests=[];
+async function loadStaffFeePayables(){
+ const host=el('staffFeePayablesList');if(!host)return;
+ if(!currentUser){host.textContent='पहले Staff Login करें।';return}
+ host.textContent='आपकी Staff Fee जानकारी लोड हो रही है...';
+ const {data,error}=await db.from('staff_fee_payables')
+  .select('id,application_id,assignment_id,amount,status,approved_at,paid_at,created_at')
+  .eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
+ if(error){host.textContent='Fee जानकारी उपलब्ध नहीं: '+error.message+' (Admin द्वारा Fee Upgrade चालू होने पर यह सूची दिखेगी।)';return}
+ if(!data?.length){host.textContent='अभी आपके नाम कोई Staff Fee दर्ज नहीं है।';return}
+ host.replaceChildren();
+ data.forEach(row=>{
+  const item=document.createElement('article');item.className='item';
+  const title=document.createElement('b');title.textContent='आवेदन #'+row.application_id;
+  const amount=document.createElement('p');amount.textContent='आपका Staff हिस्सा: ₹'+Number(row.amount||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const state=document.createElement('p');state.textContent='स्थिति: '+(row.status==='paid'?'भुगतान हो गया':row.status==='approved'?'Admin द्वारा स्वीकृत':'Admin Approval लंबित');
+  const date=document.createElement('small');date.textContent='दर्ज: '+new Date(row.created_at).toLocaleString('hi-IN');
+  item.append(title,amount,state,date);host.append(item);
+ });
+}
+
 async function loadAssignedGuestRequests(){
  const host=el('assignedGuestRequestList');if(!host)return;
  if(!currentUser){host.textContent='पहले Staff Login करें।';return}
@@ -1190,7 +1222,7 @@ async function loadAssignedWork(){
  const [ar,dr,ir]=await Promise.all([
   db.from('applications').select('*').in('id',ids),
   // Staff document access is scoped to the assigned work item.
-  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('application_id',ids).order('created_at',{ascending:false}),
+  db.from('application_documents').select('id,application_id,assignment_id,stage_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('application_id',ids).order('created_at',{ascending:false}),
   db.from('staff_document_intake_links').select('id,application_id,assignment_id,status,requested_documents,expires_at').in('assignment_id',assignmentIds)
  ]);
 
@@ -1327,6 +1359,12 @@ async function loadAssignedWork(){
   feeSummary.className='item';
   feeSummary.textContent='सरकारी पोर्टल शुल्क लागू हो तो अलग रहेगा।';
 
+  const receivingHeading=document.createElement('h4');receivingHeading.textContent='📄 नई Receiving / Interim Slip जोड़ें';box.appendChild(receivingHeading);
+  const receivingTitle=document.createElement('input');receivingTitle.type='text';receivingTitle.placeholder='जैसे विभागीय Receiving / आवेदन जमा रसीद';receivingTitle.maxLength=100;receivingTitle.style.cssText='width:100%;padding:10px;margin:6px 0;border:1px solid #cfdae8;border-radius:9px';box.appendChild(receivingTitle);
+  const receivingFile=document.createElement('input');receivingFile.type='file';receivingFile.accept='.pdf,.jpg,.jpeg,.png,.webp';receivingFile.id='receiving-'+a.id;box.appendChild(receivingFile);
+  const receivingButton=document.createElement('button');receivingButton.type='button';receivingButton.textContent='Receiving सुरक्षित करें';receivingButton.onclick=()=>submitStaffReceiving(a,x,receivingTitle,receivingFile,receivingButton);box.appendChild(receivingButton);
+  const receivingHint=document.createElement('p');receivingHint.className='small';receivingHint.textContent='हर नई receiving अलग तारीख और अलग रिकॉर्ड के साथ जुड़ेगी; पुरानी receiving नहीं हटेगी।';box.appendChild(receivingHint);
+
   const label=document.createElement('label');
   label.textContent='काम पूरा होने पर Final File / Receipt Upload करें';
   box.appendChild(label);
@@ -1349,6 +1387,38 @@ async function loadAssignedWork(){
   box.appendChild(returnButton);
   host.appendChild(box);
  });
+}
+
+// Append a new receiving/interim document to the same application number.
+async function submitStaffReceiving(a,assignment,titleInput,fileInput,button){
+ const file=fileInput.files?.[0],title=titleInput.value.trim()||'विभागीय Receiving';
+ if(!file){alert('Receiving की PDF या फोटो चुनें।');return}
+ if(file.size<=0||file.size>10*1024*1024){alert('फाइल 10 MB से छोटी होनी चाहिए।');return}
+ if(!['application/pdf','image/jpeg','image/png','image/webp'].includes(file.type)){alert('केवल PDF, JPG, PNG या WEBP मान्य है।');return}
+ button.disabled=true;button.textContent='सुरक्षित हो रहा है...';
+ const path=a.id+'/'+crypto.randomUUID()+'_receiving_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ try{
+  const uploaded=await db.storage.from(DOC_BUCKET).upload(path,file,{upsert:false,contentType:file.type});
+  if(uploaded.error)throw uploaded.error;
+  const {data:stageId,error:stageError}=await db.rpc('create_application_stage',{
+   p_application_id:a.id,p_stage_type:'receiving',p_title:title,
+   p_notes:'Staff द्वारा विभागीय receiving / interim slip अपलोड की गई।',p_visible_to_customer:true
+  });
+  if(stageError)throw stageError;
+  const {error:docError}=await db.from('application_documents').insert({
+   application_id:a.id,assignment_id:assignment.id,stage_id:stageId,
+   uploaded_by:currentUser.id,uploader_role:'staff',file_name:file.name,
+   file_path:path,mime_type:file.type,file_size:file.size,
+   document_type:title,notes:'Receiving / Interim Slip',status:'Approved',
+   visible_to_customer:true
+  });
+  if(docError)throw docError;
+  alert('नई Receiving इसी आवेदन संख्या में सुरक्षित हो गई।');
+  await loadAssignedWork();
+ }catch(e){
+  await db.storage.from(DOC_BUCKET).remove([path]).catch(()=>{});
+  alert('Receiving सुरक्षित नहीं हुई: '+(e.message||e));
+ }finally{button.disabled=false;button.textContent='Receiving सुरक्षित करें';}
 }
 
 // PRIVATE DOCUMENT DOWNLOAD
