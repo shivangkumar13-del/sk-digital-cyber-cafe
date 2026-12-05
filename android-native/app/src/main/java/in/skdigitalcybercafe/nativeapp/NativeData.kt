@@ -9,6 +9,36 @@ object NativeData {
     private val baseUrl get() = BuildConfig.SUPABASE_URL.trimEnd('/')
     private val apiKey get() = BuildConfig.SUPABASE_PUBLISHABLE_KEY
 
+    fun post(session: AuthSession, path: String, payload: org.json.JSONObject): String {
+        val connection = (URL("$baseUrl$path").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 15000
+            readTimeout = 25000
+            doOutput = true
+            setRequestProperty("apikey", apiKey)
+            setRequestProperty("Authorization", "Bearer ${session.accessToken}")
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("Prefer", "return=minimal")
+        }
+        try {
+            connection.outputStream.use { it.write(payload.toString().toByteArray(StandardCharsets.UTF_8)) }
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val body = stream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (status !in 200..299) {
+                val detail = runCatching {
+                    val j = org.json.JSONObject(body)
+                    j.optString("message").ifBlank { j.optString("error").ifBlank { j.optString("msg") } }
+                }.getOrNull().orEmpty()
+                throw IllegalStateException(detail.ifBlank { "अनुरोध पूरा नहीं हुआ (HTTP $status)" })
+            }
+            return body.trim().trim('"')
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     fun rows(session: AuthSession, resource: String): JSONArray {
         require(resource.matches(Regex("[A-Za-z0-9_?&=.,()*/:+%-]+"))) { "Invalid data request" }
         val connection = (URL("$baseUrl/rest/v1/$resource").openConnection() as HttpURLConnection).apply {
