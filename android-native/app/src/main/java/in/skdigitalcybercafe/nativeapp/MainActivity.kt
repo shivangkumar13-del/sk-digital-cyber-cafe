@@ -134,7 +134,9 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("टीम", "staff_profiles?select=staff_name,staff_code,mobile,active,created_at&order=created_at.desc&limit=100", "staff_name", "staff_code"),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
         NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
-        NativeTab("ग्राहक ID बनाएँ", "", "", "")
+        NativeTab("ग्राहक ID बनाएँ", "", "", ""),
+        NativeTab("Staff ID बनाएँ", "", "", ""),
+        NativeTab("Special Staff ID बनाएँ", "", "", "")
     )
     "staff" -> listOf(
         NativeTab("मेरे कार्य", "work_assignments?select=id,status,instructions,created_at,applications(application_number,applicant_name,service,status)&staff_user_id=eq.", "status", "instructions"),
@@ -257,7 +259,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
             if (refreshedAt.isNotBlank()) Text("अंतिम अपडेट: $refreshedAt", color = Color(0xFF718096), fontSize = 10.sp)
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Blue)
             if (tabs[selected].resource.isBlank()) {
-                NativeActionPanel(role = role, session = session)
+                NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session)
             } else if (error.isNotBlank()) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F0)), modifier = Modifier.fillMaxWidth()) {
                     Text(error, Modifier.padding(14.dp), color = Color(0xFFB42318), fontSize = 13.sp)
@@ -308,7 +310,7 @@ private fun RecordCard(row: JSONObject, tab: NativeTab) {
 
 
 @Composable
-private fun NativeActionPanel(role: String, session: AuthSession) {
+private fun NativeActionPanel(role: String, actionMode: String, session: AuthSession) {
     var name by remember { mutableStateOf("") }
     var mobile by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
@@ -318,10 +320,14 @@ private fun NativeActionPanel(role: String, session: AuthSession) {
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("") }
     val member = role == "member"
-    val special = role == "special_staff"
+    val shramApplication = role == "special_staff"
+    val createStaff = role == "admin" && actionMode == "Staff ID बनाएँ"
+    val createSpecialStaff = role == "admin" && actionMode == "Special Staff ID बनाएँ"
     val title = when {
         member -> "नया आवेदन जमा करें"
-        special -> "नया श्रम विभाग आवेदन"
+        shramApplication -> "नया श्रम विभाग आवेदन"
+        createStaff -> "नया Staff Account बनाएँ"
+        createSpecialStaff -> "नया Special Staff Account बनाएँ"
         else -> "नया Customer Login बनाएँ"
     }
     Column(Modifier.fillMaxWidth().weight(1f).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -329,8 +335,10 @@ private fun NativeActionPanel(role: String, session: AuthSession) {
         Text(
             when {
                 member -> "यह आवेदन आपके Active Customer खाते से जुड़ेगा। सर्वर पर आवेदन सीमा और अनुमति जाँची जाती है।"
-                special -> "यह आवेदन आपके Special Staff खाते से Shram विभाग कार्य सूची में जाएगा।"
-                else -> "Staff द्वारा बनाई गई ID Admin approval के बाद Active होगी। Admin द्वारा बनाई गई ID तुरंत Active होगी।"
+                shramApplication -> "यह आवेदन आपके Special Staff खाते से Shram विभाग कार्य सूची में जाएगा।"
+                createStaff -> "यह Staff ID Admin द्वारा बनेगी। पहले Login पर Password बदलना अनिवार्य रहेगा।"
+                createSpecialStaff -> "यह Special Staff ID केवल Shram विभाग के काम के लिए बनेगी। पहले Login पर Password बदलना अनिवार्य रहेगा।"
+                else -> "Staff द्वारा बनाई गई Customer ID Admin approval के बाद Active होगी। Admin द्वारा बनाई गई ID तुरंत Active होगी।"
             },
             color = Color(0xFF65758B), fontSize = 12.sp
         )
@@ -340,7 +348,7 @@ private fun NativeActionPanel(role: String, session: AuthSession) {
         if (member) {
             OutlinedTextField(value = service, onValueChange = { service = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("सेवा / योजना का नाम") }, singleLine = true)
             OutlinedTextField(value = note, onValueChange = { note = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("अतिरिक्त जानकारी (वैकल्पिक)") }, minLines = 2)
-        } else if (special) {
+        } else if (shramApplication) {
             OutlinedTextField(value = service, onValueChange = { service = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("श्रम योजना का नाम") }, singleLine = true)
             OutlinedTextField(value = note, onValueChange = { note = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("दस्तावेज़ / विशेष जानकारी") }, minLines = 2)
         } else {
@@ -359,8 +367,8 @@ private fun NativeActionPanel(role: String, session: AuthSession) {
                     return@Button
                 }
                 if (member && service.trim().length < 2) { result = "सेवा / योजना का नाम भरें।"; return@Button }
-                if (special && service.trim().length < 2) { result = "श्रम योजना का नाम भरें।"; return@Button }
-                if (!member && !special && password.length < 8) { result = "Password कम से कम 8 अक्षर का रखें।"; return@Button }
+                if (shramApplication && service.trim().length < 2) { result = "श्रम योजना का नाम भरें।"; return@Button }
+                if (!member && !shramApplication && password.length < 8) { result = "Password कम से कम 8 अक्षर का रखें।"; return@Button }
                 busy = true
                 result = ""
                 Thread {
@@ -373,7 +381,7 @@ private fun NativeActionPanel(role: String, session: AuthSession) {
                                 val number = NativeData.post(session, "rest/v1/rpc/submit_application", payload)
                                 "सफल: आवेदन जमा हुआ। आवेदन संख्या $number"
                             }
-                            special -> {
+                            shramApplication -> {
                                 payload.put("special_staff_user_id", session.userId).put("source_type", "self_application")
                                     .put("service_category", "shram").put("applicant_name", name.trim())
                                     .put("applicant_mobile", mobile).put("applicant_address", address.trim())
@@ -381,6 +389,18 @@ private fun NativeActionPanel(role: String, session: AuthSession) {
                                     .put("status", "Pending Documents")
                                 NativeData.post(session, "rest/v1/special_staff_applications", payload)
                                 "सफल: श्रम आवेदन Admin कार्य सूची में भेज दिया गया।"
+                            }
+                            createStaff -> {
+                                payload.put("action", "create").put("full_name", name.trim()).put("mobile", mobile).put("password", password)
+                                val response = NativeData.post(session, "functions/v1/admin-staff-accounts", payload)
+                                val data = JSONObject(response)
+                                "सफल: Staff ID ${data.optString("staff_id")} • Mobile: $mobile"
+                            }
+                            createSpecialStaff -> {
+                                payload.put("action", "create").put("full_name", name.trim()).put("mobile", mobile).put("password", password)
+                                val response = NativeData.post(session, "functions/v1/admin-special-staff-accounts", payload)
+                                val data = JSONObject(response)
+                                "सफल: Special Staff ID ${data.optString("special_staff_code")} • Mobile: $mobile"
                             }
                             else -> {
                                 payload.put("action", "create").put("full_name", name.trim()).put("mobile", mobile)
@@ -393,7 +413,7 @@ private fun NativeActionPanel(role: String, session: AuthSession) {
                         android.os.Handler(android.os.Looper.getMainLooper()).post {
                             result = success
                             busy = false
-                            if (member || special) { name = ""; mobile = ""; address = ""; service = ""; note = "" }
+                            if (member || shramApplication) { name = ""; mobile = ""; address = ""; service = ""; note = "" }
                             else { name = ""; mobile = ""; address = ""; password = "" }
                         }
                     } catch (e: Exception) {
@@ -409,7 +429,7 @@ private fun NativeActionPanel(role: String, session: AuthSession) {
             shape = RoundedCornerShape(13.dp)
         ) {
             if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
-            else Text(if (member) "आवेदन जमा करें" else if (special) "श्रम आवेदन भेजें" else "Customer ID बनाएँ")
+            else Text(when { member -> "आवेदन जमा करें"; shramApplication -> "श्रम आवेदन भेजें"; createStaff -> "Staff ID बनाएँ"; createSpecialStaff -> "Special Staff ID बनाएँ"; else -> "Customer ID बनाएँ" })
         }
     }
 }
