@@ -685,7 +685,7 @@ function printFeeReceipt(app,snapshot,payments){
 
 async function loadApplications(){
  const {data,error}=await db.from('applications').select('id,application_number,applicant_name,mobile,address,service,status,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
- let feeSnapshots=[],feePayments=[];
+ let feeSnapshots=[],feePayments=[],applicationStages=[],stageDocuments=[];
  if(data?.length){
   const ids=data.map(a=>a.id);
   const [feeResult,paymentResult]=await Promise.all([
@@ -694,7 +694,18 @@ async function loadApplications(){
   ]);
   if(!feeResult.error)feeSnapshots=feeResult.data||[];
   if(!paymentResult.error)feePayments=paymentResult.data||[];
+  const stageResult=await db.from('application_stages').select('id,application_id,stage_number,stage_type,title,status,notes,created_at').in('application_id',ids).eq('visible_to_customer',true).order('stage_number',{ascending:true});
+  if(!stageResult.error)applicationStages=stageResult.data||[];
+  const stageIds=applicationStages.map(x=>x.id);
+  if(stageIds.length){
+   const docResult=await db.from('application_documents').select('id,stage_id,file_name,document_type,status,created_at').in('stage_id',stageIds).eq('visible_to_customer',true).order('created_at',{ascending:true});
+   if(!docResult.error)stageDocuments=docResult.data||[];
+  }
  }
+ const stagesByApp=new Map();
+ applicationStages.forEach(st=>{if(!stagesByApp.has(st.application_id))stagesByApp.set(st.application_id,[]);stagesByApp.get(st.application_id).push(st);});
+ const docsByStage=new Map();
+ stageDocuments.forEach(doc=>{if(!docsByStage.has(doc.stage_id))docsByStage.set(doc.stage_id,[]);docsByStage.get(doc.stage_id).push(doc);});
  const feeByApp=new Map(feeSnapshots.map(x=>[x.application_id,x]));
  const paymentsByApp=new Map();
  feePayments.forEach(p=>{if(!paymentsByApp.has(p.application_id))paymentsByApp.set(p.application_id,[]);paymentsByApp.get(p.application_id).push(p);});
@@ -709,6 +720,21 @@ async function loadApplications(){
   const detail=document.createElement('div');detail.className='old-application-details';detail.hidden=true;
   const fields=[['आवेदक का नाम',a.applicant_name],['मोबाइल नंबर',a.mobile],['पता',a.address],['योजना / सेवा',a.service],['वर्तमान स्थिति',a.status],['आवेदन की तारीख',a.created_at?new Date(a.created_at).toLocaleString('hi-IN'):'—'],['आवेदन संख्या',a.application_number]];
   fields.forEach(([label,value])=>{if(value){const line=document.createElement('p');line.className='note';const strong=document.createElement('b');strong.textContent=label+': ';line.append(strong,document.createTextNode(String(value)));detail.append(line)}});
+  const timeline=document.createElement('div');timeline.className='old-application-details';timeline.style.marginTop='10px';
+  const timelineTitle=document.createElement('b');timelineTitle.textContent='📚 आवेदन की Receiving / Final Certificate History';timeline.append(timelineTitle);
+  const stages=stagesByApp.get(a.id)||[];
+  if(stages.length){
+   stages.forEach(stage=>{
+    const stageCard=document.createElement('div');stageCard.style.cssText='margin-top:8px;padding:10px;border:1px solid #dbe5f2;border-radius:10px;background:#f8fbff';
+    const stageHead=document.createElement('b');stageHead.textContent='#'+stage.stage_number+' • '+stage.title+' • '+(stage.status||'received');stageCard.append(stageHead);
+    const stageDate=document.createElement('p');stageDate.className='note';stageDate.textContent=new Date(stage.created_at).toLocaleString('hi-IN');stageCard.append(stageDate);
+    if(stage.notes){const note=document.createElement('p');note.className='note';note.textContent=stage.notes;stageCard.append(note);}
+    const docs=docsByStage.get(stage.id)||[];
+    docs.forEach(doc=>{const line=document.createElement('p');line.className='note';line.textContent='📎 '+(doc.document_type||'दस्तावेज़')+' — '+doc.file_name+' ('+(doc.status||'जमा')+')';stageCard.append(line);});
+    timeline.append(stageCard);
+   });
+  }else{const p=document.createElement('p');p.className='note';p.textContent='इस आवेदन की पुरानी receiving history अभी उपलब्ध नहीं है। आगे की नई stages यहाँ दिखाई देंगी।';timeline.append(p);}
+  detail.append(timeline);
   const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';
   const toggle=document.createElement('button');toggle.className='secondary';toggle.textContent='पूरी Details देखें';toggle.setAttribute('aria-expanded','false');toggle.onclick=()=>{detail.hidden=!detail.hidden;toggle.textContent=detail.hidden?'पूरी Details देखें':'Details बंद करें';toggle.setAttribute('aria-expanded',String(!detail.hidden))};
   const copy=document.createElement('button');copy.className='secondary';copy.textContent='Application Copy';copy.onclick=()=>printApplicationCopy(a);
