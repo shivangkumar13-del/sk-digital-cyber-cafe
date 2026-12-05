@@ -371,8 +371,8 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 
 <section id="applications" class="section active">
  <div class="card">
-  <h3>नया ग्राहक आवेदन</h3>
-  <label for="aCustomerId">Customer ID से जोड़ें (यदि ID बनाई है)</label>
+  <h3>नया ग्राहक — दस्तावेज़ लिंक बनाएँ</h3>
+  <label for="aCustomerId">Customer ID (इस लिंक के लिए जरूरी नहीं; ग्राहक बिना Login दस्तावेज़ भेज सकता है)</label>
   <select id="aCustomerId" onchange="fillApplicationCustomerDetails()"><option value="">बिना Customer ID / नया ग्राहक</option></select>
   <button type="button" class="light" onclick="loadStaffApplicationCustomerOptions()">↻ Customer ID सूची Refresh</button>
   <input id="aName" placeholder="ग्राहक का नाम">
@@ -380,7 +380,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <select id="aService" required><option value="">योजना / सेवा चुनें</option></select>
   <textarea id="aAddress" placeholder="पूरा पता"></textarea>
   <textarea id="aMessage" placeholder="अन्य जानकारी"></textarea>
-  <button onclick="addApplication()">आवेदन जमा करें</button>
+  <button onclick="addApplication()">🔗 दस्तावेज़ लिंक बनाएँ और WhatsApp भेजें</button>
   <p id="aMsg" class="msg"></p>
  </div>
  <div class="card">
@@ -750,47 +750,38 @@ function fillApplicationCustomerDetails(){
 
 async function addApplication(){
  const name=val('aName');
- const mobile=val('aMobile');
+ const mobile=val('aMobile').replace(/\\D/g,'');
  const service=val('aService');
-
- if(!name||!mobile||!service){
-  message('aMsg','नाम, मोबाइल और सेवा भरें।');
-  return;
- }
-
- if(!/^[0-9]{10}$/.test(mobile)){
-  message('aMsg','10 अंकों का सही मोबाइल नंबर भरें।');
-  return;
- }
-
- message('aMsg','आवेदन जमा हो रहा है...','blue');
-
- const {error}=await db.from('applications').insert([{
-  applicant_name:name,
-  mobile,
-  service,
-  address:val('aAddress'),
-  message:val('aMessage'),
-  status:'Pending',
-  staff_user_id:currentUser.id,
-  customer_user_id:val('aCustomerId')||null
- }]);
-
- if(error){
-  message('aMsg','Error: '+error.message);
-  return;
- }
-
- ['aName','aMobile','aService','aAddress','aMessage'].forEach(id=>el(id).value='');
- if(el('aCustomerId'))el('aCustomerId').value='';
- message('aMsg','आवेदन सफलतापूर्वक जमा हुआ।','green');
- await loadApplications();
+ if(name.length<2||!service){message('aMsg','ग्राहक का नाम और आवेदन / सेवा चुनें।');return;}
+ if(!/^[6-9][0-9]{9}$/.test(mobile)){message('aMsg','10 अंकों का सही मोबाइल नंबर भरें।');return;}
+ message('aMsg','सुरक्षित दस्तावेज़ लिंक बनाया जा रहा है...','blue');
+ const button=document.querySelector('#applications button[onclick="addApplication()"]');
+ if(button)button.disabled=true;
+ try{
+  const {data,error}=await db.functions.invoke('staff-document-intake',{body:{
+   action:'create',name,mobile,service,address:val('aAddress'),note:val('aMessage')
+  }});
+  if(error)throw error;
+  if(!data||!data.success)throw new Error(data?.error||'दस्तावेज़ लिंक नहीं बना।');
+  const link=data.link;
+  const wa='https://wa.me/91'+mobile+'?text='+encodeURIComponent('नमस्ते '+name+' जी, '+service+' के आवेदन के लिए कृपया इस सुरक्षित लिंक पर अपने दस्तावेज़ अपलोड करें: '+link+'\n\nयह लिंक 7 दिन तक मान्य है।');
+  const host=el('aMsg');host.textContent='आवेदन संख्या: '+data.application_number+' · दस्तावेज़ लिंक तैयार है। ग्राहक को WhatsApp से भेजें।';host.style.color='green';
+  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
+  const send=document.createElement('a');send.href=wa;send.target='_blank';send.rel='noopener';send.textContent='WhatsApp पर ग्राहक को लिंक भेजें';send.style.cssText='display:inline-block;background:#16834b;color:white;padding:11px 14px;border-radius:9px;text-decoration:none;font-weight:bold';
+  const copy=document.createElement('button');copy.type='button';copy.textContent='लिंक Copy करें';copy.onclick=async()=>{try{await navigator.clipboard.writeText(link);copy.textContent='कॉपी हो गया ✓';}catch(_){prompt('ग्राहक का सुरक्षित लिंक कॉपी करें:',link);}};
+  row.append(send,copy);
+  host.append(document.createElement('br'),row);
+  ['aName','aMobile','aService','aAddress','aMessage'].forEach(id=>el(id).value='');
+  if(el('aCustomerId'))el('aCustomerId').value='';
+  await loadApplications();
+ }catch(e){message('aMsg','लिंक नहीं बना: '+(e.message||'कृपया दोबारा प्रयास करें।'));}
+ finally{if(button)button.disabled=false;}
 }
 
 async function loadApplications(){
  await loadStaffApplicationCustomerOptions();
  let q=db.from('applications')
-  .select('id,applicant_name,mobile,service,address,message,status,created_at,staff_user_id')
+  .select('id,application_number,applicant_name,mobile,service,address,message,status,created_at,staff_user_id')
   .order('created_at',{ascending:false});
 
  const {data,error}=await ownerFilter(q);
@@ -801,53 +792,80 @@ async function loadApplications(){
  }
 
  applications=data||[];
+ const ids=applications.map(a=>a.id);
+ const [assignmentResult,intakeResult,documentResult]=ids.length?await Promise.all([
+  db.from('work_assignments').select('id,application_id,status,official_url,scheme_title,staff_notes,created_at').in('application_id',ids).eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}),
+  db.from('staff_document_intake_links').select('id,application_id,assignment_id,status,requested_documents,expires_at').in('application_id',ids),
+  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').in('application_id',ids).order('created_at',{ascending:false})
+ ]):[{data:[]},{data:[]},{data:[]}];
+ if(assignmentResult.error||intakeResult.error||documentResult.error){
+  el('aList').textContent='आवेदन विवरण लोड नहीं हुए: '+(assignmentResult.error||intakeResult.error||documentResult.error).message;
+  return;
+ }
+ staffCreatedApplicationAssignments=assignmentResult.data||[];
+ staffCreatedApplicationIntakes=intakeResult.data||[];
+ staffCreatedApplicationDocuments=documentResult.data||[];
  renderApplications();
+}
+
+let staffCreatedApplicationAssignments=[];
+let staffCreatedApplicationIntakes=[];
+let staffCreatedApplicationDocuments=[];
+
+async function openCreatedApplicationWork(assignmentId){
+ const tab=document.querySelector('.sk-app-nav button[onclick*="showTab(\'assigned\'"]');
+ if(tab)showTab('assigned',tab);
+ await loadAssignedWork();
+ const card=document.querySelector('[data-assignment-id="'+CSS.escape(assignmentId)+'"]');
+ if(card){card.scrollIntoView({behavior:'smooth',block:'center'});card.style.outline='3px solid #2b78c5';setTimeout(()=>card.style.outline='',2200);}
+ else alert('यह काम Assigned Tasks में नहीं मिला। Refresh करके दोबारा देखें।');
 }
 
 function renderApplications(){
  const term=val('aSearch').toLowerCase();
  const list=el('aList');
  list.innerHTML='';
-
  const rows=applications.filter(a=>
-  [a.applicant_name,a.mobile,a.service].some(x=>
-   String(x||'').toLowerCase().includes(term)
-  )
+  [a.applicant_name,a.mobile,a.service,a.application_number].some(x=>String(x||'').toLowerCase().includes(term))
  );
-
- if(!rows.length){
-  list.textContent='कोई आवेदन नहीं मिला।';
-  return;
- }
-
+ if(!rows.length){list.textContent='अभी आपके द्वारा बनाया गया कोई आवेदन नहीं मिला। ऊपर से नया आवेदन बनाएँ।';return;}
  rows.forEach(a=>{
-  const box=document.createElement('div');
-  box.className='item';
-
+  const box=document.createElement('div');box.className='item';
   const title=document.createElement('strong');
-  title.textContent=safe(a.applicant_name);
-
+  title.textContent=(a.application_number||'आवेदन')+' · '+safe(a.applicant_name);
+  const assignment=staffCreatedApplicationAssignments.find(x=>x.application_id===a.id);
+  const intake=staffCreatedApplicationIntakes.find(x=>x.application_id===a.id);
+  const docs=staffCreatedApplicationDocuments.filter(d=>d.application_id===a.id);
   const info=document.createElement('p');
-  info.textContent='मोबाइल: '+safe(a.mobile)+
-   '\nसेवा: '+safe(a.service)+
-   '\nपता: '+safe(a.address)+
-   '\nस्थिति: '+safe(a.status);
-
-  const select=document.createElement('select');
-
-  ['Pending','Processing','Done','Rejected'].forEach(s=>{
-   const op=document.createElement('option');
-   op.value=s;
-   op.textContent=s;
-   if(s===a.status)op.selected=true;
-   select.appendChild(op);
+  info.textContent='मोबाइल: '+safe(a.mobile)+'\nसेवा: '+safe(a.service)+'\nपता: '+safe(a.address)+'\nआवेदन स्थिति: '+safe(a.status)+'\nकाम की स्थिति: '+safe(assignment?.status||'Staff कार्य रिकॉर्ड नहीं मिला')+'\nग्राहक दस्तावेज़: '+safe(intake?.status||'लिंक रिकॉर्ड नहीं मिला');
+  box.append(title,info);
+  const customerDocs=docs.filter(d=>d.uploader_role==='guest'||d.uploader_role==='customer');
+  const docHeading=document.createElement('b');docHeading.textContent='प्राप्त दस्तावेज़ ('+customerDocs.length+')';box.appendChild(docHeading);
+  if(!customerDocs.length){const p=document.createElement('p');p.className='small';p.textContent='ग्राहक ने अभी दस्तावेज़ अपलोड नहीं किए हैं।';box.appendChild(p);}
+  customerDocs.forEach(d=>{
+   const row=document.createElement('div');row.className='actions';
+   const label=document.createElement('span');label.textContent=(d.document_type||d.file_name)+' · '+(d.status||'');
+   const open=document.createElement('button');open.type='button';open.textContent='दस्तावेज़ देखें';open.onclick=()=>openStaffDoc(d);
+   row.append(label,open);box.appendChild(row);
   });
-
-  const btn=document.createElement('button');
-  btn.textContent='Status सेव करें';
-  btn.onclick=()=>updateApplication(a.id,select.value);
-
-  box.append(title,info,select,btn);
+  if(assignment?.official_url){
+   const portal=document.createElement('a');portal.href=assignment.official_url;portal.target='_blank';portal.rel='noopener noreferrer';
+   portal.textContent='🌐 '+(assignment.scheme_title||'सरकारी पोर्टल')+' खोलें';
+   portal.style.cssText='display:inline-block;margin:9px 0;padding:9px 12px;border-radius:9px;background:#e8f4ff;color:#15549a;font-weight:800;text-decoration:none';
+   box.appendChild(portal);
+  }else{
+   const p=document.createElement('p');p.className='small';p.textContent='सरकारी पोर्टल लिंक Admin द्वारा जोड़ा जाना बाकी है। Admin से इस सेवा का आधिकारिक पोर्टल लिंक जोड़ने को कहें।';box.appendChild(p);
+  }
+  if(assignment && ['Assigned','Correction'].includes(assignment.status)){
+   const work=document.createElement('button');work.type='button';work.textContent='काम खोलें · सरकारी आवेदन / Final Slip जमा करें';
+   work.onclick=()=>openCreatedApplicationWork(assignment.id);box.appendChild(work);
+  }else if(assignment){
+   const p=document.createElement('p');p.className='small';
+   p.textContent=assignment.status==='Submitted'||assignment.status==='Submitted for Review'?'✓ Final File Admin की समीक्षा में है।': 'काम की वर्तमान स्थिति: '+assignment.status;
+   box.appendChild(p);
+  }else{
+   const p=document.createElement('p');p.className='small';p.textContent='इस आवेदन के लिए Staff कार्य असाइनमेंट नहीं मिला। Control Center से जाँच कराएँ।';box.appendChild(p);
+  }
   list.appendChild(box);
  });
 }
@@ -1168,18 +1186,21 @@ async function loadAssignedWork(){
 
  const ids=(assignments||[]).map(x=>x.application_id);
 
- const [ar,dr]=await Promise.all([
+ const assignmentIds=(assignments||[]).map(x=>x.id);
+ const [ar,dr,ir]=await Promise.all([
   db.from('applications').select('*').in('id',ids),
   // Staff document access is scoped to the assigned work item.
-  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('application_id',ids).order('created_at',{ascending:false})
+  db.from('application_documents').select('id,application_id,assignment_id,file_name,file_path,mime_type,file_size,document_type,uploader_role,status,created_at,notes').in('application_id',ids).order('created_at',{ascending:false}),
+  db.from('staff_document_intake_links').select('id,application_id,assignment_id,status,requested_documents,expires_at').in('assignment_id',assignmentIds)
  ]);
 
- if(ar.error||dr.error){
-  host.textContent='Error: '+(ar.error||dr.error).message;
+ if(ar.error||dr.error||ir.error){
+  host.textContent='Error: '+(ar.error||dr.error||ir.error).message;
   return;
  }
  const apps=ar.data||[];
  const docs=dr.data||[];
+ const intakeLinks=ir.data||[];
 
  host.innerHTML='';
 
@@ -1210,6 +1231,7 @@ async function loadAssignedWork(){
 
   const box=document.createElement('div');
   box.className='item';
+  box.dataset.assignmentId=x.id;
 
   const h=document.createElement('strong');
   h.textContent=
@@ -1251,6 +1273,13 @@ async function loadAssignedWork(){
   dh.textContent='ग्राहक के मूल दस्तावेज़ + Control Center से मिले दस्तावेज़';
   box.appendChild(dh);
 
+  const intake=intakeLinks.find(v=>v.assignment_id===x.id);
+  if(intake){
+   const intakeStatus=document.createElement('p');
+   intakeStatus.className='small';
+   intakeStatus.textContent='ग्राहक दस्तावेज़ लिंक: '+intake.status+' · समय सीमा: '+new Date(intake.expires_at).toLocaleString('hi-IN');
+   box.appendChild(intakeStatus);
+  }
   const docsHere=docs.filter(d=>d.assignment_id===x.id || d.application_id===a.id);
 
   if(!docsHere.length){
@@ -1282,6 +1311,17 @@ async function loadAssignedWork(){
    row.append(title,actions);
    box.appendChild(row);
   });
+
+  if(intake){
+   const customerDocs=docsHere.filter(d=>d.uploader_role==='guest');
+   const receivedTypes=new Set(customerDocs.map(d=>d.document_type));
+   const requiredTypes=Array.isArray(intake.requested_documents)?intake.requested_documents:[];
+   const missingTypes=requiredTypes.filter(t=>!receivedTypes.has(t));
+   const intakeNote=document.createElement('p');
+   intakeNote.className='small';
+   intakeNote.textContent=missingTypes.length?'ग्राहक से अभी बाकी: '+missingTypes.join(', '):'✓ ग्राहक के सभी माँगे गए दस्तावेज़ प्राप्त हो गए हैं।';
+   box.appendChild(intakeNote);
+  }
 
   const feeSummary=document.createElement('div');
   feeSummary.className='item';
