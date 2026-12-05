@@ -37,6 +37,10 @@ jobs:
           test -n "$KEYSTORE_BASE64"
           echo "$KEYSTORE_BASE64" | base64 --decode > android-native/app/sk-release.jks
           test -s android-native/app/sk-release.jks
+      - name: Validate native release version
+        run: |
+          grep -Eq 'versionCode = 8' android-native/app/build.gradle.kts
+          grep -Eq 'versionName = "2.3.2"' android-native/app/build.gradle.kts
       - name: Build debug and signed release APKs
         working-directory: android-native
         env:
