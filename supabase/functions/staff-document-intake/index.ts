@@ -47,7 +47,7 @@ async function getLink(token: string) {
   if (!tokenValid(token)) return null;
   const hash = await digest(token);
   const { data } = await admin.from("staff_document_intake_links")
-    .select("id,application_id,assignment_id,staff_user_id,requested_documents,status,expires_at")
+    .select("id,application_id,assignment_id,staff_user_id,requested_documents,status,expires_at,admin_note")
     .eq("token_hash", hash).maybeSingle();
   return data;
 }
@@ -81,7 +81,7 @@ async function info(token: string) {
   if (error || !app) return reply({ error: "आवेदन उपलब्ध नहीं है।" }, 404);
   const uploaded = await uploadedTypes(link.application_id);
   const docs = (link.requested_documents as string[]).map(name => ({ name, uploaded: uploaded.has(name) }));
-  return reply({ success: true, customer: app.applicant_name, service: app.service, application_number: app.application_number, status: link.status, documents: docs, final_ready: link.status === "Approved" });
+  return reply({ success: true, customer: app.applicant_name, service: app.service, application_number: app.application_number, status: link.status, documents: docs, final_ready: link.status === "Approved", admin_note: link.admin_note || "" });
 }
 
 async function createIntake(req: Request, body: any) {
