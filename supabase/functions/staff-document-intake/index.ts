@@ -96,10 +96,9 @@ async function createIntake(req: Request, body: any) {
     return reply({ error: "ग्राहक का नाम, सही 10 अंकों का मोबाइल और आवेदन का नाम भरें।" }, 400);
   if (role !== "staff") return reply({ error: "केवल Active Staff यह लिंक बना सकते हैं।" }, 403);
 
-  const { data: serviceRow } = await admin.from("services").select("name").eq("active", true).ilike("name", service).maybeSingle();
-  if (!serviceRow) return reply({ error: "यह सेवा Active सूची में नहीं मिली। सही सेवा चुनें।" }, 400);
+  // Service names are entered directly for online-first applications; no active service catalogue is required.
   const { data: reqDocs, error: docsError } = await admin.from("application_required_documents")
-    .select("document_name,is_required").eq("service_name", serviceRow.name).eq("active", true).order("sort_order");
+    .select("document_name,is_required").eq("service_name", service).order("sort_order");
   if (docsError) return reply({ error: "दस्तावेज़ सूची लोड नहीं हुई: " + docsError.message }, 500);
   let docs = (reqDocs || []).filter((d: any) => d.is_required === true).map((d: any) => String(d.document_name).trim()).filter(Boolean);
   if (!docs.length) docs = (reqDocs || []).map((d: any) => String(d.document_name).trim()).filter(Boolean);
@@ -114,7 +113,7 @@ async function createIntake(req: Request, body: any) {
   const token = [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, "0")).join("");
   const tokenHash = await digest(token);
   const { data: app, error: appError } = await admin.from("applications").insert({
-    applicant_name: name, mobile, service: serviceRow.name, address: address || null,
+    applicant_name: name, mobile, service, address: address || null,
     message: note || "Customer documents requested through secure link",
     status: "Pending Documents", staff_user_id: user.id, customer_user_id: null,
   }).select("id,application_number").single();
