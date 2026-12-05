@@ -37,13 +37,6 @@ jobs:
           test -n "$KEYSTORE_BASE64"
           echo "$KEYSTORE_BASE64" | base64 --decode > android-native/app/sk-release.jks
           test -s android-native/app/sk-release.jks
-      - name: Build debug and signed release APKs
-        working-directory: android-native
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
       - name: Validate 3.0 beta version
         run: |
           grep -Eq 'versionCode = 12' android-native/app/build.gradle.kts
@@ -77,7 +70,7 @@ jobs:
           retention-days: 30
       - name: Prepare beta release asset
         run: cp android-native/app/build/outputs/apk/release/app-release.apk sk-digital-native-release.apk
-      - name: Publish signed beta as prerelease (not auto-update latest)
+      - name: Publish signed beta as prerelease (not stable)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v3.0.0-beta.7
@@ -87,8 +80,7 @@ jobs:
             SK_VERSION_CODE=12
             SK_VERSION_NAME=3.0.0-beta.7
 
-            SK Digital 3.0 Phase 1 signed beta for controlled testing. This prerelease is not the stable production release.
-            This is a prerelease and is available to the in-app updater for beta testing.
+            SK Digital 3.0 Phase 1 signed beta for controlled testing. Not the stable production release.
           files: sk-digital-native-release.apk
           fail_on_unmatched_files: true
       - name: Remove temporary signing key
