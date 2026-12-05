@@ -303,6 +303,18 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
 #customers .card p.small{margin:5px 0 8px}
 #customers input,#customers textarea{padding:9px 10px;margin:4px 0 8px;font-size:13px}
 #customers button{padding:8px 11px;font-size:12px}
+
+/* Compact dashboard controls */
+button{padding:8px 10px;font-size:12.5px;border-radius:7px;margin:2px}
+input,select,textarea{padding:9px 10px;margin:4px 0 8px;font-size:14px}
+main{margin:12px auto}
+.card{padding:12px;margin-bottom:10px;border-radius:11px}
+.item{padding:10px;margin:7px 0;border-radius:9px}
+.stat{padding:11px}
+.tabs{gap:4px;margin-bottom:10px}
+.tabs button{min-width:0;padding:8px 7px;font-size:12px}
+.actions{gap:4px}
+@media(max-width:600px){header{padding:10px}main{padding:0 8px;margin:8px auto}.card{padding:10px}.tabs button{min-width:calc(50% - 5px)}}
 </style>
 <link rel="stylesheet" href="assets/site.css?v=royal-silver-20261129">
 <link rel="stylesheet" href="assets/site.css?v=20261130-panels1">
@@ -1178,8 +1190,11 @@ async function sendStaffFinalReceiptWhatsApp(documentId){
   receipt.remove();receipt=null;
   const pdf=new File([blob],'SK-Digital-Final-Receipt.pdf',{type:'application/pdf'});
   const message='नमस्ते '+(app.applicant_name||'जी')+'। आपका '+(app.service||'आवेदन')+' पूरा हो गया है। SK Digital Cyber Cafe की ब्रांडेड Final Receipt PDF साथ में है। आपकी मूल Final File यहाँ से डाउनलोड करें (लिंक 7 दिन तक मान्य): '+signed.signedUrl+'\n\nSK Digital Cyber Cafe | WhatsApp: 9305907819';
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[pdf]})){await navigator.share({files:[pdf],title:'SK Digital Final Receipt',text:message});}
-  else{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=pdf.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);window.open('https://wa.me/91'+mobile+'?text='+encodeURIComponent(message+'\nPDF डाउनलोड हो गई है, कृपया Attach करके भेजें।'),'_blank','noopener');alert('PDF डाउनलोड हो गई है। WhatsApp चैट में इसे Attach करके भेजें।');}
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=pdf.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  const waUrl='https://wa.me/91'+mobile+'?text='+encodeURIComponent(message+'\\nPDF डाउनलोड हो गई है। कृपया इसी चैट में PDF Attach करके भेजें।');
+  const waWindow=window.open(waUrl,'_blank','noopener');
+  if(!waWindow){const link=document.createElement('a');link.href=waUrl;link.target='_blank';link.rel='noopener';link.click();}
+  alert('PDF डाउनलोड हो गई है और ग्राहक के नंबर वाली WhatsApp चैट खोली जा रही है। वहाँ PDF Attach करके Send दबाएँ।');
  }catch(e){if(e?.name!=='AbortError')alert('PDF / WhatsApp शेयर तैयार नहीं हुआ: '+(e?.message||'दोबारा प्रयास करें।'));}
  finally{receipt?.remove();}
 }
