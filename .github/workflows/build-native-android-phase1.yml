@@ -44,6 +44,17 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+      - name: Validate 3.0 beta version
+        run: |
+          grep -Eq 'versionCode = 12' android-native/app/build.gradle.kts
+          grep -Eq 'versionName = "3.0.0-beta.7"' android-native/app/build.gradle.kts
+      - name: Build debug and signed release APKs
+        working-directory: android-native
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
           test -n "$KEYSTORE_PASSWORD"
           test -n "$KEY_ALIAS"
           test -n "$KEY_PASSWORD"
@@ -58,7 +69,7 @@ jobs:
       - name: Upload signed beta APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sk-digital-3.0.0-beta.6-signed
+          name: sk-digital-3.0.0-beta.7-signed
           path: |
             android-native/app/build/outputs/apk/debug/app-debug.apk
             android-native/app/build/outputs/apk/release/app-release.apk
@@ -69,14 +80,14 @@ jobs:
       - name: Publish signed beta as prerelease (not auto-update latest)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.0-beta.6
-          name: SK Digital Android v3.0.0 Beta 6
+          tag_name: v3.0.0-beta.7
+          name: SK Digital Android v3.0.0 Beta 7
           prerelease: true
           body: |
-            SK_VERSION_CODE=11
-            SK_VERSION_NAME=3.0.0-beta.6
+            SK_VERSION_CODE=12
+            SK_VERSION_NAME=3.0.0-beta.7
 
-            SK Digital 3.0 Phase 1 signed beta for controlled testing.
+            SK Digital 3.0 Phase 1 signed beta for controlled testing. This prerelease is not the stable production release.
             This is a prerelease and is available to the in-app updater for beta testing.
           files: sk-digital-native-release.apk
           fail_on_unmatched_files: true
