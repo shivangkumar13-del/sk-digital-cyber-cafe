@@ -42,7 +42,7 @@ begin
   if not public.is_active_admin() then
     raise exception 'Only active Admin can approve or mark Staff Fee paid';
   end if;
-  if p_action not in ('approve','pay') then
+  if p_action is null or p_action not in ('approve','pay') then
     raise exception 'Action must be approve or pay';
   end if;
 
@@ -57,7 +57,7 @@ begin
 
   if p_action='approve' then
     if v_status <> 'pending' then raise exception 'Only pending Staff Fee can be approved'; end if;
-    if v_assignment_status not in ('Completed','Done','Closed') then
+    if coalesce(v_assignment_status,'') not in ('Completed','Done','Closed') then
       raise exception 'Staff Fee can be approved only after Admin completes the assigned work';
     end if;
     v_new_status := 'approved';
