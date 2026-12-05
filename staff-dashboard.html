@@ -353,6 +353,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <button onclick="showTab('assigned',this)">📁 Assigned Tasks</button>
   <button onclick="showTab('closedWorks',this)">✅ पूरे हुए काम</button>
   <button onclick="showTab('reports',this)">📊 रिपोर्ट</button>
+  <button onclick="showTab('staffFees',this)">💵 मेरी स्वीकृत फीस</button>
  </div>
  <div class="nav-group"><span class="nav-group-title">ग्राहक सेवा</span>
   <button onclick="showTab('customers',this)">👤 Customer ID</button>
@@ -483,6 +484,16 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
  </div>
 </section>
 
+<section id="staffFees" class="section">
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+   <div><h3>💵 मेरी Staff Fee / Payables</h3><p class="small">यहाँ केवल आपके नाम का Admin द्वारा तय किया गया Staff हिस्सा दिखेगा। Platform Fee का पूरा हिसाब और SK Digital की कमाई दिखाई नहीं जाएगी। भुगतान Admin approval के बाद होगा।</p></div>
+   <button class="light" onclick="loadStaffFeePayables()">↻ Refresh</button>
+  </div>
+  <div id="staffFeePayablesList">Fee जानकारी लोड हो रही है...</div>
+ </div>
+</section>
+
 <section id="staffChat" class="section">
  <div class="card">
   <h3>💬 Admin से सीधी बातचीत</h3>
@@ -552,11 +563,32 @@ function showTab(id,button){
  if(id==='staffChat')loadStaffChat();
  if(id==='customerSupportChat')loadStaffCustomerChats();
  if(id==='guestRequests')loadAssignedGuestRequests();
+ if(id==='staffFees')loadStaffFeePayables();
  if(id==='customers'){loadCustomerIdRequests();loadCustomers();}
 }
 
 
 let assignedGuestRequests=[];
+async function loadStaffFeePayables(){
+ const host=el('staffFeePayablesList');if(!host)return;
+ if(!currentUser){host.textContent='पहले Staff Login करें।';return}
+ host.textContent='आपकी Staff Fee जानकारी लोड हो रही है...';
+ const {data,error}=await db.from('staff_fee_payables')
+  .select('id,application_id,assignment_id,amount,status,approved_at,paid_at,created_at')
+  .eq('staff_user_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
+ if(error){host.textContent='Fee जानकारी उपलब्ध नहीं: '+error.message+' (Admin द्वारा Fee Upgrade चालू होने पर यह सूची दिखेगी।)';return}
+ if(!data?.length){host.textContent='अभी आपके नाम कोई Staff Fee दर्ज नहीं है।';return}
+ host.replaceChildren();
+ data.forEach(row=>{
+  const item=document.createElement('article');item.className='item';
+  const title=document.createElement('b');title.textContent='आवेदन #'+row.application_id;
+  const amount=document.createElement('p');amount.textContent='आपका Staff हिस्सा: ₹'+Number(row.amount||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const state=document.createElement('p');state.textContent='स्थिति: '+(row.status==='paid'?'भुगतान हो गया':row.status==='approved'?'Admin द्वारा स्वीकृत':'Admin Approval लंबित');
+  const date=document.createElement('small');date.textContent='दर्ज: '+new Date(row.created_at).toLocaleString('hi-IN');
+  item.append(title,amount,state,date);host.append(item);
+ });
+}
+
 async function loadAssignedGuestRequests(){
  const host=el('assignedGuestRequestList');if(!host)return;
  if(!currentUser){host.textContent='पहले Staff Login करें।';return}
