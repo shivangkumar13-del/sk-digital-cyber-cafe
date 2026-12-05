@@ -909,10 +909,46 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
     }
 }
 
-private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","परिवार","Document Locker","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("Customer ID","मेरे Assignments","मेरे काम","योजना प्रस्ताव","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Control Room","Applications","Digital Register","Team Tasks","Documents","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","Special Staff","Scheme Proposals","Services","योजनाएँ","Settings","प्रोफाइल")}
+private suspend fun adminStorageRequest(s:SkSession,body:JSONObject):JSONObject=withContext(Dispatchers.IO) {
+    if(s.role!="Admin") throw IOException("केवल Admin Storage प्रबंधित कर सकता है।")
+    val request=Request.Builder().url(BASE.trimEnd('/')+"/functions/v1/admin-storage-manager")
+        .addHeader("apikey",API_KEY).addHeader("Authorization","Bearer ${s.access}")
+        .post(body.toString().toRequestBody("application/json".toMediaType())).build()
+    client.newCall(request).execute().use { response ->
+        val text=response.body?.string().orEmpty()
+        if(response.code !in 200..299) throw IOException(err(text,"Storage अनुरोध पूरा नहीं हुआ।"))
+        val result=JSONObject(text)
+        if(!result.optBoolean("success",false)) throw IOException(result.optString("error","Storage अनुरोध पूरा नहीं हुआ۔"))
+        result
+    }
+}
+
+private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","परिवार","Document Locker","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("Customer ID","मेरे Assignments","मेरे काम","योजना प्रस्ताव","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Control Room","Applications","Digital Register","Team Tasks","Documents","Storage Management","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","Special Staff","Scheme Proposals","Services","योजनाएँ","Settings","प्रोफाइल")}
 
 @Composable
 private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs:List<JSONObject>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onLoadRequiredDocs:(String)->Unit,onSubmitApplication:(String,String,String,String,String,Map<String,Uri>)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onLockerUpload:(Uri)->Unit,onLockerOpen:(String)->Unit,onLockerDelete:(String,String)->Unit,onExportApplicationPdf:(String)->Unit,onAdminToggleActive:(String,String,Boolean)->Unit,onAdminSaveFee:(Int)->Unit,onAdminRecord:(String,String,JSONObject,String)->Unit,onCreateCustomerAccount:(String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
+    val storageScope= rememberCoroutineScope()
+    val storageBuckets=listOf("application-documents","application-document-requests","customer-document-locker","customer-coin-payment-slips","special-staff-documents","staff-avatars")
+    var storageBucket by remember { mutableStateOf("application-documents") }
+    var storagePath by remember { mutableStateOf("") }
+    var storageEntries by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var storageMessage by remember { mutableStateOf("") }
+    var storageBusy by remember { mutableStateOf(false) }
+    var storageDeleteTarget by remember { mutableStateOf<JSONObject?>(null) }
+    fun loadStorage(bucket:String=storageBucket,path:String=storagePath) {
+        storageBusy=true; storageMessage=""
+        storageScope.launch {
+            try {
+                val result=adminStorageRequest(s,JSONObject().put("action","list").put("bucket",bucket).put("path",path))
+                storageBucket=bucket;storagePath=path
+                val arr=result.optJSONArray("entries")?:JSONArray()
+                storageEntries=(0 until arr.length()).map{arr.getJSONObject(it)}
+                storageMessage=if(result.optBoolean("has_more"))"पहले 100 परिणाम दिख रहे हैं।" else ""
+            } catch(e:Exception) { storageMessage=e.message?: "Storage सूची नहीं खुली।";storageEntries=emptyList() }
+            finally { storageBusy=false }
+        }
+    }
+    LaunchedEffect(tab,s.role) { if(s.role=="Admin"&&tab=="Storage Management") loadStorage() }
     var showApplication by remember { mutableStateOf(false) }
     var applicationFormError by remember { mutableStateOf("") }
     var schemeQuery by remember { mutableStateOf("") }
@@ -1013,7 +1049,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
                             "सूचनाएँ","Homepage Notice"->"🔔";"सहायता चैट","Customer Chat"->"💬";"प्रोफाइल"->"👤"
                             "Customer ID","Customers"->"🪪";"मेरे Assignments","Team Tasks"->"📋";"मेरे काम"->"🧰"
                             "टीम संदेश","Staff"->"👥";"Control Room"->"📊";"Shram Applications"->"🛠️"
-                            "Guest Requests"->"📝";"Services"->"🧾";"Settings"->"⚙️";"Guest Requests"->"📝"
+                            "Guest Requests"->"📝";"Services"->"🧾";"Storage Management"->"🗄️";"Settings"->"⚙️";"Guest Requests"->"📝"
                             else->"📌"
                         }
                         Card(Modifier.weight(1f).clickable { onTab(item) },colors=CardDefaults.cardColors(containerColor=if(tab==item)Color(0xFFE2EEFF) else Color.White),border=androidx.compose.foundation.BorderStroke(1.dp,if(tab==item)Blue else Color(0xFFE1EAF5)),shape=RoundedCornerShape(13.dp)) {
@@ -1030,6 +1066,64 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
         if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=7.dp),color=Blue)
         if(message.isNotBlank())Text(message,Modifier.padding(14.dp),color=Color(0xFFB3261E),fontSize=12.sp)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(15.dp)){
+            if(s.role=="Admin"&&tab=="Storage Management") {
+                Card(Modifier.fillMaxWidth().padding(bottom=12.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text("Admin Storage Management",fontWeight=FontWeight.Bold,color=Ink,fontSize=18.sp)
+                        Text("Private buckets की फाइलें देखें। केवल चुनी हुई, किसी रिकॉर्ड से असंबद्ध फाइल हटाई जा सकती है।",fontSize=11.sp,color=Color(0xFF60758C))
+                        Spacer(Modifier.height(10.dp))
+                        storageBuckets.forEach { bucket ->
+                            OutlinedButton(onClick={loadStorage(bucket,"")},enabled=!storageBusy,modifier=Modifier.fillMaxWidth()) {
+                                Text((if(storageBucket==bucket)"✓ " else "")+bucket)
+                            }
+                        }
+                        if(storagePath.isNotBlank()) {
+                            OutlinedButton(onClick={loadStorage(storageBucket,storagePath.substringBeforeLast("/", ""))},enabled=!storageBusy,modifier=Modifier.fillMaxWidth()){Text("← पीछे जाएँ")}
+                        }
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Text("Path: /"+storagePath,Modifier.weight(1f),fontSize=11.sp,color=Color(0xFF60758C))
+                            TextButton(onClick={loadStorage()},enabled=!storageBusy){Text("Refresh")}
+                        }
+                        if(storageBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if(storageMessage.isNotBlank()) Text(storageMessage,color=if(storageMessage.contains("नहीं")||storageMessage.contains("Error"))Color(0xFFB3261E) else Blue,fontSize=12.sp)
+                        if(storageEntries.isEmpty()&&!storageBusy) Text("इस स्थान पर कोई फाइल या Folder नहीं मिला।",color=Color(0xFF71849A),fontSize=12.sp)
+                        storageEntries.forEach { entry ->
+                            val name=entry.optString("name")
+                            val path=entry.optString("path")
+                            val folder=entry.optBoolean("is_folder")
+                            Card(Modifier.fillMaxWidth().padding(top=6.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFFF7FAFE)),shape=RoundedCornerShape(10.dp)) {
+                                Column(Modifier.padding(10.dp)) {
+                                    Text((if(folder)"📁 " else "📄 ")+name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
+                                    if(!folder) {
+                                        Text("आकार: "+entry.optLong("size")+" bytes",color=Color(0xFF60758C),fontSize=10.sp)
+                                        OutlinedButton(onClick={storageDeleteTarget=JSONObject().put("bucket",storageBucket).put("path",path)},enabled=!storageBusy,modifier=Modifier.fillMaxWidth()){Text("चुनी हुई फाइल हटाएँ",color=Color(0xFFB3261E))}
+                                    } else {
+                                        OutlinedButton(onClick={loadStorage(storageBucket,path)},enabled=!storageBusy,modifier=Modifier.fillMaxWidth()){Text("Folder खोलें")}
+                                    }
+                                }
+                            }
+                        }
+                        Text("सुरक्षा: आवेदन/ग्राहक रिकॉर्ड से जुड़ी फाइलें इस स्क्रीन से नहीं हटेंगी। पहले Backup लें।",color=Color(0xFF8A5A00),fontSize=11.sp)
+                    }
+                }
+                if(storageDeleteTarget!=null) AlertDialog(
+                    onDismissRequest={storageDeleteTarget=null},
+                    title={Text("फाइल स्थायी रूप से हटाएँ?")},
+                    text={Text("फाइल: "+storageDeleteTarget!!.optString("path")+"\nBucket: "+storageDeleteTarget!!.optString("bucket")+"\n\nयह कार्रवाई वापस नहीं होगी। पुष्टि के बाद ही हटेगी।")},
+                    confirmButton={TextButton(onClick={
+                        val target=storageDeleteTarget;storageDeleteTarget=null
+                        if(target!=null) storageScope.launch {
+                            storageBusy=true
+                            try {
+                                adminStorageRequest(s,JSONObject().put("action","delete").put("bucket",target.optString("bucket")).put("path",target.optString("path")).put("confirm",target.optString("bucket")+"/"+target.optString("path")))
+                                storageMessage="चुनी हुई फाइल हटा दी गई।";loadStorage()
+                            } catch(e:Exception){storageMessage=e.message?:"फाइल नहीं हटाई गई。"}
+                            finally {storageBusy=false}
+                        }
+                    }){Text("हाँ, हटाएँ",color=Color(0xFFB3261E))}},
+                    dismissButton={TextButton(onClick={storageDeleteTarget=null}){Text("रद्द करें")}}
+                )
+            }
             if(s.role=="Customer"&&tab=="Document Locker") Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                 Column(Modifier.padding(14.dp)){
                     Text("आपका सुरक्षित Document Locker",fontWeight=FontWeight.Bold,color=Ink,fontSize=17.sp)
