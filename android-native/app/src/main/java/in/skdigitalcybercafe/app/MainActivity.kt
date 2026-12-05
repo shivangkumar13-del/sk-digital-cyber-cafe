@@ -748,7 +748,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(intakeName,{intakeName=it},modifier=Modifier.fillMaxWidth(),label={Text("ग्राहक का पूरा नाम")},singleLine=true)
                     OutlinedTextField(intakeMobile,{intakeMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("10 अंकों का मोबाइल")},singleLine=true)
-                    OutlinedTextField(intakeService,{intakeService=it},modifier=Modifier.fillMaxWidth(),label={Text("Active सेवा का नाम")},singleLine=true)
+                    OutlinedTextField(intakeService,{intakeService=it},modifier=Modifier.fillMaxWidth(),label={Text("योजना / सेवा का नाम लिखें")},singleLine=true)
                     OutlinedTextField(intakeAddress,{intakeAddress=it},modifier=Modifier.fillMaxWidth(),label={Text("पूरा पता (वैकल्पिक)")},minLines=2)
                     OutlinedTextField(intakeNote,{intakeNote=it},modifier=Modifier.fillMaxWidth(),label={Text("अन्य जानकारी (वैकल्पिक)")},minLines=2)
                     Button(onClick={onCreateStaffIntake(intakeName,intakeMobile,intakeService,intakeAddress,intakeNote)},enabled=!busy&&intakeName.trim().length>=2&&intakeMobile.length==10&&intakeService.trim().length>=2,modifier=Modifier.fillMaxWidth()) { Text(if(busy)"लिंक बनाया जा रहा है…" else "लिंक बनाएँ और WhatsApp भेजें") }
