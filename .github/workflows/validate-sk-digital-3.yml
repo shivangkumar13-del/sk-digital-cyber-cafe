@@ -1,7 +1,7 @@
 name: Validate SK Digital 3.0 Android
 on:
   push:
-    branches: [sk-digital-3.0-phase1]
+    branches: [sk-digital-3.0-phase1, sk-digital-final-upgrade]
     paths:
       - "android-native/**"
       - ".github/workflows/validate-sk-digital-3.yml"
