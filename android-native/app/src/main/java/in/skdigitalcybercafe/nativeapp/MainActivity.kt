@@ -61,7 +61,7 @@ private fun AppRoot() {
     var checking by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         Thread {
-            val restored = SkAuth.restore(context)
+            val restored = SkAuth.restore(context, role)
             (context as? android.app.Activity)?.runOnUiThread {
                 session = restored
                 checking = false
