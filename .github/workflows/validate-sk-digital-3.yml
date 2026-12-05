@@ -1,4 +1,5 @@
 name: Validate SK Digital 3.0 Android
+# Rebuild against the current final-upgrade branch after the latest web and security changes.
 on:
   push:
     branches: [sk-digital-3.0-phase1, sk-digital-final-upgrade]
