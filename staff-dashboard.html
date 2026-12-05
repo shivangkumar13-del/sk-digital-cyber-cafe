@@ -1141,7 +1141,7 @@ async function loadPdfLibForReceipt(){
  await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('PDF merge सुविधा लोड नहीं हुई।'));document.head.appendChild(s);});
 }
 async function composeFinalPrintWithAd(sourceUrl,sourceName,adElement){
- await loadHtml2PdfLibrary();
+ await loadStaffReceiptPdf();
  await loadPdfLibForReceipt();
  const response=await fetch(sourceUrl);if(!response.ok)throw new Error('Original Final Print डाउनलोड नहीं हो सकी।');
  let sourceBlob=await response.blob();
