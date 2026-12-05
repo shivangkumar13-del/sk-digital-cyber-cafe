@@ -47,6 +47,7 @@ for select to authenticated using (
     select 1 from public.applications a
     where a.id=application_stages.application_id
       and a.customer_user_id=(select auth.uid())
+      and application_stages.visible_to_customer=true
   )
   or exists (
     select 1 from public.work_assignments wa
@@ -66,6 +67,7 @@ for select to authenticated using (
     join public.applications a on a.id=st.application_id
     where st.id=application_stage_events.stage_id
       and a.customer_user_id=(select auth.uid())
+      and st.visible_to_customer=true
   )
   or exists (
     select 1 from public.application_stages st
