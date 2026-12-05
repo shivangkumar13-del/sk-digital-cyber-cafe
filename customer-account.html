@@ -672,8 +672,32 @@ function printApplicationCopy(app){
  w.document.close();
 }
 
+function printFeeReceipt(app,snapshot,payments){
+ const w=window.open('','_blank','width=760,height=850');
+ if(!w){alert('Receipt खोलने के लिए browser में Pop-ups allow करें।');return}
+ const paid=(payments||[]).reduce((sum,p)=>sum+Number(p.amount_received||0),0);
+ const total=Number(snapshot.total_fee||0);
+ const balance=Math.max(total-paid,0);
+ const rows=(payments||[]).map((p,index)=>'<tr><td>'+safeText(p.receipt_number)+'</td><td>'+safeText(p.payment_method)+'</td><td>'+safeText(new Date(p.received_at).toLocaleString('hi-IN'))+'</td><td>'+safeText('₹'+Number(p.amount_received||0).toFixed(2))+'</td></tr>').join('');
+ const html='<!doctype html><html lang="hi"><meta charset="utf-8"><title>SK Digital Fee Receipt</title><style>body{font-family:Arial,sans-serif;padding:26px;color:#17345a}.head{text-align:center;border-bottom:3px solid #16834b;padding-bottom:14px}.flag{height:7px;background:linear-gradient(90deg,#f28c28 0 33%,#fff 33% 66%,#16834b 66%)}h1{margin:12px 0 4px;font-size:23px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #ccd7e4;padding:10px;text-align:left}th{background:#f4f8fc}.total{font-weight:bold;background:#f0f7ff}.note{font-size:11px;color:#64748b;margin-top:20px}@media print{button{display:none}}</style><div class="flag"></div><div class="head"><h1>SK Digital Cyber Cafe</h1><b>Fee Receipt / फीस रसीद</b></div><p><b>आवेदन संख्या:</b> '+safeText(app.application_number)+'<br><b>ग्राहक:</b> '+safeText(app.applicant_name)+'<br><b>मोबाइल:</b> '+safeText(app.mobile)+'<br><b>सेवा:</b> '+safeText(app.service)+'</p><table><tr><th>विवरण</th><th>रकम</th></tr><tr><td>Government Fee</td><td>₹'+Number(snapshot.government_fee||0).toFixed(2)+'</td></tr><tr><td>Platform Fee (SK Digital के सभी charges सहित)</td><td>₹'+Number(snapshot.platform_fee||0).toFixed(2)+'</td></tr><tr class="total"><td>Total Fee</td><td>₹'+total.toFixed(2)+'</td></tr><tr><td>कुल प्राप्त भुगतान</td><td>₹'+paid.toFixed(2)+'</td></tr><tr><td>बाकी राशि</td><td>₹'+balance.toFixed(2)+'</td></tr></table><h3>Payment History</h3><table><tr><th>Receipt No.</th><th>Method</th><th>Date / Time</th><th>Received</th></tr>'+rows+'</table><p class="note">इस रसीद में केवल Government Fee और संयुक्त Platform Fee दिखाई जाती है। Staff/Admin का आंतरिक बँटवारा निजी रहता है। यह SK Digital की सेवा फीस रसीद है, सरकारी विभाग की रसीद नहीं।</p><button onclick="window.print()">Print / Save as PDF</button></html>';
+ w.document.write(html);w.document.close();
+}
+
 async function loadApplications(){
  const {data,error}=await db.from('applications').select('id,application_number,applicant_name,mobile,address,service,status,created_at').eq('customer_user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+ let feeSnapshots=[],feePayments=[];
+ if(data?.length){
+  const ids=data.map(a=>a.id);
+  const [feeResult,paymentResult]=await Promise.all([
+   db.from('application_fee_snapshots').select('application_id,government_fee,platform_fee,total_fee,captured_at').in('application_id',ids),
+   db.from('application_fee_payments').select('id,application_id,receipt_number,amount_received,payment_method,transaction_reference,received_at').in('application_id',ids).order('received_at',{ascending:true})
+  ]);
+  if(!feeResult.error)feeSnapshots=feeResult.data||[];
+  if(!paymentResult.error)feePayments=paymentResult.data||[];
+ }
+ const feeByApp=new Map(feeSnapshots.map(x=>[x.application_id,x]));
+ const paymentsByApp=new Map();
+ feePayments.forEach(p=>{if(!paymentsByApp.has(p.application_id))paymentsByApp.set(p.application_id,[]);paymentsByApp.get(p.application_id).push(p);});
  const box=el('applicationList');if(error){box.textContent='आवेदन लोड नहीं हो सके।';return}
  el('appCount').textContent=(data||[]).length;
  box.innerHTML='';
@@ -688,6 +712,11 @@ async function loadApplications(){
   const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';
   const toggle=document.createElement('button');toggle.className='secondary';toggle.textContent='पूरी Details देखें';toggle.setAttribute('aria-expanded','false');toggle.onclick=()=>{detail.hidden=!detail.hidden;toggle.textContent=detail.hidden?'पूरी Details देखें':'Details बंद करें';toggle.setAttribute('aria-expanded',String(!detail.hidden))};
   const copy=document.createElement('button');copy.className='secondary';copy.textContent='Application Copy';copy.onclick=()=>printApplicationCopy(a);
+  const feeSnapshot=feeByApp.get(a.id);
+  const feeHistory=paymentsByApp.get(a.id)||[];
+  if(feeSnapshot&&feeHistory.length){
+   const feeReceipt=document.createElement('button');feeReceipt.className='secondary';feeReceipt.textContent='🧾 Fee Receipt ('+feeHistory.length+')';feeReceipt.onclick=()=>printFeeReceipt(a,feeSnapshot,feeHistory);actions.append(feeReceipt);
+  }
   const repeat=document.createElement('button');repeat.textContent='फिर से Apply करें';repeat.onclick=()=>{window.location.href='public-request.html?service='+encodeURIComponent(a.service||'')};
   const uploadBox=document.createElement('div');uploadBox.className='old-application-details';uploadBox.style.marginTop='10px';
   const uploadTitle=document.createElement('b');uploadTitle.textContent='📎 इसी आवेदन में छूटे हुए दस्तावेज़ जोड़ें';
