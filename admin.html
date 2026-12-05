@@ -3698,19 +3698,42 @@ async function adminRecordFeePayment(){
   const reference=document.getElementById('feePaymentReference').value.trim();
   if(!Number.isSafeInteger(appNumber)||appNumber<=0){status.textContent='सही Application Number दर्ज करें।';return;}
   if(!Number.isFinite(amount)||amount<=0){status.textContent='प्राप्त रकम शून्य से अधिक होनी चाहिए।';return;}
+  // Open synchronously from the button click so mobile browsers do not block the receipt window.
+  const receiptWindow=window.open('about:blank','_blank');
   status.textContent='Application और बाकी फीस जाँची जा रही है...';
   try{
-    const {data:app,error:appError}=await db.from('applications').select('id,application_number,applicant_name,service').eq('application_number',appNumber).maybeSingle();
+    const {data:app,error:appError}=await db.from('applications').select('id,application_number,applicant_name,mobile,service').eq('application_number',appNumber).maybeSingle();
     if(appError)throw appError;
     if(!app)throw new Error('यह Application Number नहीं मिला।');
     const {data:result,error}=await db.rpc('admin_record_application_fee_payment',{
       p_application_id:app.id,p_amount_received:amount,p_payment_method:method,p_transaction_reference:reference||null
     });
     if(error)throw error;
-    status.textContent='Receipt बन गई: '+result.receipt_number+' | '+app.applicant_name+' | प्राप्त ₹'+Number(result.amount_received).toFixed(2)+' | बाकी ₹'+Number(result.balance_due).toFixed(2);
     document.getElementById('feePaymentAmount').value='';
     document.getElementById('feePaymentReference').value='';
-  }catch(e){status.textContent='Payment दर्ज नहीं हुआ: '+(e.message||e);}
+    status.textContent='Receipt बन गई: '+result.receipt_number+' | '+app.applicant_name+' | प्राप्त ₹'+Number(result.amount_received).toFixed(2)+' | बाकी ₹'+Number(result.balance_due).toFixed(2);
+    if(!receiptWindow){status.textContent+=' · Print के लिए browser में Pop-ups allow करें और Customer Account से Receipt खोलें।';return;}
+    try{
+      const [feeResult,paymentResult]=await Promise.all([
+        db.from('application_fee_snapshots').select('government_fee,platform_fee,total_fee').eq('application_id',app.id).single(),
+        db.from('application_fee_payments').select('receipt_number,amount_received,payment_method,transaction_reference,received_at').eq('application_id',app.id).order('received_at',{ascending:true})
+      ]);
+      if(feeResult.error)throw feeResult.error;
+      if(paymentResult.error)throw paymentResult.error;
+      const snapshot=feeResult.data,payments=paymentResult.data||[];
+      const paid=payments.reduce((sum,p)=>sum+Number(p.amount_received||0),0);
+      const total=Number(snapshot.total_fee||0),balance=Math.max(total-paid,0);
+      const paymentRows=payments.map(p=>'<tr><td>'+safe(p.receipt_number)+'</td><td>'+safe(p.payment_method)+'</td><td>'+safe(new Date(p.received_at).toLocaleString('hi-IN'))+'</td><td>'+feeMoney(p.amount_received)+'</td></tr>').join('');
+      const html='<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SK Digital Fee Receipt</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#172033;line-height:1.5}.head{text-align:center;border-bottom:3px solid #16834b;padding-bottom:12px}.flag{height:7px;background:linear-gradient(90deg,#f28c28 0 33%,#fff 33% 66%,#16834b 66%)}h1{color:#1746a2;margin:12px 0 4px;font-size:23px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #ccd7e4;padding:9px;text-align:left}th{background:#f4f8fc}.total{font-weight:bold;background:#eef5ff}.note{font-size:11px;color:#64748b;margin-top:18px}@media print{button{display:none}body{padding:8mm}}</style><div class="flag"></div><div class="head"><h1>SK Digital Cyber Cafe</h1><b>सेवा फीस रसीद / Service Fee Receipt</b></div><p><b>Receipt No.:</b> '+safe(result.receipt_number)+'<br><b>आवेदन संख्या:</b> '+safe(app.application_number)+'<br><b>ग्राहक:</b> '+safe(app.applicant_name||'—')+'<br><b>मोबाइल:</b> '+safe(app.mobile||'—')+'<br><b>सेवा:</b> '+safe(app.service||'—')+'</p><table><tr><th>फीस का विवरण</th><th>रकम</th></tr><tr><td>Government Fee</td><td>'+feeMoney(snapshot.government_fee)+'</td></tr><tr><td>Platform Fee (सभी SK Digital charges सहित)</td><td>'+feeMoney(snapshot.platform_fee)+'</td></tr><tr class="total"><td>Total Fee</td><td>'+feeMoney(total)+'</td></tr><tr><td>कुल प्राप्त</td><td>'+feeMoney(paid)+'</td></tr><tr><td>बाकी राशि</td><td>'+feeMoney(balance)+'</td></tr></table><h3>Payment History</h3><table><tr><th>Receipt No.</th><th>Method</th><th>Date / Time</th><th>Received</th></tr>'+paymentRows+'</table><p class="note">यह SK Digital Cyber Cafe की सेवा फीस रसीद है, सरकारी विभाग की रसीद नहीं। ग्राहक को केवल Government Fee और संयुक्त Platform Fee दिखाई जाती है। Staff/Admin का आंतरिक बँटवारा इसमें शामिल नहीं है।</p><button onclick="window.print()">Print / Save as PDF</button></html>';
+      receiptWindow.document.open();receiptWindow.document.write(html);receiptWindow.document.close();
+    }catch(printError){
+      receiptWindow.document.open();receiptWindow.document.write('<p>Payment सफलतापूर्वक दर्ज हुई, लेकिन Receipt print तैयार नहीं हुई: '+safe(printError.message||printError)+'</p>');receiptWindow.document.close();
+      status.textContent+=' · Payment सेव है; Receipt preview तैयार नहीं हो सकी।';
+    }
+  }catch(e){
+    if(receiptWindow)receiptWindow.close();
+    status.textContent='Payment दर्ज नहीं हुआ: '+(e.message||e);
+  }
 }
 async function saveFeeSetting(){
   const status=document.getElementById('feeManagerStatus');
