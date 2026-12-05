@@ -1317,6 +1317,7 @@ let digitalRegisterCustomers=new Map();
 let digitalRegisterAssignments=new Map();
 let digitalRegisterStaff=new Map();
 let digitalRegisterDocuments=[];
+let digitalRegisterLockerDocs=[];
 let digitalRegisterSpecialApplications=[];
 let digitalRegisterSpecialStaff=new Map();
 let digitalRegisterRequests=[];
@@ -1340,7 +1341,8 @@ async function loadDigitalRegister(){
    db.from('application_documents').select('id,application_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(3000),
    db.from('special_staff_applications').select('id,special_staff_user_id,applicant_name,applicant_mobile,applicant_address,scheme_name,applicant_details,staff_note,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
    db.from('special_staff_profiles').select('user_id,full_name,special_staff_code').limit(500),
-   db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000)
+   db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000),
+   db.from('customer_document_locker').select('id,customer_user_id,file_name,file_path,mime_type,document_type,source_application_id,created_at').order('created_at',{ascending:false}).limit(3000)
   ]);
   const err=results.find(x=>x.error)?.error;
   if(err){host.innerHTML='<tr><td colspan="9">रजिस्टर लोड नहीं हुआ: '+safe(err.message)+'</td></tr>';return;}
@@ -1353,6 +1355,7 @@ async function loadDigitalRegister(){
   digitalRegisterSpecialApplications=results[5].data||[];
   digitalRegisterSpecialStaff=new Map((results[6].data||[]).map(x=>[x.user_id,x]));
   digitalRegisterRequests=results[7].data||[];
+  digitalRegisterLockerDocs=results[8].data||[];
   const rows=buildDigitalRegisterRows();
   document.getElementById('regTotal').textContent=rows.length;
   document.getElementById('regPending').textContent=rows.filter(x=>!['Done','Rejected','Closed','Converted'].includes(x.status)).length;
