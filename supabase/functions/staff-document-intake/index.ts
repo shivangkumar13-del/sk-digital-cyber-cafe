@@ -100,7 +100,8 @@ async function createIntake(req: Request, body: any) {
   const { data: reqDocs, error: docsError } = await admin.from("application_required_documents")
     .select("document_name,is_required").eq("service_name", serviceRow.name).eq("active", true).order("sort_order");
   if (docsError) return reply({ error: "दस्तावेज़ सूची लोड नहीं हुई: " + docsError.message }, 500);
-  let docs = (reqDocs || []).map((d: any) => String(d.document_name).trim()).filter(Boolean);
+  let docs = (reqDocs || []).filter((d: any) => d.is_required === true).map((d: any) => String(d.document_name).trim()).filter(Boolean);
+  if (!docs.length) docs = (reqDocs || []).map((d: any) => String(d.document_name).trim()).filter(Boolean);
   if (!docs.length) docs = ["आधार कार्ड", "पासपोर्ट साइज फोटो", "पता / निवास प्रमाण"];
   docs = [...new Set(docs)].slice(0, 30);
   if (Array.isArray(body.documents) && body.documents.length) {
