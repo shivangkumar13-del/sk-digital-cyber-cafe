@@ -133,22 +133,26 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&order=created_at.desc&limit=100", "full_name", "mobile"),
         NativeTab("टीम", "staff_profiles?select=staff_name,staff_code,mobile,active,created_at&order=created_at.desc&limit=100", "staff_name", "staff_code"),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
-        NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description")
+        NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
+        NativeTab("नया आवेदन", "", "", "")
     )
     "staff" -> listOf(
         NativeTab("मेरे कार्य", "work_assignments?select=id,status,instructions,created_at,applications(application_number,applicant_name,service,status)&staff_user_id=eq.", "status", "instructions"),
         NativeTab("मेरे ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&created_by_staff_id=eq.", "full_name", "mobile"),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
-        NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description")
+        NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
+        NativeTab("ग्राहक ID बनाएँ", "", "", "")
     )
     "special_staff" -> listOf(
         NativeTab("श्रम आवेदन", "special_staff_applications?select=applicant_name,applicant_mobile,scheme_name,status,staff_note,created_at,renewal_due_at&special_staff_user_id=eq.", "applicant_name", "scheme_name"),
-        NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category")
+        NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
+        NativeTab("नया श्रम आवेदन", "", "", "")
     )
     else -> listOf(
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,documents,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
         NativeTab("मेरे आवेदन", "applications?select=application_number,service,status,created_at&customer_user_id=eq.", "service", "status"),
-        NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description")
+        NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
+        NativeTab("ग्राहक ID बनाएँ", "", "", "")
     )
 }
 
@@ -167,6 +171,11 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
         loading = true
         error = ""
         val tab = tabs[selected]
+        if (tab.resource.isBlank()) {
+            rows = emptyList()
+            loading = false
+            return
+        }
         val resource = when {
             tab.resource.endsWith("eq.") -> tab.resource + session.userId
             else -> tab.resource
@@ -191,7 +200,9 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
     LaunchedEffect(selected, session.userId) { load() }
 
     val filtered = rows.filter { row ->
-        search.isBlank() || row.toString().contains(search.trim(), ignoreCase = true)
+        val shramOnly = role == "special_staff" && tabs[selected].label == "योजनाएँ"
+        (!shramOnly || row.toString().contains("श्रम", ignoreCase = true)) &&
+            (search.isBlank() || row.toString().contains(search.trim(), ignoreCase = true))
     }
     val title = when (role) {
         "admin" -> "Owner Command Center"
@@ -245,16 +256,18 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
             }
             if (refreshedAt.isNotBlank()) Text("अंतिम अपडेट: $refreshedAt", color = Color(0xFF718096), fontSize = 10.sp)
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Blue)
-            if (error.isNotBlank()) {
+            if (tabs[selected].resource.isBlank()) {
+                NativeActionPanel(role = role, session = session)
+            } else if (error.isNotBlank()) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F0)), modifier = Modifier.fillMaxWidth()) {
                     Text(error, Modifier.padding(14.dp), color = Color(0xFFB42318), fontSize = 13.sp)
                 }
             }
-            if (!loading && error.isBlank() && filtered.isEmpty()) {
+            if (tabs[selected].resource.isNotBlank() && !loading && error.isBlank() && filtered.isEmpty()) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     Text(if (rows.isEmpty()) "अभी कोई रिकॉर्ड उपलब्ध नहीं है।" else "कोई मिलती-जुलती जानकारी नहीं मिली।", color = Color(0xFF718096))
                 }
-            } else {
+            } else if (tabs[selected].resource.isNotBlank()) {
                 LazyColumn(contentPadding = PaddingValues(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
                     items(filtered) { row -> RecordCard(row = row, tab = tabs[selected]) }
                 }
@@ -289,6 +302,114 @@ private fun RecordCard(row: JSONObject, tab: NativeTab) {
                     Text(status, Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = Blue, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun NativeActionPanel(role: String, session: AuthSession) {
+    var name by remember { mutableStateOf("") }
+    var mobile by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    var service by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf("") }
+    val member = role == "member"
+    val special = role == "special_staff"
+    val title = when {
+        member -> "नया आवेदन जमा करें"
+        special -> "नया श्रम विभाग आवेदन"
+        else -> "नया Customer Login बनाएँ"
+    }
+    Column(Modifier.fillMaxWidth().weight(1f).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+        Text(
+            when {
+                member -> "यह आवेदन आपके Active Customer खाते से जुड़ेगा। सर्वर पर आवेदन सीमा और अनुमति जाँची जाती है।"
+                special -> "यह आवेदन आपके Special Staff खाते से Shram विभाग कार्य सूची में जाएगा।"
+                else -> "Staff द्वारा बनाई गई ID Admin approval के बाद Active होगी। Admin द्वारा बनाई गई ID तुरंत Active होगी।"
+            },
+            color = Color(0xFF65758B), fontSize = 12.sp
+        )
+        OutlinedTextField(value = name, onValueChange = { name = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text(if (member) "आवेदक का नाम" else "Customer / आवेदक का नाम") }, singleLine = true)
+        OutlinedTextField(value = mobile, onValueChange = { mobile = it.filter(Char::isDigit).take(10); result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("10 अंकों का मोबाइल नंबर") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+        OutlinedTextField(value = address, onValueChange = { address = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("पूरा पता") }, minLines = 2)
+        if (member) {
+            OutlinedTextField(value = service, onValueChange = { service = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("सेवा / योजना का नाम") }, singleLine = true)
+            OutlinedTextField(value = note, onValueChange = { note = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("अतिरिक्त जानकारी (वैकल्पिक)") }, minLines = 2)
+        } else if (special) {
+            OutlinedTextField(value = service, onValueChange = { service = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("श्रम योजना का नाम") }, singleLine = true)
+            OutlinedTextField(value = note, onValueChange = { note = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("दस्तावेज़ / विशेष जानकारी") }, minLines = 2)
+        } else {
+            OutlinedTextField(value = password, onValueChange = { password = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("अस्थायी Password (कम से कम 8 अक्षर)") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+        }
+        if (result.isNotBlank()) {
+            Surface(color = if (result.startsWith("सफल")) Color(0xFFEAF8EF) else Color(0xFFFFF1F0), shape = RoundedCornerShape(12.dp)) {
+                Text(result, Modifier.padding(12.dp), color = if (result.startsWith("सफल")) Green else Color(0xFFB42318), fontSize = 12.sp)
+            }
+        }
+        Button(
+            onClick = {
+                if (busy) return@Button
+                if (name.trim().length < 2 || !mobile.matches(Regex("[6-9][0-9]{9}")) || address.length > 500) {
+                    result = "नाम, सही मोबाइल नंबर और पता जाँचें।"
+                    return@Button
+                }
+                if (member && service.trim().length < 2) { result = "सेवा / योजना का नाम भरें।"; return@Button }
+                if (special && service.trim().length < 2) { result = "श्रम योजना का नाम भरें।"; return@Button }
+                if (!member && !special && password.length < 8) { result = "Password कम से कम 8 अक्षर का रखें।"; return@Button }
+                busy = true
+                result = ""
+                Thread {
+                    try {
+                        val payload = JSONObject()
+                        val success = when {
+                            member -> {
+                                payload.put("p_applicant_name", name.trim()).put("p_mobile", mobile)
+                                    .put("p_service", service.trim()).put("p_address", address.trim()).put("p_message", note.trim())
+                                val number = NativeData.post(session, "rest/v1/rpc/submit_application", payload)
+                                "सफल: आवेदन जमा हुआ। आवेदन संख्या $number"
+                            }
+                            special -> {
+                                payload.put("special_staff_user_id", session.userId).put("source_type", "self_application")
+                                    .put("service_category", "shram").put("applicant_name", name.trim())
+                                    .put("applicant_mobile", mobile).put("applicant_address", address.trim())
+                                    .put("scheme_name", service.trim()).put("staff_note", note.trim())
+                                    .put("status", "Pending Documents")
+                                NativeData.post(session, "rest/v1/special_staff_applications", payload)
+                                "सफल: श्रम आवेदन Admin कार्य सूची में भेज दिया गया।"
+                            }
+                            else -> {
+                                payload.put("action", "create").put("full_name", name.trim()).put("mobile", mobile)
+                                    .put("address", address.trim()).put("password", password)
+                                val response = NativeData.post(session, "functions/v1/staff-customer-accounts", payload)
+                                val data = JSONObject(response)
+                                "सफल: Customer ID ${data.optString("login_id", mobile)} • स्थिति: ${data.optString("account_status", "Pending")}"
+                            }
+                        }
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            result = success
+                            busy = false
+                            if (member || special) { name = ""; mobile = ""; address = ""; service = ""; note = "" }
+                            else { name = ""; mobile = ""; address = ""; password = "" }
+                        }
+                    } catch (e: Exception) {
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            result = e.message ?: "अनुरोध पूरा नहीं हुआ।"
+                            busy = false
+                        }
+                    }
+                }.start()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !busy,
+            shape = RoundedCornerShape(13.dp)
+        ) {
+            if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+            else Text(if (member) "आवेदन जमा करें" else if (special) "श्रम आवेदन भेजें" else "Customer ID बनाएँ")
         }
     }
 }
