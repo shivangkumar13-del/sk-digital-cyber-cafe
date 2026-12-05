@@ -779,6 +779,12 @@ th {
     <button class="green" onclick="adminRecordFeePayment()">💾 Payment दर्ज करें और Receipt बनाएँ</button>
   </div>
   <div class="card">
+    <h3>👨‍💼 Staff Fee Approval & Payment</h3>
+    <p class="small">Staff का हिस्सा तभी Approve होगा जब Admin उस आवेदन का काम Completed करे। Approve के बाद वास्तविक भुगतान दर्ज करके Paid करें। हर बदलाव का Audit Record बनेगा।</p>
+    <button type="button" class="light" onclick="loadStaffFeePayablesAdmin()">↻ Staff Fee सूची Refresh करें</button>
+    <div id="staffFeePayablesAdminRows" class="list"><p class="small">Staff Fee सूची लोड हो रही है...</p></div>
+  </div>
+  <div class="card">
     <h3>सभी सेवाओं की वर्तमान Fee</h3>
     <div class="table-wrap"><table><thead><tr><th>Service</th><th>Government Fee</th><th>Customer Platform Fee</th><th>Customer Total</th><th>Staff Share (Admin Only)</th><th>Admin Work (Admin Only)</th><th>Retained (Admin Only)</th><th>Effective From</th></tr></thead><tbody id="feeSettingRows"><tr><td colspan="8">Fee list लोड हो रही है...</td></tr></tbody></table></div>
   </div>
@@ -3649,7 +3655,46 @@ async function loadFeeManager(){
     status.textContent='Fee rules लोड हो गए। पुराने applications की fee snapshot नहीं बदलेगी।';
   }catch(e){status.textContent='Fee Manager लोड नहीं हुआ: '+(e.message||e);rows.innerHTML='<tr><td colspan="8">Fee tables उपलब्ध नहीं हैं। Upgrade migration लागू होने के बाद यह हिस्सा चालू होगा।</td></tr>'; }
   updateFeePreview();
+  await loadStaffFeePayablesAdmin();
 }
+async function loadStaffFeePayablesAdmin(){
+ const host=document.getElementById('staffFeePayablesAdminRows');if(!host)return;
+ host.textContent='Staff Fee सूची लोड हो रही है...';
+ try{
+  const [pr,ar,sr,wr]=await Promise.all([
+   db.from('staff_fee_payables').select('id,application_id,assignment_id,staff_user_id,amount,status,approved_at,paid_at,created_at').order('created_at',{ascending:false}).limit(500),
+   db.from('applications').select('id,application_number,applicant_name,service').limit(2000),
+   db.from('staff_profiles').select('user_id,staff_name,staff_code').limit(1000),
+   db.from('work_assignments').select('id,application_id,status').limit(2000)
+  ]);
+  const error=pr.error||ar.error||sr.error||wr.error;if(error)throw error;
+  const appMap=new Map((ar.data||[]).map(x=>[x.id,x]));
+  const staffMap=new Map((sr.data||[]).map(x=>[x.user_id,x]));
+  const assignmentMap=new Map((wr.data||[]).map(x=>[x.id,x]));
+  const rows=pr.data||[];
+  if(!rows.length){host.innerHTML='<p class="small">अभी कोई Staff Fee Payable दर्ज नहीं है।</p>';return}
+  host.innerHTML=rows.map(p=>{
+   const app=appMap.get(p.application_id)||{},staff=staffMap.get(p.staff_user_id)||{},assignment=assignmentMap.get(p.assignment_id)||{};
+   const completed=['Completed','Done','Closed'].includes(assignment.status);
+   let action='';
+   if(p.status==='pending'&&completed&&Number(p.amount)>0)action='<button type="button" class="green" onclick="reviewStaffFeePayable(\''+safe(p.id)+'\',\'approve\')">Approve Staff Fee</button>';
+   else if(p.status==='pending')action='<span class="small">काम Admin द्वारा Completed होने के बाद Approve करें।</span>';
+   else if(p.status==='approved')action='<button type="button" class="green" onclick="reviewStaffFeePayable(\''+safe(p.id)+'\',\'pay\')">भुगतान दर्ज करें · Mark Paid</button>';
+   else action='<span class="small">Paid: '+(p.paid_at?formatDate(p.paid_at):'—')+'</span>';
+   return '<article class="item"><b>आवेदन #'+safe(app.application_number||String(p.application_id).slice(0,8))+' · '+safe(app.applicant_name||'ग्राहक')+'</b><p class="small">सेवा: '+safe(app.service||'—')+'<br>Staff: '+safe(staff.staff_name||'—')+' ('+safe(staff.staff_code||'')+')<br>Staff हिस्सा: <b>'+feeMoney(p.amount)+'</b><br>काम की स्थिति: '+safe(assignment.status||'—')+' · Fee स्थिति: <b>'+safe(p.status)+'</b></p>'+action+'</article>';
+  }).join('');
+ }catch(e){host.textContent='Staff Fee सूची उपलब्ध नहीं: '+(e.message||e)+' (पहले Staff Fee migration लागू होनी चाहिए।)'}
+}
+async function reviewStaffFeePayable(id,action){
+ const label=action==='approve'?'इस Staff Fee को Approve':'इस Staff Fee का भुगतान दर्ज';
+ if(!confirm(label+' करना चाहते हैं?'))return;
+ const host=document.getElementById('staffFeePayablesAdminRows');if(host)host.textContent='Admin approval/payment सुरक्षित हो रहा है...';
+ const {data,error}=await db.rpc('admin_review_staff_fee_payable',{p_payable_id:id,p_action:action});
+ if(error){if(host)host.textContent='बदलाव सेव नहीं हुआ: '+error.message;return}
+ if(host)host.textContent=data?.status==='paid'?'Staff Fee भुगतान Paid दर्ज हुआ।':'Staff Fee Admin द्वारा Approve हुई।';
+ await loadStaffFeePayablesAdmin();
+}
+
 async function loadApplicationFeeOverride(){
  const status=document.getElementById('feeOverrideStatus');
  const number=Number(document.getElementById('feeOverrideApplicationNumber').value||0);
