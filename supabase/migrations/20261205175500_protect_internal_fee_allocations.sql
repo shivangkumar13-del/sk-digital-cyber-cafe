@@ -5,13 +5,10 @@ begin;
 -- Customers retain column-level access only to the public receipt fields.
 revoke all on public.application_fee_snapshots from anon, authenticated;
 grant select (
-  id,
   application_id,
-  service_name,
   government_fee,
   platform_fee,
   total_fee,
-  fee_settings_id,
   captured_at
 ) on public.application_fee_snapshots to authenticated;
 
