@@ -203,8 +203,9 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
 
     val filtered = rows.filter { row ->
         val shramOnly = role == "special_staff" && tabs[selected].label == "योजनाएँ"
-        (!shramOnly || row.toString().contains("श्रम", ignoreCase = true)) &&
-            (search.isBlank() || row.toString().contains(search.trim(), ignoreCase = true))
+        val searchable = row.toString()
+        val isShram = searchable.contains("श्रम", true) || searchable.contains("shram", true) || searchable.contains("labour", true)
+        (!shramOnly || isShram) && (search.isBlank() || searchable.contains(search.trim(), ignoreCase = true))
     }
     val title = when (role) {
         "admin" -> "Owner Command Center"
@@ -342,7 +343,7 @@ private fun NativeActionPanel(role: String, actionMode: String, session: AuthSes
             },
             color = Color(0xFF65758B), fontSize = 12.sp
         )
-        OutlinedTextField(value = name, onValueChange = { name = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text(if (member) "आवेदक का नाम" else "Customer / आवेदक का नाम") }, singleLine = true)
+        OutlinedTextField(value = name, onValueChange = { name = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text(when { member -> "आवेदक का नाम"; shramApplication -> "श्रमिक का नाम"; createStaff -> "Staff का पूरा नाम"; createSpecialStaff -> "Special Staff का पूरा नाम"; else -> "Customer का पूरा नाम" }) }, singleLine = true)
         OutlinedTextField(value = mobile, onValueChange = { mobile = it.filter(Char::isDigit).take(10); result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("10 अंकों का मोबाइल नंबर") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
         OutlinedTextField(value = address, onValueChange = { address = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("पूरा पता") }, minLines = 2)
         if (member) {
