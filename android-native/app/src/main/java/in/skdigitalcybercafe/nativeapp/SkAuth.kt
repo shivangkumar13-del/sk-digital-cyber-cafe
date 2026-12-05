@@ -129,7 +129,7 @@ object SkAuth {
             AppRole.MEMBER -> {
                 val id = clean.uppercase(); val digits = id.filter { it.isDigit() }
                 val email = when {
-                    digits.length == 10 && digits.firstOrNull() in '6'..'9' -> "$digits@skdigital.test"
+                    digits.length == 10 && digits.firstOrNull()?.let { it in '6'..'9' } == true -> "$digits@skdigital.test"
                     id.matches(Regex("SKC[A-Z2-9]{8}")) -> "${id.lowercase()}@skdigital.test"
                     else -> throw IllegalArgumentException("सही Member ID या 10 अंकों का मोबाइल नंबर डालें।")
                 }
