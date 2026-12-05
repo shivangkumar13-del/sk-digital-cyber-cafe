@@ -50,8 +50,10 @@ for select to authenticated using (
   )
   or exists (
     select 1 from public.work_assignments wa
+    join public.staff_profiles sp on sp.user_id=wa.staff_user_id
     where wa.application_id=application_stages.application_id
       and wa.staff_user_id=(select auth.uid())
+      and sp.active=true
   )
 );
 
@@ -68,8 +70,10 @@ for select to authenticated using (
   or exists (
     select 1 from public.application_stages st
     join public.work_assignments wa on wa.application_id=st.application_id
+    join public.staff_profiles sp on sp.user_id=wa.staff_user_id
     where st.id=application_stage_events.stage_id
       and wa.staff_user_id=(select auth.uid())
+      and sp.active=true
   )
 );
 
@@ -98,6 +102,12 @@ begin
   end if;
   if p_stage_type not in ('receiving','final','correction','rejection') then
     raise exception 'Invalid application stage type';
+  end if;
+  if nullif(btrim(coalesce(p_title,'')),'') is null or char_length(btrim(p_title)) > 180 then
+    raise exception 'Stage title is required (maximum 180 characters)';
+  end if;
+  if char_length(coalesce(p_notes,'')) > 2000 then
+    raise exception 'Stage notes are too long (maximum 2000 characters)';
   end if;
   if not public.is_active_admin() and not exists (
     select 1 from public.work_assignments wa
