@@ -153,9 +153,11 @@ private object SkApi {
         val meta=JSONObject().put("application_id",applicationId).put("assignment_id",assignmentId)
             .put("uploaded_by",s.uid).put("uploader_role","staff").put("file_name",fileName)
             .put("file_path",path).put("mime_type",mime).put("file_size",bytes.size)
-            .put("document_type","Final Document").put("notes","Staff final file uploaded from Android app")
+            .put("document_type","Final File").put("notes","Staff final file uploaded from Android app")
         val save=raw("/rest/v1/application_documents","POST",s.access,meta)
         if(save.code !in 200..299) throw IOException(err(save.body,"फाइल Storage में पहुँची, लेकिन आवेदन में दर्ज नहीं हुई। Admin से संपर्क करें।"))
+        val assignmentUpdate=raw("/rest/v1/work_assignments?id=eq.$assignmentId","PATCH",s.access,JSONObject().put("status","Submitted").put("staff_notes","Android App से Final File जमा की गई।").put("updated_at",java.time.Instant.now().toString()))
+        if(assignmentUpdate.code !in 200..299) throw IOException(err(assignmentUpdate.body,"Final File जमा हुई, लेकिन Assignment status अपडेट नहीं हुआ। Admin से संपर्क करें।"))
         fileName
     }
     suspend fun uploadCustomerDocument(c:Context,s:SkSession,applicationId:String,uri:Uri):String=withContext(Dispatchers.IO) {
@@ -209,6 +211,16 @@ private object SkApi {
         val result=JSONObject(r.body)
         if(!result.optBoolean("success",false)) throw IOException(result.optString("error","Staff फोटो अपडेट नहीं हुई।"))
         "Staff की प्रोफाइल फोटो अपडेट हो गई।"
+    }
+    suspend fun createStaffDocumentIntake(s:SkSession,name:String,mobile:String,service:String,address:String,note:String):JSONObject=withContext(Dispatchers.IO) {
+        if(s.role!="Staff") throw IOException("यह सुविधा केवल Staff के लिए है।")
+        val body=JSONObject().put("action","create").put("name",name.trim()).put("mobile",mobile.filter(Char::isDigit))
+            .put("service",service.trim()).put("address",address.trim()).put("note",note.trim())
+        val r=raw("/functions/v1/staff-document-intake","POST",s.access,body)
+        if(r.code !in 200..299) throw IOException(err(r.body,"दस्तावेज़ लिंक नहीं बन पाया।"))
+        val result=JSONObject(r.body)
+        if(!result.optBoolean("success",false)||result.optString("link").isBlank()) throw IOException(result.optString("error","दस्तावेज़ लिंक नहीं बना।"))
+        result
     }
     suspend fun createTeamAccount(s:SkSession,name:String,mobile:String,password:String,special:Boolean):JSONObject=withContext(Dispatchers.IO) {
         val fn=if(special)"admin-special-staff-accounts" else "admin-staff-accounts"
@@ -273,6 +285,20 @@ private object SkApi {
         val signed=JSONObject(r.body).optString("signedURL")
         if(signed.isBlank()) throw IOException("दस्तावेज़ का सुरक्षित लिंक नहीं मिला।")
         if(signed.startsWith("http")) signed else BASE.trimEnd('/')+"/storage/v1"+(if(signed.startsWith("/"))signed else "/$signed")
+    }
+    suspend fun adminFinalFileSignedUrl(s:SkSession,path:String):String=withContext(Dispatchers.IO) {
+        if(s.role!="Admin") throw IOException("केवल Admin दस्तावेज़ देख सकता है।")
+        val encoded=path.split("/").joinToString("/") { java.net.URLEncoder.encode(it,"UTF-8") }
+        val r=raw("/storage/v1/object/sign/application-documents/"+encoded,"POST",s.access,JSONObject().put("expiresIn",300))
+        if(r.code !in 200..299) throw IOException(err(r.body,"Final File का सुरक्षित लिंक नहीं बना।"))
+        val signed=JSONObject(r.body).optString("signedURL")
+        if(signed.isBlank()) throw IOException("Final File का सुरक्षित लिंक नहीं मिला।")
+        if(signed.startsWith("http")) signed else BASE.trimEnd('/')+"/storage/v1"+(if(signed.startsWith("/"))signed else "/$signed")
+    }
+    suspend fun approveStaffFinalFile(s:SkSession,assignmentId:String,documentId:String)=withContext(Dispatchers.IO) {
+        if(s.role!="Admin") throw IOException("केवल Admin Final File Approve कर सकता है।")
+        val r=raw("/rest/v1/rpc/admin_approve_staff_assignment","POST",s.access,JSONObject().put("p_assignment_id",assignmentId).put("p_final_document_id",documentId))
+        if(r.code !in 200..299) throw IOException(err(r.body,"Final File Approve नहीं हुई।"))
     }
     suspend fun approveCustomer(s:SkSession,customerId:String)=withContext(Dispatchers.IO) {
         val r=raw("/rest/v1/rpc/admin_approve_staff_customer_id","POST",s.access,JSONObject().put("p_customer_user_id",customerId))
@@ -346,7 +372,7 @@ private object SkApi {
                 "Staff"->listOf(Triple("Staff Team","staff_profiles?select=user_id,staff_name,staff_code,mobile,active&order=created_at.desc&limit=60","Staff सूची खाली है।"),Triple("Special Staff Team","special_staff_profiles?select=user_id,full_name,special_staff_code,mobile,active&order=created_at.desc&limit=60","Special Staff सूची खाली है।"))
                 "योजनाएँ"->listOf(Triple("योजना सूची","public_schemes?select=title,category,active,featured&order=sort_order.asc&limit=60","योजनाएँ उपलब्ध नहीं हैं。"))
                 "Shram Applications"->listOf(Triple("Special Staff श्रमिक आवेदन","special_staff_applications?select=id,applicant_name,applicant_mobile,applicant_address,scheme_name,status,created_at,renewal_due_at,staff_note,special_staff_application_documents(id,file_name,file_path,mime_type,document_type,created_at)&order=created_at.desc&limit=100","अभी कोई श्रमिक आवेदन नहीं है।"))
-                else->listOf(Triple("सभी आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=60","अभी कोई आवेदन नहीं है।"),Triple("श्रमिक आवेदन","special_staff_applications?select=applicant_name,applicant_mobile,scheme_name,status,created_at&order=created_at.desc&limit=30","अभी कोई श्रमिक आवेदन नहीं है।"))
+                else->listOf(Triple("सभी आवेदन","applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=60","अभी कोई आवेदन नहीं है।"),Triple("श्रमिक आवेदन","special_staff_applications?select=applicant_name,applicant_mobile,scheme_name,status,created_at&order=created_at.desc&limit=30","अभी कोई श्रमिक आवेदन नहीं है।"),Triple("Staff Final File — Approval","application_documents?select=id,application_id,assignment_id,file_name,file_path,document_type,status,created_at&uploader_role=eq.staff&document_type=eq.Final%20File&status=eq.Pending&order=created_at.desc&limit=100","Admin Approval के लिए कोई Final File बाकी नहीं है।"))
             }
         }
         return specs.map { (title,path,empty) -> Section(title,try{rows(c,path)}catch(e:Exception){listOf(JSONObject().put("_error",e.message?:"डेटा लोड नहीं हुआ।"))},empty) }
@@ -493,6 +519,26 @@ private fun SKApp(context:Context) {
                 val s=session ?: return@Dashboard
                 busy=true
                 scope.launch { try { val url=SkApi.specialStaffDocumentSignedUrl(s,path);context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }catch(e:Exception){message=e.message?:"दस्तावेज़ नहीं खुला।"}finally{busy=false} }
+            },{docPath ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { val url=SkApi.adminFinalFileSignedUrl(s,docPath);context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }catch(e:Exception){message=e.message?:"दस्तावेज़ नहीं खुला।"}finally{busy=false} }
+            },{assignmentId,documentId ->
+                val s=session ?: return@Dashboard
+                busy=true
+                scope.launch { try { SkApi.approveStaffFinalFile(s,assignmentId,documentId);sections=SkApi.sections(context,s,tab);message="Final File Approve हो गई। Customer के सुरक्षित लिंक पर डाउनलोड उपलब्ध होगा।" }catch(e:Exception){message=e.message?:"Final File Approve नहीं हुई।"}finally{busy=false} }
+            },{intakeName,intakeMobile,intakeService,intakeAddress,intakeNote ->
+                val s=session ?: return@Dashboard
+                busy=true;message=""
+                scope.launch { try {
+                    val result=SkApi.createStaffDocumentIntake(s,intakeName,intakeMobile,intakeService,intakeAddress,intakeNote)
+                    val link=result.optString("link")
+                    val shareText="नमस्ते "+intakeName+" जी, "+intakeService+" के आवेदन के लिए कृपया इस सुरक्षित लिंक पर अपने दस्तावेज़ अपलोड करें: "+link+"\n\nयह लिंक 7 दिन तक मान्य है।"
+                    val wa="https://wa.me/91"+intakeMobile.filter(Char::isDigit)+"?text="+java.net.URLEncoder.encode(shareText,"UTF-8")
+                    try { context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(wa))) } catch(_:Exception) { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,shareText),"ग्राहक को दस्तावेज़ लिंक भेजें")) }
+                    message="आवेदन संख्या: "+result.optString("application_number")+" • सुरक्षित लिंक तैयार है। WhatsApp से भेजें।"
+                    sections=SkApi.sections(context,s,tab)
+                }catch(e:Exception){message=e.message?:"दस्तावेज़ लिंक नहीं बना।"}finally{busy=false} }
             },busy) { SecureSession.clear(context);session=null;sections=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
         }
     }
@@ -573,7 +619,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ","प्रोफाइल")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onOpenAdminFinalFile:(String)->Unit,onApproveStaffFinalFile:(String,String)->Unit,onCreateStaffIntake:(String,String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     var schemeQuery by remember { mutableStateOf("") }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
@@ -608,6 +654,11 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     var specialAddress by remember { mutableStateOf("") }
     var specialScheme by remember { mutableStateOf("श्रम विभाग आवेदन") }
     var specialDetails by remember { mutableStateOf("") }
+    var intakeName by remember { mutableStateOf("") }
+    var intakeMobile by remember { mutableStateOf("") }
+    var intakeService by remember { mutableStateOf("") }
+    var intakeAddress by remember { mutableStateOf("") }
+    var intakeNote by remember { mutableStateOf("") }
     var showSpecialForm by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()){
         Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Blue,Color(0xFF2C83EC)))).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
@@ -688,6 +739,19 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                     OutlinedTextField(teamPassword,{teamPassword=it},modifier=Modifier.fillMaxWidth(),label={Text("अस्थायी पासवर्ड (कम से कम 8 अक्षर)")},singleLine=true,visualTransformation=PasswordVisualTransformation())
                     Button(onClick={onCreateTeam(teamName,teamMobile,teamPassword,teamRole=="Special Staff")},enabled=!busy&&teamName.trim().length>=2&&teamMobile.length==10&&teamPassword.length>=8,modifier=Modifier.fillMaxWidth()){Text(if(busy)"ID बनाई जा रही है…" else "ID बनाएँ")}
                     Text("नई ID पर पहली Login में पासवर्ड बदलना आवश्यक होगा।",fontSize=11.sp,color=Color(0xFF60758C))
+                }
+            }
+            if(s.role=="Staff" && tab=="मेरे काम") Card(Modifier.fillMaxWidth().padding(bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("नया ग्राहक — दस्तावेज़ लिंक बनाएँ",fontWeight=FontWeight.Bold,color=Ink,fontSize=17.sp)
+                    Text("ग्राहक की ID जरूरी नहीं। लिंक WhatsApp से भेजें; ग्राहक मोबाइल से दस्तावेज़ अपलोड कर सकता है।",color=Color(0xFF60758C),fontSize=12.sp)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(intakeName,{intakeName=it},modifier=Modifier.fillMaxWidth(),label={Text("ग्राहक का पूरा नाम")},singleLine=true)
+                    OutlinedTextField(intakeMobile,{intakeMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("10 अंकों का मोबाइल")},singleLine=true)
+                    OutlinedTextField(intakeService,{intakeService=it},modifier=Modifier.fillMaxWidth(),label={Text("Active सेवा का नाम")},singleLine=true)
+                    OutlinedTextField(intakeAddress,{intakeAddress=it},modifier=Modifier.fillMaxWidth(),label={Text("पूरा पता (वैकल्पिक)")},minLines=2)
+                    OutlinedTextField(intakeNote,{intakeNote=it},modifier=Modifier.fillMaxWidth(),label={Text("अन्य जानकारी (वैकल्पिक)")},minLines=2)
+                    Button(onClick={onCreateStaffIntake(intakeName,intakeMobile,intakeService,intakeAddress,intakeNote)},enabled=!busy&&intakeName.trim().length>=2&&intakeMobile.length==10&&intakeService.trim().length>=2,modifier=Modifier.fillMaxWidth()) { Text(if(busy)"लिंक बनाया जा रहा है…" else "लिंक बनाएँ और WhatsApp भेजें") }
                 }
             }
             if(s.role=="Customer" && tab=="मेरे आवेदन") {
@@ -778,6 +842,11 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                                         selectedStaffAssignmentId=item.optString("id")
                                         staffFinalPicker.launch(arrayOf("application/pdf","image/jpeg","image/png"))
                                     },enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Final Document जमा करें")}
+                                }
+                                if(s.role=="Admin"&&tab=="Applications"&&item.optString("document_type")=="Final File"&&item.optString("status")=="Pending") {
+                                    Spacer(Modifier.height(8.dp))
+                                    OutlinedButton(onClick={onOpenAdminFinalFile(item.optString("file_path"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Final File देखें")}
+                                    Button(onClick={onApproveStaffFinalFile(item.optString("assignment_id"),item.optString("id"))},enabled=!busy&&item.optString("assignment_id").isNotBlank()&&item.optString("id").isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Approve + Close")}
                                 }
                                 if(s.role=="Admin"&&tab=="Customers"&&status=="Pending") {
                                     Spacer(Modifier.height(8.dp))
