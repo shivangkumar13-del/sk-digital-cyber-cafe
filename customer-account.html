@@ -513,10 +513,18 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
   const palette=[['#e9f7ef','#16834b'],['#fff0e7','#df8750'],['#eaf2ff','#4d7fca'],['#fff8df','#b28a27'],['#f4edff','#8b65bd'],['#e5f7f7','#299a9a'],['#fff0f4','#c75d83'],['#eef5e8','#6d963c']];
   let allSchemes=[];
   const normalize=value=>String(value??'').toLocaleLowerCase('hi-IN').normalize('NFKC').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
-  const searchable=scheme=>normalize([scheme.title,scheme.category,scheme.summary,scheme.description,scheme.benefits,scheme.eligibility,scheme.documents,scheme.application_steps].join(' '));
+  const searchable=scheme=>normalize([scheme.title,scheme.name,scheme.category,scheme.summary,scheme.description,scheme.benefits,scheme.eligibility,scheme.documents,scheme.application_steps].join(' '));
+  const expandTerms=terms=>terms.flatMap(term=>{
+   if(/^(sch|schol|scholar|scholarship)$/.test(term))return [term,'scholarship','छात्रवृत्ति'];
+   if(/^(pension|pens|oldage)$/.test(term))return [term,'pension','पेंशन','वृद्धा','विधवा','दिव्यांग'];
+   if(/^(shram|labour|labor|worker)$/.test(term))return [term,'shram','श्रमिक','मजदूर','labour'];
+   if(/^(kisan|farmer|agri)$/.test(term))return [term,'किसान','कृषि','pm kisan'];
+   if(/^(awas|housing|house)$/.test(term))return [term,'आवास','housing','प्रधानमंत्री आवास'];
+   return [term];
+  });
   const render=()=>{
    const query=normalize(search.value);
-   const terms=query.split(' ').filter(Boolean);
+   const terms=expandTerms(query.split(' ').filter(Boolean));
    const matches=allSchemes.filter(scheme=>{const text=searchable(scheme);return terms.every(term=>text.includes(term));});
    const visible=terms.length?matches:matches.slice(0,4);
    meta.textContent=terms.length
@@ -534,29 +542,36 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
     const [bg,border]=palette[index%palette.length];
     const card=document.createElement('article');card.className='customer-quick-option customer-search-result';card.style.background='linear-gradient(135deg,'+bg+',#ffffff)';card.style.borderColor=border+'55';card.style.borderLeft='4px solid '+border;
     const icon=document.createElement('span');icon.className='quick-icon';icon.textContent='🏛️';icon.style.background=bg;
-    const title=document.createElement('strong');title.textContent=scheme.title||'सरकारी योजना';
-    const desc=document.createElement('small');desc.textContent=scheme.summary||scheme.category||'योजना की जानकारी और आवेदन';
+    const title=document.createElement('strong');title.textContent=scheme.title||scheme.name||'सरकारी योजना / सेवा';
+    const desc=document.createElement('small');desc.textContent=scheme.summary||scheme.description||scheme.category||'योजना की जानकारी और आवेदन';
     const actions=document.createElement('div');actions.className='customer-scheme-actions';
-    const info=document.createElement('a');info.className='scheme-info-action';info.href='scheme-details.html?id='+encodeURIComponent(scheme.id);info.textContent='View Details';
-    const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='public-request.html?service='+encodeURIComponent(scheme.title||'Other Scheme / Service');apply.textContent='Apply';
-    actions.append(info,apply);card.append(icon,title,desc,actions);frag.append(card);
+    if(scheme.kind!=='service'){const info=document.createElement('a');info.className='scheme-info-action';info.href='scheme-details.html?id='+encodeURIComponent(scheme.id);info.textContent='View Details';actions.append(info);}
+    const apply=document.createElement('a');apply.className='scheme-apply-action';apply.href='public-request.html?service='+encodeURIComponent(scheme.title||scheme.name||'Other Scheme / Service');apply.textContent='Apply / आवेदन करें';
+    actions.append(apply);card.append(icon,title,desc,actions);frag.append(card);
    });
    host.append(frag);
   };
-  const cacheKey='sk_customer_active_schemes_v3';
+  const cacheKey='sk_customer_active_catalog_v4';
   try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached&&Array.isArray(cached.rows)){allSchemes=cached.rows;render();}}catch(_){}
   const loadingTimer=setTimeout(()=>{
    if(!allSchemes.length)host.innerHTML='<p class="note">योजनाएँ लोड होने में समय लग रहा है। कृपया इंटरनेट जाँचें।</p>';
   },2500);
-  db.from('public_schemes').select('id,title,category,summary,description,benefits,eligibility,documents,application_steps,featured,sort_order,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).then(({data,error})=>{
+  Promise.all([
+   db.from('public_schemes').select('id,title,category,summary,description,benefits,eligibility,documents,application_steps,featured,sort_order,created_at').eq('active',true).order('featured',{ascending:false}).order('sort_order',{ascending:true}).order('created_at',{ascending:false}),
+   db.from('services').select('id,name,description,sort_order,created_at').eq('active',true).order('sort_order',{ascending:true})
+  ]).then(([schemeResult,serviceResult])=>{
    clearTimeout(loadingTimer);
-   if(error)throw error;
-   allSchemes=data||[];
+   if(schemeResult.error)throw schemeResult.error;
+   if(serviceResult.error)throw serviceResult.error;
+   allSchemes=[
+    ...(schemeResult.data||[]).map(x=>({...x,kind:'scheme'})),
+    ...(serviceResult.data||[]).map(x=>({...x,kind:'service',category:'सेवा'}))
+   ];
    try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rows:allSchemes}));}catch(_){}
    render();
   }).catch(error=>{
-   clearTimeout(loadingTimer);console.error('Customer schemes refresh failed:',error);
-   if(!allSchemes.length){host.innerHTML='<p class="note">योजनाएँ अभी लोड नहीं हो सकीं। कृपया थोड़ी देर बाद फिर प्रयास करें। <a href="schemes.html">सभी योजनाएँ खोलें</a></p>';meta.textContent='योजना सूची लोड नहीं हुई।';}
+   clearTimeout(loadingTimer);console.error('Customer catalogue refresh failed:',error);
+   if(!allSchemes.length){host.innerHTML='<p class="note">योजनाएँ / सेवाएँ अभी लोड नहीं हो सकीं। कृपया थोड़ी देर बाद फिर प्रयास करें। <a href="schemes.html">सभी योजनाएँ खोलें</a></p>';meta.textContent='सूची लोड नहीं हुई।';}
   });
   search.addEventListener('input',render);
   clear?.addEventListener('click',()=>{search.value='';render();search.focus();});
