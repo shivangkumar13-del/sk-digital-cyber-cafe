@@ -377,7 +377,7 @@ body.sk-staff-page:after{width:190px;height:190px;left:-85px;bottom:8%;backgroun
   <button type="button" class="light" onclick="loadStaffApplicationCustomerOptions()">↻ Customer ID सूची Refresh</button>
   <input id="aName" placeholder="ग्राहक का नाम">
   <input id="aMobile" placeholder="मोबाइल नंबर" type="tel">
-  <select id="aService" required><option value="">योजना / सेवा चुनें</option></select>
+  <input id="aService" type="text" maxlength="120" required placeholder="योजना / सेवा का नाम लिखें">
   <textarea id="aAddress" placeholder="पूरा पता"></textarea>
   <textarea id="aMessage" placeholder="अन्य जानकारी"></textarea>
   <button onclick="addApplication()">🔗 दस्तावेज़ लिंक बनाएँ और WhatsApp भेजें</button>
@@ -618,7 +618,7 @@ async function init(){
  }
 
  currentUser.staff_photo_path=profile?.photo_path||null;
- await loadStaffServiceOptions();
+ loadStaffServiceOptions();
  const displayName=profile?.full_name||profile?.staff_name||profile?.name||(isAdmin?'Admin':'Staff');
  const displayCode=profile?.staff_code||(isAdmin?'ADMIN':'Staff');
  el('staffName').textContent=displayName;
@@ -721,7 +721,7 @@ function ownerFilter(query){
  return isAdmin?query:query.eq('staff_user_id',currentUser.id);
 }
 
-async function loadStaffServiceOptions(){const sel=el('aService');if(!sel)return;sel.innerHTML='<option value="">योजना / सेवा चुनें</option>';const {data,error}=await db.from('services').select('name,sort_order').eq('active',true).order('sort_order',{ascending:true}).order('name',{ascending:true}).limit(300);if(error){sel.innerHTML='<option value="">योजना सूची लोड नहीं हुई</option>';message('aMsg','योजना सूची लोड नहीं हुई: '+error.message);return}const names=[...new Set((data||[]).map(x=>String(x.name||'').trim()).filter(Boolean))];sel.innerHTML='<option value="">योजना / सेवा चुनें</option>'+names.map(n=>'<option value="'+safe(n)+'">'+safe(n)+'</option>').join('');if(!names.length)sel.innerHTML='<option value="">Admin ने अभी कोई Active Service नहीं जोड़ी</option>'}
+function loadStaffServiceOptions(){const field=el('aService');if(field){field.placeholder='योजना / सेवा का नाम लिखें';field.removeAttribute('list');}}
 
 let staffApplicationCustomerMap=new Map();
 async function loadStaffApplicationCustomerOptions(){
@@ -752,7 +752,7 @@ async function addApplication(){
  const name=val('aName');
  const mobile=val('aMobile').replace(/\\D/g,'');
  const service=val('aService');
- if(name.length<2||!service){message('aMsg','ग्राहक का नाम और आवेदन / सेवा चुनें।');return;}
+ if(name.length<2||service.length<2){message('aMsg','ग्राहक का नाम और आवेदन / सेवा का नाम लिखें।');return;}
  if(!/^[6-9][0-9]{9}$/.test(mobile)){message('aMsg','10 अंकों का सही मोबाइल नंबर भरें।');return;}
  message('aMsg','सुरक्षित दस्तावेज़ लिंक बनाया जा रहा है...','blue');
  const button=document.querySelector('#applications button[onclick="addApplication()"]');
