@@ -74,10 +74,10 @@ jobs:
       - name: Publish APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-latest
-          name: SK Digital Android App
-          prerelease: false
-          make_latest: true
+          tag_name: web-wrapper-latest
+          name: SK Digital Website Wrapper (not Native App)
+          prerelease: true
+          make_latest: false
           overwrite_files: true
           files: sk-digital-cyber-cafe.apk
         env:
