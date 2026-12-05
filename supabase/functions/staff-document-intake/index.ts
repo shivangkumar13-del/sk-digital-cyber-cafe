@@ -138,7 +138,7 @@ async function createIntake(req: Request, body: any) {
     await admin.from("applications").delete().eq("id", app.id);
     return reply({ error: "सुरक्षित लिंक नहीं बन पाया: " + linkError.message }, 500);
   }
-  const link = URL.replace(/\/$/, "") + "/customer-document-upload.html?token=" + token;
+  const link = PUBLIC_SITE + "/customer-document-upload.html?token=" + token;
   return reply({ success: true, application_number: app.application_number, application_id: app.id, assignment_id: assignment.id, link, documents: docs, expires_in_days: 7 });
 }
 
