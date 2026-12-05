@@ -1,0 +1,40 @@
+name: Validate SK Digital Web and Native Sources
+on:
+  push:
+    branches: [sk-digital-final-upgrade]
+    paths:
+      - "admin.html"
+      - "staff-dashboard.html"
+      - "special-staff-dashboard.html"
+      - "customer.html"
+      - "customer-account.html"
+      - "index.html"
+      - "scripts/validate-inline-js.mjs"
+      - ".github/workflows/validate-final-upgrade.yml"
+      - "supabase/migrations/**"
+      - "android-native/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "admin.html"
+      - "staff-dashboard.html"
+      - "special-staff-dashboard.html"
+      - "customer.html"
+      - "customer-account.html"
+      - "index.html"
+      - "scripts/validate-inline-js.mjs"
+      - ".github/workflows/validate-final-upgrade.yml"
+      - "supabase/migrations/**"
+      - "android-native/**"
+permissions:
+  contents: read
+jobs:
+  web-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate inline JavaScript syntax
+        run: node scripts/validate-inline-js.mjs
