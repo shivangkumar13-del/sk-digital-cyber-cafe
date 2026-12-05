@@ -83,6 +83,12 @@ private object SkApi {
         client.newCall(b.build()).execute().use { return Result(it.code,it.body?.string().orEmpty()) }
     }
     private fun err(body:String, fallback:String):String = try { val j=JSONObject(body); j.optString("message").ifBlank { j.optString("msg").ifBlank { j.optString("error_description").ifBlank { j.optString("error").ifBlank { fallback } } } } } catch(_:Exception){fallback}
+    suspend fun remoteAppConfig():JSONObject=withContext(Dispatchers.IO) {
+        val r=raw("/rest/v1/native_app_config?select=config&config_key=eq.android&limit=1")
+        if(r.code !in 200..299) throw IOException("Remote settings unavailable")
+        val rows=JSONArray(r.body)
+        if(rows.length()==0) JSONObject() else rows.getJSONObject(0).optJSONObject("config")?:JSONObject()
+    }
     suspend fun signIn(email:String,password:String):JSONObject=withContext(Dispatchers.IO) {
         val r=raw("/auth/v1/token?grant_type=password","POST",body=JSONObject().put("email",email).put("password",password))
         if(r.code !in 200..299) throw IOException(err(r.body,"Login ID या Password सही नहीं है।")); JSONObject(r.body)
@@ -399,7 +405,11 @@ private fun SKApp(context:Context) {
     val scope=rememberCoroutineScope()
     var updateInfo by remember { mutableStateOf<AppUpdate?>(null) }
     var updateBusy by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { updateInfo = try { AppUpdater.check(context) } catch (_: Exception) { null } }
+    var remoteConfig by remember { mutableStateOf(JSONObject()) }
+    LaunchedEffect(Unit) {
+        updateInfo = try { AppUpdater.check(context) } catch (_: Exception) { null }
+        remoteConfig = try { SkApi.remoteAppConfig() } catch (_: Exception) { JSONObject() }
+    }
     MaterialTheme(colorScheme=lightColorScheme(primary=Blue,secondary=Green,background=Pale)) {
         Surface(Modifier.fillMaxSize(),color=Pale) {
             updateInfo?.let { availableUpdate ->
@@ -438,7 +448,7 @@ private fun SKApp(context:Context) {
                 } catch(e:Exception){message=e.message?:"डेटा लोड नहीं हुआ।"}
                 finally{loading=false}
             }
-            if(session==null) Login(role,id,password,busy,message,{role=it},{id=it},{password=it},{
+            if(session==null) Login(role,id,password,busy,message,remoteConfig,{role=it},{id=it},{password=it},{
                 name,mobile,type,service,details ->
                 busy=true;message=""
                 scope.launch { try { val result=SkApi.guestRequest(name,mobile,type,service,details);message="अनुरोध जमा हो गया। Request No: "+result.optString("request_number"); }catch(e:Exception){message=e.message?:"अनुरोध जमा नहीं हुआ।"}finally{busy=false} }
@@ -450,7 +460,7 @@ private fun SKApp(context:Context) {
                 busy=true;message=""
                 scope.launch { try { SkApi.changePassword(s,newPassword);session=s.copy(mustChangePassword=false);SecureSession.save(context,session!!);message="Password सफलतापूर्वक बदल गया।" }catch(e:Exception){message=e.message?:"Password नहीं बदला।"}finally{busy=false} }
             }) { SecureSession.clear(context);session=null;sections=emptyList();chatThread=null;chatRows=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
-            else Dashboard(session!!,tab,sections,chatThread,chatRows,loading,message,{tab=it},{
+            else Dashboard(session!!,tab,sections,chatThread,chatRows,loading,message,remoteConfig,{tab=it},{
                 session?.let { s -> loading=true;scope.launch{try{
                     if(s.role=="Customer"&&tab=="सहायता चैट"){val t=SkApi.customerChatStart(s);chatThread=t;chatRows=SkApi.customerChatRead(s,t.optString("id"))}
                     else if(tab=="Customer Chat"&&chatThread!=null)chatRows=SkApi.operatorChatMessages(context,chatThread!!.optString("id"))
@@ -569,7 +579,7 @@ private fun ForcePasswordChange(s:SkSession,busy:Boolean,message:String,onChange
 }
 
 @Composable
-private fun Login(role:String,id:String,password:String,busy:Boolean,message:String,onRole:(String)->Unit,onId:(String)->Unit,onPassword:(String)->Unit,onGuestSubmit:(String,String,String,String,String)->Unit,onLogin:()->Unit) {
+private fun Login(role:String,id:String,password:String,busy:Boolean,message:String,remoteConfig:JSONObject,onRole:(String)->Unit,onId:(String)->Unit,onPassword:(String)->Unit,onGuestSubmit:(String,String,String,String,String)->Unit,onLogin:()->Unit) {
     var guestOpen by remember { mutableStateOf(false) }
     var guestType by remember { mutableStateOf("work") }
     var guestName by remember { mutableStateOf("") }
@@ -581,8 +591,9 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
         Box(Modifier.size(104.dp).background(Brush.linearGradient(listOf(Color(0xFF2C83EC),Color(0xFF104C9D))),RoundedCornerShape(28.dp)),contentAlignment=Alignment.Center){
             Column(horizontalAlignment=Alignment.CenterHorizontally){Text("SK",color=Color.White,fontSize=36.sp,fontWeight=FontWeight.Black);Text("DIGITAL",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)}
         }
-        Spacer(Modifier.height(14.dp));Text("SK Digital Cyber Cafe",fontSize=24.sp,fontWeight=FontWeight.ExtraBold,color=Ink)
-        Text("सरकारी सेवाएँ • योजनाएँ • ऑनलाइन आवेदन",color=Color(0xFF60758C),fontSize=13.sp)
+        Spacer(Modifier.height(14.dp));Text(remoteConfig.optString("app_title").ifBlank{"SK Digital Cyber Cafe"},fontSize=24.sp,fontWeight=FontWeight.ExtraBold,color=Ink)
+        Text(remoteConfig.optString("login_subtitle").ifBlank{"सरकारी सेवाएँ • योजनाएँ • ऑनलाइन आवेदन"},color=Color(0xFF60758C),fontSize=13.sp)
+        remoteConfig.optString("app_notice").takeIf{it.isNotBlank()}?.let { Text(it,Modifier.padding(top=10.dp),color=Green,fontWeight=FontWeight.SemiBold,fontSize=12.sp) }
         Spacer(Modifier.height(22.dp))
         Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=Color.White),elevation=CardDefaults.cardElevation(5.dp)){
             Column(Modifier.padding(18.dp)){
@@ -619,7 +630,7 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("मेरे Assignments","मेरे काम","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Applications","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","योजनाएँ","प्रोफाइल")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onOpenAdminFinalFile:(String)->Unit,onApproveStaffFinalFile:(String,String)->Unit,onCreateStaffIntake:(String,String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,remoteConfig:JSONObject,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onOpenAdminFinalFile:(String)->Unit,onApproveStaffFinalFile:(String,String)->Unit,onCreateStaffIntake:(String,String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     var schemeQuery by remember { mutableStateOf("") }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
@@ -662,11 +673,12 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
     var showSpecialForm by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()){
         Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Blue,Color(0xFF2C83EC)))).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
-            Column(Modifier.weight(1f)){Text("SK Digital Cyber Cafe",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp);Text(s.role+" • "+s.name+"  |  Digital Seva",color=Color(0xFFEAF2FF),fontSize=12.sp)}
+            Column(Modifier.weight(1f)){Text(remoteConfig.optString("app_title").ifBlank{"SK Digital Cyber Cafe"},color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=17.sp);Text(s.role+" • "+s.name+"  |  Digital Seva",color=Color(0xFFEAF2FF),fontSize=12.sp)}
             IconButton(onClick=onRefresh){Icon(Icons.Default.Refresh,null,tint=Color.White)}
             TextButton(onClick=onLogout){Text("Logout",color=Color.White,fontWeight=FontWeight.Bold)}
         }
         Text(when(s.role){"Customer"->"नमस्ते "+s.name+"!";"Staff"->"आपके काम और Assignments";"Special Staff"->"श्रम विभाग कार्य पोर्टल";else->"Admin Control Dashboard"},Modifier.padding(start=17.dp,top=17.dp,bottom=10.dp),color=Ink,fontWeight=FontWeight.Bold,fontSize=19.sp)
+        remoteConfig.optString("app_notice").takeIf{it.isNotBlank()}?.let { Text(it,Modifier.padding(horizontal=16.dp, vertical=4.dp),color=Green,fontWeight=FontWeight.SemiBold,fontSize=12.sp) }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal=12.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){tabs(s.role).forEach{FilterChip(selected=tab==it,onClick={onTab(it)},label={Text(it,fontSize=11.sp)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Color(0xFFDCEAFF),selectedLabelColor=Blue))}}
         if(loading)LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=7.dp),color=Blue)
         if(message.isNotBlank())Text(message,Modifier.padding(14.dp),color=Color(0xFFB3261E),fontSize=12.sp)
@@ -748,7 +760,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(intakeName,{intakeName=it},modifier=Modifier.fillMaxWidth(),label={Text("ग्राहक का पूरा नाम")},singleLine=true)
                     OutlinedTextField(intakeMobile,{intakeMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("10 अंकों का मोबाइल")},singleLine=true)
-                    OutlinedTextField(intakeService,{intakeService=it},modifier=Modifier.fillMaxWidth(),label={Text("योजना / सेवा का नाम लिखें")},singleLine=true)
+                    OutlinedTextField(intakeService,{intakeService=it},modifier=Modifier.fillMaxWidth(),label={Text(remoteConfig.optString("staff_service_label").ifBlank{"योजना / सेवा का नाम लिखें"})},singleLine=true)
                     OutlinedTextField(intakeAddress,{intakeAddress=it},modifier=Modifier.fillMaxWidth(),label={Text("पूरा पता (वैकल्पिक)")},minLines=2)
                     OutlinedTextField(intakeNote,{intakeNote=it},modifier=Modifier.fillMaxWidth(),label={Text("अन्य जानकारी (वैकल्पिक)")},minLines=2)
                     Button(onClick={onCreateStaffIntake(intakeName,intakeMobile,intakeService,intakeAddress,intakeNote)},enabled=!busy&&intakeName.trim().length>=2&&intakeMobile.length==10&&intakeService.trim().length>=2,modifier=Modifier.fillMaxWidth()) { Text(if(busy)"लिंक बनाया जा रहा है…" else "लिंक बनाएँ और WhatsApp भेजें") }
@@ -761,7 +773,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                         Text("नया आवेदन",fontWeight=FontWeight.Bold,color=Ink,fontSize=18.sp)
                         OutlinedTextField(applicant,{applicant=it},modifier=Modifier.fillMaxWidth(),label={Text("आवेदक का नाम")},singleLine=true)
                         OutlinedTextField(applicantMobile,{applicantMobile=it.filter(Char::isDigit).take(10)},modifier=Modifier.fillMaxWidth(),label={Text("मोबाइल नंबर")},singleLine=true)
-                        OutlinedTextField(applicantService,{applicantService=it},modifier=Modifier.fillMaxWidth(),label={Text("योजना / सेवा का नाम")},singleLine=true)
+                        OutlinedTextField(applicantService,{applicantService=it},modifier=Modifier.fillMaxWidth(),label={Text(remoteConfig.optString("customer_service_label").ifBlank{"योजना / सेवा का नाम"})},singleLine=true)
                         OutlinedTextField(applicantAddress,{applicantAddress=it},modifier=Modifier.fillMaxWidth(),label={Text("पता (वैकल्पिक)")},singleLine=true)
                         OutlinedTextField(applicantDetails,{applicantDetails=it},modifier=Modifier.fillMaxWidth(),label={Text("अतिरिक्त जानकारी (वैकल्पिक)")},minLines=2)
                         Button(onClick={onSubmitApplication(applicant,applicantMobile,applicantService,applicantAddress,applicantDetails)},enabled=!busy&&applicant.trim().isNotEmpty()&&applicantMobile.length==10&&applicantService.trim().isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text(if(busy)"जमा हो रहा है…" else "आवेदन जमा करें")}
