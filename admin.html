@@ -2146,12 +2146,19 @@ async function reviewDocument(doc, status) {
     if(result.error){msg('Document Approved, Assignment Error: '+result.error.message);return;}
     const appResult=await db.from('applications').update({status:'Done'}).eq('id',doc.application_id);
     if(appResult.error){msg('Document Approved, Application Status Error: '+appResult.error.message);return;}
-    msg('Final File Admin द्वारा Approve हुई। Customer को अब Final File उपलब्ध होगी।');
+    const intakeResult=await db.from('staff_document_intake_links').update({status:'Approved',reviewed_by:currentAdmin.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
+    if(intakeResult.error){msg('Final File Approve हुई, लेकिन Customer Link status अपडेट नहीं हुआ: '+intakeResult.error.message);return;}
+    msg('Final File Admin द्वारा Approve हुई। Customer को उसके सुरक्षित लिंक पर अंतिम फाइल उपलब्ध होगी।');
   }else if(approved){
     msg('Supporting Document Approve हुआ। Final File Approval के बाद ही Customer को मिलेगा।');
   }else{
     await db.from('work_assignments').update({status:'Correction',updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
     await db.from('applications').update({status:'Processing'}).eq('id',doc.application_id);
+    if(doc.uploader_role==='guest'){
+      await db.from('staff_document_intake_links').update({status:'Returned for Correction',admin_note:'दस्तावेज़ में सुधार करके दोबारा अपलोड करें।',reviewed_by:currentAdmin.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
+    }else if(isFinalFile){
+      await db.from('staff_document_intake_links').update({status:'Documents Received',admin_note:'Final File में सुधार करके Staff दोबारा जमा करे।',updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
+    }
     msg('Correction के लिए Staff को वापस भेज दिया गया।');
   }
   loadAssignments();
