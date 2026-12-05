@@ -124,12 +124,12 @@ private object SkApi {
         if(r.code !in 200..299) throw IOException(err(r.body,"अनुरोध जमा नहीं हुआ।"))
         JSONObject(r.body)
     }
-    private suspend fun uploadDocumentBytes(s:SkSession,applicationId:String,fileName:String,mime:String,bytes:ByteArray):String=withContext(Dispatchers.IO) {
+    private suspend fun uploadDocumentBytes(s:SkSession,applicationId:String,fileName:String,mime:String,bytes:ByteArray,documentType:String="Customer Document"):String=withContext(Dispatchers.IO) {
         if(bytes.isEmpty()||bytes.size>5*1024*1024) throw IOException("फाइल खाली है या 5 MB से बड़ी है।")
         if(mime !in listOf("application/pdf","image/jpeg","image/png")) throw IOException("केवल PDF, JPG या PNG फाइल स्वीकार है।")
         val multipart=MultipartBody.Builder().setType(MultipartBody.FORM)
             .addFormDataPart("application_id",applicationId)
-            .addFormDataPart("document_type","Customer Document")
+            .addFormDataPart("document_type",documentType)
             .addFormDataPart("notes","Android App upload")
             .addFormDataPart("file",fileName,bytes.toRequestBody(mime.toMediaType()))
             .build()
@@ -209,11 +209,11 @@ private object SkApi {
         val r=raw("/rest/v1/customer_document_locker?id=eq.$id","DELETE",s.access)
         if(r.code !in 200..299) throw IOException(err(r.body,"फाइल हट गई, लेकिन रिकॉर्ड हटाने में समस्या आई।"))
     }
-    suspend fun uploadCustomerDocument(c:Context,s:SkSession,applicationId:String,uri:Uri):String=withContext(Dispatchers.IO) {
+    suspend fun uploadCustomerDocument(c:Context,s:SkSession,applicationId:String,uri:Uri,documentType:String="Customer Document"):String=withContext(Dispatchers.IO) {
         val mime=c.contentResolver.getType(uri) ?: throw IOException("केवल PDF, JPG या PNG फाइल चुनें।")
         val bytes=c.contentResolver.openInputStream(uri)?.use{it.readBytes()} ?: throw IOException("फाइल पढ़ी नहीं जा सकी।")
         val ext=when(mime){"application/pdf"->"pdf";"image/png"->"png";"image/jpeg"->"jpg";else->throw IOException("केवल PDF, JPG या PNG फाइल स्वीकार है।")}
-        uploadDocumentBytes(s,applicationId,"customer_${System.currentTimeMillis()}.$ext",mime,bytes)
+        uploadDocumentBytes(s,applicationId,"customer_${System.currentTimeMillis()}.$ext",mime,bytes,documentType)
     }
     suspend fun uploadCameraDocument(s:SkSession,applicationId:String,bitmap:Bitmap):String=withContext(Dispatchers.IO) {
         val out=ByteArrayOutputStream()
@@ -451,11 +451,32 @@ private object SkApi {
         val r=raw("/rest/v1/rpc/admin_approve_staff_customer_id","POST",s.access,JSONObject().put("p_customer_user_id",customerId))
         if(r.code !in 200..299) throw IOException(err(r.body,"Customer ID approve नहीं हुई।"))
     }
-    suspend fun submitCustomerApplication(s:SkSession,name:String,mobile:String,service:String,address:String,details:String):String=withContext(Dispatchers.IO) {
+    suspend fun requiredDocuments(c:Context,s:SkSession,service:String):List<JSONObject> = withContext(Dispatchers.IO) {
+        fun encode(v:String)=java.net.URLEncoder.encode(v,"UTF-8")
+        val path="/rest/v1/application_required_documents?select=document_name,is_required,sort_order&service_name=eq.${encode(service)}&active=eq.true&order=sort_order.asc"
+        val response=authorized(c,path)
+        var items=JSONArray(response)
+        if(items.length()==0) {
+            val schemePath="/rest/v1/public_schemes?select=documents&title=ilike.*${encode(service)}*&limit=1"
+            val schemes=JSONArray(authorized(c,schemePath))
+            val raw=schemes.optJSONObject(0)?.optString("documents").orEmpty()
+            raw.split(Regex("[\\n,;]+")).map{it.trim().trimStart('-','•','*').trim()}.filter{it.isNotBlank()}.forEachIndexed{index,name->
+                items.put(JSONObject().put("document_name",name).put("is_required",true).put("sort_order",index))
+            }
+        }
+        if(items.length()==0) listOf(
+            JSONObject().put("document_name","आधार कार्ड").put("is_required",true),
+            JSONObject().put("document_name","पासपोर्ट साइज फोटो").put("is_required",true),
+            JSONObject().put("document_name","पता / निवास प्रमाण").put("is_required",true)
+        ) else (0 until items.length()).map{items.getJSONObject(it)}
+    }
+    suspend fun submitCustomerApplication(s:SkSession,name:String,mobile:String,service:String,address:String,details:String):JSONObject=withContext(Dispatchers.IO) {
         val body=JSONObject().put("p_applicant_name",name).put("p_mobile",mobile).put("p_service",service).put("p_address",address).put("p_message",details)
-        val r=raw("/rest/v1/rpc/submit_application","POST",s.access,body)
+        val r=raw("/rest/v1/rpc/submit_direct_application","POST",s.access,body)
         if(r.code !in 200..299) throw IOException(err(r.body,"आवेदन जमा नहीं हुआ।"))
-        r.body.trim().trim('"')
+        val result=JSONObject(r.body)
+        if(!result.optBoolean("success",false)||result.optString("application_id").isBlank()) throw IOException(result.optString("message").ifBlank{"आवेदन जमा नहीं हुआ।"})
+        result
     }
     suspend fun login(c:Context,role:String,id:String,password:String):SkSession {
         if(API_KEY.isBlank()) throw IOException("Supabase public key सेट नहीं है।")
@@ -660,17 +681,39 @@ private fun SKApp(context:Context) {
                 busy=true;message=""
                 scope.launch { try { SkApi.changePassword(s,newPassword);session=s.copy(mustChangePassword=false);SecureSession.save(context,session!!);message="Password सफलतापूर्वक बदल गया।" }catch(e:Exception){message=e.message?:"Password नहीं बदला।"}finally{busy=false} }
             }) { SecureSession.clear(context);session=null;sections=emptyList();chatThread=null;chatRows=emptyList();id="";password="";tab="मेरे आवेदन";message="" }
-            else Dashboard(session!!,tab,sections,chatThread,chatRows,loading,message,{tab=it},{
+            else Dashboard(session!!,tab,sections,requiredDocs,chatThread,chatRows,loading,message,{tab=it},{
                 session?.let { s -> loading=true;scope.launch{try{
                     if(s.role=="Customer"&&tab=="सहायता चैट"){val t=SkApi.customerChatStart(s);chatThread=t;chatRows=SkApi.customerChatRead(s,t.optString("id"))}
                     else if(tab=="Customer Chat"&&chatThread!=null)chatRows=SkApi.operatorChatMessages(context,chatThread!!.optString("id"))
                     else sections=SkApi.sections(context,s,tab)
                     message=""
                 }catch(e:Exception){message=e.message?:"Refresh नहीं हुआ।"}finally{loading=false}} }
-            },{name,mobile,service,address,details ->
+            },{serviceName ->
+                val s=session ?: return@Dashboard
+                scope.launch { try { requiredDocs=SkApi.requiredDocuments(context,s,serviceName) } catch(e:Exception) { requiredDocs=emptyList(); message=e.message?:"दस्तावेज सूची लोड नहीं हुई।" } }
+            },{name,mobile,service,address,details,documents ->
                 val s=session ?: return@Dashboard
                 busy=true;message=""
-                scope.launch { try { val number=SkApi.submitCustomerApplication(s,name,mobile,service,address,details);message="आवेदन जमा हो गया। आवेदन संख्या: $number";tab="मेरे आवेदन";sections=SkApi.sections(context,s,tab) }catch(e:Exception){message=e.message?:"आवेदन जमा नहीं हुआ।"}finally{busy=false} }
+                scope.launch { 
+                    var created=false
+                    try {
+                        val result=SkApi.submitCustomerApplication(s,name,mobile,service,address,details)
+                        created=true
+                        val appId=result.optString("application_id")
+                        val number=result.optString("application_number")
+                        var uploaded=0
+                        for((docType,uri) in documents) {
+                            SkApi.uploadCustomerDocument(context,s,appId,uri,docType)
+                            uploaded++
+                        }
+                        message="आवेदन जमा हो गया। आवेदन संख्या: $number। दस्तावेज़: $uploaded जमा।"
+                        tab="मेरे आवेदन"
+                        sections=SkApi.sections(context,s,tab)
+                    } catch(e:Exception) {
+                        message=if(created) "आवेदन जमा हो गया है, लेकिन दस्तावेज़ अपलोड अधूरा है: ${e.message ?: "अपलोड विफल"}। मेरे आवेदन में जाकर दस्तावेज़ फिर अपलोड करें।" else e.message?:"आवेदन जमा नहीं हुआ।"
+                        if(created) { tab="मेरे आवेदन"; sections=SkApi.sections(context,s,tab) }
+                    } finally { busy=false }
+                }
             },{threadId,chatText ->
                 val s=session ?: return@Dashboard
                 busy=true
@@ -868,9 +911,18 @@ private fun Login(role:String,id:String,password:String,busy:Boolean,message:Str
 private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आवेदन","योजनाएँ","परिवार","Document Locker","सूचनाएँ","सहायता चैट","प्रोफाइल");"Staff"->listOf("Customer ID","मेरे Assignments","मेरे काम","योजना प्रस्ताव","Customer Chat","टीम संदेश","प्रोफाइल");"Special Staff"->listOf("मेरे आवेदन","दस्तावेज़ अनुरोध","प्रोफाइल");else->listOf("Control Room","Applications","Digital Register","Team Tasks","Documents","Shram Applications","Guest Requests","Customer Chat","Customers","Staff","Special Staff","Scheme Proposals","Services","योजनाएँ","Settings","प्रोफाइल")}
 
 @Composable
-private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onSubmitApplication:(String,String,String,String,String)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onLockerUpload:(Uri)->Unit,onLockerOpen:(String)->Unit,onLockerDelete:(String,String)->Unit,onExportApplicationPdf:(String)->Unit,onAdminToggleActive:(String,String,Boolean)->Unit,onAdminSaveFee:(Int)->Unit,onAdminRecord:(String,String,JSONObject,String)->Unit,onCreateCustomerAccount:(String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
+private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs:List<JSONObject>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onLoadRequiredDocs:(String)->Unit,onSubmitApplication:(String,String,String,String,String,Map<String,Uri>)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onLockerUpload:(Uri)->Unit,onLockerOpen:(String)->Unit,onLockerDelete:(String,String)->Unit,onExportApplicationPdf:(String)->Unit,onAdminToggleActive:(String,String,Boolean)->Unit,onAdminSaveFee:(Int)->Unit,onAdminRecord:(String,String,JSONObject,String)->Unit,onCreateCustomerAccount:(String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
     var schemeQuery by remember { mutableStateOf("") }
+    var selectedDocumentType by remember { mutableStateOf("") }
+    var selectedDocumentUris by remember { mutableStateOf<Map<String,Uri>>(emptyMap()) }
+    val requiredDocumentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+        if(uri!=null&&selectedDocumentType.isNotBlank()) selectedDocumentUris=selectedDocumentUris+(selectedDocumentType to uri)
+    }
+    LaunchedEffect(applicantService) {
+        selectedDocumentUris=emptyMap()
+        if(s.role=="Customer"&&applicantService.isNotBlank()) onLoadRequiredDocs(applicantService.trim())
+    }
     val latestApplicationId=sections.firstOrNull{it.title=="मेरे आवेदन"}?.rows?.firstOrNull()?.optString("id").orEmpty()
     val documentPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null&&latestApplicationId.isNotBlank())onUploadDocument(latestApplicationId,uri)}
     val cameraPicker=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){bitmap->if(bitmap!=null&&latestApplicationId.isNotBlank())onCameraDocument(latestApplicationId,bitmap)}
@@ -1092,7 +1144,28 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,chatThread:J
                         OutlinedTextField(applicantService,{applicantService=it},modifier=Modifier.fillMaxWidth(),label={Text("योजना / सेवा का नाम")},singleLine=true)
                         OutlinedTextField(applicantAddress,{applicantAddress=it},modifier=Modifier.fillMaxWidth(),label={Text("पता (वैकल्पिक)")},singleLine=true)
                         OutlinedTextField(applicantDetails,{applicantDetails=it},modifier=Modifier.fillMaxWidth(),label={Text("अतिरिक्त जानकारी (वैकल्पिक)")},minLines=2)
-                        Button(onClick={onSubmitApplication(applicant,applicantMobile,applicantService,applicantAddress,applicantDetails)},enabled=!busy&&applicant.trim().isNotEmpty()&&applicantMobile.length==10&&applicantService.trim().isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text(if(busy)"जमा हो रहा है…" else "आवेदन जमा करें")}
+                        if(applicantService.isNotBlank()) {
+                            Text("इस सेवा के लिए दस्तावेज़",fontWeight=FontWeight.Bold,color=Ink,fontSize=15.sp)
+                            if(requiredDocs.isEmpty()) Text("दस्तावेज़ सूची लोड हो रही है या उपलब्ध नहीं है।",color=Color(0xFF60758C),fontSize=12.sp)
+                            requiredDocs.forEach { doc ->
+                                val docName=doc.optString("document_name")
+                                val isRequired=doc.optBoolean("is_required",false)
+                                Card(Modifier.fillMaxWidth().padding(vertical=4.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(12.dp)) {
+                                    Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(docName+(if(isRequired)" *" else " (वैकल्पिक)"),fontWeight=FontWeight.SemiBold,color=Ink,fontSize=13.sp)
+                                            Text(selectedDocumentUris[docName]?.lastPathSegment?.substringAfterLast('/') ?: "PDF / JPG / PNG • अधिकतम 5 MB",color=Color(0xFF60758C),fontSize=11.sp)
+                                        }
+                                        OutlinedButton(onClick={selectedDocumentType=docName;requiredDocumentPicker.launch(arrayOf("application/pdf","image/jpeg","image/png"))},enabled=!busy) { Text(if(selectedDocumentUris.containsKey(docName))"बदलें" else "फाइल चुनें") }
+                                    }
+                                }
+                            }
+                        }
+                        Button(onClick={
+                            val missing=requiredDocs.filter{it.optBoolean("is_required",false)&&!selectedDocumentUris.containsKey(it.optString("document_name"))}
+                            if(missing.isNotEmpty()) message="कृपया जरूरी दस्तावेज़ चुनें: "+missing.joinToString(", "){it.optString("document_name")}
+                            else onSubmitApplication(applicant,applicantMobile,applicantService,applicantAddress,applicantDetails,selectedDocumentUris)
+                        },enabled=!busy&&applicant.trim().isNotEmpty()&&applicantMobile.length==10&&applicantService.trim().isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text(if(busy)"जमा हो रहा है…" else "आवेदन जमा करें")}
                     }
                 }
                 if(latestApplicationId.isNotBlank()) Card(Modifier.fillMaxWidth().padding(top=10.dp,bottom=14.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(16.dp)){
