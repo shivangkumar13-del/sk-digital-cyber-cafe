@@ -1582,6 +1582,41 @@ async function loadHtml2PdfLibrary(){
  if(window.html2pdf)return;
  await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('PDF सुविधा लोड नहीं हुई।'));document.head.appendChild(s);});
 }
+
+async function loadPdfLibForReceipt(){
+ if(window.PDFLib)return;
+ await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('PDF merge सुविधा लोड नहीं हुई।'));document.head.appendChild(s);});
+}
+async function composeFinalPrintWithAd(sourceUrl,sourceName,adElement){
+ await loadHtml2PdfLibrary();
+ await loadPdfLibForReceipt();
+ const response=await fetch(sourceUrl);if(!response.ok)throw new Error('Original Final Print डाउनलोड नहीं हो सकी।');
+ let sourceBlob=await response.blob();
+ const {PDFDocument}=window.PDFLib;
+ const merged=await PDFDocument.create();
+ const lower=String(sourceName||'').toLowerCase();
+ const type=String(sourceBlob.type||'').toLowerCase();
+ if(type.includes('pdf')||lower.endsWith('.pdf')){
+  const original=await PDFDocument.load(await sourceBlob.arrayBuffer());
+  const pages=await merged.copyPages(original,original.getPageIndices());pages.forEach(p=>merged.addPage(p));
+ }else{
+  let bytes=await sourceBlob.arrayBuffer(),image;
+  if(type.includes('png')||lower.endsWith('.png'))image=await merged.embedPng(bytes);
+  else if(type.includes('jpeg')||type.includes('jpg')||/\.(jpe?g)$/.test(lower))image=await merged.embedJpg(bytes);
+  else{
+   const imageUrl=URL.createObjectURL(sourceBlob);
+   try{const img=new Image();img.src=imageUrl;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext('2d').drawImage(img,0,0);const converted=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));if(!converted)throw new Error('Image को PDF में बदलना संभव नहीं हुआ।');image=await merged.embedJpg(await converted.arrayBuffer());}
+   finally{URL.revokeObjectURL(imageUrl);}
+  }
+  const page=merged.addPage([595.28,841.89]);const scale=Math.min(555/image.width,801/image.height);const w=image.width*scale,h=image.height*scale;
+  page.drawImage(image,{x:(595.28-w)/2,y:(841.89-h)/2,width:w,height:h});
+ }
+ const adBlob=await window.html2pdf().set({margin:7,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(adElement).outputPdf('blob');
+ const adPdf=await PDFDocument.load(await adBlob.arrayBuffer());
+ const adPages=await merged.copyPages(adPdf,adPdf.getPageIndices());adPages.forEach(p=>merged.addPage(p));
+ return new Blob([await merged.save()],{type:'application/pdf'});
+}
+
 async function sendFinalReceiptWhatsApp(documentId){
  let receipt;
  try{
@@ -1596,7 +1631,7 @@ async function sendFinalReceiptWhatsApp(documentId){
   receipt=document.createElement('div');receipt.style.cssText='width:780px;padding:38px;background:#fff;color:#17345a;font-family:Arial,sans-serif;line-height:1.55';
   receipt.innerHTML='<div style="border:4px solid #1746a2;border-radius:20px;padding:26px;background:#f7fbff"><div style="text-align:center;border-bottom:3px solid #168b55;padding-bottom:16px"><div style="display:inline-grid;place-items:center;width:68px;height:68px;border-radius:50%;background:#f3ce63;border:3px solid #1746a2;color:#1746a2;font-size:25px;font-weight:900">SK</div><h1 style="margin:8px 0 0;color:#1746a2;font-size:29px">SK DIGITAL CYBER CAFE</h1><b style="color:#16834b">आपका काम, हमारी जिम्मेदारी!</b><div>Sahson, Near Jio Office, Phulpur Road, Prayagraj</div><b>WhatsApp: 9305907819</b></div><h2 style="text-align:center;color:#1746a2;margin:20px 0 4px">Final File एवं सेवा पूर्णता सूचना</h2><p style="text-align:center;color:#16834b;font-weight:bold">आपकी Final File Admin द्वारा Approved कर दी गई है।</p><table style="width:100%;border-collapse:collapse;margin-top:15px"><tr><td style="padding:10px;border:1px solid #cbd8e8">ग्राहक का नाम</td><td style="padding:10px;border:1px solid #cbd8e8">'+safe(app.applicant_name||'ग्राहक')+'</td></tr><tr><td style="padding:10px;border:1px solid #cbd8e8">आवेदन संख्या</td><td style="padding:10px;border:1px solid #cbd8e8">'+safe(app.application_number||'—')+'</td></tr><tr><td style="padding:10px;border:1px solid #cbd8e8">सेवा</td><td style="padding:10px;border:1px solid #cbd8e8">'+safe(app.service||'—')+'</td></tr><tr><td style="padding:10px;border:1px solid #cbd8e8">Final File</td><td style="padding:10px;border:1px solid #cbd8e8">'+safe(doc.file_name||'Final File')+'</td></tr><tr><td style="padding:10px;border:1px solid #cbd8e8">स्थिति</td><td style="padding:10px;border:1px solid #cbd8e8;color:#16834b"><b>Approved / काम पूर्ण</b></td></tr><tr><td style="padding:10px;border:1px solid #cbd8e8">तिथि</td><td style="padding:10px;border:1px solid #cbd8e8">'+new Date().toLocaleDateString('hi-IN')+'</td></tr></table><div style="margin-top:18px;padding:16px;border-radius:13px;background:#eaf5ff;border:1px solid #b9d3f1"><h3 style="margin:0 0 8px;color:#1746a2">SK Digital Cyber Cafe की सेवाएँ</h3><div>आय, जाति, निवास प्रमाण पत्र • सरकारी योजनाओं के आवेदन • श्रमिक कार्ड • किसान सेवाएँ • ऑनलाइन फॉर्म एवं अन्य डिजिटल सेवाएँ</div><p style="font-weight:bold;color:#16834b">अपने परिवार और परिचितों को भी हमारी सेवा के बारे में बताएँ।</p><b>WhatsApp: 9305907819</b><br>पता: Sahson, Near Jio Office, Phulpur Road, Prayagraj</div><p style="font-size:11px;color:#64748b;text-align:center;margin-top:18px">यह SK Digital Cyber Cafe की सूचना-पत्र रसीद है। मूल Final File अलग सुरक्षित लिंक से उपलब्ध है।</p></div>';
   document.body.appendChild(receipt);await document.fonts?.ready;
-  const blob=await window.html2pdf().set({margin:7,filename:'SK-Digital-Final-Receipt.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(receipt).outputPdf('blob');
+  const blob=await composeFinalPrintWithAd(signed.signedUrl,doc.file_name,receipt);
   receipt.remove();receipt=null;
   const pdf=new File([blob],'SK-Digital-Final-Receipt.pdf',{type:'application/pdf'});
   const message='नमस्ते '+(app.applicant_name||'जी')+'। आपका '+(app.service||'आवेदन')+' पूरा हो गया है। SK Digital Cyber Cafe की ब्रांडेड Final Receipt PDF साथ में है। आपकी मूल Final File यहाँ से डाउनलोड करें (लिंक 7 दिन तक मान्य): '+signed.signedUrl+'\n\nSK Digital Cyber Cafe | WhatsApp: 9305907819';
