@@ -368,4 +368,13 @@ revoke all on function public.audit_service_fee_setting_change() from public, an
 revoke all on function public.capture_application_fee_snapshot() from public, anon, authenticated;
 revoke all on function public.capture_staff_fee_payable() from public, anon, authenticated;
 
+
+-- Existing applications predate this fee system. Create zero-value snapshots only;
+-- never guess historical Government or Platform Fee amounts. Admin may set the
+-- correct amount for an unpaid application through the audited override RPC.
+insert into public.application_fee_snapshots(application_id, service_name)
+select a.id, a.service
+from public.applications a
+on conflict (application_id) do nothing;
+
 commit;
