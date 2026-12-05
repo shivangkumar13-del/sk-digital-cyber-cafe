@@ -1197,7 +1197,7 @@ async function sendStaffFinalReceiptWhatsApp(documentId){
   receipt.remove();receipt=null;
   const finalLink=signed.signedUrl;
   const brandingLink='https://skdigi.pages.dev/branding.html';
-  const reviewLink='https://skdigi.pages.dev/public-review.html?app='+encodeURIComponent(app.application_number||'')+'&name='+encodeURIComponent(app.applicant_name||'');
+  const reviewLink='https://skdigi.pages.dev/public-review.html?app='+encodeURIComponent(String(app.application_number||''))+'&name='+encodeURIComponent(app.applicant_name||'');
   const message='नमस्ते '+(app.applicant_name||'जी')+'। आपका '+(app.service||'आवेदन')+' पूरा हो गया है।\\n\\n📄 Final Receipt: '+finalLink+'\\n🌟 SK Digital Branding: '+brandingLink+'\\n⭐ अपना Review दें (1–5 स्टार, नाम और अनुभव): '+reviewLink+'\\n\\nआपकी समीक्षा Admin की मंजूरी के बाद Homepage पर दिखाई देगी। यदि कोई कमी रह गई हो तो हमें सुधार का एक और मौका जरूर दें।\\n\\nSK DIGITAL CYBER CAFE | WhatsApp: 9305907819 | आपका काम, हमारी जिम्मेदारी!';
   const customerMobile=String(app.mobile||'').replace(/\\D/g,'');
   if(!/^[6-9]\\d{9}$/.test(customerMobile))throw new Error('ग्राहक का सही मोबाइल नंबर उपलब्ध नहीं है।');
