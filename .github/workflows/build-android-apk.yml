@@ -68,21 +68,65 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
-      - name: Build installable debug APK
+      - name: Configure private Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_PASSWORD"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/skdigital-release.jks
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          signing = '''    signingConfigs {
+              release {
+                  storeFile file("skdigital-release.jks")
+                  storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                  keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+              }
+          }
+
+'''
+          if "signingConfigs {" not in s:
+              if "    buildTypes {" not in s:
+                  raise SystemExit("Could not locate Android buildTypes block")
+              s = s.replace("    buildTypes {", signing + "    buildTypes {", 1)
+          if "signingConfig signingConfigs.release" not in s:
+              if "        release {" not in s:
+                  raise SystemExit("Could not locate Android release build type")
+              s = s.replace("        release {", "        release {\\n            signingConfig signingConfigs.release", 1)
+          p.write_text(s)
+          PY
+
+      - name: Build signed release APK
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Name APK for customers
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk sk-digital-cyber-cafe.apk
+      - name: Verify and name signed APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk sk-digital-cyber-cafe.apk
+          apksigner verify --verbose sk-digital-cyber-cafe.apk
 
       - name: Publish APK download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: web-wrapper-latest
-          name: SK Digital Website Wrapper (not Native App)
-          prerelease: true
+          name: SK Digital Cyber Cafe - Signed Android APK
+          prerelease: false
           make_latest: false
           overwrite_files: true
           files: sk-digital-cyber-cafe.apk
