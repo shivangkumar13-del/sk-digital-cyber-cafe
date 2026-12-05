@@ -933,7 +933,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
         storageBusy=true; storageMessage=""
         storageScope.launch {
             try {
-                val result=adminStorageRequest(s,JSONObject().put("action","list").put("bucket",bucket).put("path",path))
+                val result=SkApi.adminStorageRequest(s,JSONObject().put("action","list").put("bucket",bucket).put("path",path))
                 storageBucket=bucket;storagePath=path
                 val arr=result.optJSONArray("entries")?:JSONArray()
                 storageEntries=(0 until arr.length()).map{arr.getJSONObject(it)}
@@ -1109,7 +1109,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
                         if(target!=null) storageScope.launch {
                             storageBusy=true
                             try {
-                                adminStorageRequest(s,JSONObject().put("action","delete").put("bucket",target.optString("bucket")).put("path",target.optString("path")).put("confirm",target.optString("bucket")+"/"+target.optString("path")))
+                                SkApi.adminStorageRequest(s,JSONObject().put("action","delete").put("bucket",target.optString("bucket")).put("path",target.optString("path")).put("confirm",target.optString("bucket")+"/"+target.optString("path")))
                                 storageMessage="चुनी हुई फाइल हटा दी गई।";loadStorage()
                             } catch(e:Exception){storageMessage=e.message?:"फाइल नहीं हटाई गई。"}
                             finally {storageBusy=false}
