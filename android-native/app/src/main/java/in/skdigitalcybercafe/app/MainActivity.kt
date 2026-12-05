@@ -1187,7 +1187,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
                         Text("आपका Login सुरक्षित session में सेव है। App बंद करने पर दोबारा Login की जरूरत सामान्यतः नहीं होगी।",Modifier.padding(12.dp),color=Green,fontSize=12.sp)
                     }
                     Spacer(Modifier.height(14.dp))
-                    Text("SK Digital Cyber Cafe • Android App v3.0.0 Beta 1",color=Color(0xFF71849A),fontSize=11.sp)
+                    Text("SK Digital Cyber Cafe • Android App v3.0.0 Beta 8",color=Color(0xFF71849A),fontSize=11.sp)
                 }
             }
             if(tab=="सहायता चैट"||tab=="Customer Chat") {
