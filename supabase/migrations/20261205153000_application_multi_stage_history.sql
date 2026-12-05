@@ -79,6 +79,27 @@ for select to authenticated using (
   )
 );
 
+
+-- Customers may read metadata for documents explicitly attached to a
+-- customer-visible stage of their own application. This does not expose
+-- another customer's documents or make private uploads visible.
+drop policy if exists "Customers read visible stage documents" on public.application_documents;
+create policy "Customers read visible stage documents"
+  on public.application_documents for select to authenticated
+  using (
+    visible_to_customer = true
+    and stage_id is not null
+    and exists (
+      select 1
+      from public.application_stages st
+      join public.applications a on a.id = st.application_id
+      where st.id = application_documents.stage_id
+        and st.application_id = application_documents.application_id
+        and st.visible_to_customer = true
+        and a.customer_user_id = (select auth.uid())
+    )
+  );
+
 revoke all on public.application_stages from anon, authenticated;
 grant select on public.application_stages to authenticated;
 revoke all on public.application_stage_events from anon, authenticated;
