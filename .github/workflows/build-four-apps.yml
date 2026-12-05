@@ -1,0 +1,174 @@
+name: Build four SK Digital Android apps
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sk-digital-four-apps
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.label }} app
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: member
+            label: Member
+            app_id: in.skdigitalcybercafe.member
+            app_name: SK Digital
+            start_url: https://skdigi.pages.dev/customer-account.html
+            tag: member-latest
+            apk: sk-digital-member.apk
+          - key: staff
+            label: Staff
+            app_id: in.skdigitalcybercafe.staff
+            app_name: SK Digital Staff
+            start_url: https://skdigi.pages.dev/staff.html
+            tag: staff-latest
+            apk: sk-digital-staff.apk
+          - key: special-staff
+            label: Special Staff
+            app_id: in.skdigitalcybercafe.specialstaff
+            app_name: SK Digital Special Staff
+            start_url: https://skdigi.pages.dev/special-staff.html
+            tag: special-staff-latest
+            apk: sk-digital-special-staff.apk
+          - key: admin
+            label: Admin
+            app_id: in.skdigitalcybercafe.admin
+            app_name: SK Digital Admin
+            start_url: https://skdigi.pages.dev/admin.html
+            tag: admin-latest
+            apk: sk-digital-admin.apk
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare web assets and app configuration
+        env:
+          CAP_APP_ID: ${{ matrix.app_id }}
+          CAP_APP_NAME: ${{ matrix.app_name }}
+          CAP_START_URL: ${{ matrix.start_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p web
+          rsync -a ./ web/ \\
+            --exclude='.git/' \\
+            --exclude='.github/' \\
+            --exclude='node_modules/' \\
+            --exclude='android/' \\
+            --exclude='web/' \\
+            --exclude='supabase/' \\
+            --exclude='docs/' \\
+            --exclude='package.json' \\
+            --exclude='package-lock.json' \\
+            --exclude='capacitor.config.json' \\
+            --exclude='wrangler.toml' \\
+            --exclude='worker.js' \\
+            --exclude='worker-redirect.js'
+          node -e 'const fs=require("fs");fs.writeFileSync("capacitor.config.json",JSON.stringify({appId:process.env.CAP_APP_ID,appName:process.env.CAP_APP_NAME,webDir:"web",bundledWebRuntime:false,server:{url:process.env.CAP_START_URL,cleartext:false}},null,2)+"\\n")'
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Generate SK Digital launcher icon
+        run: |
+          npm install --no-save --no-audit --no-fund sharp @capacitor/assets
+          node -e "require('sharp')('assets/app-icon.svg').resize(1024,1024).png().toFile('assets/icon.png')"
+          npx capacitor-assets generate --android
+
+      - name: Sync Android project
+        run: npx cap sync android
+
+      - name: Configure release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_PASSWORD"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/skdigital-release.jks
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          signing = """    signingConfigs {
+              release {
+                  storeFile file("skdigital-release.jks")
+                  storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                  keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+              }
+          }
+
+          """
+          if "signingConfigs {" not in s:
+              if "    buildTypes {" not in s:
+                  raise SystemExit("Could not locate Android buildTypes block")
+              s = s.replace("    buildTypes {", signing + "    buildTypes {", 1)
+          if "signingConfig signingConfigs.release" not in s:
+              if "        release {" not in s:
+                  raise SystemExit("Could not locate Android release build type")
+              s = s.replace("        release {", "        release {\\n            signingConfig signingConfigs.release", 1)
+          p.write_text(s)
+          PY
+
+      - name: Build signed release APK
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Verify APK signature
+        env:
+          APK_NAME: ${{ matrix.apk }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK_NAME"
+          apksigner verify --verbose "$APK_NAME"
+
+      - name: Publish app-specific APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ matrix.tag }}
+          name: SK Digital - ${{ matrix.label }} APK
+          prerelease: false
+          make_latest: false
+          overwrite_files: true
+          files: ${{ matrix.apk }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
