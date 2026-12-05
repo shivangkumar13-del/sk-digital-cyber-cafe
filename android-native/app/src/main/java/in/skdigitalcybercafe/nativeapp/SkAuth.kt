@@ -127,21 +127,13 @@ object SkAuth {
                 AuthSession(user.getString("id"), access, tokens.getString("refresh_token"), System.currentTimeMillis() / 1000 + 3600)
             }
             AppRole.MEMBER -> {
-                val id = clean.uppercase(); val digits = id.filter { it.isDigit() }
-                val email = when {
-                    digits.length == 10 && digits.firstOrNull()?.let { it in '6'..'9' } == true -> "$digits@skdigital.test"
-                    id.matches(Regex("SKC[A-Z2-9]{8}")) -> "${id.lowercase()}@skdigital.test"
-                    else -> throw IllegalArgumentException("सही Member ID या 10 अंकों का मोबाइल नंबर डालें।")
-                }
-                authPassword(email, password)
+                val digits = clean.filter { it.isDigit() }
+                if (!digits.matches(Regex("[6-9][0-9]{9}"))) throw IllegalArgumentException("Registered 10 अंकों का मोबाइल नंबर डालें।")
+                authPassword("$digits@skdigital.test", password)
             }
             AppRole.ADMIN -> {
-                val email = if (clean.contains("@")) clean.lowercase() else {
-                    val digits = clean.filter { it.isDigit() }
-                    if (!digits.matches(Regex("[6-9][0-9]{9}"))) throw IllegalArgumentException("सही Admin Email या मोबाइल नंबर डालें।")
-                    "$digits@skdigital.test"
-                }
-                authPassword(email, password)
+                if (!clean.contains("@")) throw IllegalArgumentException("Admin का registered Email डालें।")
+                authPassword(clean.lowercase(), password)
             }
             AppRole.SPECIAL_STAFF -> {
                 val code = clean.uppercase()
