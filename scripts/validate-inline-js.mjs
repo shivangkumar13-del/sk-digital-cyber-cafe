@@ -49,7 +49,7 @@ if (!adminHtml.includes("admin_get_application_fee_snapshot")) {
   console.error("Admin fee editor must load internal allocations through the Admin-only RPC.");
 }
 const publicFeeGrant = feeSecurityMigration.match(
-  /grant select \\(([\\s\\S]*?)\\) on public\\.application_fee_snapshots to authenticated;/
+  /grant select \(([\s\S]*?)\) on public\.application_fee_snapshots to authenticated;/
 );
 if (
   !feeSecurityMigration.includes("revoke all on public.application_fee_snapshots from anon, authenticated") ||
