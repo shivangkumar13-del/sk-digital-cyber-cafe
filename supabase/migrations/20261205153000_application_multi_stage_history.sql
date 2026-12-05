@@ -101,8 +101,10 @@ begin
   end if;
   if not public.is_active_admin() and not exists (
     select 1 from public.work_assignments wa
+    join public.staff_profiles sp on sp.user_id=wa.staff_user_id
     where wa.application_id=p_application_id
       and wa.staff_user_id=auth.uid()
+      and sp.active=true
   ) then
     raise exception 'Only Admin or assigned staff can add an application stage';
   end if;
