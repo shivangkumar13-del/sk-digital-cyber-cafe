@@ -526,8 +526,8 @@ const persistentHeader=document.createElement('div');persistentHeader.className=
    const query=normalize(search.value);
    const termGroups=query.split(' ').filter(Boolean).map(aliasesForTerm);
    const matches=allSchemes.filter(scheme=>{const text=searchable(scheme);return termGroups.every(group=>group.some(term=>text.includes(term)));});
-   const visible=terms.length?matches:matches.slice(0,4);
-   meta.textContent=terms.length
+   const visible=query.length?matches:matches.slice(0,4);
+   meta.textContent=query.length
     ? (matches.length+' matching scheme(s) found. Select View Details or Apply.')
     : (allSchemes.length+' active schemes available. Popular schemes are shown first.');
    host.replaceChildren();
