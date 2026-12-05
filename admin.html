@@ -1318,6 +1318,8 @@ let digitalRegisterAssignments=new Map();
 let digitalRegisterStaff=new Map();
 let digitalRegisterDocuments=[];
 let digitalRegisterLockerDocs=[];
+let digitalRegisterDocRequests=[];
+let digitalRegisterRequestUploads=[];
 let digitalRegisterSpecialApplications=[];
 let digitalRegisterSpecialStaff=new Map();
 let digitalRegisterRequests=[];
@@ -1342,7 +1344,9 @@ async function loadDigitalRegister(){
    db.from('special_staff_applications').select('id,special_staff_user_id,applicant_name,applicant_mobile,applicant_address,scheme_name,applicant_details,staff_note,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
    db.from('special_staff_profiles').select('user_id,full_name,special_staff_code').limit(500),
    db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000),
-   db.from('customer_document_locker').select('id,customer_user_id,file_name,file_path,mime_type,document_type,source_application_id,created_at').order('created_at',{ascending:false}).limit(3000)
+   db.from('customer_document_locker').select('id,customer_user_id,file_name,file_path,mime_type,document_type,source_application_id,created_at').order('created_at',{ascending:false}).limit(3000),
+   db.from('application_document_requests').select('id,application_id,special_staff_application_id,customer_user_id,requested_document,status,requested_by_role,created_at').order('created_at',{ascending:false}).limit(3000),
+   db.from('application_document_request_uploads').select('id,request_id,file_name,file_path,mime_type,file_size,uploaded_by,created_at').order('created_at',{ascending:false}).limit(3000)
   ]);
   const err=results.find(x=>x.error)?.error;
   if(err){host.innerHTML='<tr><td colspan="9">रजिस्टर लोड नहीं हुआ: '+safe(err.message)+'</td></tr>';return;}
@@ -1356,6 +1360,8 @@ async function loadDigitalRegister(){
   digitalRegisterSpecialStaff=new Map((results[6].data||[]).map(x=>[x.user_id,x]));
   digitalRegisterRequests=results[7].data||[];
   digitalRegisterLockerDocs=results[8].data||[];
+  digitalRegisterDocRequests=results[9].data||[];
+  digitalRegisterRequestUploads=results[10].data||[];
   const rows=buildDigitalRegisterRows();
   document.getElementById('regTotal').textContent=rows.length;
   document.getElementById('regPending').textContent=rows.filter(x=>!['Done','Rejected','Closed','Converted'].includes(x.status)).length;
@@ -1429,7 +1435,12 @@ async function printDigitalApplicationRecord(applicationId){
  try{
   const docs=digitalRegisterDocuments.filter(x=>String(x.application_id)===String(app.id)).map(x=>({...x,bucket:'application-documents',source:'Application'}));
   const lockerDocs=(digitalRegisterLockerDocs||[]).filter(x=>String(x.source_application_id||'')===String(app.id)).map(x=>({...x,bucket:'customer-document-locker',source:'Customer Locker'}));
-  const allDocs=[...docs,...lockerDocs];
+  const requestIds=new Set((digitalRegisterDocRequests||[]).filter(x=>String(x.application_id||'')===String(app.id)).map(x=>String(x.id)));
+  const requestedDocs=(digitalRegisterRequestUploads||[]).filter(x=>requestIds.has(String(x.request_id))).map(x=>{
+   const request=(digitalRegisterDocRequests||[]).find(r=>String(r.id)===String(x.request_id));
+   return {...x,bucket:'application-document-requests',source:(request?.requested_document||'Customer requested document')+' · '+(request?.status||'Uploaded')};
+  });
+  const allDocs=[...docs,...lockerDocs,...requestedDocs];
   const isFinal=d=>String(d.document_type||'').toLowerCase().includes('final');
   allDocs.sort((a,b)=>Number(isFinal(a))-Number(isFinal(b))||new Date(a.created_at||0)-new Date(b.created_at||0));
   await loadPdfLibForReceipt();
