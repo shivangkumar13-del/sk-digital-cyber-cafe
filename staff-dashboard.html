@@ -750,41 +750,32 @@ function fillApplicationCustomerDetails(){
 
 async function addApplication(){
  const name=val('aName');
- const mobile=val('aMobile');
+ const mobile=val('aMobile').replace(/\\D/g,'');
  const service=val('aService');
-
- if(!name||!mobile||!service){
-  message('aMsg','नाम, मोबाइल और सेवा भरें।');
-  return;
- }
-
- if(!/^[0-9]{10}$/.test(mobile)){
-  message('aMsg','10 अंकों का सही मोबाइल नंबर भरें।');
-  return;
- }
-
- message('aMsg','आवेदन जमा हो रहा है...','blue');
-
- const {error}=await db.from('applications').insert([{
-  applicant_name:name,
-  mobile,
-  service,
-  address:val('aAddress'),
-  message:val('aMessage'),
-  status:'Pending',
-  staff_user_id:currentUser.id,
-  customer_user_id:val('aCustomerId')||null
- }]);
-
- if(error){
-  message('aMsg','Error: '+error.message);
-  return;
- }
-
- ['aName','aMobile','aService','aAddress','aMessage'].forEach(id=>el(id).value='');
- if(el('aCustomerId'))el('aCustomerId').value='';
- message('aMsg','आवेदन सफलतापूर्वक जमा हुआ।','green');
- await loadApplications();
+ if(name.length<2||!service){message('aMsg','ग्राहक का नाम और आवेदन / सेवा चुनें।');return;}
+ if(!/^[6-9][0-9]{9}$/.test(mobile)){message('aMsg','10 अंकों का सही मोबाइल नंबर भरें।');return;}
+ message('aMsg','सुरक्षित दस्तावेज़ लिंक बनाया जा रहा है...','blue');
+ const button=document.querySelector('#applications button[onclick="addApplication()"]');
+ if(button)button.disabled=true;
+ try{
+  const {data,error}=await db.functions.invoke('staff-document-intake',{body:{
+   action:'create',name,mobile,service,address:val('aAddress'),note:val('aMessage')
+  }});
+  if(error)throw error;
+  if(!data||!data.success)throw new Error(data?.error||'दस्तावेज़ लिंक नहीं बना।');
+  const link=data.link;
+  const wa='https://wa.me/91'+mobile+'?text='+encodeURIComponent('नमस्ते '+name+' जी, '+service+' के आवेदन के लिए कृपया इस सुरक्षित लिंक पर अपने दस्तावेज़ अपलोड करें: '+link+'\n\nयह लिंक 7 दिन तक मान्य है।');
+  const host=el('aMsg');host.textContent='आवेदन संख्या: '+data.application_number+' · दस्तावेज़ लिंक तैयार है। ग्राहक को WhatsApp से भेजें।';host.style.color='green';
+  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
+  const send=document.createElement('a');send.href=wa;send.target='_blank';send.rel='noopener';send.textContent='WhatsApp पर ग्राहक को लिंक भेजें';send.style.cssText='display:inline-block;background:#16834b;color:white;padding:11px 14px;border-radius:9px;text-decoration:none;font-weight:bold';
+  const copy=document.createElement('button');copy.type='button';copy.textContent='लिंक Copy करें';copy.onclick=async()=>{try{await navigator.clipboard.writeText(link);copy.textContent='कॉपी हो गया ✓';}catch(_){prompt('ग्राहक का सुरक्षित लिंक कॉपी करें:',link);}};
+  row.append(send,copy);
+  host.append(document.createElement('br'),row);
+  ['aName','aMobile','aService','aAddress','aMessage'].forEach(id=>el(id).value='');
+  if(el('aCustomerId'))el('aCustomerId').value='';
+  await loadApplications();
+ }catch(e){message('aMsg','लिंक नहीं बना: '+(e.message||'कृपया दोबारा प्रयास करें।'));}
+ finally{if(button)button.disabled=false;}
 }
 
 async function loadApplications(){
