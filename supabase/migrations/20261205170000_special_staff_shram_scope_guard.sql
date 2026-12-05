@@ -9,6 +9,18 @@ security invoker
 set search_path = ''
 as $$
 begin
+  -- Admin may review/route a generic pending-document request, but may not
+  -- assign a non-Shram task directly to the Shram-only Special Staff queue.
+  if public.is_active_admin() then
+    if new.source_type = 'admin_assigned'
+       and new.service_category not in (
+         'shram_card','shram_renewal','shram_scheme','shram_correction'
+       ) then
+      raise exception 'Special Staff assignments must be Shram Vibhag work.';
+    end if;
+    return new;
+  end if;
+
   if new.source_type = 'pending_documents'
      and new.status = 'Pending Documents' then
     return new;
