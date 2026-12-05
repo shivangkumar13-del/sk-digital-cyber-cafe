@@ -91,3 +91,15 @@ Each entry records actor, role, timestamp, document type, visibility, notes and 
 - Do not make production schema or live deployments until backup/rollback plan is verified.
 - Do not enable paid AI, messaging, SMS or other paid services without explicit cost approval.
 - Existing encrypted database and code backups must be verified restorable before any production migration or destructive operation.
+
+
+## 2026-12-05 incremental implementation update
+
+- Admin now has an application-specific fee editor. It loads the fee snapshot by application number and can change Government Fee, combined Platform Fee and the Admin-only internal allocation before any payment is recorded. A reason is mandatory. Once a payment/receipt exists, the RPC rejects fee changes. The adjustment is append-audited, and any pending staff payable for that application is refreshed.
+- Customer document uploads and copies into the Document Locker now display an explicit consent confirmation. The confirmation must be recorded in the append-only `customer_document_consents` table before the file action proceeds. The consent log stores the customer, purpose, document name, notice version and timestamp.
+- Privacy Policy now describes private storage buckets, time-limited signed access, customer permission, document minimisation and Masked Aadhaar guidance. Terms now describe the separate Government Fee and combined Platform Fee; the previous statement that all center service help was free has been corrected.
+- Verified live storage configuration during audit: `application-documents` and `customer-document-locker` are both private. Their configured upload limits are 15 MB and 5 MB respectively, with PDF/JPEG/PNG/WEBP and PDF/JPEG/PNG allowed respectively.
+- Android debug validation workflow now uploads the generated installable debug APK as a 14-day GitHub Actions artifact. This is a test/debug APK, not a signed production release.
+- Latest web syntax checks have passed on earlier commits. Re-run and confirm the current head after the latest migration/workflow changes.
+- Production migrations remain unapplied. A paid Supabase development branch was intentionally not created to avoid recurring cost. Therefore SQL/RLS runtime tests remain an open release gate.
+- Security advisor warnings remain for existing SECURITY DEFINER RPCs and disabled leaked-password protection. Review each RPC's intended public/customer/admin access and enable password protection only after validating compatibility; do not blanket-revoke grants.
