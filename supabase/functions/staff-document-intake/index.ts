@@ -5,7 +5,7 @@ const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const admin = createClient(URL, SERVICE);
 const BUCKET = "application-documents";
-const PUBLIC_SITE = "https://sk-digital-cyber-cafe.shivangkumar13.workers.dev";
+const PUBLIC_SITE = "https://skdigi.pages.dev";
 const MAX = 5 * 1024 * 1024;
 const cors = {
   "Access-Control-Allow-Origin": "*",
