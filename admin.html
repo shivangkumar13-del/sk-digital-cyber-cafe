@@ -311,7 +311,7 @@ th {
 #staff .card h3,#specialStaff .card h3{font-size:15px;margin-bottom:8px}
 #staff .form-grid input,#specialStaff .form-grid input,#specialStaff textarea{padding:9px 10px;margin:4px 0 7px}
 </style>
-<link rel="stylesheet" href="assets/site.css?v=20261204-admin-layout-fix1">
+<link rel="stylesheet" href="assets/site.css?v=20261130-panels1">
 <style>
 /* Admin login follows the same bright light 3D design */
 .sk-admin-page #loginBox.sk-form-card{background:linear-gradient(145deg,#fff,#f2f7ff)!important;color:#294a78!important;border:1px solid #dce7f6!important;box-shadow:0 7px 0 #dce7f6,0 20px 42px #6688b529!important}
@@ -325,48 +325,6 @@ th {
 <link rel="preconnect" href="https://vbanawzfmubiezizuntg.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="//vbanawzfmubiezizuntg.supabase.co">
 <link rel="stylesheet" href="assets/mobile-compact.css?v=20261203">
-<style id="sk-admin-desktop-nav-final-fix">
-@media (min-width:851px){
- body.sk-admin-page #adminApp[style*="block"]{
-  display:grid!important;
-  grid-template-columns:270px minmax(0,1fr)!important;
-  grid-template-rows:auto minmax(0,1fr)!important;
-  align-items:start!important;
-  width:100%!important;
-  max-width:100%!important;
-  overflow:visible!important;
- }
- body.sk-admin-page #adminApp[style*="block"] > header.sk-app-header{
-  grid-column:1/-1!important;grid-row:1!important;min-width:0!important;
- }
- body.sk-admin-page #adminApp[style*="block"] > nav.sk-app-nav{
-  grid-column:1!important;grid-row:2!important;
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  grid-auto-flow:row!important;
-  align-content:start!important;justify-items:stretch!important;
-  gap:8px!important;width:270px!important;min-width:0!important;
-  height:calc(100vh - 78px)!important;max-height:calc(100vh - 78px)!important;
-  overflow-y:auto!important;overflow-x:hidden!important;
-  position:sticky!important;top:78px!important;
-  padding:14px 12px!important;box-sizing:border-box!important;
- }
- body.sk-admin-page #adminApp[style*="block"] > nav.sk-app-nav > button,
- body.sk-admin-page #adminApp[style*="block"] > nav.sk-app-nav > a{
-  grid-column:1!important;display:flex!important;
-  width:100%!important;min-width:0!important;max-width:100%!important;
-  box-sizing:border-box!important;float:none!important;
-  margin:0!important;white-space:normal!important;
-  overflow-wrap:anywhere!important;justify-content:flex-start!important;
- }
- body.sk-admin-page #adminApp[style*="block"] > .container{
-  grid-column:2!important;grid-row:2!important;
-  width:100%!important;max-width:none!important;min-width:0!important;
-  margin:0!important;box-sizing:border-box!important;
-  overflow-x:hidden!important;padding:22px 24px!important;
- }
-}
-</style>
 
 
 
@@ -1367,7 +1325,7 @@ async function loadDigitalRegister(){
    db.from('customer_profiles').select('user_id,customer_number,full_name,mobile').limit(3000),
    db.from('work_assignments').select('id,application_id,staff_user_id,status,updated_at,approved_at,created_at').order('updated_at',{ascending:false}).limit(3000),
    db.from('staff_profiles').select('user_id,staff_name,staff_code').limit(1000),
-   db.from('application_documents').select('id,application_id,file_name,file_path,mime_type,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(3000),
+   db.from('application_documents').select('id,application_id,file_name,document_type,uploader_role,status,created_at').order('created_at',{ascending:false}).limit(3000),
    db.from('special_staff_applications').select('id,special_staff_user_id,applicant_name,applicant_mobile,applicant_address,scheme_name,applicant_details,staff_note,status,created_at,customer_user_id').order('created_at',{ascending:false}).limit(2000),
    db.from('special_staff_profiles').select('user_id,full_name,special_staff_code').limit(500),
    db.from('public_service_requests').select('id,request_number,request_type,full_name,mobile,service_name,details,status,created_at,customer_user_id,assigned_staff_id').order('created_at',{ascending:false}).limit(2000)
@@ -1431,46 +1389,8 @@ function filterDigitalRegister(){
  host.innerHTML=rows.map(row=>{
   const type=row.kind==='special'?'श्रम आवेदन':row.kind==='request'?(row.requestType==='complaint'?'शिकायत':'Guest Request'):'आवेदन';
   const receipt=row.kind==='application'&&row.status==='Done'?'<button class="green" data-id="'+safe(row.id)+'" onclick="printDigitalReceipt(this.dataset.id)">🖨️ Final Receipt</button>':'<span class="small">'+(row.kind==='request'?'Request Record':'काम पूरा होने पर')+'</span>';
-  return '<tr><td>'+safe(registerDate(row.date))+'</td><td><button type="button" class="light" style="margin:0;padding:6px 8px" data-kind="'+safe(row.kind)+'" data-id="'+safe(row.id)+'" onclick="printDigitalApplicationPacket(this.dataset.kind,this.dataset.id)" title="आवेदन और दस्तावेज़ एक साथ प्रिंट करें"><b>'+safe(row.number)+'</b></button><br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
+  return '<tr><td>'+safe(registerDate(row.date))+'</td><td><b>'+safe(row.number)+'</b><br><small>'+safe(type)+'</small></td><td>'+safe(row.name)+'</td><td>'+safe(row.mobile)+'</td><td>'+safe(row.customerId)+'</td><td>'+safe(row.service)+'</td><td>'+safe(row.status)+'</td><td>'+safe(row.team)+'</td><td>'+receipt+'</td></tr>';
  }).join('')||'<tr><td colspan="9">इस खोज में कोई रिकॉर्ड नहीं मिला।</td></tr>';
-}
-async function printDigitalApplicationPacket(kind,id){
- const popup=window.open('','_blank');
- if(!popup){msg('Print खोलने के लिए Popup की अनुमति दें।');return;}
- popup.document.write('<!doctype html><html><head><meta charset="utf-8"><title>SK Digital — आवेदन प्रिंट</title></head><body style="font-family:Arial,sans-serif;padding:24px">आवेदन और दस्तावेज़ तैयार हो रहे हैं...</body></html>');
- const rows=buildDigitalRegisterRows();
- const row=rows.find(x=>x.kind===kind&&String(x.id)===String(id));
- if(!row){popup.close();msg('आवेदन रिकॉर्ड नहीं मिला।');return;}
- if(kind!=='application'){
-  popup.document.body.innerHTML='<h2>यह रिकॉर्ड: '+safe(row.number)+'</h2><p>इस प्रकार के अनुरोध के संलग्न दस्तावेज़ अभी Digital Register में उपलब्ध नहीं हैं।</p><p>ग्राहक: '+safe(row.name)+' | मोबाइल: '+safe(row.mobile)+'</p><p>सेवा: '+safe(row.service)+'</p>';
-  popup.focus();popup.print();return;
- }
- try{
-  const appDocs=digitalRegisterDocuments.filter(d=>String(d.application_id)===String(id));
-  const signed=await Promise.all(appDocs.map(async d=>{
-   if(!d.file_path)return {...d,url:''};
-   const result=await db.storage.from(DOC_BUCKET).createSignedUrl(d.file_path,300);
-   return {...d,url:result.data?.signedUrl||'',urlError:result.error?.message||''};
-  }));
-  const esc=safe;
-  const customerDocs=signed.filter(d=>!['staff','admin','special_staff'].includes(String(d.uploader_role||'').toLowerCase()));
-  const staffFinalDocs=signed.filter(d=>['staff','admin','special_staff'].includes(String(d.uploader_role||'').toLowerCase()));
-  const renderDocPage=(d,i,label)=>{
-   const name=esc(d.file_name||d.document_type||('दस्तावेज़ '+(i+1)));
-   const heading='<h2>'+label+' — '+name+'</h2><p>दस्तावेज़ प्रकार: '+esc(d.document_type||'—')+' · जमा किया: '+esc(d.uploader_role||'—')+' · तारीख: '+esc(registerDate(d.created_at))+'</p>';
-   if(!d.url)return '<section class="doc page">'+heading+'<p>फाइल लिंक उपलब्ध नहीं: '+esc(d.urlError||'Storage path नहीं मिला')+'</p></section>';
-   const mime=(d.mime_type||'').toLowerCase(),ext=(d.file_name||'').split('.').pop().toLowerCase();
-   if(mime.startsWith('image/')||['jpg','jpeg','png','webp','gif'].includes(ext))return '<section class="doc page">'+heading+'<img src="'+esc(d.url)+'" alt="'+name+'"></section>';
-   if(mime==='application/pdf'||ext==='pdf')return '<section class="doc page">'+heading+'<iframe title="'+name+'" src="'+esc(d.url)+'"></iframe><p><a href="'+esc(d.url)+'">यदि PDF प्रिंट में न दिखे तो यहाँ खोलें</a></p></section>';
-   return '<section class="doc page">'+heading+'<a href="'+esc(d.url)+'">दस्तावेज़ खोलें</a></section>';
-  };
-  const customerHtml=customerDocs.map((d,i)=>renderDocPage(d,i,'ग्राहक द्वारा दिए गए दस्तावेज़')).join('')||'<section class="doc page"><h2>ग्राहक दस्तावेज़</h2><p>कोई दस्तावेज़ दर्ज नहीं है।</p></section>';
-  const staffHtml=staffFinalDocs.map((d,i)=>renderDocPage(d,i,'स्टाफ द्वारा दिया गया अंतिम दस्तावेज़')).join('')||'<section class="doc page"><h2>स्टाफ का अंतिम दस्तावेज़</h2><p>स्टाफ द्वारा कोई अंतिम फाइल अपलोड दर्ज नहीं है।</p></section>';
-  const docHtml='<h2>ग्राहक द्वारा दिए गए दस्तावेज़ ('+customerDocs.length+')</h2>'+customerHtml+'<h2>स्टाफ द्वारा दिए गए अंतिम दस्तावेज़ ('+staffFinalDocs.length+')</h2>'+staffHtml;
-  popup.document.open();
-  popup.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>'+esc(row.number)+' — SK Digital</title><style>body{font-family:Arial,sans-serif;color:#172033;margin:24px}h1{color:#1746a2;font-size:22px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:1px solid #ccd5e3;padding:14px;border-radius:10px}.meta div{padding:4px}.doc{page-break-inside:avoid;border:1px solid #d7deea;border-radius:8px;padding:14px;margin:14px 0}.doc.page{break-before:page;page-break-before:always}.doc img{max-height:240mm}.doc img{display:block;max-width:100%;max-height:900px;object-fit:contain;margin:12px auto}.doc iframe{width:100%;height:950px;border:0}.tools{margin-bottom:18px}@media print{.tools{display:none}.doc{break-inside:avoid}.doc.page{break-before:page;page-break-before:always}body{margin:10mm}.doc iframe{height:250mm}}@media(max-width:600px){.meta{grid-template-columns:1fr}}</style></head><body><div class="tools"><button onclick="window.print()">🖨️ Print / PDF सेव करें</button></div><h1>SK Digital Cyber Cafe — आवेदन एवं दस्तावेज़ रिकॉर्ड</h1><div class="meta"><div><b>आवेदन नंबर:</b> '+esc(row.number)+'</div><div><b>तारीख:</b> '+esc(registerDate(row.date))+'</div><div><b>ग्राहक का नाम:</b> '+esc(row.name)+'</div><div><b>मोबाइल:</b> '+esc(row.mobile)+'</div><div><b>Customer ID:</b> '+esc(row.customerId)+'</div><div><b>सेवा:</b> '+esc(row.service)+'</div><div><b>स्थिति:</b> '+esc(row.status)+'</div><div><b>टीम सदस्य:</b> '+esc(row.team)+'</div></div><h2>दिए गए दस्तावेज़ ('+signed.length+')</h2>'+docHtml+'<p style="margin-top:28px;font-size:11px;color:#64748b">यह SK Digital Cyber Cafe का आंतरिक रिकॉर्ड है।</p><script>window.addEventListener("load",()=>{const imgs=[...document.images];Promise.all(imgs.map(i=>i.complete?Promise.resolve():new Promise(r=>{i.onload=r;i.onerror=r}))).then(()=>setTimeout(()=>window.print(),700));});<\/script></body></html>');
-  popup.document.close();popup.focus();
- }catch(error){popup.document.body.innerHTML='<p>Print packet तैयार नहीं हुआ: '+safe(error?.message||'Unknown error')+'</p>';msg('Print packet नहीं बना: '+(error?.message||'त्रुटि'));}
 }
 function exportDigitalRegister(){
  const rows=buildDigitalRegisterRows().filter(row=>{
@@ -2226,12 +2146,19 @@ async function reviewDocument(doc, status) {
     if(result.error){msg('Document Approved, Assignment Error: '+result.error.message);return;}
     const appResult=await db.from('applications').update({status:'Done'}).eq('id',doc.application_id);
     if(appResult.error){msg('Document Approved, Application Status Error: '+appResult.error.message);return;}
-    msg('Final File Admin द्वारा Approve हुई। Customer को अब Final File उपलब्ध होगी।');
+    const intakeResult=await db.from('staff_document_intake_links').update({status:'Approved',reviewed_by:currentAdmin.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
+    if(intakeResult.error){msg('Final File Approve हुई, लेकिन Customer Link status अपडेट नहीं हुआ: '+intakeResult.error.message);return;}
+    msg('Final File Admin द्वारा Approve हुई। Customer को उसके सुरक्षित लिंक पर अंतिम फाइल उपलब्ध होगी।');
   }else if(approved){
     msg('Supporting Document Approve हुआ। Final File Approval के बाद ही Customer को मिलेगा।');
   }else{
     await db.from('work_assignments').update({status:'Correction',updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
     await db.from('applications').update({status:'Processing'}).eq('id',doc.application_id);
+    if(doc.uploader_role==='guest'){
+      await db.from('staff_document_intake_links').update({status:'Returned for Correction',admin_note:'दस्तावेज़ में सुधार करके दोबारा अपलोड करें।',reviewed_by:currentAdmin.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
+    }else if(isFinalFile){
+      await db.from('staff_document_intake_links').update({status:'Documents Received',admin_note:'Final File में सुधार करके Staff दोबारा जमा करे।',updated_at:new Date().toISOString()}).eq('application_id',doc.application_id);
+    }
     msg('Correction के लिए Staff को वापस भेज दिया गया।');
   }
   loadAssignments();
