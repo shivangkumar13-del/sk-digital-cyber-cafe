@@ -96,19 +96,12 @@ async function createIntake(req: Request, body: any) {
     return reply({ error: "ग्राहक का नाम, सही 10 अंकों का मोबाइल और आवेदन का नाम भरें।" }, 400);
   if (role !== "staff") return reply({ error: "केवल Active Staff यह लिंक बना सकते हैं।" }, 403);
 
-  // Service names are entered directly for online-first applications; no active service catalogue is required.
-  const { data: reqDocs, error: docsError } = await admin.from("application_required_documents")
-    .select("document_name,is_required").eq("service_name", service).order("sort_order");
-  if (docsError) return reply({ error: "दस्तावेज़ सूची लोड नहीं हुई: " + docsError.message }, 500);
-  let docs = (reqDocs || []).filter((d: any) => d.is_required === true).map((d: any) => String(d.document_name).trim()).filter(Boolean);
-  if (!docs.length) docs = (reqDocs || []).map((d: any) => String(d.document_name).trim()).filter(Boolean);
-  if (!docs.length) docs = ["आधार कार्ड", "पासपोर्ट साइज फोटो", "पता / निवास प्रमाण"];
-  docs = [...new Set(docs)].slice(0, 30);
-  if (Array.isArray(body.documents) && body.documents.length) {
-    const chosen = body.documents.map((x: unknown) => String(x).trim()).filter(Boolean);
-    if (chosen.some((x: string) => !docs.includes(x))) return reply({ error: "दस्तावेज़ सूची में अमान्य विकल्प है।" }, 400);
-    docs = [...new Set(chosen)];
-  }
+  // Staff enters the exact documents requested; no automatic defaults/catalogue.
+  const docsInput = Array.isArray(body.documents) ? body.documents : [];
+  let docs = [...new Set(docsInput.map((x: unknown) => String(x).trim()).filter((x: string) => x.length > 0))];
+  if (docs.length > 30 || docs.some((x: string) => x.length > 120))
+    return reply({ error: "अधिकतम 30 दस्तावेज़ नाम लिखें (हर नाम 120 अक्षर तक)।" }, 400);
+
 
   const token = [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, "0")).join("");
   const tokenHash = await digest(token);
@@ -119,8 +112,12 @@ async function createIntake(req: Request, body: any) {
   }).select("id,application_number").single();
   if (appError || !app) return reply({ error: "आवेदन नहीं बन पाया: " + (appError?.message || "Unknown error") }, 500);
 
+  // Route staff-created intake from the active Admin to avoid a prohibited self-send inbox item.
+  const { data: activeAdmin } = await admin.from("admin_users")
+    .select("user_id").eq("active", true).order("created_at", { ascending: true }).limit(1).maybeSingle();
+  const assignmentBy = activeAdmin?.user_id || user.id;
   const { data: assignment, error: assignmentError } = await admin.from("work_assignments").insert({
-    application_id: app.id, staff_user_id: user.id, assigned_by: user.id,
+    application_id: app.id, staff_user_id: user.id, assigned_by: assignmentBy,
     instructions: "ग्राहक से दस्तावेज़ प्राप्त करें, जाँचें और Admin को अंतिम समीक्षा के लिए भेजें।",
     status: "Assigned", scheme_title: service,
   }).select("id").single();
@@ -141,6 +138,33 @@ async function createIntake(req: Request, body: any) {
   }
   const link = PUBLIC_SITE + "/customer-document-upload.html?token=" + token;
   return reply({ success: true, application_number: app.application_number, application_id: app.id, assignment_id: assignment.id, link, documents: docs, expires_in_days: 7 });
+}
+ 
+async function addDocuments(req: Request, body: any) {
+  const { user, role } = await staffOrAdmin(req);
+  if (!user || !role) return reply({ error: "Staff Login जरूरी है।" }, 401);
+  const linkId = String(body.link_id || "");
+  const { data: link, error } = await admin.from("staff_document_intake_links")
+    .select("id,application_id,assignment_id,staff_user_id,requested_documents,status")
+    .eq("id", linkId).maybeSingle();
+  if (error || !link) return reply({ error: "दस्तावेज़ अनुरोध नहीं मिला।" }, 404);
+  if (role === "staff" && link.staff_user_id !== user.id) return reply({ error: "यह आवेदन आपके खाते का नहीं है।" }, 403);
+  if (["Approved", "Closed"].includes(link.status)) return reply({ error: "स्वीकृत या बंद आवेदन में नए दस्तावेज़ नहीं माँगे जा सकते।" }, 409);
+  const incoming = Array.isArray(body.documents) ? body.documents : [];
+  const additions = [...new Set(incoming.map((x: unknown) => String(x).trim()).filter((x: string) => x.length > 0))];
+  if (!additions.length || additions.length > 30 || additions.some((x: string) => x.length > 120))
+    return reply({ error: "नए दस्तावेज़ों के नाम लिखें (अधिकतम 30, हर नाम 120 अक्षर तक)।" }, 400);
+  const existing = Array.isArray(link.requested_documents) ? link.requested_documents as string[] : [];
+  const merged = [...new Set([...existing, ...additions])];
+  if (merged.length > 50) return reply({ error: "इस आवेदन में अधिकतम 50 दस्तावेज़ माँगे जा सकते हैं।" }, 400);
+  const now = new Date().toISOString();
+  const [{ error: lErr }, { error: aErr }, { error: wErr }] = await Promise.all([
+    admin.from("staff_document_intake_links").update({ requested_documents: merged, status: "Awaiting Documents", updated_at: now }).eq("id", link.id),
+    admin.from("applications").update({ status: "Pending Documents" }).eq("id", link.application_id),
+    admin.from("work_assignments").update({ status: "Assigned", updated_at: now }).eq("id", link.assignment_id),
+  ]);
+  if (lErr || aErr || wErr) return reply({ error: "नया दस्तावेज़ अनुरोध सेव नहीं हुआ: " + [lErr,aErr,wErr].filter(Boolean).map((e:any)=>e.message).join("; ") }, 500);
+  return reply({ success: true, added: additions, documents: merged, message: "नए दस्तावेज़ ग्राहक के उसी लिंक पर जोड़ दिए गए हैं।" });
 }
 
 async function upload(req: Request, form: FormData) {
@@ -234,6 +258,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const action = String(body.action || "");
     if (action === "create") return await createIntake(req, body);
+    if (action === "add_documents") return await addDocuments(req, body);
     if (action === "info") return await info(String(body.token || ""));
     if (action === "submit") return await staffSubmit(req, body);
     if (action === "final_files") return await finalFiles(String(body.token || ""));
