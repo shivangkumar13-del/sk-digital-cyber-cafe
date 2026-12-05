@@ -914,6 +914,7 @@ private fun tabs(role:String)=when(role){"Customer"->listOf("मेरे आव
 @Composable
 private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs:List<JSONObject>,chatThread:JSONObject?,chatRows:List<JSONObject>,loading:Boolean,message:String,onTab:(String)->Unit,onRefresh:()->Unit,onLoadRequiredDocs:(String)->Unit,onSubmitApplication:(String,String,String,String,String,Map<String,Uri>)->Unit,onSendChat:(String,String)->Unit,onSelectChat:(JSONObject)->Unit,onCreateTeam:(String,String,String,Boolean)->Unit,onUploadDocument:(String,Uri)->Unit,onCameraDocument:(String,Bitmap)->Unit,onApproveCustomer:(String)->Unit,onStaffFinalUpload:(String,String,Uri)->Unit,onSubmitSpecialApplication:(String,String,String,String,String)->Unit,onUpdateStaffPhoto:(String,Uri)->Unit,onSpecialDocUpload:(String,Uri)->Unit,onSubmitSpecialToAdmin:(String)->Unit,onOpenSpecialDoc:(String)->Unit,onLockerUpload:(Uri)->Unit,onLockerOpen:(String)->Unit,onLockerDelete:(String,String)->Unit,onExportApplicationPdf:(String)->Unit,onAdminToggleActive:(String,String,Boolean)->Unit,onAdminSaveFee:(Int)->Unit,onAdminRecord:(String,String,JSONObject,String)->Unit,onCreateCustomerAccount:(String,String,String,String)->Unit,busy:Boolean,onLogout:()->Unit) {
     var showApplication by remember { mutableStateOf(false) }
+    var applicationFormError by remember { mutableStateOf("") }
     var schemeQuery by remember { mutableStateOf("") }
     var selectedDocumentType by remember { mutableStateOf("") }
     var selectedDocumentUris by remember { mutableStateOf<Map<String,Uri>>(emptyMap()) }
@@ -1170,6 +1171,7 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
                                 }
                             }
                         }
+                        if(applicationFormError.isNotBlank()) Text(applicationFormError,color=Color(0xFFB42318),fontSize=12.sp,modifier=Modifier.padding(vertical=6.dp))
                         Button(onClick={
                             val missing=requiredDocs.filter{doc->
                                 if(!doc.optBoolean("is_required",false)) false else {
@@ -1178,8 +1180,9 @@ private fun Dashboard(s:SkSession,tab:String,sections:List<Section>,requiredDocs
                                     if(linked) !linkedMobileValues[name].orEmpty().matches(Regex("[6-9][0-9]{9}")) else !selectedDocumentUris.containsKey(name)
                                 }
                             }
-                            if(missing.isNotEmpty()) message="कृपया जरूरी दस्तावेज़ / जानकारी भरें: "+missing.joinToString(", "){it.optString("document_name")}
+                            if(missing.isNotEmpty()) applicationFormError="कृपया जरूरी दस्तावेज़ / जानकारी भरें: "+missing.joinToString(", "){it.optString("document_name")}
                             else {
+                                applicationFormError=""
                                 val mobileNotes=linkedMobileValues.filterValues{it.isNotBlank()}.map{it.key+": "+it.value}
                                 val allDetails=(listOf(applicantDetails.trim())+mobileNotes).filter{it.isNotBlank()}.joinToString("\n")
                                 onSubmitApplication(applicant,applicantMobile,applicantService,applicantAddress,allDetails,selectedDocumentUris)
