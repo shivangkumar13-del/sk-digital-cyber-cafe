@@ -38,10 +38,16 @@ object AppUpdater {
             val releases = JSONArray(response.body?.string().orEmpty())
             val installed = context.packageManager.getPackageInfo(context.packageName, 0)
             val installedCode = if (Build.VERSION.SDK_INT >= 28) installed.longVersionCode else @Suppress("DEPRECATION") installed.versionCode.toLong()
+            // Stable installs must never be offered prerelease builds. Beta/test installs
+            // may receive newer prereleases so controlled testing can continue.
+            val installedVersionName = installed.versionName.orEmpty()
+            val installedIsBeta = installedVersionName.contains("beta", ignoreCase = true) ||
+                installedVersionName.contains("test", ignoreCase = true)
             var best: AppUpdate? = null
             for (i in 0 until releases.length()) {
                 val release = releases.optJSONObject(i) ?: continue
                 if (release.optBoolean("draft", true)) continue
+                if (!installedIsBeta && release.optBoolean("prerelease", false)) continue
                 val versionName = release.optString("tag_name").removePrefix("v")
                 val versionCode = Regex("SK_VERSION_CODE=(\\d+)")
                     .find(release.optString("body"))?.groupValues?.get(1)?.toLongOrNull() ?: continue
