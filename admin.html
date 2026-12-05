@@ -750,6 +750,18 @@ th {
     <button class="green" onclick="saveFeeSetting()">💾 Save Fee Setting</button>
   </div>
   <div class="card">
+    <h3>🧾 Customer Fee Payment / Receipt</h3>
+    <p class="small">ग्राहक से प्राप्त रकम दर्ज करें। सिस्टम उसी आवेदन की तय Government Fee + संयुक्त Platform Fee से balance जाँचेगा और receipt number बनाएगा।</p>
+    <div class="grid">
+      <div><label>Application Number</label><input id="feePaymentApplicationNumber" type="number" min="1" placeholder="आवेदन संख्या"></div>
+      <div><label>प्राप्त रकम (₹)</label><input id="feePaymentAmount" type="number" min="0.01" step="0.01" placeholder="प्राप्त भुगतान"></div>
+      <div><label>Payment Method</label><select id="feePaymentMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank Transfer</option><option value="card">Card</option><option value="other">Other</option></select></div>
+      <div><label>Transaction Reference (यदि हो)</label><input id="feePaymentReference" maxlength="120" placeholder="UPI UTR / Reference"></div>
+    </div>
+    <p id="feePaymentStatus" class="small" role="status" aria-live="polite"></p>
+    <button class="green" onclick="adminRecordFeePayment()">💾 Payment दर्ज करें और Receipt बनाएँ</button>
+  </div>
+  <div class="card">
     <h3>सभी सेवाओं की वर्तमान Fee</h3>
     <div class="table-wrap"><table><thead><tr><th>Service</th><th>Government Fee</th><th>Customer Platform Fee</th><th>Customer Total</th><th>Staff Share (Admin Only)</th><th>Admin Work (Admin Only)</th><th>Retained (Admin Only)</th><th>Effective From</th></tr></thead><tbody id="feeSettingRows"><tr><td colspan="8">Fee list लोड हो रही है...</td></tr></tbody></table></div>
   </div>
@@ -3575,6 +3587,28 @@ async function loadFeeManager(){
     status.textContent='Fee rules लोड हो गए। पुराने applications की fee snapshot नहीं बदलेगी।';
   }catch(e){status.textContent='Fee Manager लोड नहीं हुआ: '+(e.message||e);rows.innerHTML='<tr><td colspan="8">Fee tables उपलब्ध नहीं हैं। Upgrade migration लागू होने के बाद यह हिस्सा चालू होगा।</td></tr>'; }
   updateFeePreview();
+}
+async function adminRecordFeePayment(){
+  const status=document.getElementById('feePaymentStatus');
+  const appNumber=Number(document.getElementById('feePaymentApplicationNumber').value||0);
+  const amount=Number(document.getElementById('feePaymentAmount').value||0);
+  const method=document.getElementById('feePaymentMethod').value;
+  const reference=document.getElementById('feePaymentReference').value.trim();
+  if(!Number.isSafeInteger(appNumber)||appNumber<=0){status.textContent='सही Application Number दर्ज करें।';return;}
+  if(!Number.isFinite(amount)||amount<=0){status.textContent='प्राप्त रकम शून्य से अधिक होनी चाहिए।';return;}
+  status.textContent='Application और बाकी फीस जाँची जा रही है...';
+  try{
+    const {data:app,error:appError}=await db.from('applications').select('id,application_number,applicant_name,service').eq('application_number',appNumber).maybeSingle();
+    if(appError)throw appError;
+    if(!app)throw new Error('यह Application Number नहीं मिला।');
+    const {data:result,error}=await db.rpc('admin_record_application_fee_payment',{
+      p_application_id:app.id,p_amount_received:amount,p_payment_method:method,p_transaction_reference:reference||null
+    });
+    if(error)throw error;
+    status.textContent='Receipt बन गई: '+result.receipt_number+' | '+app.applicant_name+' | प्राप्त ₹'+Number(result.amount_received).toFixed(2)+' | बाकी ₹'+Number(result.balance_due).toFixed(2);
+    document.getElementById('feePaymentAmount').value='';
+    document.getElementById('feePaymentReference').value='';
+  }catch(e){status.textContent='Payment दर्ज नहीं हुआ: '+(e.message||e);}
 }
 async function saveFeeSetting(){
   const status=document.getElementById('feeManagerStatus');
