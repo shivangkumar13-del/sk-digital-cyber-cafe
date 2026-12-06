@@ -169,6 +169,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
     val role = BuildConfig.APP_ROLE
     val tabs = remember(role) { tabsFor(role) }
     var selected by remember { mutableIntStateOf(0) }
+    var settingsOpen by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
     var rows by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
@@ -179,61 +180,50 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
         loading = true
         error = ""
         val tab = tabs[selected]
-        if (tab.resource.isBlank() || tab.resource == "@chat" || tab.resource == "@documents" || tab.resource == "@work-admin" || tab.resource == "@work-staff") {
-            rows = emptyList()
-            loading = false
-            return
-        }
-        val resource = when {
-            tab.resource.endsWith("eq.") -> tab.resource + session.userId
-            else -> tab.resource
-        }
+        if (tab.resource.isBlank() || tab.resource.startsWith("@")) { rows = emptyList(); loading = false; return }
+        val resource = if (tab.resource.endsWith("eq.")) tab.resource + session.userId else tab.resource
         Thread {
             try {
                 val data = NativeData.rows(session, resource)
                 val parsed = (0 until data.length()).mapNotNull { data.optJSONObject(it) }
-                (android.os.Looper.getMainLooper()).let { looper ->
-                    android.os.Handler(looper).post {
-                        rows = parsed
-                        loading = false
-                        refreshedAt = java.text.SimpleDateFormat("dd-MM-yyyy HH:mm", java.util.Locale("en", "IN")).format(java.util.Date())
-                    }
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    rows = parsed; loading = false
+                    refreshedAt = java.text.SimpleDateFormat("dd-MM-yyyy HH:mm", java.util.Locale("en", "IN")).format(java.util.Date())
                 }
             } catch (e: Exception) {
                 android.os.Handler(android.os.Looper.getMainLooper()).post { error = e.message ?: "डेटा लोड नहीं हुआ"; loading = false }
             }
         }.start()
     }
-
     LaunchedEffect(selected, session.userId) { load() }
 
-    val filtered = rows.filter { row ->
-        val shramOnly = role == "special_staff" && tabs[selected].label == "योजनाएँ"
-        val searchable = row.toString()
-        val isShram = searchable.contains("श्रम", true) || searchable.contains("shram", true) || searchable.contains("labour", true)
-        (!shramOnly || isShram) && (search.isBlank() || searchable.contains(search.trim(), ignoreCase = true))
-    }
     val title = when (role) {
-        "admin" -> "Owner Command Center"
-        "staff" -> "Staff Dashboard"
-        "special_staff" -> "Shram Work Center"
-        else -> "Member Dashboard"
+        "admin" -> "Admin Digital Dashboard"
+        "staff" -> "Staff Digital Dashboard"
+        "special_staff" -> "Shram Digital Dashboard"
+        else -> "Member Digital Dashboard"
     }
+    val mainActions = when (role) {
+        "admin" -> listOf("आवेदन", "कार्य सौंपें", "ग्राहक")
+        "staff" -> listOf("मेरे कार्य", "कार्य अपडेट", "मेरे ग्राहक")
+        "special_staff" -> listOf("श्रम आवेदन", "नया श्रम आवेदन")
+        else -> listOf("योजनाएँ", "मेरे आवेदन", "नया आवेदन", "दस्तावेज़", "सहायता चैट")
+    }
+    val filtered = rows.filter { row ->
+        val searchable = row.toString()
+        val shramOnly = role == "special_staff" && tabs[selected].label == "योजनाएँ"
+        val isShram = searchable.contains("श्रम", true) || searchable.contains("shram", true) || searchable.contains("labour", true)
+        (!shramOnly || isShram) && (search.isBlank() || searchable.contains(search.trim(), true))
+    }
+
     Scaffold(
         containerColor = Color(0xFFF7F9FE),
         bottomBar = {
             NavigationBar(containerColor = Color.White) {
-                tabs.forEachIndexed { index, tab ->
-                    val icon = when (tab.label) {
-                        "आवेदन", "मेरे आवेदन", "मेरे कार्य", "श्रम आवेदन" -> Icons.Default.Assignment
-                        "ग्राहक", "मेरे ग्राहक" -> Icons.Default.People
-                        "टीम" -> Icons.Default.Groups
-                        "योजनाएँ" -> Icons.Default.Search
-                        else -> Icons.Default.Apps
-                    }
-                    NavigationBarItem(selected = selected == index, onClick = { selected = index; search = "" },
-                        icon = { Icon(icon, contentDescription = tab.label) }, label = { Text(tab.label, fontSize = 10.sp) })
-                }
+                NavigationBarItem(selected = !settingsOpen, onClick = { settingsOpen = false },
+                    icon = { Icon(Icons.Default.Dashboard, contentDescription = "Dashboard") }, label = { Text("डैशबोर्ड") })
+                NavigationBarItem(selected = settingsOpen, onClick = { settingsOpen = true },
+                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") }, label = { Text("सेटिंग्स") })
             }
         }
     ) { innerPadding ->
@@ -245,46 +235,97 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("SK DIGITAL CYBER CAFE", color = Blue, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    Text(title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    Text(title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                 }
                 IconButton(onClick = onLogout) { Icon(Icons.Default.Logout, contentDescription = "Logout", tint = Blue) }
             }
             Spacer(Modifier.height(12.dp))
             Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.background(Brush.linearGradient(listOf(Blue, Color(0xFF477DE0), Green))).padding(16.dp)) {
-                    Text("नमस्ते 👋", color = Color.White.copy(alpha = .9f))
-                    Text(tabs[selected].label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                    Text("लाइव Supabase डेटा • सुरक्षित भूमिका-आधारित पहुँच", color = Color.White.copy(alpha = .9f), fontSize = 12.sp)
+                    Text(if (settingsOpen) "सभी सुविधाएँ एक जगह" else "नमस्ते 👋", color = Color.White.copy(alpha = .9f))
+                    Text(if (settingsOpen) "सेटिंग्स और सेवाएँ" else "आपका डिजिटल कार्यक्षेत्र", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+                    Text("सुरक्षित भूमिका-आधारित पहुँच • लाइव Supabase", color = Color.White.copy(alpha = .9f), fontSize = 11.sp)
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.weight(1f),
-                    singleLine = true, label = { Text("खोजें") }, leadingIcon = { Icon(Icons.Default.Search, null) })
-                IconButton(onClick = { load() }, enabled = !loading) { Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Blue) }
-            }
-            if (refreshedAt.isNotBlank()) Text("अंतिम अपडेट: $refreshedAt", color = Color(0xFF718096), fontSize = 10.sp)
-            if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Blue)
-            if (tabs[selected].resource.isBlank()) {
-                Box(Modifier.weight(1f)) { NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session) }
-            } else if (tabs[selected].resource == "@documents") {
-                Box(Modifier.weight(1f)) { NativeDocumentsPanel(session = session) }
-            } else if (tabs[selected].resource == "@work-admin" || tabs[selected].resource == "@work-staff") {
-                Box(Modifier.weight(1f)) { NativeWorkflowsPanel(session = session, adminMode = tabs[selected].resource == "@work-admin") }
-            } else if (tabs[selected].resource == "@chat") {
-                Box(Modifier.weight(1f)) { NativeChatPanel(session = session) }
-            } else if (error.isNotBlank()) {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F0)), modifier = Modifier.fillMaxWidth()) {
-                    Text(error, Modifier.padding(14.dp), color = Color(0xFFB42318), fontSize = 13.sp)
+
+            if (!settingsOpen) {
+                Text("मुख्य सुविधाएँ", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("जिस काम की जरूरत हो, उसे खोलें। बाकी विकल्प सेटिंग्स में हैं।", color = Color(0xFF718096), fontSize = 12.sp)
+                LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(mainActions) { label ->
+                        val index = tabs.indexOfFirst { it.label == label }
+                        Card(onClick = { if (index >= 0) { selected = index; settingsOpen = true; search = "" } },
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFEAF1FF), modifier = Modifier.size(44.dp)) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(when (label) {
+                                            "आवेदन", "मेरे आवेदन", "मेरे कार्य", "श्रम आवेदन" -> Icons.Default.Assignment
+                                            "ग्राहक" , "मेरे ग्राहक" -> Icons.Default.People
+                                            "योजनाएँ" -> Icons.Default.Search
+                                            "दस्तावेज़" -> Icons.Default.Folder
+                                            "सहायता चैट" -> Icons.Default.Chat
+                                            else -> Icons.Default.Apps
+                                        }, contentDescription = label, tint = Blue)
+                                    }
+                                }
+                                Spacer(Modifier.width(13.dp))
+                                Text(label, Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                Icon(Icons.Default.ChevronRight, contentDescription = "खोलें", tint = Blue)
+                            }
+                        }
+                    }
+                    item {
+                        OutlinedButton(onClick = { settingsOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Settings, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("बाकी सभी सुविधाएँ / सेटिंग्स")
+                        }
+                    }
                 }
-            }
-            if (tabs[selected].resource.isNotBlank() && tabs[selected].resource != "@chat" && tabs[selected].resource != "@documents" && tabs[selected].resource != "@work-admin" && tabs[selected].resource != "@work-staff" && !loading && error.isBlank() && filtered.isEmpty()) {
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Text(if (rows.isEmpty()) "अभी कोई रिकॉर्ड उपलब्ध नहीं है।" else "कोई मिलती-जुलती जानकारी नहीं मिली।", color = Color(0xFF718096))
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(tabs[selected].label, Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    TextButton(onClick = { settingsOpen = false }) { Text("डैशबोर्ड") }
                 }
-            } else if (tabs[selected].resource.isNotBlank() && tabs[selected].resource != "@chat" && tabs[selected].resource != "@documents" && tabs[selected].resource != "@work-admin" && tabs[selected].resource != "@work-staff") {
-                LazyColumn(contentPadding = PaddingValues(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-                    items(filtered) { row -> RecordCard(row = row, tab = tabs[selected]) }
+                LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(tabs) { tab ->
+                        val idx = tabs.indexOf(tab)
+                        Card(onClick = { selected = idx; search = "" }, modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = if (idx == selected) Color(0xFFEAF1FF) else Color.White)) {
+                            Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(tab.label, Modifier.weight(1f), color = if (idx == selected) Blue else Ink, fontWeight = FontWeight.SemiBold)
+                                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Blue)
+                            }
+                        }
+                    }
+                    item {
+                        HorizontalDivider()
+                        OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(),
+                            singleLine = true, label = { Text("इस सूची में खोजें") }, leadingIcon = { Icon(Icons.Default.Search, null) })
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (refreshedAt.isNotBlank()) Text("अपडेट: $refreshedAt", Modifier.weight(1f), color = Color(0xFF718096), fontSize = 10.sp)
+                            IconButton(onClick = { load() }, enabled = !loading) { Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Blue) }
+                        }
+                        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Blue)
+                        if (error.isNotBlank()) Text(error, color = Color(0xFFB42318), fontSize = 12.sp)
+                    }
+                    if (tabs[selected].resource.startsWith("@")) {
+                        item {
+                            when (tabs[selected].resource) {
+                                "@documents" -> NativeDocumentsPanel(session = session)
+                                "@work-admin", "@work-staff" -> NativeWorkflowsPanel(session = session, adminMode = tabs[selected].resource == "@work-admin")
+                                "@chat" -> NativeChatPanel(session = session)
+                                else -> NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session)
+                            }
+                        }
+                    } else if (tabs[selected].resource.isBlank()) {
+                        item { NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session) }
+                    } else if (!loading && error.isBlank() && filtered.isEmpty()) {
+                        item { Text(if (rows.isEmpty()) "अभी कोई रिकॉर्ड उपलब्ध नहीं है।" else "कोई मिलती-जुलती जानकारी नहीं मिली।", Modifier.padding(18.dp), color = Color(0xFF718096)) }
+                    } else {
+                        items(filtered) { row -> RecordCard(row = row, tab = tabs[selected]) }
+                    }
                 }
             }
         }
