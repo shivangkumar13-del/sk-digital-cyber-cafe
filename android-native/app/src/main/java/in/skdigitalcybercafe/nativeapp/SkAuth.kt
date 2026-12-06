@@ -142,6 +142,9 @@ object SkAuth {
             }
         }
         verifyRole(session, role)
+        if (role == AppRole.MEMBER) runCatching {
+            requestText("/rest/v1/rpc/record_customer_first_login", "POST", session.accessToken, JSONObject())
+        }
         SessionVault.save(context, session)
         return session
     }
