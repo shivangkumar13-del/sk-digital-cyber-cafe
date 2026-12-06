@@ -446,7 +446,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                         val index = tabs.indexOfFirst { it.label == label }
                         AnimatedVisibility(visible = true, enter = fadeIn(tween(550)) + slideInVertically(tween(550)) { it / 4 }) {
                         Card(onClick = { if (index >= 0) { selected = index; settingsOpen = true; adminDetailOpen = role == "admin"; search = "" } },
-                            modifier = Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(19.dp), elevation = CardDefaults.cardElevation(defaultElevation = 7.dp),
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp), elevation = CardDefaults.cardElevation(defaultElevation = 7.dp),
                             colors = CardDefaults.cardColors(containerColor = Color.White)) {
                             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFFEAF1FF), modifier = Modifier.size(46.dp)) {
