@@ -240,7 +240,8 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                     else -> {
                         val apps = NativeData.rows(session, "applications?select=id&customer_user_id=eq.${session.userId}&limit=1000").length()
                         val schemes = NativeData.rows(session, "public_schemes?select=id&active=eq.true&limit=1000").length()
-                        val wallet = NativeData.rows(session, "wallet_accounts?select=balance&user_id=eq.${session.userId}&limit=1").optJSONObject(0)?.optString("balance") ?: "0"
+                        val walletData = JSONObject(NativeData.post(session, "functions/v1/native-wallet", JSONObject().put("action", "summary")))
+                        val wallet = walletData.optString("balance", "0")
                         listOf("मेरे आवेदन" to apps.toString(), "उपलब्ध योजनाएँ" to schemes.toString(), "Wallet ₹" to wallet)
                     }
                 }
