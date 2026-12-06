@@ -87,12 +87,74 @@ private fun AppRoot() {
                 }
             }.start()
         })
+    } else if (session!!.mustChangePassword) {
+        ForcePasswordChangeScreen(
+            session = session!!,
+            onComplete = { session = it },
+            onLogout = {
+                val old = session
+                session = null
+                Thread { SkAuth.signOut(context, old) }.start()
+            }
+        )
     } else {
         NativeHome(session = session!!, onLogout = {
             val old = session
             session = null
             Thread { SkAuth.signOut(context, old) }.start()
         })
+    }
+}
+
+
+@Composable
+private fun ForcePasswordChangeScreen(
+    session: AuthSession,
+    onComplete: (AuthSession) -> Unit,
+    onLogout: () -> Unit
+) {
+    val context = LocalContext.current
+    var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("") }
+
+    Box(Modifier.fillMaxSize().background(Color(0xFFF3F7FE)).padding(22.dp), contentAlignment = Alignment.Center) {
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Text("SK DIGITAL CYBER CAFE", color = Blue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("पहला Login • Password बदलें", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+                Text("Admin ने अस्थायी Password दिया है। सुरक्षा के लिए आगे बढ़ने से पहले अपना नया Password बनाएँ।",
+                    color = Color(0xFF65758B), fontSize = 12.sp)
+                OutlinedTextField(value = password, onValueChange = { password = it; message = "" },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("नया Password (8–72 अक्षर)") },
+                    singleLine = true, visualTransformation = PasswordVisualTransformation())
+                OutlinedTextField(value = confirm, onValueChange = { confirm = it; message = "" },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("नया Password दोबारा लिखें") },
+                    singleLine = true, visualTransformation = PasswordVisualTransformation())
+                if (message.isNotBlank()) Text(message, color = Color(0xFFB42318), fontSize = 12.sp)
+                Button(onClick = {
+                    if (busy) return@Button
+                    if (password.length !in 8..72) { message = "Password 8 से 72 अक्षरों का होना चाहिए।"; return@Button }
+                    if (password != confirm) { message = "दोनों Password एक जैसे नहीं हैं।"; return@Button }
+                    busy = true
+                    Thread {
+                        try {
+                            val updated = SkAuth.changePassword(context, session, password)
+                            android.os.Handler(android.os.Looper.getMainLooper()).post { busy = false; onComplete(updated) }
+                        } catch (e: Exception) {
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                busy = false; message = e.message ?: "Password अपडेट नहीं हुआ।"
+                            }
+                        }
+                    }.start()
+                }, modifier = Modifier.fillMaxWidth(), enabled = !busy, shape = RoundedCornerShape(13.dp)) {
+                    if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+                    else Text("Password सुरक्षित करें", fontWeight = FontWeight.Bold)
+                }
+                TextButton(onClick = onLogout, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("Logout") }
+            }
+        }
     }
 }
 
