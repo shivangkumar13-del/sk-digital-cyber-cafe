@@ -25,6 +25,11 @@ internal fun NativeCustomersAdminPanel(session: AuthSession) {
     var search by remember { mutableStateOf("") }
     var balance by remember { mutableStateOf("") }
     var staffCreator by remember { mutableStateOf("") }
+    var editName by remember { mutableStateOf("") }
+    var editMobile by remember { mutableStateOf("") }
+    var editAddress by remember { mutableStateOf("") }
+    var editStatus by remember { mutableStateOf("Active") }
+    var saving by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var detailLoading by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
@@ -45,6 +50,12 @@ internal fun NativeCustomersAdminPanel(session: AuthSession) {
 
     fun loadDetails(id: String) {
         selectedId = id; applications = emptyList(); balance = ""; staffCreator = ""; detailLoading = true
+        customers.firstOrNull { it.optString("user_id") == id }?.let { customer ->
+            editName = customer.optString("full_name")
+            editMobile = customer.optString("mobile")
+            editAddress = customer.optString("address")
+            editStatus = customer.optString("account_status").ifBlank { "Active" }
+        }
         Thread {
             try {
                 val a = NativeData.rows(session, "applications?select=id,application_number,service,status,created_at&customer_user_id=eq.$id&order=created_at.desc&limit=100")
@@ -65,6 +76,32 @@ internal fun NativeCustomersAdminPanel(session: AuthSession) {
         }.start()
     }
 
+    fun saveCustomer() {
+        val id = selectedId
+        if (id.isBlank() || saving) return
+        if (editName.trim().length < 2 || !editMobile.trim().matches(Regex("[6-9][0-9]{9}"))) {
+            notice = "नाम और 10 अंकों का सही मोबाइल नंबर भरें।"; failed = true; return
+        }
+        saving = true; notice = "Customer विवरण सुरक्षित हो रहे हैं…"; failed = false
+        Thread {
+            try {
+                val response = JSONObject(NativeData.post(session, "functions/v1/admin-customer-management",
+                    JSONObject().put("action", "update").put("user_id", id)
+                        .put("full_name", editName.trim()).put("mobile", editMobile.trim())
+                        .put("address", editAddress.trim()).put("account_status", editStatus)))
+                if (!response.optBoolean("success")) throw IllegalStateException(response.optString("error").ifBlank { "Customer अपडेट नहीं हुआ।" })
+                val customer = response.optJSONObject("customer") ?: throw IllegalStateException("Updated Customer data नहीं मिला।")
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    customers = customers.map { if (it.optString("user_id") == id) customer else it }
+                    saving = false; notice = "Customer Profile और Login Details अपडेट हो गईं।"; failed = false
+                    loadDetails(id)
+                }
+            } catch (e: Exception) {
+                android.os.Handler(android.os.Looper.getMainLooper()).post { saving = false; notice = e.message ?: "Customer अपडेट नहीं हुआ।"; failed = true }
+            }
+        }.start()
+    }
+
     LaunchedEffect(session.userId) { load() }
     val selected = customers.firstOrNull { it.optString("user_id") == selectedId }
     val filtered = customers.filter {
@@ -78,7 +115,7 @@ internal fun NativeCustomersAdminPanel(session: AuthSession) {
                 Text(if (selected == null) "Customer Directory" else selected.optString("full_name"), color = Color(0xFF172B4D), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Text(if (selected == null) "सभी Customer की ID और खाते की जानकारी" else "Customer Profile और सेवा इतिहास", color = Color(0xFF65758B), fontSize = 11.sp)
             }
-            IconButton(onClick = { if (selected == null) load() else loadDetails(selectedId) }, enabled = !loading && !detailLoading) { Icon(Icons.Default.Refresh, contentDescription = "Refresh") }
+            IconButton(onClick = { if (selected == null) load() else loadDetails(selectedId) }, enabled = !loading && !detailLoading && !saving) { Icon(Icons.Default.Refresh, contentDescription = "Refresh") }
         }
         if (selected == null) {
             OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), label = { Text("नाम / मोबाइल / Customer ID खोजें") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true)
@@ -102,12 +139,22 @@ internal fun NativeCustomersAdminPanel(session: AuthSession) {
             if (detailLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
                 Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(selected.optString("full_name"), color = Color(0xFF172B4D), fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    Text("मोबाइल: ${selected.optString("mobile")}", color = Color(0xFF65758B), fontSize = 12.sp)
-                    Text("Customer Login ID: ${selected.optString("customer_login_id")}", color = Color(0xFF65758B), fontSize = 12.sp)
-                    Text("Account Status: ${selected.optString("account_status")}", color = Color(0xFF2457C5), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("Customer Profile Edit", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    OutlinedTextField(value = editName, onValueChange = { editName = it.take(100) }, modifier = Modifier.fillMaxWidth(), label = { Text("पूरा नाम") }, singleLine = true)
+                    OutlinedTextField(value = editMobile, onValueChange = { editMobile = it.filter(Char::isDigit).take(10) }, modifier = Modifier.fillMaxWidth(), label = { Text("मोबाइल नंबर / Login ID") }, singleLine = true)
+                    OutlinedTextField(value = editAddress, onValueChange = { editAddress = it.take(500) }, modifier = Modifier.fillMaxWidth(), label = { Text("पता") }, minLines = 2)
+                    Text("Account Status", color = Color(0xFF65758B), fontSize = 11.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("Active", "Pending", "Blocked").forEach { state ->
+                            FilterChip(selected = editStatus == state, onClick = { editStatus = state }, label = { Text(state) }, enabled = !saving)
+                        }
+                    }
+                    Text("Customer Login ID: ${selected.optString("customer_login_id")}", color = Color(0xFF65758B), fontSize = 11.sp)
                     Text("ID बनाई: $staffCreator", color = Color(0xFF65758B), fontSize = 11.sp)
                     Text("Registration: ${selected.optString("created_at").replace("T", " ").take(16)}", color = Color(0xFF65758B), fontSize = 11.sp)
+                    Button(onClick = { saveCustomer() }, modifier = Modifier.fillMaxWidth(), enabled = !saving && !detailLoading) {
+                        Text(if (saving) "Save हो रहा…" else "Customer बदलाव सुरक्षित करें")
+                    }
                 }
             }
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF1FF)), shape = RoundedCornerShape(13.dp)) {
