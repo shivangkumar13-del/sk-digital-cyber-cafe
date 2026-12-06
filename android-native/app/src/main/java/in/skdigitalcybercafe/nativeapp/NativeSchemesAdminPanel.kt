@@ -3,6 +3,8 @@ package `in`.skdigitalcybercafe.nativeapp
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -110,7 +112,7 @@ internal fun NativeSchemesAdminPanel(session: AuthSession) {
     LaunchedEffect(session.userId) { load() }
     val filtered = schemes.filter { it.optString("title").contains(search, true) || it.optString("category").contains(search, true) || it.optString("summary").contains(search, true) }
 
-    Column(Modifier.fillMaxSize().padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("योजना / Homepage Slider Manager", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -121,8 +123,8 @@ internal fun NativeSchemesAdminPanel(session: AuthSession) {
         OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), label = { Text("योजना / Category खोजें") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true)
         Text("कुल ${schemes.size} • परिणाम ${filtered.size} • प्रकाशित ${schemes.count { it.optBoolean("active") }}", color = Color(0xFF65758B), fontSize = 11.sp)
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(filtered) { item ->
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            filtered.take(100).forEach { item ->
                 Card(onClick = { edit(item) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(11.dp),
                     colors = CardDefaults.cardColors(containerColor = if (selectedId == item.optString("id")) Color(0xFFEAF1FF) else Color.White)) {
                     Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
