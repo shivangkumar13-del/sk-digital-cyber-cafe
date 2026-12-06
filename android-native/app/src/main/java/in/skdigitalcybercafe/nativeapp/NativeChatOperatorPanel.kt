@@ -25,6 +25,9 @@ internal fun NativeChatOperatorPanel(session: AuthSession, adminMode: Boolean) {
     var selectedId by remember { mutableStateOf("") }
     var selectedStaff by remember { mutableStateOf("") }
     var draft by remember { mutableStateOf("") }
+    var newCustomerAddress by remember { mutableStateOf("") }
+    var newCustomerPassword by remember { mutableStateOf("") }
+    var creatingCustomer by remember { mutableStateOf(false) }
     var operatorName by remember { mutableStateOf(if (adminMode) "Admin" else "Staff") }
     var loading by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
@@ -37,7 +40,7 @@ internal fun NativeChatOperatorPanel(session: AuthSession, adminMode: Boolean) {
         Thread {
             try {
                 val query = if (adminMode)
-                    "customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,referred_customer_name,referred_customer_mobile,created_at,last_message_at&order=last_message_at.desc.nullslast&limit=100"
+                    "customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,referred_customer_name,referred_customer_mobile,created_customer_user_id,created_at,last_message_at&order=last_message_at.desc.nullslast&limit=100"
                 else
                     "customer_chat_threads?select=id,customer_name,customer_mobile,status,assigned_staff_id,referred_customer_name,referred_customer_mobile,created_at,last_message_at&assigned_staff_id=eq.${session.userId}&order=last_message_at.desc.nullslast&limit=100"
                 val data = NativeData.rows(session, query)
@@ -126,6 +129,46 @@ internal fun NativeChatOperatorPanel(session: AuthSession, adminMode: Boolean) {
             if (selected != null) {
                 HorizontalDivider()
                 Text("चयनित चैट: ${selected.optString("customer_name")} • ${selected.optString("customer_mobile")}", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                if (!selected.optString("referred_customer_name").isNullOrBlank()) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF8EF)), shape = RoundedCornerShape(12.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("नया Customer ID Referral अनुरोध", color = Color(0xFF159447), fontWeight = FontWeight.Bold)
+                            Text("नाम: \${selected.optString("referred_customer_name")} • मोबाइल: \${selected.optString("referred_customer_mobile")}", color = Color(0xFF172B4D), fontSize = 12.sp)
+                            if (selected.optString("created_customer_user_id").isNotBlank()) {
+                                Text("Customer ID बन चुकी है। पहली सफल Login के बाद Referrer को ₹20 Bonus मिलेगा।", color = Color(0xFF159447), fontSize = 11.sp)
+                            } else {
+                                OutlinedTextField(value = newCustomerAddress, onValueChange = { newCustomerAddress = it.take(500) }, modifier = Modifier.fillMaxWidth(), label = { Text("ग्राहक का पता") }, minLines = 2)
+                                OutlinedTextField(value = newCustomerPassword, onValueChange = { newCustomerPassword = it.take(72) }, modifier = Modifier.fillMaxWidth(), label = { Text("अस्थायी Password (8+ अक्षर)") }, singleLine = true)
+                                Button(onClick = {
+                                    if (newCustomerPassword.length < 8) { notice = "Password कम से कम 8 अक्षर का रखें।"; failed = true }
+                                    else if (!creatingCustomer) {
+                                        creatingCustomer = true; notice = "Customer ID बनाई जा रही है…"; failed = false
+                                        Thread {
+                                            try {
+                                                val payload = JSONObject().put("action", "create")
+                                                    .put("full_name", selected.optString("referred_customer_name"))
+                                                    .put("mobile", selected.optString("referred_customer_mobile"))
+                                                    .put("address", newCustomerAddress.trim())
+                                                    .put("password", newCustomerPassword)
+                                                    .put("chat_thread_id", selectedId)
+                                                val response = JSONObject(NativeData.post(session, "functions/v1/staff-customer-accounts", payload))
+                                                if (!response.optBoolean("success")) throw IllegalStateException(response.optString("error").ifBlank { "Customer ID नहीं बनी।" })
+                                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                                    notice = "सफल: Customer ID \${response.optString("login_id")} बनी। \${response.optString("approval_message")}"; failed = false
+                                                    newCustomerAddress = ""; newCustomerPassword = ""; creatingCustomer = false; refreshThreads()
+                                                }
+                                            } catch (e: Exception) {
+                                                android.os.Handler(android.os.Looper.getMainLooper()).post { notice = e.message ?: "Customer ID नहीं बनी"; failed = true; creatingCustomer = false }
+                                            }
+                                        }.start()
+                                    }
+                                }, modifier = Modifier.fillMaxWidth(), enabled = !creatingCustomer) {
+                                    Text(if (creatingCustomer) "ID बन रही है…" else "इस अनुरोध से Customer ID बनाएँ")
+                                }
+                            }
+                        }
+                    }
+                }
                 if (adminMode) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) {
