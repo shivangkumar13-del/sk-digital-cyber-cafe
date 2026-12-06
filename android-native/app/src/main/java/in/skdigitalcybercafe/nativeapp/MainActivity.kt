@@ -134,6 +134,7 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("आवेदन", "applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=100", "applicant_name", "service"),
         NativeTab("कार्य सौंपें", "@work-admin", "", ""),
         NativeTab("ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&order=created_at.desc&limit=100", "full_name", "mobile"),
+        NativeTab("डिजिटल रजिस्टर", "@register", "", ""),
         NativeTab("सहायता चैट", "@chat-operator", "", ""),
         NativeTab("टीम", "staff_profiles?select=staff_name,staff_code,mobile,active,created_at&order=created_at.desc&limit=100", "staff_name", "staff_code"),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
@@ -316,6 +317,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                         item {
                             when (tabs[selected].resource) {
                                 "@documents" -> NativeDocumentsPanel(session = session)
+                                "@register" -> NativeRegisterPanel(session = session)
                                 "@chat-operator" -> NativeChatOperatorPanel(session = session, adminMode = role == "admin")
                                 "@work-admin", "@work-staff" -> NativeWorkflowsPanel(session = session, adminMode = tabs[selected].resource == "@work-admin")
                                 "@chat" -> NativeChatPanel(session = session)
