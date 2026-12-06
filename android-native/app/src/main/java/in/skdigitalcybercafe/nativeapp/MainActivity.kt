@@ -378,8 +378,11 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
             "Wallet & भुगतान", "टीम रिपोर्ट", "टीम", "योजनाएँ", "सेवाएँ",
             "ग्राहक ID बनाएँ", "Staff ID बनाएँ", "Special Staff ID बनाएँ"
         )
-        "staff" -> listOf("मेरे कार्य", "कार्य अपडेट", "ग्राहक चैट")
-        "special_staff" -> listOf("श्रम आवेदन", "नया श्रम आवेदन")
+        "staff" -> listOf(
+            "मेरे कार्य", "कार्य अपडेट", "मेरे ग्राहक", "ग्राहक चैट",
+            "कमाई / खर्च", "योजनाएँ", "सेवाएँ", "ग्राहक ID बनाएँ"
+        )
+        "special_staff" -> listOf("श्रम आवेदन", "योजनाएँ", "नया श्रम आवेदन")
         else -> listOf("योजनाएँ", "मेरे आवेदन", "नया आवेदन", "दस्तावेज़", "सहायता चैट", "Wallet / Coins")
     }
     val filtered = rows.filter { row ->
