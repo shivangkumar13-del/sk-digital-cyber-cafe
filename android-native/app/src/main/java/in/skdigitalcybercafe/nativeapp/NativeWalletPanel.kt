@@ -23,6 +23,8 @@ internal fun NativeWalletPanel(session: AuthSession, mode: String) {
     var balance by remember { mutableStateOf("0") }
     var transactions by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var customers by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var staffNames by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var reviewingId by remember { mutableStateOf("") }
     var financeRequests by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var referrals by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var selectedUser by remember { mutableStateOf("") }
@@ -44,7 +46,10 @@ internal fun NativeWalletPanel(session: AuthSession, mode: String) {
                 if (adminMode && customers.isEmpty()) {
                     val c = NativeData.rows(session, "customer_profiles?select=user_id,full_name,mobile,customer_login_id&order=full_name.asc&limit=200")
                     val list = (0 until c.length()).mapNotNull { c.optJSONObject(it) }
-                    android.os.Handler(android.os.Looper.getMainLooper()).post { customers = list }
+                    val staffData = NativeData.rows(session, "staff_profiles?select=user_id,staff_name,staff_code&order=staff_name.asc&limit=200")
+                    val staffMap = (0 until staffData.length()).mapNotNull { staffData.optJSONObject(it) }
+                        .associate { it.optString("user_id") to (it.optString("staff_name") + " • " + it.optString("staff_code")) }
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { customers = list; staffNames = staffMap }
                 }
                 val payload = JSONObject().put("action", "summary")
                 if (adminMode && target.isNotBlank()) payload.put("user_id", target)
@@ -127,10 +132,35 @@ internal fun NativeWalletPanel(session: AuthSession, mode: String) {
                         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(12.dp)) {
                             Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text("${req.optString("entry_type")} • ₹${req.optString("amount")}", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold)
+                                Text("Staff: " + staffNames[req.optString("staff_user_id")].orEmpty().ifBlank { req.optString("staff_user_id") }, color = Color(0xFF2457C5), fontSize = 11.sp)
                                 Text(req.optString("note"), color = Color(0xFF65758B), fontSize = 11.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(onClick = { review(session, req.optString("id"), "approve") { ok, msg -> message = msg; failed = !ok; if (ok) load() } }) { Text("Approve") }
-                                    OutlinedButton(onClick = { review(session, req.optString("id"), "reject") { ok, msg -> message = msg; failed = !ok; if (ok) load() } }) { Text("Reject") }
+                                    Button(
+                                        onClick = {
+                                            val id = req.optString("id")
+                                            if (reviewingId.isBlank()) {
+                                                reviewingId = id
+                                                review(session, id, "approve") { ok, msg ->
+                                                    message = msg; failed = !ok; reviewingId = ""
+                                                    if (ok) load()
+                                                }
+                                            }
+                                        },
+                                        enabled = reviewingId.isBlank()
+                                    ) { Text(if (reviewingId == req.optString("id")) "जाँच हो रही…" else "Approve") }
+                                    OutlinedButton(
+                                        onClick = {
+                                            val id = req.optString("id")
+                                            if (reviewingId.isBlank()) {
+                                                reviewingId = id
+                                                review(session, id, "reject") { ok, msg ->
+                                                    message = msg; failed = !ok; reviewingId = ""
+                                                    if (ok) load()
+                                                }
+                                            }
+                                        },
+                                        enabled = reviewingId.isBlank()
+                                    ) { Text("Reject") }
                                 }
                             }
                         }
