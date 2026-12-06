@@ -136,6 +136,7 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&order=created_at.desc&limit=100", "full_name", "mobile"),
         NativeTab("डिजिटल रजिस्टर", "@register", "", ""),
         NativeTab("सहायता चैट", "@chat-operator", "", ""),
+        NativeTab("Wallet & भुगतान", "@wallet-admin", "", ""),
         NativeTab("टीम", "staff_profiles?select=staff_name,staff_code,mobile,active,created_at&order=created_at.desc&limit=100", "staff_name", "staff_code"),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
         NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
@@ -148,6 +149,7 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("कार्य अपडेट", "@work-staff", "", ""),
         NativeTab("मेरे ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&created_by_staff_id=eq.", "full_name", "mobile"),
         NativeTab("ग्राहक चैट", "@chat-operator", "", ""),
+        NativeTab("कमाई / खर्च", "@wallet-staff", "", ""),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
         NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
         NativeTab("ग्राहक ID बनाएँ", "", "", "")
@@ -163,7 +165,8 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("दस्तावेज़", "@documents", "", ""),
         NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
         NativeTab("नया आवेदन", "", "", ""),
-        NativeTab("सहायता चैट", "@chat", "", "")
+        NativeTab("सहायता चैट", "@chat", "", ""),
+        NativeTab("Wallet / Coins", "@wallet-member", "", "")
     )
 }
 
@@ -210,7 +213,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
         "admin" -> listOf("आवेदन", "कार्य सौंपें", "सहायता चैट")
         "staff" -> listOf("मेरे कार्य", "कार्य अपडेट", "ग्राहक चैट")
         "special_staff" -> listOf("श्रम आवेदन", "नया श्रम आवेदन")
-        else -> listOf("योजनाएँ", "मेरे आवेदन", "नया आवेदन", "दस्तावेज़", "सहायता चैट")
+        else -> listOf("योजनाएँ", "मेरे आवेदन", "नया आवेदन", "दस्तावेज़", "सहायता चैट", "Wallet / Coins")
     }
     val filtered = rows.filter { row ->
         val searchable = row.toString()
@@ -319,6 +322,9 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                                 "@documents" -> NativeDocumentsPanel(session = session)
                                 "@register" -> NativeRegisterPanel(session = session)
                                 "@chat-operator" -> NativeChatOperatorPanel(session = session, adminMode = role == "admin")
+                                "@wallet-admin" -> NativeWalletPanel(session = session, mode = "admin")
+                                "@wallet-staff" -> NativeWalletPanel(session = session, mode = "staff")
+                                "@wallet-member" -> NativeWalletPanel(session = session, mode = "member")
                                 "@work-admin", "@work-staff" -> NativeWorkflowsPanel(session = session, adminMode = tabs[selected].resource == "@work-admin")
                                 "@chat" -> NativeChatPanel(session = session)
                                 else -> NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session)
