@@ -34,7 +34,9 @@ import org.json.JSONObject
 
 private val Blue = Color(0xFF2457C5)
 private val Green = Color(0xFF159447)
-private val Ink = Color(0xFF172B4D)
+private val Gold = Color(0xFFF2B84B)
+private val Navy = Color(0xFF102A67)
+private val Ink = Color(0xFF142544)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,7 +48,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun SKTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = lightColorScheme(primary = Blue, secondary = Green, background = Color(0xFFF7F9FE), surface = Color.White, onSurface = Ink),
+        colorScheme = lightColorScheme(primary = Blue, secondary = Green, background = Color(0xFFF4F7FF), surface = Color.White, onSurface = Ink),
         content = content
     )
 }
@@ -119,10 +121,11 @@ private fun ForcePasswordChangeScreen(
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
 
-    Box(Modifier.fillMaxSize().background(Color(0xFFF3F7FE)).padding(22.dp), contentAlignment = Alignment.Center) {
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFFEAF1FF), Color(0xFFF8FAFF), Color(0xFFEAF8EF)))).padding(20.dp), contentAlignment = Alignment.Center) {
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), elevation = CardDefaults.cardElevation(defaultElevation = 9.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Text("SK DIGITAL CYBER CAFE", color = Blue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("PREMIUM GAMING EDITION 3.0", color = Color(0xFFB47A12), fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = 1.1.sp)
                 Text("पहला Login • Password बदलें", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
                 Text("Admin ने अस्थायी Password दिया है। सुरक्षा के लिए आगे बढ़ने से पहले अपना नया Password बनाएँ।",
                     color = Color(0xFF65758B), fontSize = 12.sp)
@@ -332,7 +335,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
     }
 
     Scaffold(
-        containerColor = Color(0xFFF7F9FE),
+        containerColor = Color(0xFFF4F7FF),
         bottomBar = {
             NavigationBar(containerColor = Color.White) {
                 NavigationBarItem(selected = !settingsOpen, onClick = { settingsOpen = false },
@@ -356,7 +359,9 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.background(Brush.linearGradient(listOf(Blue, Color(0xFF477DE0), Green))).padding(16.dp)) {
+                Column(Modifier.background(Brush.linearGradient(listOf(Navy, Color(0xFF2457C5), Color(0xFF477DE0)))).padding(18.dp)) {
+                    Text("✦  PREMIUM WORKSPACE  •  EDITION 3.0", color = Gold, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = .8.sp)
+                    Spacer(Modifier.height(5.dp))
                     Text(if (settingsOpen) "सभी सुविधाएँ एक जगह" else "नमस्ते 👋", color = Color.White.copy(alpha = .9f))
                     Text(if (settingsOpen) "सेटिंग्स और सेवाएँ" else "आपका डिजिटल कार्यक्षेत्र", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 21.sp)
                     Text("सुरक्षित भूमिका-आधारित पहुँच • लाइव Supabase", color = Color.White.copy(alpha = .9f), fontSize = 11.sp)
@@ -366,7 +371,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
             if (!settingsOpen && dashboardStats.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     dashboardStats.forEach { stat ->
-                        Card(Modifier.weight(1f), shape = RoundedCornerShape(13.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Card(Modifier.weight(1f), shape = RoundedCornerShape(16.dp), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                             Column(Modifier.fillMaxWidth().padding(9.dp)) {
                                 Text(stat.second, color = Blue, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, maxLines = 1)
                                 Text(stat.first, color = Color(0xFF65758B), fontSize = 9.sp, maxLines = 2)
@@ -384,10 +389,10 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                     items(mainActions) { label ->
                         val index = tabs.indexOfFirst { it.label == label }
                         Card(onClick = { if (index >= 0) { selected = index; settingsOpen = true; search = "" } },
-                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                             colors = CardDefaults.cardColors(containerColor = Color.White)) {
                             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFEAF1FF), modifier = Modifier.size(44.dp)) {
+                                Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFFEAF1FF), modifier = Modifier.size(46.dp)) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(when (label) {
                                             "आवेदन", "मेरे आवेदन", "मेरे कार्य", "श्रम आवेदन" -> Icons.Default.Assignment
@@ -480,7 +485,7 @@ private fun RecordCard(row: JSONObject, tab: NativeTab) {
     }
     val status = row.optString("status").ifBlank { row.optString("account_status") }
     val number = row.optString("application_number")
-    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth()) {
+    Card(shape = RoundedCornerShape(19.dp), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp), colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(if (number.isNotBlank()) "आवेदन संख्या: $number" else heading, color = Blue, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             if (number.isNotBlank()) Text(heading, color = Ink, fontWeight = FontWeight.SemiBold)
