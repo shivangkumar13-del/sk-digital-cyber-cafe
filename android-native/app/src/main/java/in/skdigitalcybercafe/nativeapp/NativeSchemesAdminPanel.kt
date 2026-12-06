@@ -26,7 +26,6 @@ internal fun NativeSchemesAdminPanel(session: AuthSession) {
     var search by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("सरकारी योजना") }
-    var fee by remember { mutableStateOf("") }
     var summary by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var benefits by remember { mutableStateOf("") }
@@ -44,7 +43,7 @@ internal fun NativeSchemesAdminPanel(session: AuthSession) {
     var failed by remember { mutableStateOf(false) }
 
     fun reset() {
-        selectedId = ""; title = ""; category = "सरकारी योजना"; fee = ""; summary = ""; description = ""
+        selectedId = ""; title = ""; category = "सरकारी योजना"; summary = ""; description = ""
         benefits = ""; eligibility = ""; documents = ""; steps = ""; officialUrl = ""; imageUrl = ""
         sortOrder = "0"; active = true; featured = false
     }
@@ -53,7 +52,7 @@ internal fun NativeSchemesAdminPanel(session: AuthSession) {
         loading = true
         Thread {
             try {
-                val data = NativeData.rows(session, "public_schemes?select=id,title,category,service_fee,summary,description,benefits,eligibility,documents,application_steps,official_url,image_url,sort_order,active,featured,created_at&order=sort_order.asc,created_at.desc&limit=500")
+                val data = NativeData.rows(session, "public_schemes?select=id,title,category,summary,description,benefits,eligibility,documents,application_steps,official_url,image_url,sort_order,active,featured,created_at&order=sort_order.asc,created_at.desc&limit=500")
                 val list = (0 until data.length()).mapNotNull { data.optJSONObject(it) }
                 android.os.Handler(android.os.Looper.getMainLooper()).post { schemes = list; loading = false }
             } catch (e: Exception) {
@@ -65,7 +64,7 @@ internal fun NativeSchemesAdminPanel(session: AuthSession) {
     fun edit(item: JSONObject) {
         selectedId = item.optString("id")
         title = item.optString("title"); category = item.optString("category").ifBlank { "सरकारी योजना" }
-        fee = item.optString("service_fee"); summary = item.optString("summary"); description = item.optString("description")
+        summary = item.optString("summary"); description = item.optString("description")
         benefits = item.optString("benefits"); eligibility = item.optString("eligibility"); documents = item.optString("documents")
         steps = item.optString("application_steps"); officialUrl = item.optString("official_url"); imageUrl = item.optString("image_url")
         sortOrder = item.optString("sort_order").ifBlank { "0" }; active = item.optBoolean("active"); featured = item.optBoolean("featured")
@@ -91,7 +90,7 @@ internal fun NativeSchemesAdminPanel(session: AuthSession) {
             try {
                 val body = JSONObject()
                     .put("title", title.trim()).put("category", category.trim())
-                    .put("service_fee", fee.trim()).put("summary", summary.trim()).put("description", description.trim())
+                    .put("summary", summary.trim()).put("description", description.trim())
                     .put("benefits", benefits.trim()).put("eligibility", eligibility.trim()).put("documents", documents.trim())
                     .put("application_steps", steps.trim())
                     .put("official_url", if (officialUrl.isBlank()) JSONObject.NULL else officialUrl.trim())
@@ -129,7 +128,7 @@ internal fun NativeSchemesAdminPanel(session: AuthSession) {
                     colors = CardDefaults.cardColors(containerColor = if (selectedId == item.optString("id")) Color(0xFFEAF1FF) else Color.White)) {
                     Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(item.optString("title"), color = Color(0xFF172B4D), fontWeight = FontWeight.Bold)
-                        Text("${item.optString("category")} • फीस: ₹${item.optString("service_fee").ifBlank { "नहीं दी गई" }}", color = Color(0xFF65758B), fontSize = 10.sp)
+                        Text(item.optString("category"), color = Color(0xFF65758B), fontSize = 10.sp)
                         Text((if (item.optBoolean("active")) "Published" else "Hidden") + if (item.optBoolean("featured")) " • Slider Featured #${item.optString("sort_order")}" else " • सामान्य योजना", color = Color(0xFF2457C5), fontSize = 10.sp)
                         Text("Edit करने के लिए खोलें", color = Color(0xFF65758B), fontSize = 10.sp)
                     }
@@ -140,7 +139,6 @@ internal fun NativeSchemesAdminPanel(session: AuthSession) {
         Text(if (selectedId.isBlank()) "नई योजना जोड़ें" else "योजना Edit करें", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold, fontSize = 15.sp)
         OutlinedTextField(value = title, onValueChange = { title = it.take(180) }, modifier = Modifier.fillMaxWidth(), label = { Text("योजना का नाम *") }, singleLine = true)
         OutlinedTextField(value = category, onValueChange = { category = it.take(100) }, modifier = Modifier.fillMaxWidth(), label = { Text("Category") }, singleLine = true)
-        OutlinedTextField(value = fee, onValueChange = { fee = it.take(40) }, modifier = Modifier.fillMaxWidth(), label = { Text("Service Fee (₹)") }, singleLine = true)
         OutlinedTextField(value = summary, onValueChange = { summary = it.take(500) }, modifier = Modifier.fillMaxWidth(), label = { Text("छोटा विवरण *") }, minLines = 2)
         OutlinedTextField(value = description, onValueChange = { description = it.take(4000) }, modifier = Modifier.fillMaxWidth(), label = { Text("पूरी जानकारी *") }, minLines = 3)
         OutlinedTextField(value = benefits, onValueChange = { benefits = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text("लाभ") }, minLines = 2)
