@@ -133,7 +133,7 @@ internal fun NativeChatOperatorPanel(session: AuthSession, adminMode: Boolean) {
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF8EF)), shape = RoundedCornerShape(12.dp)) {
                         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text("नया Customer ID Referral अनुरोध", color = Color(0xFF159447), fontWeight = FontWeight.Bold)
-                            Text("नाम: \${selected.optString("referred_customer_name")} • मोबाइल: \${selected.optString("referred_customer_mobile")}", color = Color(0xFF172B4D), fontSize = 12.sp)
+                            Text("नाम: ${selected.optString("referred_customer_name")} • मोबाइल: ${selected.optString("referred_customer_mobile")}", color = Color(0xFF172B4D), fontSize = 12.sp)
                             if (selected.optString("created_customer_user_id").isNotBlank()) {
                                 Text("Customer ID बन चुकी है। पहली सफल Login के बाद Referrer को ₹20 Bonus मिलेगा।", color = Color(0xFF159447), fontSize = 11.sp)
                             } else {
@@ -154,7 +154,7 @@ internal fun NativeChatOperatorPanel(session: AuthSession, adminMode: Boolean) {
                                                 val response = JSONObject(NativeData.post(session, "functions/v1/staff-customer-accounts", payload))
                                                 if (!response.optBoolean("success")) throw IllegalStateException(response.optString("error").ifBlank { "Customer ID नहीं बनी।" })
                                                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                                                    notice = "सफल: Customer ID \${response.optString("login_id")} बनी। \${response.optString("approval_message")}"; failed = false
+                                                    notice = "सफल: Customer ID ${response.optString("login_id")} बनी। ${response.optString("approval_message")}"; failed = false
                                                     newCustomerAddress = ""; newCustomerPassword = ""; creatingCustomer = false; refreshThreads()
                                                 }
                                             } catch (e: Exception) {
