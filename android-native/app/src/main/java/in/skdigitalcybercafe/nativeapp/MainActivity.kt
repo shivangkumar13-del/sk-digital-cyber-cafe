@@ -253,6 +253,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
     val tabs = remember(role) { tabsFor(role) }
     var selected by remember { mutableIntStateOf(0) }
     var settingsOpen by remember { mutableStateOf(false) }
+    var adminDetailOpen by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
     var rows by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
@@ -380,7 +381,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                     }
                 }
             }
-            if (!settingsOpen) {
+            if (!settingsOpen && role != "admin") {
                 NativeGamificationPanel(session = session)
             }
             Spacer(Modifier.height(8.dp))
@@ -391,7 +392,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(mainActions) { label ->
                         val index = tabs.indexOfFirst { it.label == label }
-                        Card(onClick = { if (index >= 0) { selected = index; settingsOpen = true; search = "" } },
+                        Card(onClick = { if (index >= 0) { selected = index; settingsOpen = true; adminDetailOpen = role == "admin"; search = "" } },
                             modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                             colors = CardDefaults.cardColors(containerColor = Color.White)) {
                             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -420,21 +421,77 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                     }
                 }
             } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("सेटिंग्स / सभी सुविधाएँ", Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    TextButton(onClick = { settingsOpen = false }) { Text("डैशबोर्ड") }
-                }
-                LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    items(tabs) { tab ->
-                        val idx = tabs.indexOf(tab)
-                        Card(onClick = { selected = idx; search = "" }, shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = if (idx == selected) Color(0xFFEAF1FF) else Color.White)) {
-                            Text(tab.label, Modifier.padding(horizontal = 13.dp, vertical = 11.dp),
-                                color = if (idx == selected) Blue else Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                if (role == "admin" && !adminDetailOpen) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Admin Control Center", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text("हर विभाग खोलें; उसके अंदर अलग-अलग कार्य मिलेंगे।", color = Color(0xFF718096), fontSize = 11.sp)
+                        }
+                        TextButton(onClick = { settingsOpen = false }) { Text("डैशबोर्ड") }
+                    }
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(13.dp)
+                    ) {
+                        val groups = listOf(
+                            "आवेदन और कार्य" to listOf("आवेदन", "कार्य सौंपें", "डिजिटल रजिस्टर", "Final Document Review"),
+                            "ग्राहक और सहायता" to listOf("ग्राहक", "Customer ID Approval", "ग्राहक ID बनाएँ", "सहायता चैट"),
+                            "टीम प्रबंधन" to listOf("टीम", "Staff ID बनाएँ", "Special Staff ID बनाएँ"),
+                            "वित्त और भुगतान" to listOf("Wallet & भुगतान"),
+                            "सेवाएँ और योजनाएँ" to listOf("सेवाएँ", "योजनाएँ")
+                        )
+                        groups.forEach { group ->
+                            Text(group.first, color = Blue, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            group.second.forEach { label ->
+                                val index = tabs.indexOfFirst { it.label == label }
+                                if (index >= 0) {
+                                    Card(
+                                        onClick = { selected = index; adminDetailOpen = true; search = ""; error = ""; message = "" },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                                    ) {
+                                        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
+                                            verticalAlignment = Alignment.CenterVertically) {
+                                            Text(label, Modifier.weight(1f), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                            Icon(Icons.Default.ChevronRight, contentDescription = "खोलें", tint = Blue)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
-                }
-                HorizontalDivider()
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (role == "admin") {
+                            TextButton(onClick = { adminDetailOpen = false; search = "" }) {
+                                Icon(Icons.Default.ArrowBack, contentDescription = null)
+                                Spacer(Modifier.width(4.dp))
+                                Text("सभी विभाग")
+                            }
+                        } else {
+                            Text("सेटिंग्स / सभी सुविधाएँ", Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            TextButton(onClick = { settingsOpen = false }) { Text("डैशबोर्ड") }
+                        }
+                        if (role == "admin") {
+                            Spacer(Modifier.weight(1f))
+                            Text(tabs[selected].label, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        }
+                    }
+                    if (role != "admin") {
+                        LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            items(tabs) { tab ->
+                                val idx = tabs.indexOf(tab)
+                                Card(onClick = { selected = idx; search = "" }, shape = RoundedCornerShape(12.dp),
+                                    colors = CardDefaults.cardColors(containerColor = if (idx == selected) Color(0xFFEAF1FF) else Color.White)) {
+                                    Text(tab.label, Modifier.padding(horizontal = 13.dp, vertical = 11.dp),
+                                        color = if (idx == selected) Blue else Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+                    HorizontalDivider()
                 if (tabs[selected].resource.startsWith("@")) {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         when (tabs[selected].resource) {
@@ -471,6 +528,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                             }
                         }
                     }
+                }
                 }
             }        }
     }
