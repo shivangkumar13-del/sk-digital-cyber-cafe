@@ -142,7 +142,8 @@ object SkAuth {
             }
         }
         val userInfo = requestObject("/auth/v1/user", token = session.accessToken)
-        val mustChange = userInfo.optJSONObject("user_metadata")?.optBoolean("must_change_password", false) ?: false
+        val mustChange = userInfo.optJSONObject("app_metadata")?.optBoolean("must_change_password")
+            ?: userInfo.optJSONObject("user_metadata")?.optBoolean("must_change_password", false) ?: false
         val authorizedSession = session.copy(mustChangePassword = mustChange)
         verifyRole(authorizedSession, role)
         if (role == AppRole.MEMBER) runCatching {
@@ -157,7 +158,8 @@ object SkAuth {
         if (saved.expiresAt > System.currentTimeMillis() / 1000 + 60) {
             val userInfo = runCatching { requestObject("/auth/v1/user", token = saved.accessToken) }.getOrNull()
             if (userInfo != null) {
-                val mustChange = userInfo.optJSONObject("user_metadata")?.optBoolean("must_change_password", false)
+                val mustChange = userInfo.optJSONObject("app_metadata")?.optBoolean("must_change_password")
+                    ?: userInfo.optJSONObject("user_metadata")?.optBoolean("must_change_password", false)
                     ?: saved.mustChangePassword
                 val restored = saved.copy(mustChangePassword = mustChange)
                 val authorized = runCatching { verifyRole(restored, role); true }.getOrDefault(false)
@@ -173,7 +175,8 @@ object SkAuth {
             val data = requestObject("/auth/v1/token?grant_type=refresh_token", "POST",
                 body = JSONObject().put("refresh_token", saved.refreshToken))
             val user = data.getJSONObject("user")
-            val mustChange = user.optJSONObject("user_metadata")?.optBoolean("must_change_password", false) ?: false
+            val mustChange = user.optJSONObject("app_metadata")?.optBoolean("must_change_password")
+                ?: user.optJSONObject("user_metadata")?.optBoolean("must_change_password", false) ?: false
             AuthSession(user.getString("id"), data.getString("access_token"), data.getString("refresh_token"),
                 System.currentTimeMillis() / 1000 + data.optLong("expires_in", 3600), mustChange).also {
                     verifyRole(it, role)
@@ -186,6 +189,7 @@ object SkAuth {
         require(password.length in 8..72) { "नया Password 8 से 72 अक्षरों का होना चाहिए।" }
         requestObject("/auth/v1/user", "PUT", session.accessToken,
             JSONObject().put("password", password).put("data", JSONObject().put("must_change_password", false)))
+        requestObject("/functions/v1/complete-forced-password-change", "POST", session.accessToken, JSONObject())
         return session.copy(mustChangePassword = false).also { SessionVault.save(context, it) }
     }
 
