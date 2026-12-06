@@ -2,6 +2,9 @@ package `in`.skdigitalcybercafe.nativeapp
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.util.Base64
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -378,6 +381,9 @@ private fun RecordCard(row: JSONObject, tab: NativeTab) {
 
 @Composable
 private fun NativeActionPanel(role: String, actionMode: String, session: AuthSession) {
+    val context = LocalContext.current
+    var photoUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { photoUri = it }
     var name by remember { mutableStateOf("") }
     var mobile by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
@@ -412,6 +418,11 @@ private fun NativeActionPanel(role: String, actionMode: String, session: AuthSes
         OutlinedTextField(value = name, onValueChange = { name = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text(when { member -> "आवेदक का नाम"; shramApplication -> "श्रमिक का नाम"; createStaff -> "Staff का पूरा नाम"; createSpecialStaff -> "Special Staff का पूरा नाम"; else -> "Customer का पूरा नाम" }) }, singleLine = true)
         OutlinedTextField(value = mobile, onValueChange = { mobile = it.filter(Char::isDigit).take(10); result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("10 अंकों का मोबाइल नंबर") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
         OutlinedTextField(value = address, onValueChange = { address = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("पूरा पता") }, minLines = 2)
+        if (createStaff) {
+            OutlinedButton(onClick = { photoPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (photoUri == null) "Staff Profile Photo चुनें (वैकल्पिक)" else "Staff Photo चुनी गई • बदलें")
+            }
+        }
         if (member) {
             OutlinedTextField(value = service, onValueChange = { service = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("सेवा / योजना का नाम") }, singleLine = true)
             OutlinedTextField(value = note, onValueChange = { note = it; result = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("अतिरिक्त जानकारी (वैकल्पिक)") }, minLines = 2)
@@ -459,6 +470,14 @@ private fun NativeActionPanel(role: String, actionMode: String, session: AuthSes
                             }
                             createStaff -> {
                                 payload.put("action", "create").put("full_name", name.trim()).put("mobile", mobile).put("password", password)
+                                photoUri?.let { uri ->
+                                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                                        ?: throw IllegalStateException("Staff Photo पढ़ी नहीं जा सकी।")
+                                    if (bytes.size > 2 * 1024 * 1024) throw IllegalStateException("Staff Photo 2 MB से छोटी रखें।")
+                                    val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+                                    if (mime !in listOf("image/jpeg", "image/png", "image/webp")) throw IllegalStateException("JPG, PNG या WEBP फोटो चुनें।")
+                                    payload.put("photo_base64", Base64.encodeToString(bytes, Base64.NO_WRAP)).put("photo_mime", mime)
+                                }
                                 val response = NativeData.post(session, "functions/v1/admin-staff-accounts", payload)
                                 val data = JSONObject(response)
                                 "सफल: Staff ID ${data.optString("staff_id")} • Mobile: $mobile"
