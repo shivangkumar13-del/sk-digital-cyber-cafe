@@ -2,7 +2,7 @@ name: Build native SK Digital apps
 on:
   workflow_dispatch:
   push:
-    branches: [four-app-shared-system]
+    branches: [four-app-shared-system, gaming-edition-3]
     paths:
       - 'android-native/**'
       - '.github/workflows/build-native-four-apps.yml'
