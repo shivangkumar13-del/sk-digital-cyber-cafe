@@ -75,6 +75,12 @@ private fun AppRoot() {
             Thread {
                 try {
                     val loggedIn = SkAuth.signIn(context, role, identifier, password)
+                    if (role == AppRole.MEMBER) {
+                        runCatching {
+                            NativeData.patch(loggedIn, "rest/v1/customer_profiles?user_id=eq.${loggedIn.userId}&first_login_at=is.null",
+                                JSONObject().put("first_login_at", java.time.Instant.now().toString()))
+                        }
+                    }
                     (context as? android.app.Activity)?.runOnUiThread { session = loggedIn; onResult(null) }
                 } catch (error: Exception) {
                     (context as? android.app.Activity)?.runOnUiThread { onResult(error.message ?: "Login नहीं हो सका।") }
