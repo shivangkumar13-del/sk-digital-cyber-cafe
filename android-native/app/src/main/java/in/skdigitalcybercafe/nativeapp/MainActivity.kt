@@ -372,7 +372,12 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
         else -> "Member Digital Dashboard"
     }
     val mainActions = when (role) {
-        "admin" -> listOf("आवेदन", "कार्य सौंपें", "सहायता चैट")
+        "admin" -> listOf(
+            "आवेदन", "कार्य सौंपें", "ग्राहक", "डिजिटल रजिस्टर",
+            "Customer ID Approval", "Final Document Review", "सहायता चैट",
+            "Wallet & भुगतान", "टीम रिपोर्ट", "टीम", "योजनाएँ", "सेवाएँ",
+            "ग्राहक ID बनाएँ", "Staff ID बनाएँ", "Special Staff ID बनाएँ"
+        )
         "staff" -> listOf("मेरे कार्य", "कार्य अपडेट", "ग्राहक चैट")
         "special_staff" -> listOf("श्रम आवेदन", "नया श्रम आवेदन")
         else -> listOf("योजनाएँ", "मेरे आवेदन", "नया आवेदन", "दस्तावेज़", "सहायता चैट", "Wallet / Coins")
