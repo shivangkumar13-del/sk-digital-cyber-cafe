@@ -20,7 +20,7 @@ enum class AppRole(val wireValue: String, val label: String) {
     SPECIAL_STAFF("special_staff", "Special Staff"), ADMIN("admin", "Admin")
 }
 
-data class AuthSession(val userId: String, val accessToken: String, val refreshToken: String, val expiresAt: Long)
+data class AuthSession(val userId: String, val accessToken: String, val refreshToken: String, val expiresAt: Long, val mustChangePassword: Boolean = false)
 
 object SessionVault {
     private const val PREFS = "sk_native_secure_session"
@@ -39,7 +39,7 @@ object SessionVault {
 
     fun save(context: Context, session: AuthSession) {
         val plain = JSONObject().put("user_id", session.userId).put("access_token", session.accessToken)
-            .put("refresh_token", session.refreshToken).put("expires_at", session.expiresAt)
+            .put("refresh_token", session.refreshToken).put("expires_at", session.expiresAt).put("must_change_password", session.mustChangePassword)
             .toString().toByteArray(StandardCharsets.UTF_8)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, secretKey()) }
         val blob = cipher.iv + cipher.doFinal(plain)
@@ -53,7 +53,7 @@ object SessionVault {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, blob.copyOfRange(0, 12)))
         val j = JSONObject(String(cipher.doFinal(blob.copyOfRange(12, blob.size)), StandardCharsets.UTF_8))
-        AuthSession(j.getString("user_id"), j.getString("access_token"), j.getString("refresh_token"), j.optLong("expires_at"))
+        AuthSession(j.getString("user_id"), j.getString("access_token"), j.getString("refresh_token"), j.optLong("expires_at"), j.optBoolean("must_change_password", false))
     }.getOrNull()
 
     fun clear(context: Context) {
@@ -141,12 +141,15 @@ object SkAuth {
                 authPassword("${code.lowercase()}@special.skdigital.test", password)
             }
         }
-        verifyRole(session, role)
+        val userInfo = requestObject("/auth/v1/user", token = session.accessToken)
+        val mustChange = userInfo.optJSONObject("user_metadata")?.optBoolean("must_change_password", false) ?: false
+        val authorizedSession = session.copy(mustChangePassword = mustChange)
+        verifyRole(authorizedSession, role)
         if (role == AppRole.MEMBER) runCatching {
-            requestText("/rest/v1/rpc/record_customer_first_login", "POST", session.accessToken, JSONObject())
+            requestText("/rest/v1/rpc/record_customer_first_login", "POST", authorizedSession.accessToken, JSONObject())
         }
-        SessionVault.save(context, session)
-        return session
+        SessionVault.save(context, authorizedSession)
+        return authorizedSession
     }
 
     fun restore(context: Context, role: AppRole): AuthSession? {
@@ -170,6 +173,13 @@ object SkAuth {
                     SessionVault.save(context, it)
                 }
         }.getOrElse { SessionVault.clear(context); null }
+    }
+
+    fun changePassword(context: Context, session: AuthSession, password: String): AuthSession {
+        require(password.length in 8..72) { "नया Password 8 से 72 अक्षरों का होना चाहिए।" }
+        requestObject("/auth/v1/user", "PUT", session.accessToken,
+            JSONObject().put("password", password).put("data", JSONObject().put("must_change_password", false)))
+        return session.copy(mustChangePassword = false).also { SessionVault.save(context, it) }
     }
 
     fun signOut(context: Context, session: AuthSession?) {
