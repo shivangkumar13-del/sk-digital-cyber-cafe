@@ -126,8 +126,8 @@ internal fun NativeWalletPanel(session: AuthSession, mode: String) {
                     items(financeRequests) { req ->
                         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(12.dp)) {
                             Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("${req.optString("request_type")} • ₹${req.optString("amount")}", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold)
-                                Text(req.optString("details"), color = Color(0xFF65758B), fontSize = 11.sp)
+                                Text("${req.optString("entry_type")} • ₹${req.optString("amount")}", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold)
+                                Text(req.optString("note"), color = Color(0xFF65758B), fontSize = 11.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(onClick = { review(session, req.optString("id"), "approve") { ok, msg -> message = msg; failed = !ok; if (ok) load() } }) { Text("Approve") }
                                     OutlinedButton(onClick = { review(session, req.optString("id"), "reject") { ok, msg -> message = msg; failed = !ok; if (ok) load() } }) { Text("Reject") }
@@ -179,7 +179,7 @@ internal fun NativeWalletPanel(session: AuthSession, mode: String) {
             Text("Referral Bonus", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold)
             Text("आपके अनुरोध से बना नया Customer पहली सफल Login करेगा तो ₹20 Bonus मिलेगा।", color = Color(0xFF65758B), fontSize = 11.sp)
             referrals.forEach { ref ->
-                Text("Referral • ${ref.optString("status")} • ₹${ref.optString("bonus_amount")}", color = Color(0xFF65758B), fontSize = 12.sp)
+                Text("Referral • ${ref.optString("status")} • ₹${ref.optString("reward_coins")}", color = Color(0xFF65758B), fontSize = 12.sp)
             }
         }
 
@@ -192,7 +192,7 @@ internal fun NativeWalletPanel(session: AuthSession, mode: String) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(10.dp)) {
                     Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(tx.optString("reason"), color = Color(0xFF172B4D), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            Text(tx.optString("note").ifBlank { tx.optString("category") }, color = Color(0xFF172B4D), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                             Text(tx.optString("created_at"), color = Color(0xFF65758B), fontSize = 9.sp)
                         }
                         Text((if (credit) "+" else "-") + "₹" + tx.optString("amount"), color = if (credit) Color(0xFF159447) else Color(0xFFB42318), fontWeight = FontWeight.Bold)
