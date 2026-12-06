@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -17,21 +18,26 @@ import org.json.JSONObject
 
 @Composable
 internal fun NativeDocumentReviewPanel(session: AuthSession) {
+    val context = LocalContext.current
     var docs by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var busyId by remember { mutableStateOf("") }
+    var openingId by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var failed by remember { mutableStateOf(false) }
 
     fun refresh() {
         loading = true
+        message = ""
         Thread {
             try {
-                val data = NativeData.rows(session, "application_documents?select=id,application_id,file_name,document_type,mime_type,uploader_role,status,created_at,applications(application_number,applicant_name,service)&uploader_role=eq.staff&status=eq.Submitted&order=created_at.asc&limit=100")
+                val data = NativeData.rows(session, "application_documents?select=id,application_id,file_name,file_path,document_type,mime_type,uploader_role,status,created_at,applications(application_number,applicant_name,service)&uploader_role=eq.staff&status=eq.Submitted&order=created_at.asc&limit=100")
                 val list = (0 until data.length()).mapNotNull { data.optJSONObject(it) }
                 android.os.Handler(android.os.Looper.getMainLooper()).post { docs = list; loading = false }
             } catch (e: Exception) {
-                android.os.Handler(android.os.Looper.getMainLooper()).post { message = e.message ?: "Review सूची लोड नहीं हुई"; failed = true; loading = false }
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    message = e.message ?: "Review सूची लोड नहीं हुई"; failed = true; loading = false
+                }
             }
         }.start()
     }
@@ -41,27 +47,65 @@ internal fun NativeDocumentReviewPanel(session: AuthSession) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Final Document Review", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("Staff की जमा की गई अंतिम फाइल जाँचें; Approve होने पर Customer को दिखेगी।", color = Color(0xFF65758B), fontSize = 11.sp)
+                Text("पहले Staff की असली फाइल खोलकर जाँचें; Approve होने पर Customer उसे देख सकेगा।", color = Color(0xFF65758B), fontSize = 11.sp)
             }
-            IconButton(onClick = { refresh() }, enabled = !loading) { Icon(Icons.Default.Refresh, contentDescription = "Refresh") }
+            IconButton(onClick = { refresh() }, enabled = !loading && busyId.isBlank()) {
+                Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+            }
         }
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (docs.isEmpty() && !loading) Text("कोई Final File समीक्षा के लिए Pending नहीं है।", color = Color(0xFF65758B))
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(docs) { doc ->
                 val app = doc.optJSONObject("applications")
+                val id = doc.optString("id")
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(13.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text("#${app?.optString("application_number")} • ${app?.optString("applicant_name")}", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold)
                         Text("${app?.optString("service")} • ${doc.optString("document_type")}", color = Color(0xFF2457C5), fontSize = 12.sp)
                         Text("${doc.optString("file_name")} • ${doc.optString("mime_type")}", color = Color(0xFF65758B), fontSize = 10.sp)
+                        OutlinedButton(
+                            onClick = {
+                                if (openingId.isBlank() && busyId.isBlank()) {
+                                    openingId = id
+                                    try {
+                                        NativeStorage.openPrivateDocument(context, session, doc.optString("file_path"), doc.optString("mime_type"))
+                                        message = "सुरक्षित फाइल लिंक खोला गया।"; failed = false
+                                    } catch (e: Exception) {
+                                        message = e.message ?: "फाइल नहीं खुली।"; failed = true
+                                    } finally { openingId = "" }
+                                }
+                            },
+                            enabled = openingId.isBlank() && busyId.isBlank() && doc.optString("file_path").isNotBlank(),
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(if (openingId == id) "फाइल खुल रही है…" else "फाइल देखें / डाउनलोड करें") }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { reviewDocument(session, doc.optString("id"), true) { ok, text ->
-                                message = text; failed = !ok; if (ok) refresh()
-                            } }, enabled = busyId.isBlank()) { Text("Approve") }
-                            OutlinedButton(onClick = { reviewDocument(session, doc.optString("id"), false) { ok, text ->
-                                message = text; failed = !ok; if (ok) refresh()
-                            } }, enabled = busyId.isBlank()) { Text("Reject") }
+                            Button(
+                                onClick = {
+                                    if (busyId.isBlank()) {
+                                        busyId = id
+                                        reviewDocument(session, id, true) { ok, text ->
+                                            message = text; failed = !ok; busyId = ""
+                                            if (ok) refresh()
+                                        }
+                                    }
+                                },
+                                enabled = busyId.isBlank() && openingId.isBlank(),
+                                modifier = Modifier.weight(1f)
+                            ) { Text(if (busyId == id) "जाँच जारी…" else "Approve") }
+                            OutlinedButton(
+                                onClick = {
+                                    if (busyId.isBlank()) {
+                                        busyId = id
+                                        reviewDocument(session, id, false) { ok, text ->
+                                            message = text; failed = !ok; busyId = ""
+                                            if (ok) refresh()
+                                        }
+                                    }
+                                },
+                                enabled = busyId.isBlank() && openingId.isBlank(),
+                                modifier = Modifier.weight(1f)
+                            ) { Text("Reject") }
                         }
                     }
                 }
