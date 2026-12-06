@@ -341,7 +341,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
             NavigationBar(containerColor = Color.White) {
                 NavigationBarItem(selected = !settingsOpen, onClick = { settingsOpen = false },
                     icon = { Icon(Icons.Default.Dashboard, contentDescription = "Dashboard") }, label = { Text("डैशबोर्ड") })
-                NavigationBarItem(selected = settingsOpen, onClick = { settingsOpen = true },
+                NavigationBarItem(selected = settingsOpen, onClick = { settingsOpen = true; adminDetailOpen = false },
                     icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") }, label = { Text("सेटिंग्स") })
             }
         }
