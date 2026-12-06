@@ -76,7 +76,7 @@ internal fun NativeChatOperatorPanel(session: AuthSession, adminMode: Boolean) {
         Thread {
             try {
                 val data = NativeData.rows(session,
-                    "customer_chat_messages?select=id,sender_role,sender_name,message,created_at&thread_id=eq.$id&order=created_at.asc&limit=200")
+                    "customer_chat_messages?select=id,sender_role,sender_user_id,sender_name,message,created_at&thread_id=eq.$id&order=created_at.asc&limit=200")
                 val list = (0 until data.length()).mapNotNull { data.optJSONObject(it) }
                 android.os.Handler(android.os.Looper.getMainLooper()).post { messages = list }
             } catch (e: Exception) {
