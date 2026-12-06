@@ -132,6 +132,7 @@ private data class NativeTab(val label: String, val resource: String, val titleK
 private fun tabsFor(role: String): List<NativeTab> = when (role) {
     "admin" -> listOf(
         NativeTab("आवेदन", "applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=100", "applicant_name", "service"),
+        NativeTab("कार्य सौंपें", "@work-admin", "", ""),
         NativeTab("ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&order=created_at.desc&limit=100", "full_name", "mobile"),
         NativeTab("टीम", "staff_profiles?select=staff_name,staff_code,mobile,active,created_at&order=created_at.desc&limit=100", "staff_name", "staff_code"),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
@@ -142,6 +143,7 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
     )
     "staff" -> listOf(
         NativeTab("मेरे कार्य", "work_assignments?select=id,status,instructions,created_at,applications(application_number,applicant_name,service,status)&staff_user_id=eq.", "status", "instructions"),
+        NativeTab("कार्य अपडेट", "@work-staff", "", ""),
         NativeTab("मेरे ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&created_by_staff_id=eq.", "full_name", "mobile"),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
         NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
@@ -177,7 +179,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
         loading = true
         error = ""
         val tab = tabs[selected]
-        if (tab.resource.isBlank() || tab.resource == "@chat" || tab.resource == "@documents") {
+        if (tab.resource.isBlank() || tab.resource == "@chat" || tab.resource == "@documents" || tab.resource == "@work-admin" || tab.resource == "@work-staff") {
             rows = emptyList()
             loading = false
             return
@@ -267,6 +269,8 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                 Box(Modifier.weight(1f)) { NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session) }
             } else if (tabs[selected].resource == "@documents") {
                 Box(Modifier.weight(1f)) { NativeDocumentsPanel(session = session) }
+            } else if (tabs[selected].resource == "@work-admin" || tabs[selected].resource == "@work-staff") {
+                Box(Modifier.weight(1f)) { NativeWorkflowsPanel(session = session, adminMode = tabs[selected].resource == "@work-admin") }
             } else if (tabs[selected].resource == "@chat") {
                 Box(Modifier.weight(1f)) { NativeChatPanel(session = session) }
             } else if (error.isNotBlank()) {
@@ -274,11 +278,11 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                     Text(error, Modifier.padding(14.dp), color = Color(0xFFB42318), fontSize = 13.sp)
                 }
             }
-            if (tabs[selected].resource.isNotBlank() && tabs[selected].resource != "@chat" && tabs[selected].resource != "@documents" && !loading && error.isBlank() && filtered.isEmpty()) {
+            if (tabs[selected].resource.isNotBlank() && tabs[selected].resource != "@chat" && tabs[selected].resource != "@documents" && tabs[selected].resource != "@work-admin" && tabs[selected].resource != "@work-staff" && !loading && error.isBlank() && filtered.isEmpty()) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     Text(if (rows.isEmpty()) "अभी कोई रिकॉर्ड उपलब्ध नहीं है।" else "कोई मिलती-जुलती जानकारी नहीं मिली।", color = Color(0xFF718096))
                 }
-            } else if (tabs[selected].resource.isNotBlank() && tabs[selected].resource != "@chat" && tabs[selected].resource != "@documents") {
+            } else if (tabs[selected].resource.isNotBlank() && tabs[selected].resource != "@chat" && tabs[selected].resource != "@documents" && tabs[selected].resource != "@work-admin" && tabs[selected].resource != "@work-staff") {
                 LazyColumn(contentPadding = PaddingValues(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
                     items(filtered) { row -> RecordCard(row = row, tab = tabs[selected]) }
                 }
