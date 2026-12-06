@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: native-admin-only-${{ github.ref }}
+  group: native-four-apps-v2-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
