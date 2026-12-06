@@ -39,7 +39,7 @@ internal fun NativeCustomersAdminPanel(session: AuthSession) {
         loading = true
         Thread {
             try {
-                val data = NativeData.rows(session, "customer_profiles?select=user_id,full_name,mobile,customer_login_id,account_status,created_at,created_by_staff_id&order=created_at.desc&limit=500")
+                val data = NativeData.rows(session, "customer_profiles?select=user_id,full_name,mobile,address,customer_login_id,account_status,created_at,created_by_staff_id&order=created_at.desc&limit=500")
                 val list = (0 until data.length()).mapNotNull { data.optJSONObject(it) }
                 android.os.Handler(android.os.Looper.getMainLooper()).post { customers = list; loading = false }
             } catch (e: Exception) {
