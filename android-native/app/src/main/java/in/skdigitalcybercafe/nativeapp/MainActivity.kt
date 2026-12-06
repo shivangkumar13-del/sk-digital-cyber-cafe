@@ -446,7 +446,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                                 val index = tabs.indexOfFirst { it.label == label }
                                 if (index >= 0) {
                                     Card(
-                                        onClick = { selected = index; adminDetailOpen = true; search = ""; error = ""; message = "" },
+                                        onClick = { selected = index; adminDetailOpen = true; search = ""; error = "" },
                                         modifier = Modifier.fillMaxWidth(),
                                         shape = RoundedCornerShape(14.dp),
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
