@@ -502,7 +502,12 @@ private fun NativeActionPanel(role: String, actionMode: String, session: AuthSes
 
 @Composable
 private fun NativeChatPanel(session: AuthSession) {
-    var threadId by remember { mutableStateOf("") }
+    var referredName by remember { mutableStateOf("") }
+    var referredMobile by remember { mutableStateOf("") }
+    var showReferralForm by remember { mutableStateOf(false) }
+    var referralBusy by remember { mutableStateOf(false) }
+    var referralNotice by remember { mutableStateOf("") }
+    var threadId by remember { mutableStateOf("") } }
     var messages by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var draft by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
@@ -553,6 +558,40 @@ private fun NativeChatPanel(session: AuthSession) {
             }
             IconButton(onClick = { readMessages(threadId) }, enabled = threadId.isNotBlank() && !loading) {
                 Icon(Icons.Default.Refresh, contentDescription = "Refresh chat", tint = Blue)
+            }
+        }
+        OutlinedButton(onClick = { showReferralForm = !showReferralForm }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (showReferralForm) "नया Customer ID अनुरोध बंद करें" else "नया Customer ID बनवाएँ • Referral")
+        }
+        if (showReferralForm) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("नए Customer की जानकारी", color = Ink, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(value = referredName, onValueChange = { referredName = it.take(100) }, modifier = Modifier.fillMaxWidth(), label = { Text("नए Customer का नाम") }, singleLine = true)
+                    OutlinedTextField(value = referredMobile, onValueChange = { referredMobile = it.filter(Char::isDigit).take(10) }, modifier = Modifier.fillMaxWidth(), label = { Text("नया मोबाइल नंबर") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+                    Text("नया Customer पहली सफल Login करेगा, तब आपको ₹20 Referral Bonus मिलेगा।", color = Green, fontSize = 11.sp)
+                    if (referralNotice.isNotBlank()) Text(referralNotice, color = if (referralNotice.startsWith("सफल")) Green else Color(0xFFB42318), fontSize = 11.sp)
+                    Button(onClick = {
+                        val cleanName = referredName.trim()
+                        val cleanMobile = referredMobile.trim()
+                        if (cleanName.length < 2 || !cleanMobile.matches(Regex("[6-9][0-9]{9}"))) referralNotice = "नाम और सही 10 अंकों का मोबाइल भरें।"
+                        else if (!referralBusy) {
+                            referralBusy = true; referralNotice = "ID अनुरोध भेजा जा रहा है…"
+                            Thread {
+                                try {
+                                    val response = JSONObject(NativeData.post(session, "functions/v1/customer-chat",
+                                        JSONObject().put("action", "customer_start").put("referred_name", cleanName).put("referred_mobile", cleanMobile)))
+                                    if (!response.optBoolean("success")) throw IllegalStateException(response.optString("error").ifBlank { "अनुरोध नहीं बना।" })
+                                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                        referralNotice = "सफल: ID अनुरोध Admin/Staff को भेज दिया गया।"; referredName = ""; referredMobile = ""; referralBusy = false
+                                    }
+                                } catch (e: Exception) {
+                                    android.os.Handler(android.os.Looper.getMainLooper()).post { referralNotice = e.message ?: "अनुरोध नहीं भेजा गया"; referralBusy = false }
+                                }
+                            }.start()
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !referralBusy) { Text(if (referralBusy) "भेजा जा रहा है…" else "ID अनुरोध भेजें") }
+                }
             }
         }
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Blue)
