@@ -206,7 +206,7 @@ private data class NativeTab(val label: String, val resource: String, val titleK
 
 private fun tabsFor(role: String): List<NativeTab> = when (role) {
     "admin" -> listOf(
-        NativeTab("आवेदन", "applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=100", "applicant_name", "service"),
+        NativeTab("आवेदन", "@applications-admin", "", ""),
         NativeTab("कार्य सौंपें", "@work-admin", "", ""),
         NativeTab("ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&order=created_at.desc&limit=100", "full_name", "mobile"),
         NativeTab("डिजिटल रजिस्टर", "@register", "", ""),
@@ -495,6 +495,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                 if (tabs[selected].resource.startsWith("@")) {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         when (tabs[selected].resource) {
+                            "@applications-admin" -> NativeAdminApplicationsPanel(session = session)
                             "@documents" -> NativeDocumentsPanel(session = session)
                             "@register" -> NativeRegisterPanel(session = session)
                             "@service-catalog" -> NativeServiceCatalogPanel(session = session)
