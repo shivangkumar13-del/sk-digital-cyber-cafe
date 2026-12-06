@@ -175,7 +175,7 @@ Deno.serve(async (req) => {
             referred_user_id: authUser.id,
             referral_code: "CUSTOMER_CHAT",
             status: "pending",
-            reward_coins: 0
+            reward_coins: 20
           });
           if (referralError) return reply({ error: "Referral record सेव नहीं हुआ।", detail: referralError.message }, 500);
           referralRewardEligible = true;
