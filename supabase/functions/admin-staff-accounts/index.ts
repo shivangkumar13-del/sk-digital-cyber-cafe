@@ -113,6 +113,21 @@ Deno.serve(async (req) => {
       return reply({ success: true, action: "update_photo" });
     }
 
+    if (action === "toggle") {
+      const staffUserId = String(body?.staff_user_id || "");
+      const active = body?.active === true;
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(staffUserId)) {
+        return reply({ error: "Valid Staff ID required" }, 400);
+      }
+      const { data: profile, error: profileError } = await adminClient.from("staff_profiles")
+        .select("user_id").eq("user_id", staffUserId).maybeSingle();
+      if (profileError || !profile) return reply({ error: "Staff account नहीं मिला।" }, 404);
+      const { error: updateError } = await adminClient.from("staff_profiles")
+        .update({ active }).eq("user_id", staffUserId);
+      if (updateError) return reply({ error: "Staff की स्थिति अपडेट नहीं हुई।" }, 400);
+      return reply({ success: true, action: "toggle", active });
+    }
+
     if (action === "reset") {
       if (typeof password !== "string" || password.length < 8 || password.length > 72) {
         return reply({ error: "Password 8 से 72 अक्षरों का होना चाहिए।" }, 400);
@@ -124,9 +139,15 @@ Deno.serve(async (req) => {
       const { data: profile, error: profileError } = await adminClient.from("staff_profiles")
         .select("user_id").eq("user_id", staffUserId).maybeSingle();
       if (profileError || !profile) return reply({ error: "Staff account नहीं मिला।" }, 404);
-      const { error: updateError } = await adminClient.auth.admin.updateUserById(staffUserId, { password });
+      const { data: oldUser, error: oldUserError } = await adminClient.auth.admin.getUserById(staffUserId);
+      if (oldUserError || !oldUser.user) return reply({ error: "Staff Auth Account नहीं मिला।" }, 404);
+      const { error: updateError } = await adminClient.auth.admin.updateUserById(staffUserId, {
+        password,
+        user_metadata: { ...(oldUser.user.user_metadata || {}), must_change_password: true },
+        app_metadata: { ...(oldUser.user.app_metadata || {}), must_change_password: true },
+      });
       if (updateError) return reply({ error: "Password अपडेट नहीं हुआ।" }, 400);
-      return reply({ success: true, action: "reset" });
+      return reply({ success: true, action: "reset", must_change_password: true });
     }
 
     if (action !== "create") return reply({ error: "Invalid action" }, 400);
