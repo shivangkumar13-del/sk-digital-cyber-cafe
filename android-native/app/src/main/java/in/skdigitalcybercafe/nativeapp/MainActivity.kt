@@ -7,6 +7,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.util.Base64
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -51,6 +61,45 @@ private fun SKTheme(content: @Composable () -> Unit) {
         colorScheme = lightColorScheme(primary = Blue, secondary = Green, background = Color(0xFFF4F7FF), surface = Color.White, onSurface = Ink),
         content = content
     )
+}
+
+@Composable
+private fun SKAnimatedBrandMark(size: androidx.compose.ui.unit.Dp = 54.dp) {
+    val transition = rememberInfiniteTransition()
+    val pulse by transition.animateFloat(
+        initialValue = 0.94f, targetValue = 1.06f,
+        animationSpec = infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse)
+    )
+    val tilt by transition.animateFloat(
+        initialValue = -4f, targetValue = 4f,
+        animationSpec = infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse)
+    )
+    Surface(
+        shape = RoundedCornerShape(17.dp),
+        color = Blue,
+        shadowElevation = 12.dp,
+        modifier = Modifier.size(size).graphicsLayer { scaleX = pulse; scaleY = pulse; rotationZ = tilt }
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text("SK", color = Color.White, fontWeight = FontWeight.Black, fontSize = (size.value * 0.36f).sp)
+        }
+    }
+}
+
+@Composable
+private fun SKAnimatedSparkle() {
+    val transition = rememberInfiniteTransition()
+    val rotation by transition.animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(7000, easing = androidx.compose.animation.core.LinearEasing))
+    )
+    val pulse by transition.animateFloat(
+        initialValue = 0.72f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse)
+    )
+    Text("✦", color = Gold, fontSize = 34.sp, modifier = Modifier.graphicsLayer {
+        rotationZ = rotation; scaleX = pulse; scaleY = pulse
+    })
 }
 
 @Composable
@@ -176,9 +225,7 @@ private fun LoginScreen(role: AppRole, onLogin: (String, String, (String?) -> Un
     Box(Modifier.fillMaxSize().background(Color(0xFFF3F7FE)).padding(22.dp), contentAlignment = Alignment.Center) {
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                Surface(shape = RoundedCornerShape(16.dp), color = Blue, modifier = Modifier.size(54.dp)) {
-                    Box(contentAlignment = Alignment.Center) { Text("SK", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp) }
-                }
+                SKAnimatedBrandMark(58.dp)
                 Text("SK DIGITAL CYBER CAFE", color = Blue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text("${role.label} Login", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
                 Text("अपने अधिकृत Login ID और Password से प्रवेश करें।", color = Color(0xFF65758B), fontSize = 13.sp)
@@ -349,9 +396,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
     ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = RoundedCornerShape(14.dp), color = Blue, modifier = Modifier.size(44.dp)) {
-                    Box(contentAlignment = Alignment.Center) { Text("SK", color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp) }
-                }
+                SKAnimatedBrandMark(46.dp)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("SK DIGITAL CYBER CAFE", color = Blue, fontWeight = FontWeight.Bold, fontSize = 11.sp)
@@ -360,13 +405,18 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                 IconButton(onClick = onLogout) { Icon(Icons.Default.Logout, contentDescription = "Logout", tint = Blue) }
             }
             Spacer(Modifier.height(12.dp))
-            Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.background(Brush.linearGradient(listOf(Navy, Color(0xFF2457C5), Color(0xFF477DE0)))).padding(18.dp)) {
-                    Text("✦  PREMIUM WORKSPACE  •  EDITION 3.0", color = Gold, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = .8.sp)
-                    Spacer(Modifier.height(5.dp))
-                    Text(if (settingsOpen) "सभी सुविधाएँ एक जगह" else "नमस्ते 👋", color = Color.White.copy(alpha = .9f))
-                    Text(if (settingsOpen) "सेटिंग्स और सेवाएँ" else "आपका डिजिटल कार्यक्षेत्र", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 21.sp)
-                    Text("सुरक्षित भूमिका-आधारित पहुँच • लाइव Supabase", color = Color.White.copy(alpha = .9f), fontSize = 11.sp)
+            AnimatedVisibility(visible = true, enter = fadeIn(tween(750)) + slideInVertically(tween(750)) { it / 3 }) {
+                Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                    Box {
+                        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Navy, Color(0xFF2457C5), Color(0xFF477DE0)))).padding(18.dp)) {
+                            Text("✦  PREMIUM WORKSPACE  •  EDITION 3.0", color = Gold, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, letterSpacing = .8.sp)
+                            Spacer(Modifier.height(5.dp))
+                            Text(if (settingsOpen) "सभी सुविधाएँ एक जगह" else "नमस्ते 👋", color = Color.White.copy(alpha = .9f))
+                            Text(if (settingsOpen) "सेटिंग्स और सेवाएँ" else "आपका डिजिटल कार्यक्षेत्र", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+                            Text("सुरक्षित भूमिका-आधारित पहुँच • लाइव Supabase", color = Color.White.copy(alpha = .9f), fontSize = 11.sp)
+                        }
+                        Box(Modifier.align(Alignment.TopEnd).padding(14.dp)) { SKAnimatedSparkle() }
+                    }
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -393,8 +443,9 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(mainActions) { label ->
                         val index = tabs.indexOfFirst { it.label == label }
+                        AnimatedVisibility(visible = true, enter = fadeIn(tween(550)) + slideInVertically(tween(550)) { it / 4 }) {
                         Card(onClick = { if (index >= 0) { selected = index; settingsOpen = true; adminDetailOpen = role == "admin"; search = "" } },
-                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                            modifier = Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(19.dp), elevation = CardDefaults.cardElevation(defaultElevation = 7.dp),
                             colors = CardDefaults.cardColors(containerColor = Color.White)) {
                             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFFEAF1FF), modifier = Modifier.size(46.dp)) {
@@ -414,6 +465,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                                 Icon(Icons.Default.ChevronRight, contentDescription = "खोलें", tint = Blue)
                             }
                         }
+                    }
                     }
                     item {
                         OutlinedButton(onClick = { settingsOpen = true }, modifier = Modifier.fillMaxWidth()) {
