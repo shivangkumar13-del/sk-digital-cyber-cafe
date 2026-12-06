@@ -24,6 +24,7 @@ import org.json.JSONObject
 internal fun NativeDocumentsPanel(session: AuthSession) {
     val context = LocalContext.current
     var applications by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var finalDocuments by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var selectedId by remember { mutableStateOf("") }
     var menuOpen by remember { mutableStateOf(false) }
     var documentType by remember { mutableStateOf("आधार कार्ड") }
@@ -60,6 +61,17 @@ internal fun NativeDocumentsPanel(session: AuthSession) {
     }
 
     LaunchedEffect(session.userId) { loadApplications() }
+    LaunchedEffect(selectedId) {
+        if (selectedId.isNotBlank()) {
+            Thread {
+                try {
+                    val data = NativeData.rows(session, "application_documents?select=id,file_name,file_path,mime_type,document_type,created_at&application_id=eq.$selectedId&visible_to_customer=eq.true&status=eq.Approved&order=created_at.desc&limit=50")
+                    val list = (0 until data.length()).mapNotNull { data.optJSONObject(it) }
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { finalDocuments = list }
+                } catch (_: Exception) { }
+            }.start()
+        } else finalDocuments = emptyList()
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         selectedUri = uri
@@ -90,6 +102,19 @@ internal fun NativeDocumentsPanel(session: AuthSession) {
             }
             IconButton(onClick = { loadApplications() }, enabled = !loading) {
                 Icon(Icons.Default.Refresh, contentDescription = "Refresh applications")
+            }
+        }
+        if (finalDocuments.isNotEmpty()) {
+            Text("Admin द्वारा जारी अंतिम फाइलें", color = Color(0xFF159447), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            finalDocuments.forEach { doc ->
+                OutlinedButton(onClick = {
+                    Thread {
+                        try { NativeStorage.openPrivateDocument(context, session, doc.optString("file_path"), doc.optString("mime_type")) }
+                        catch (e: Exception) { android.os.Handler(android.os.Looper.getMainLooper()).post { message = e.message ?: "फाइल नहीं खुली"; error = true } }
+                    }.start()
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Text("${doc.optString("document_type")} • ${doc.optString("file_name")}")
+                }
             }
         }
         OutlinedTextField(
