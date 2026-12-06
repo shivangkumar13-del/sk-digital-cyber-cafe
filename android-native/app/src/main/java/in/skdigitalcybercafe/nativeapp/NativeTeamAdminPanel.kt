@@ -111,6 +111,16 @@ internal fun NativeTeamAdminPanel(session: AuthSession) {
             val code = if (section == "staff") person.optString("staff_code") else person.optString("special_staff_code")
             Text("$name • $code", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Text("Mobile: ${person.optString("mobile")} • Account: $id", color = Color(0xFF65758B), fontSize = 10.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (section == "staff") "Staff Login" else "Special Staff Login", Modifier.weight(1f), color = Color(0xFF65758B), fontSize = 12.sp)
+                Switch(checked = person.optBoolean("active", true), onCheckedChange = { enabled ->
+                    runAction(
+                        if (section == "staff") "functions/v1/admin-staff-accounts" else "functions/v1/admin-special-staff-accounts",
+                        JSONObject().put("action", "toggle").put(if (section == "staff") "staff_user_id" else "user_id", id).put("active", enabled),
+                        (if (section == "staff") "Staff" else "Special Staff") + if (enabled) " ID Active कर दी गई।" else " ID बंद कर दी गई।"
+                    )
+                }, enabled = !busy)
+            }
             if (section == "staff") {
                 Text("Profile Photo (Admin managed)", color = Color(0xFF172B4D), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 OutlinedButton(onClick = { photoPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth(), enabled = !busy) {
@@ -138,20 +148,13 @@ internal fun NativeTeamAdminPanel(session: AuthSession) {
                         }
                     }, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("फोटो सुरक्षित करें") }
                 }
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Special Staff Login", Modifier.weight(1f), color = Color(0xFF65758B), fontSize = 12.sp)
-                    Switch(checked = person.optBoolean("active", true), onCheckedChange = {
-                        runAction("functions/v1/admin-special-staff-accounts", JSONObject().put("action", "toggle").put("user_id", id).put("active", it), if (it) "Special Staff ID Active कर दी गई।" else "Special Staff ID बंद कर दी गई।")
-                    }, enabled = !busy)
-                }
             }
             OutlinedTextField(value = password, onValueChange = { password = it.take(72) }, modifier = Modifier.fillMaxWidth(), label = { Text("नया अस्थायी Password (8+ अक्षर)") }, singleLine = true)
             Button(onClick = {
                 if (password.length < 8) { notice = "Password कम से कम 8 अक्षर का रखें।"; failed = true }
                 else runAction(if (section == "staff") "functions/v1/admin-staff-accounts" else "functions/v1/admin-special-staff-accounts",
                     JSONObject().put("action", "reset").put(if (section == "staff") "staff_user_id" else "user_id", id).put("password", password),
-                    if (section == "staff") "Staff Password Reset हो गया।" else "Special Staff Password Reset हो गया। अगले Login पर नया Password बदलना होगा।")
+                    if (section == "staff") "Staff Password Reset हो गया। अगले Login पर नया Password बदलना अनिवार्य है।" else "Special Staff Password Reset हो गया। अगले Login पर नया Password बदलना अनिवार्य है।")
             }, modifier = Modifier.fillMaxWidth(), enabled = !busy && password.length >= 8) { Text("Password Reset करें") }
         }
         if (notice.isNotBlank()) Text(notice, color = if (failed) Color(0xFFB42318) else Color(0xFF159447), fontSize = 11.sp)
