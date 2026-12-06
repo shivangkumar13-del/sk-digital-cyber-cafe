@@ -160,6 +160,21 @@ internal fun NativeWalletPanel(session: AuthSession, mode: String) {
                     }.start()
                 }
             }, modifier = Modifier.fillMaxWidth(), enabled = !busy) { Text("Admin Approval के लिए भेजें") }
+            if (financeRequests.isNotEmpty()) {
+                HorizontalDivider()
+                Text("मेरे पुराने अनुरोध", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold)
+                financeRequests.forEach { req ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(10.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("${req.optString("request_type")} • ₹${req.optString("amount")}", color = Color(0xFF172B4D), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Text(req.optString("details"), color = Color(0xFF65758B), fontSize = 10.sp)
+                            }
+                            Text(req.optString("status"), color = if (req.optString("status") == "approved") Color(0xFF159447) else if (req.optString("status") == "rejected") Color(0xFFB42318) else Color(0xFFB7791F), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
         } else {
             Text("Referral Bonus", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold)
             Text("आपके अनुरोध से बना नया Customer पहली सफल Login करेगा तो ₹20 Bonus मिलेगा।", color = Color(0xFF65758B), fontSize = 11.sp)
