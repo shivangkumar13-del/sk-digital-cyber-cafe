@@ -53,7 +53,18 @@ internal fun NativeServiceCatalogPanel(session: AuthSession) {
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
                     services = sl; requirements = dl; fees = fl; loading = false
                     val current = sl.firstOrNull { it.optString("id") == selectedId }
-                    if (current != null) selectService(current)
+                    if (current != null) {
+                        selectedId = current.optString("id")
+                        selectedName = current.optString("name")
+                        description = current.optString("description")
+                        active = current.optBoolean("active", true)
+                        val fee = fl.firstOrNull { it.optString("service_name").equals(selectedName, true) }
+                        governmentFee = fee?.optString("government_fee")?.ifBlank { "0" } ?: "0"
+                        platformFee = fee?.optString("platform_fee")?.ifBlank { "0" } ?: "0"
+                        staffCompensation = fee?.optString("staff_compensation")?.ifBlank { "0" } ?: "0"
+                        adminWorkIncome = fee?.optString("admin_work_income")?.ifBlank { "0" } ?: "0"
+                        platformRetained = fee?.optString("platform_retained")?.ifBlank { "0" } ?: "0"
+                    }
                 }
             } catch (e: Exception) {
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
