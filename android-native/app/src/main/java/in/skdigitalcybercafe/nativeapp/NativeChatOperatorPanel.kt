@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -90,8 +91,20 @@ internal fun NativeChatOperatorPanel(session: AuthSession, adminMode: Boolean) {
         }.start()
     }
 
-    LaunchedEffect(session.userId, adminMode) { refreshThreads() }
-    LaunchedEffect(selectedId) { loadMessages(selectedId) }
+    LaunchedEffect(session.userId, adminMode) {
+        refreshThreads()
+        while (true) {
+            delay(20_000)
+            if (!loading && !sending) refreshThreads()
+        }
+    }
+    LaunchedEffect(selectedId) {
+        loadMessages(selectedId)
+        while (selectedId.isNotBlank()) {
+            delay(12_000)
+            loadMessages(selectedId)
+        }
+    }
     val selected = threads.firstOrNull { it.optString("id") == selectedId }
     val assignedName = staff.firstOrNull { it.optString("user_id") == selectedStaff }?.optString("staff_name").orEmpty()
 
