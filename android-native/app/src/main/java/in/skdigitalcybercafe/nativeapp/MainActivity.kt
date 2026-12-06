@@ -134,6 +134,7 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("आवेदन", "applications?select=application_number,applicant_name,mobile,service,status,created_at&order=created_at.desc&limit=100", "applicant_name", "service"),
         NativeTab("कार्य सौंपें", "@work-admin", "", ""),
         NativeTab("ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&order=created_at.desc&limit=100", "full_name", "mobile"),
+        NativeTab("सहायता चैट", "@chat-operator", "", ""),
         NativeTab("टीम", "staff_profiles?select=staff_name,staff_code,mobile,active,created_at&order=created_at.desc&limit=100", "staff_name", "staff_code"),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
         NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
@@ -145,6 +146,7 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("मेरे कार्य", "work_assignments?select=id,status,instructions,created_at,applications(application_number,applicant_name,service,status)&staff_user_id=eq.", "status", "instructions"),
         NativeTab("कार्य अपडेट", "@work-staff", "", ""),
         NativeTab("मेरे ग्राहक", "customer_profiles?select=full_name,mobile,customer_login_id,account_status,created_at&created_by_staff_id=eq.", "full_name", "mobile"),
+        NativeTab("ग्राहक चैट", "@chat-operator", "", ""),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
         NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
         NativeTab("ग्राहक ID बनाएँ", "", "", "")
@@ -204,8 +206,8 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
         else -> "Member Digital Dashboard"
     }
     val mainActions = when (role) {
-        "admin" -> listOf("आवेदन", "कार्य सौंपें", "ग्राहक")
-        "staff" -> listOf("मेरे कार्य", "कार्य अपडेट", "मेरे ग्राहक")
+        "admin" -> listOf("आवेदन", "कार्य सौंपें", "सहायता चैट")
+        "staff" -> listOf("मेरे कार्य", "कार्य अपडेट", "ग्राहक चैट")
         "special_staff" -> listOf("श्रम आवेदन", "नया श्रम आवेदन")
         else -> listOf("योजनाएँ", "मेरे आवेदन", "नया आवेदन", "दस्तावेज़", "सहायता चैट")
     }
@@ -314,6 +316,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                         item {
                             when (tabs[selected].resource) {
                                 "@documents" -> NativeDocumentsPanel(session = session)
+                                "@chat-operator" -> NativeChatOperatorPanel(session = session, adminMode = role == "admin")
                                 "@work-admin", "@work-staff" -> NativeWorkflowsPanel(session = session, adminMode = tabs[selected].resource == "@work-admin")
                                 "@chat" -> NativeChatPanel(session = session)
                                 else -> NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session)
