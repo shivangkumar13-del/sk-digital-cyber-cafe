@@ -151,7 +151,7 @@ internal fun NativeTeamAdminPanel(session: AuthSession) {
                 if (password.length < 8) { notice = "Password कम से कम 8 अक्षर का रखें।"; failed = true }
                 else runAction(if (section == "staff") "functions/v1/admin-staff-accounts" else "functions/v1/admin-special-staff-accounts",
                     JSONObject().put("action", "reset").put(if (section == "staff") "staff_user_id" else "user_id", id).put("password", password),
-                    "Password Reset हो गया। अगले Login पर नया Password बदलना होगा।")
+                    if (section == "staff") "Staff Password Reset हो गया।" else "Special Staff Password Reset हो गया। अगले Login पर नया Password बदलना होगा।")
             }, modifier = Modifier.fillMaxWidth(), enabled = !busy && password.length >= 8) { Text("Password Reset करें") }
         }
         if (notice.isNotBlank()) Text(notice, color = if (failed) Color(0xFFB42318) else Color(0xFF159447), fontSize = 11.sp)
