@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -59,7 +60,13 @@ internal fun NativeAdminApplicationsPanel(session: AuthSession) {
         }.start()
     }
 
-    LaunchedEffect(session.userId) { refresh() }
+    LaunchedEffect(session.userId) {
+        refresh()
+        while (true) {
+            delay(30_000)
+            if (selectedId.isBlank() && !loading) refresh()
+        }
+    }
     LaunchedEffect(selectedId) { if (selectedId.isNotBlank()) loadDocuments(selectedId) }
     val selected = applications.firstOrNull { it.optString("id") == selectedId }
     val filtered = applications.filter { app ->
