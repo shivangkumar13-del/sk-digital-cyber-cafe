@@ -214,6 +214,7 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("Final Document Review", "@document-review", "", ""),
         NativeTab("सहायता चैट", "@chat-operator", "", ""),
         NativeTab("Wallet & भुगतान", "@wallet-admin", "", ""),
+        NativeTab("टीम रिपोर्ट", "@reports-admin", "", ""),
         NativeTab("टीम", "@team-admin", "", ""),
         NativeTab("योजनाएँ", "@schemes-admin", "", ""),
         NativeTab("सेवाएँ", "@service-catalog", "", ""),
@@ -438,6 +439,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                             "ग्राहक और सहायता" to listOf("ग्राहक", "Customer ID Approval", "ग्राहक ID बनाएँ", "सहायता चैट"),
                             "टीम प्रबंधन" to listOf("टीम", "Staff ID बनाएँ", "Special Staff ID बनाएँ"),
                             "वित्त और भुगतान" to listOf("Wallet & भुगतान"),
+                            "रिपोर्ट" to listOf("टीम रिपोर्ट"),
                             "सेवाएँ और योजनाएँ" to listOf("सेवाएँ", "योजनाएँ")
                         )
                         groups.forEach { group ->
@@ -502,6 +504,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                             "@schemes-admin" -> NativeSchemesAdminPanel(session = session)
                             "@team-admin" -> NativeTeamAdminPanel(session = session)
                             "@customers-admin" -> NativeCustomersAdminPanel(session = session)
+                            "@reports-admin" -> NativeAdminReportsPanel(session = session)
                             "@customer-approvals" -> NativeCustomerApprovalsPanel(session = session)
                             "@document-review" -> NativeDocumentReviewPanel(session = session)
                             "@chat-operator" -> NativeChatOperatorPanel(session = session, adminMode = role == "admin")
