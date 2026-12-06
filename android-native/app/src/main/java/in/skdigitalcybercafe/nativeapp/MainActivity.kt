@@ -185,6 +185,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var refreshedAt by remember { mutableStateOf("") }
+    var dashboardStats by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
 
     fun load() {
         loading = true
@@ -206,6 +207,39 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
         }.start()
     }
     LaunchedEffect(selected, session.userId) { load() }
+    LaunchedEffect(session.userId, role) {
+        Thread {
+            val stats = runCatching {
+                when (role) {
+                    "admin" -> {
+                        val apps = NativeData.rows(session, "applications?select=id&limit=1000").length()
+                        val pending = NativeData.rows(session, "customer_profiles?select=user_id&account_status=eq.Pending&limit=1000").length()
+                        val tasks = NativeData.rows(session, "work_assignments?select=id&status=in.(Assigned,In%20Progress)&limit=1000").length()
+                        listOf("कुल आवेदन" to apps.toString(), "Pending ID" to pending.toString(), "चलते कार्य" to tasks.toString())
+                    }
+                    "staff" -> {
+                        val tasks = NativeData.rows(session, "work_assignments?select=id&staff_user_id=eq.${session.userId}&limit=1000").length()
+                        val customers = NativeData.rows(session, "customer_profiles?select=user_id&created_by_staff_id=eq.${session.userId}&limit=1000").length()
+                        val claims = NativeData.rows(session, "staff_finance_requests?select=id&status=eq.pending&staff_user_id=eq.${session.userId}&limit=1000").length()
+                        listOf("मेरे कार्य" to tasks.toString(), "मेरे ग्राहक" to customers.toString(), "Pending दावे" to claims.toString())
+                    }
+                    "special_staff" -> {
+                        val apps = NativeData.rows(session, "special_staff_applications?select=id&special_staff_user_id=eq.${session.userId}&limit=1000").length()
+                        val pending = NativeData.rows(session, "special_staff_applications?select=id&special_staff_user_id=eq.${session.userId}&status=eq.Pending%20Documents&limit=1000").length()
+                        val done = NativeData.rows(session, "special_staff_applications?select=id&special_staff_user_id=eq.${session.userId}&status=eq.Completed&limit=1000").length()
+                        listOf("कुल श्रम आवेदन" to apps.toString(), "दस्तावेज़ Pending" to pending.toString(), "पूर्ण कार्य" to done.toString())
+                    }
+                    else -> {
+                        val apps = NativeData.rows(session, "applications?select=id&customer_user_id=eq.${session.userId}&limit=1000").length()
+                        val schemes = NativeData.rows(session, "public_schemes?select=id&active=eq.true&limit=1000").length()
+                        val wallet = NativeData.rows(session, "wallet_accounts?select=balance&user_id=eq.${session.userId}&limit=1").optJSONObject(0)?.optString("balance") ?: "0"
+                        listOf("मेरे आवेदन" to apps.toString(), "उपलब्ध योजनाएँ" to schemes.toString(), "Wallet ₹" to wallet)
+                    }
+                }
+            }.getOrDefault(emptyList())
+            android.os.Handler(android.os.Looper.getMainLooper()).post { dashboardStats = stats }
+        }.start()
+    }
 
     val title = when (role) {
         "admin" -> "Admin Digital Dashboard"
@@ -257,7 +291,20 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                     Text("सुरक्षित भूमिका-आधारित पहुँच • लाइव Supabase", color = Color.White.copy(alpha = .9f), fontSize = 11.sp)
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
+            if (!settingsOpen && dashboardStats.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    dashboardStats.forEach { stat ->
+                        Card(Modifier.weight(1f), shape = RoundedCornerShape(13.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                            Column(Modifier.fillMaxWidth().padding(9.dp)) {
+                                Text(stat.second, color = Blue, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, maxLines = 1)
+                                Text(stat.first, color = Color(0xFF65758B), fontSize = 9.sp, maxLines = 2)
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
 
             if (!settingsOpen) {
                 Text("मुख्य सुविधाएँ", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
