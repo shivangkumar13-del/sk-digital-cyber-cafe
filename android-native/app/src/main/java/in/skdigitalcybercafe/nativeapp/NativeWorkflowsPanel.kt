@@ -1,11 +1,15 @@
 package `in`.skdigitalcybercafe.nativeapp
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -18,6 +22,13 @@ import org.json.JSONObject
 
 @Composable
 internal fun NativeWorkflowsPanel(session: AuthSession, adminMode: Boolean) {
+    val context = LocalContext.current
+    var finalUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var finalType by remember { mutableStateOf("अंतिम प्रमाण पत्र / फाइल") }
+    var finalNotes by remember { mutableStateOf("") }
+    var finalBusy by remember { mutableStateOf(false) }
+    var finalMessage by remember { mutableStateOf("") }
+    val finalPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { finalUri = it }
     var apps by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var staff by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var assignments by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
@@ -176,6 +187,38 @@ internal fun NativeWorkflowsPanel(session: AuthSession, adminMode: Boolean) {
                         }
                     }, modifier = Modifier.fillMaxWidth(), enabled = !busy && !loading && assignment != null
                 ) { Text(if (busy) "कृपया प्रतीक्षा करें…" else "कार्य अपडेट भेजें") }
+
+                HorizontalDivider()
+                Text("अंतिम फाइल Admin को जमा करें", color = Color(0xFF172B4D), fontWeight = FontWeight.Bold)
+                Text("PDF, JPG या PNG • अधिकतम 5 MB • Admin की मंजूरी के बाद Customer को दिखाई देगी।", color = Color(0xFF65758B), fontSize = 11.sp)
+                OutlinedTextField(value = finalType, onValueChange = { finalType = it.take(80) }, modifier = Modifier.fillMaxWidth(), label = { Text("फाइल का नाम / प्रकार") }, singleLine = true)
+                OutlinedTextField(value = finalNotes, onValueChange = { finalNotes = it.take(500) }, modifier = Modifier.fillMaxWidth(), label = { Text("नोट (वैकल्पिक)") }, minLines = 2)
+                OutlinedButton(onClick = { finalPicker.launch("*/*") }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.AttachFile, contentDescription = null); Spacer(Modifier.width(7.dp))
+                    Text(if (finalUri == null) "अंतिम फाइल चुनें" else "फाइल चुनी गई • बदलें")
+                }
+                if (finalMessage.isNotBlank()) Text(finalMessage, color = if (finalMessage.startsWith("सफल")) Color(0xFF159447) else Color(0xFFB42318), fontSize = 11.sp)
+                Button(onClick = {
+                    val uri = finalUri
+                    if (uri == null) finalMessage = "पहले अंतिम फाइल चुनें।"
+                    else if (selectedAssignment.isBlank()) finalMessage = "पहले अपना कार्य चुनें।"
+                    else if (finalType.isBlank()) finalMessage = "फाइल का नाम लिखें।"
+                    else if (!finalBusy) {
+                        finalBusy = true; finalMessage = "फाइल जमा हो रही है…"
+                        Thread {
+                            try {
+                                val result = NativeStaffFinalUpload.upload(context, session, selectedAssignment, uri, finalType.trim(), finalNotes.trim())
+                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                    finalMessage = "सफल: $result"; finalUri = null; finalNotes = ""; finalBusy = false; refresh()
+                                }
+                            } catch (e: Exception) {
+                                android.os.Handler(android.os.Looper.getMainLooper()).post { finalMessage = e.message ?: "फाइल जमा नहीं हुई"; finalBusy = false }
+                            }
+                        }.start()
+                    }
+                }, modifier = Modifier.fillMaxWidth(), enabled = !finalBusy && finalUri != null && selectedAssignment.isNotBlank()) {
+                    Text(if (finalBusy) "जमा हो रही है…" else "Final File Admin को भेजें")
+                }
             }
             if (assignments.isEmpty() && !loading) Text("अभी कोई कार्य सौंपा नहीं गया है।", color = Color(0xFF65758B))
         }
