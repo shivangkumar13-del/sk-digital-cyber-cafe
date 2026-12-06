@@ -155,10 +155,16 @@ object SkAuth {
     fun restore(context: Context, role: AppRole): AuthSession? {
         val saved = SessionVault.load(context) ?: return null
         if (saved.expiresAt > System.currentTimeMillis() / 1000 + 60) {
-            val valid = runCatching { requestObject("/auth/v1/user", token = saved.accessToken); true }.getOrDefault(false)
-            if (valid) {
-                val authorized = runCatching { verifyRole(saved, role); true }.getOrDefault(false)
-                if (authorized) return saved
+            val userInfo = runCatching { requestObject("/auth/v1/user", token = saved.accessToken) }.getOrNull()
+            if (userInfo != null) {
+                val mustChange = userInfo.optJSONObject("user_metadata")?.optBoolean("must_change_password", false)
+                    ?: saved.mustChangePassword
+                val restored = saved.copy(mustChangePassword = mustChange)
+                val authorized = runCatching { verifyRole(restored, role); true }.getOrDefault(false)
+                if (authorized) {
+                    SessionVault.save(context, restored)
+                    return restored
+                }
                 SessionVault.clear(context)
                 return null
             }
@@ -167,8 +173,9 @@ object SkAuth {
             val data = requestObject("/auth/v1/token?grant_type=refresh_token", "POST",
                 body = JSONObject().put("refresh_token", saved.refreshToken))
             val user = data.getJSONObject("user")
+            val mustChange = user.optJSONObject("user_metadata")?.optBoolean("must_change_password", false) ?: false
             AuthSession(user.getString("id"), data.getString("access_token"), data.getString("refresh_token"),
-                System.currentTimeMillis() / 1000 + data.optLong("expires_in", 3600)).also {
+                System.currentTimeMillis() / 1000 + data.optLong("expires_in", 3600), mustChange).also {
                     verifyRole(it, role)
                     SessionVault.save(context, it)
                 }
