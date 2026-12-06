@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -343,22 +344,40 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                 }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(tabs[selected].label, Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text("सेटिंग्स / सभी सुविधाएँ", Modifier.weight(1f), color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     TextButton(onClick = { settingsOpen = false }) { Text("डैशबोर्ड") }
                 }
-                LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     items(tabs) { tab ->
                         val idx = tabs.indexOf(tab)
-                        Card(onClick = { selected = idx; search = "" }, modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = if (idx == selected) Color(0xFFEAF1FF) else Color.White)) {
-                            Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(tab.label, Modifier.weight(1f), color = if (idx == selected) Blue else Ink, fontWeight = FontWeight.SemiBold)
-                                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Blue)
-                            }
+                        Card(onClick = { selected = idx; search = "" }, shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = if (idx == selected) Color(0xFFEAF1FF) else Color.White)) {
+                            Text(tab.label, Modifier.padding(horizontal = 13.dp, vertical = 11.dp),
+                                color = if (idx == selected) Blue else Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                         }
                     }
-                    item {
-                        HorizontalDivider()
+                }
+                HorizontalDivider()
+                if (tabs[selected].resource.startsWith("@")) {
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        when (tabs[selected].resource) {
+                            "@documents" -> NativeDocumentsPanel(session = session)
+                            "@register" -> NativeRegisterPanel(session = session)
+                            "@customer-approvals" -> NativeCustomerApprovalsPanel(session = session)
+                            "@document-review" -> NativeDocumentReviewPanel(session = session)
+                            "@chat-operator" -> NativeChatOperatorPanel(session = session, adminMode = role == "admin")
+                            "@wallet-admin" -> NativeWalletPanel(session = session, mode = "admin")
+                            "@wallet-staff" -> NativeWalletPanel(session = session, mode = "staff")
+                            "@wallet-member" -> NativeWalletPanel(session = session, mode = "member")
+                            "@work-admin", "@work-staff" -> NativeWorkflowsPanel(session = session, adminMode = tabs[selected].resource == "@work-admin")
+                            "@chat" -> NativeChatPanel(session = session)
+                            else -> NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session)
+                        }
+                    }
+                } else if (tabs[selected].resource.isBlank()) {
+                    Box(Modifier.weight(1f).fillMaxWidth()) { NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session) }
+                } else {
+                    Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(),
                             singleLine = true, label = { Text("इस सूची में खोजें") }, leadingIcon = { Icon(Icons.Default.Search, null) })
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -367,33 +386,16 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                         }
                         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Blue)
                         if (error.isNotBlank()) Text(error, color = Color(0xFFB42318), fontSize = 12.sp)
-                    }
-                    if (tabs[selected].resource.startsWith("@")) {
-                        item {
-                            when (tabs[selected].resource) {
-                                "@documents" -> NativeDocumentsPanel(session = session)
-                                "@register" -> NativeRegisterPanel(session = session)
-                                "@customer-approvals" -> NativeCustomerApprovalsPanel(session = session)
-                                "@document-review" -> NativeDocumentReviewPanel(session = session)
-                                "@chat-operator" -> NativeChatOperatorPanel(session = session, adminMode = role == "admin")
-                                "@wallet-admin" -> NativeWalletPanel(session = session, mode = "admin")
-                                "@wallet-staff" -> NativeWalletPanel(session = session, mode = "staff")
-                                "@wallet-member" -> NativeWalletPanel(session = session, mode = "member")
-                                "@work-admin", "@work-staff" -> NativeWorkflowsPanel(session = session, adminMode = tabs[selected].resource == "@work-admin")
-                                "@chat" -> NativeChatPanel(session = session)
-                                else -> NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session)
+                        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (!loading && error.isBlank() && filtered.isEmpty()) {
+                                item { Text(if (rows.isEmpty()) "अभी कोई रिकॉर्ड उपलब्ध नहीं है।" else "कोई मिलती-जुलती जानकारी नहीं मिली।", Modifier.padding(18.dp), color = Color(0xFF718096)) }
+                            } else {
+                                items(filtered) { row -> RecordCard(row = row, tab = tabs[selected]) }
                             }
                         }
-                    } else if (tabs[selected].resource.isBlank()) {
-                        item { NativeActionPanel(role = role, actionMode = tabs[selected].label, session = session) }
-                    } else if (!loading && error.isBlank() && filtered.isEmpty()) {
-                        item { Text(if (rows.isEmpty()) "अभी कोई रिकॉर्ड उपलब्ध नहीं है।" else "कोई मिलती-जुलती जानकारी नहीं मिली।", Modifier.padding(18.dp), color = Color(0xFF718096)) }
-                    } else {
-                        items(filtered) { row -> RecordCard(row = row, tab = tabs[selected]) }
                     }
                 }
-            }
-        }
+            }        }
     }
 }
 
@@ -577,7 +579,7 @@ private fun NativeChatPanel(session: AuthSession) {
     var showReferralForm by remember { mutableStateOf(false) }
     var referralBusy by remember { mutableStateOf(false) }
     var referralNotice by remember { mutableStateOf("") }
-    var threadId by remember { mutableStateOf("") } }
+    var threadId by remember { mutableStateOf("") }
     var messages by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var draft by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
