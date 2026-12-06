@@ -216,7 +216,7 @@ private fun tabsFor(role: String): List<NativeTab> = when (role) {
         NativeTab("Wallet & भुगतान", "@wallet-admin", "", ""),
         NativeTab("टीम", "staff_profiles?select=staff_name,staff_code,mobile,active,created_at&order=created_at.desc&limit=100", "staff_name", "staff_code"),
         NativeTab("योजनाएँ", "public_schemes?select=title,category,summary,benefits,eligibility,official_url&active=eq.true&order=sort_order.asc&limit=100", "title", "category"),
-        NativeTab("सेवाएँ", "services?select=name,description,active&active=eq.true&order=sort_order.asc&limit=100", "name", "description"),
+        NativeTab("सेवाएँ", "@service-catalog", "", ""),
         NativeTab("ग्राहक ID बनाएँ", "", "", ""),
         NativeTab("Staff ID बनाएँ", "", "", ""),
         NativeTab("Special Staff ID बनाएँ", "", "", "")
@@ -497,6 +497,7 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                         when (tabs[selected].resource) {
                             "@documents" -> NativeDocumentsPanel(session = session)
                             "@register" -> NativeRegisterPanel(session = session)
+                            "@service-catalog" -> NativeServiceCatalogPanel(session = session)
                             "@customer-approvals" -> NativeCustomerApprovalsPanel(session = session)
                             "@document-review" -> NativeDocumentReviewPanel(session = session)
                             "@chat-operator" -> NativeChatOperatorPanel(session = session, adminMode = role == "admin")
