@@ -68,12 +68,18 @@ internal fun NativeDocumentReviewPanel(session: AuthSession) {
                             onClick = {
                                 if (openingId.isBlank() && busyId.isBlank()) {
                                     openingId = id
-                                    try {
-                                        NativeStorage.openPrivateDocument(context, session, doc.optString("file_path"), doc.optString("mime_type"))
-                                        message = "सुरक्षित फाइल लिंक खोला गया।"; failed = false
-                                    } catch (e: Exception) {
-                                        message = e.message ?: "फाइल नहीं खुली।"; failed = true
-                                    } finally { openingId = "" }
+                                    Thread {
+                                        try {
+                                            NativeStorage.openPrivateDocument(context, session, doc.optString("file_path"), doc.optString("mime_type"))
+                                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                                message = "सुरक्षित फाइल लिंक खोला गया।"; failed = false; openingId = ""
+                                            }
+                                        } catch (e: Exception) {
+                                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                                message = e.message ?: "फाइल नहीं खुली।"; failed = true; openingId = ""
+                                            }
+                                        }
+                                    }.start()
                                 }
                             },
                             enabled = openingId.isBlank() && busyId.isBlank() && doc.optString("file_path").isNotBlank(),
