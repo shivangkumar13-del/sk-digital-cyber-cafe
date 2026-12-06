@@ -380,6 +380,9 @@ private fun NativeHome(session: AuthSession, onLogout: () -> Unit) {
                     }
                 }
             }
+            if (!settingsOpen) {
+                NativeGamificationPanel(session = session)
+            }
             Spacer(Modifier.height(8.dp))
 
             if (!settingsOpen) {
